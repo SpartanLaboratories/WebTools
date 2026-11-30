@@ -1,7 +1,8 @@
 {
   "slug": "gradle-build",
   "version": null,
-  "asIs": {"ref": "feat/issue-99-dokka-api-docs", "sha": "2c634f4", "date": "2026-11-09T02:02:04Z"},
+  "asIs": {"ref": "master", "sha": "98b7749", "date": "2026-11-22T04:34:59Z"},
   "lastAmended": {"issue": 99, "title": "Generate API docs with Dokka: javadoc jars, GitHub Pages site and 1.0.0 release preparation", "sha": "2c634f4"},
-  "written": {"sha": "2c634f4"}
+  "written": {"sha": "2c634f4"},
+  "consumers": {"computed": {"sha": "98b7749", "from": "git and the sibling checkouts"}, "checkedAt": "2026-11-30T04:30:42Z", "inside": [{"slug": "webtools-http", "element": "webtools.http", "status": "built", "rel": "check depends on it, only when WebTools is the root build"}], "artifact": null, "org": [{"repo": "KotlinBottools", "sha": "f7d4309", "found": []}, {"repo": "SpartanGraphics", "sha": "d90f9e4", "found": []}, {"repo": "SpartanUI", "sha": "721762d", "found": []}, {"repo": "GeneralTools", "sha": "c196d1a", "found": []}, {"repo": "OrganizationPage", "sha": "c0da165", "found": []}, {"repo": "MyGameTools", "sha": "a8589e9", "found": []}, {"repo": "MyGameServer", "sha": "cb146a8", "found": []}], "outside": [{"kind": "person", "name": "Maintainer", "rel": "Runs ./gradlew build, a level task, publishToMavenCentral"}, {"kind": "person", "name": "Maintainer", "rel": "Runs :build-logic:test, and the nested-build tasks on demand"}, {"kind": "softwareSystem", "name": "GitHub Actions", "rel": "ci.yml and pages.yml run ./gradlew dokkaGeneratePublicationHtml"}], "scanned": {"read": 7, "noCheckout": 3, "noCheckoutPublic": ["MagicBot", "MyGameClient", "RivenFell"]}}
 }

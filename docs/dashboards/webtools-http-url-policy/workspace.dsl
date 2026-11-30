@@ -1,5 +1,5 @@
 // webtools-http-url-policy — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-url-policy/index.html.
-// As-is at WebTools docs/issue-70-http-architecture-docs 45aa548 (2026-11-07), the outbound-URL policy inside webtools-http 1.0.0 (new, unreleased): the Trusted and Untrusted policies with TransportSettings, CidrBlock and MixedAnswers, the internal JVM-free classifier, and the internal JVM resolver and socket guards that OkHttpTransport applies. Code is authoritative on any conflict.
+// As-is at WebTools master 98b7749 (2026-11-22), the outbound-URL policy inside webtools-http 1.0.0 (new, unreleased): the Trusted and Untrusted policies with TransportSettings, CidrBlock and MixedAnswers, the internal JVM-free classifier, and the internal JVM resolver and socket guards that OkHttpTransport applies. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -74,7 +74,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.policy "Components" "The outbound-URL policy as built at docs/issue-70-http-architecture-docs 45aa548." {
+        component webtools.policy "Components" "The outbound-URL policy as built at master 98b7749." {
             include *
             autoLayout tb
         }

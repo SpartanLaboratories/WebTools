@@ -1,5 +1,5 @@
 // webtools-http-transport — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-transport/index.html.
-// As-is at WebTools master 5f221ce (2026-11-05), the OkHttp transport inside webtools-http 1.0.0 (new, unreleased): OkHttpTransport and its factory, its internal client, exchange guard and hop pipeline, and the common list of controlled headers. Code is authoritative on any conflict.
+// As-is at WebTools master 98b7749 (2026-11-22), the OkHttp transport inside webtools-http 1.0.0 (new, unreleased): OkHttpTransport and its factory, its internal client, exchange guard and hop pipeline, and the common list of controlled headers. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -54,7 +54,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.okhttp "Components" "The OkHttp transport as built at master 5f221ce." {
+        component webtools.okhttp "Components" "The OkHttp transport as built at master 98b7749." {
             include *
             autoLayout tb
         }
