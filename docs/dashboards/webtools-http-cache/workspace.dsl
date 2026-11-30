@@ -1,5 +1,5 @@
 // webtools-http-cache — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-cache/index.html.
-// As-is at WebTools master 5f221ce (2026-11-05), the response cache inside webtools-http 1.0.0 (new, unreleased): the ResponseCache port, its values and the pass-through ResponseCache.Disabled in common code, and the CaffeineResponseCache default on the JVM. Code is authoritative on any conflict.
+// As-is at WebTools master 98b7749 (2026-11-22), the response cache inside webtools-http 1.0.0 (new, unreleased): the ResponseCache port, its values and the pass-through ResponseCache.Disabled in common code, and the CaffeineResponseCache default on the JVM. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -45,7 +45,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.cache "Components" "The response cache as built at master 5f221ce." {
+        component webtools.cache "Components" "The response cache as built at master 98b7749." {
             include *
             autoLayout tb
         }

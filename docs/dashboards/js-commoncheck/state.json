@@ -1,0 +1,10 @@
+{
+  "slug": "js-commoncheck",
+  "version": null,
+  "asIs": {"ref": "master", "sha": "98b7749", "date": "2026-11-22T04:34:59Z"},
+  "lastAmended": {"issue": 69, "title": "webtools-feeds: RSS/Atom parser port with the Rome default, hardening suite, and a conditional-GET fetcher over `UrlFetcher`", "sha": "25678cf"},
+  "written": {"sha": "98b7749"},
+  "consumers": {"computed": {"sha": "98b7749", "from": "git and the sibling checkouts"}, "checkedAt": "2026-11-30T04:30:43Z", "inside": [{"slug": "gradle-build", "element": "webtools.gradleBuild.commonCheck", "status": "built", "rel": "Configures: applied by id in its plugins block"}, {"slug": "gradle-build", "element": "webtools.gradleBuild", "status": "built", "rel": "Includes it: settings.gradle.kts"}, {"slug": "gradle-build", "element": "webtools.gradleBuild", "status": "built", "rel": "Compiles it: build-logic, included through pluginManagement"}], "artifact": null, "org": [{"repo": "KotlinBottools", "sha": "f7d4309", "found": []}, {"repo": "SpartanGraphics", "sha": "d90f9e4", "found": []}, {"repo": "SpartanUI", "sha": "721762d", "found": []}, {"repo": "GeneralTools", "sha": "c196d1a", "found": []}, {"repo": "OrganizationPage", "sha": "c0da165", "found": []}, {"repo": "MyGameTools", "sha": "a8589e9", "found": []}, {"repo": "MyGameServer", "sha": "cb146a8", "found": []}], "outside": [{"kind": "person", "name": "Maintainer", "rel": "Runs ./gradlew build, check, or :webtools-http-commoncheck:build"}, {"kind": "person", "name": "Maintainer", "rel": "Runs ./gradlew build, check, or :webtools-feeds-commoncheck:build"}], "scanned": {"read": 7, "noCheckout": 3, "noCheckoutPublic": ["MagicBot", "MyGameClient", "RivenFell"]}},
+  "figures": {"computed": {"sha": "98b7749", "from": "git"}, "source": {"files": 2, "lines": 32}, "types": {"public": 0, "internal": 3}, "seams": 0, "dump": null, "tests": null},
+  "figureStamps": [{"sha": "98b7749", "date": "2026-11-22T04:34:59Z", "source": {"files": 2, "lines": 32}, "types": {"public": 0, "internal": 3}, "seams": 0, "dump": null, "tests": null}]
+}

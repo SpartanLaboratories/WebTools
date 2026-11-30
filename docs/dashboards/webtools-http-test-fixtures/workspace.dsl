@@ -1,5 +1,5 @@
 // webtools-http-test-fixtures — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-test-fixtures/index.html.
-// As-is at WebTools feat/issue-68-call-facades 806b489 (2026-11-06), webtools-http 1.0.0's published test-fixtures variant (new, unreleased): VirtualClock, the scripted FakeHttpTransport, Fixture and FixtureLoader, the gated, redacting FixtureRecorder, the loopback factories, the call budget's two fixtures and the call facades' LoopbackFetchers. Code is authoritative on any conflict.
+// As-is at WebTools master 98b7749 (2026-11-22), webtools-http 1.0.0's published test-fixtures variant (new, unreleased): VirtualClock, the scripted FakeHttpTransport, Fixture and FixtureLoader, the gated, redacting FixtureRecorder, the loopback factories, the call budget's two fixtures and the call facades' LoopbackFetchers. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -62,7 +62,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.fixtures "Components" "The test fixtures as built at feat/issue-68-call-facades 806b489." {
+        component webtools.fixtures "Components" "The test fixtures as built at master 98b7749." {
             include *
             autoLayout tb
         }

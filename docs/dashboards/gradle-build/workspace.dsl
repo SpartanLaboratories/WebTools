@@ -1,5 +1,5 @@
 // gradle-build — the Gradle build: C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/gradle-build/index.html.
-// As-is at WebTools feat/issue-99-dokka-api-docs 2c634f4 (2026-11-09): Gradle 9.7.1, Kotlin Gradle plugin 2.2.0, the included build-logic build from #61 with the Java 11 floor and verifyJavaFloor from #47, the webtools.kotlin-common-check plugin from #62, the fixtures-publication check from #63, webtools-feeds with its check module from #69 in the settings, and from #99 Dokka 2.3.0 in webtools.published-library, each module's Dokka javadoc jar and the root project's aggregated reference at build/dokka/html. The build publishes nothing of its own. Code is authoritative on any conflict.
+// As-is at WebTools master 98b7749 (2026-11-22): Gradle 9.7.1, Kotlin Gradle plugin 2.2.0, the included build-logic build from #61 with the Java 11 floor and verifyJavaFloor from #47, the webtools.kotlin-common-check plugin from #62, the fixtures-publication check from #63, webtools-feeds with its check module from #69 in the settings, and from #99 Dokka 2.3.0 in webtools.published-library, each module's Dokka javadoc jar and the root project's aggregated reference at build/dokka/html. The build publishes nothing of its own. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -95,7 +95,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.gradleBuild "Components" "The Gradle build as built at feat/issue-99-dokka-api-docs 2c634f4." {
+        component webtools.gradleBuild "Components" "The Gradle build as built at master 98b7749." {
             include *
             autoLayout tb
         }

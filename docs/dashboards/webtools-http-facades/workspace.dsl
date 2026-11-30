@@ -1,5 +1,5 @@
 // webtools-http-facades — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-facades/index.html.
-// As-is at WebTools feat/issue-68-call-facades 806b489 (2026-11-06), the call facades inside webtools-http 1.0.0 (new, unreleased): Endpoint, CallSpec, UpstreamClientConfig and UpstreamClient with its common and JVM owning factories, FetchSpec, UrlFetcherConfig and UrlFetcher with its common and two JVM owning factories, LoopbackFetchers in the test fixtures, and their shared internals. Code is authoritative on any conflict.
+// As-is at WebTools master 98b7749 (2026-11-22), the call facades inside webtools-http 1.0.0 (new, unreleased): Endpoint, CallSpec, UpstreamClientConfig and UpstreamClient with its common and JVM owning factories, FetchSpec, UrlFetcherConfig and UrlFetcher with its common and two JVM owning factories, LoopbackFetchers in the test fixtures, and their shared internals. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -83,7 +83,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.facades "Components" "The call facades as built at feat/issue-68-call-facades 806b489." {
+        component webtools.facades "Components" "The call facades as built at master 98b7749." {
             include *
             autoLayout tb
         }
