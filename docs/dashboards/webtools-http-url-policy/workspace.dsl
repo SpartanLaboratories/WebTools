@@ -1,5 +1,5 @@
 // webtools-http-url-policy — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-url-policy/index.html.
-// As-is at WebTools master 98b7749 (2026-11-22), the outbound-URL policy inside webtools-http 1.0.0 (new, unreleased): the Trusted and Untrusted policies with TransportSettings, CidrBlock and MixedAnswers, the internal JVM-free classifier, and the internal JVM resolver and socket guards that OkHttpTransport applies. Code is authoritative on any conflict.
+// As-is at WebTools master 346a09a (2026-12-22), the outbound-URL policy inside webtools-http 1.0.0a (unreleased): the Trusted and Untrusted policies with TransportSettings, CidrBlock and MixedAnswers, the internal JVM-free classifier, and the internal JVM resolver and socket guards that OkHttpTransport applies. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -9,7 +9,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         web = softwareSystem "Resolvers and servers" "The system resolver and the hosts a URL names, local, private and public." "External"
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            policy = container "webtools-http-url-policy" "Decides, for every hop and every resolved address, whether a fetch may proceed, from data parameters that never admit an address or name the built-in tables deny. Public configuration values; an internal classifier in commonMain; internal guards in jvmMain." "Kotlin Multiplatform · commonMain, jvmMain · webtools-http 1.0.0 unreleased" {
+            policy = container "webtools-http-url-policy" "Decides, for every hop and every resolved address, whether a fetch may proceed, from data parameters that never admit an address or name the built-in tables deny. Public configuration values; an internal classifier in commonMain; internal guards in jvmMain." "Kotlin Multiplatform · commonMain, jvmMain · webtools-http 1.0.0a unreleased" {
                 // ---- public configuration values ----
                 policies  = component "OutboundUrlPolicy" "A sealed policy with two final leaves, Trusted and Untrusted, built with trusted { } and untrusted { } or their from(...) forms; every value validated when the block ends. Value equality; toString() prints counts, never a host." "sealed class · final leaves · builders" "Public"
                 settings  = component "TransportSettings" "The ten transport settings a policy carries, with TrustedDefaults and UntrustedDefaults; TransportSettings(from) { } derives and validates." "final class · factory · builder" "Public"
@@ -74,7 +74,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.policy "Components" "The outbound-URL policy as built at master 98b7749." {
+        component webtools.policy "Components" "The outbound-URL policy as built at master 346a09a." {
             include *
             autoLayout tb
         }

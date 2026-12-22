@@ -1,5 +1,5 @@
 // webtools-http-test-fixtures — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-test-fixtures/index.html.
-// As-is at WebTools master 98b7749 (2026-11-22), webtools-http 1.0.0's published test-fixtures variant (new, unreleased): VirtualClock, the scripted FakeHttpTransport, Fixture and FixtureLoader, the gated, redacting FixtureRecorder, the loopback factories, the call budget's two fixtures and the call facades' LoopbackFetchers. Code is authoritative on any conflict.
+// As-is at WebTools master 346a09a (2026-12-22), webtools-http 1.0.0a's published test-fixtures variant (unreleased): VirtualClock, the scripted FakeHttpTransport, Fixture and FixtureLoader, the gated, redacting FixtureRecorder, the loopback factories, the call budget's two fixtures and the call facades' LoopbackFetchers. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -9,7 +9,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         server = softwareSystem "Loopback server" "mockwebserver3's MockWebServer on 127.0.0.1, serving the same .http files the fake replays." "External"
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            fixtures = container "webtools-http-test-fixtures" "webtools-http's published test-fixtures variant, package com.spartanlabs.webtools.http.testing: a JVM-only compilation associated with main and published beside it, on a consumer's test classpath only." "Kotlin · jvmTestFixtures · capability webtools-http-test-fixtures · webtools-http 1.0.0 unreleased" {
+            fixtures = container "webtools-http-test-fixtures" "webtools-http's published test-fixtures variant, package com.spartanlabs.webtools.http.testing: a JVM-only compilation associated with main and published beside it, on a consumer's test classpath only." "Kotlin · jvmTestFixtures · capability webtools-http-test-fixtures · webtools-http 1.0.0a unreleased" {
                 clock    = component "VirtualClock" "One virtual clock for a test: a time source, a wall clock, a dispatcher and a maintenanceExecutor, all driven by one TestCoroutineScheduler; TestScope.virtualClock() builds one." "final class" "Public"
                 fake     = component "FakeHttpTransport" "A scripted HttpTransport: stubs matched latest first, steps in order with the last repeating, virtual-time delays, a call log, the body cap and close(); with RequestMatch, Step, Unmatched, RecordedCall and UnmatchedRequestError." "final class" "Public"
                 files    = component "Fixture · FixtureLoader" "Fixture holds a status, headers and a body, parsed from a .http file and written back; FixtureLoader reads one from the consumer's own classpath." "final classes" "Public"
@@ -62,7 +62,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.fixtures "Components" "The test fixtures as built at master 98b7749." {
+        component webtools.fixtures "Components" "The test fixtures as built at master 346a09a." {
             include *
             autoLayout tb
         }
