@@ -1,5 +1,5 @@
 // WebTools — C4 model as code (Structurizr DSL): the repository's systems and how they interact. Source of truth for docs/dashboards/index.html.
-// As-is at WebTools master 346a09a (2026-12-22): webtools-udp 2.0.1a with the client's origin screen (#39), webtools-scraping 1.0.0a, webtools-browser 1.0.0a, all Java 11 bytecode; webtools-http 1.0.0a's common core (#62), its test-fixtures variant (#63), its outbound-URL policies (#64), its OkHttp transport (#65), its response cache (#66), its call budget (#67) and its call facades (#68), and webtools-feeds 1.0.0 (#69), new and unreleased, each with its check-only js module; the Gradle build (Gradle 9.7.1, Kotlin 2.2.0) with its included build-logic build (#61), the Java 11 floor (#47), the common-check plugin (#62), the fixtures-publication check (#63) and Dokka with the aggregated API reference (#99). Code is authoritative on any conflict.
+// As-is at WebTools master 346a09a (2026-12-22): webtools-udp 2.0.1a with the client's origin screen (#39), webtools-scraping 1.0.0a, webtools-browser 1.0.0a, all Java 11 bytecode; webtools-http 1.0.0a's common core (#62), its test-fixtures variant (#63), its outbound-URL policies (#64), its OkHttp transport (#65), its response cache (#66), its call budget (#67) and its call facades (#68), and webtools-feeds 1.0.0 (#69), each with its check-only js module; the Gradle build (Gradle 9.7.1, Kotlin 2.2.0) with its included build-logic build (#61), the Java 11 floor (#47), the common-check plugin (#62), the fixtures-publication check (#63) and Dokka with the aggregated API reference (#99). Code is authoritative on any conflict.
 // The one element tagged Planned, webtools-common, is the registry's, with no plan yet. It is not built; it is drawn dashed.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
@@ -16,7 +16,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
             // ---- built: the three published modules ----
-            udp      = container "webtools-udp" "Multi-client UDP connection layer: a text handshake onto one common port, then framed datagrams over unreliable and reliable-ordered channels." "Kotlin/JVM library · 2.0.1a (unreleased; Central 2.0.1) · Java 11 bytecode"
+            udp      = container "webtools-udp" "Multi-client UDP connection layer: a text handshake onto one common port, then framed datagrams over unreliable and reliable-ordered channels." "Kotlin/JVM library · 2.0.1a · Java 11 bytecode"
             scraping = container "webtools-scraping" "Connector: open a URL and read it line by line, plus one-shot get, skrape and image download helpers." "Kotlin/JVM library · 1.0.0a (unreleased; Central 1.0.0) · Java 11 bytecode"
             browser  = container "webtools-browser" "WebViewer: renders a URL in headless Chrome and returns the screenshot." "Kotlin/JVM library · 1.0.0a (unreleased; Central 1.0.0) · Java 11 bytecode"
 
@@ -32,7 +32,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             }
 
             // ---- webtools-http: its common core (#62), its test fixtures (#63), its outbound-URL policy (#64), its OkHttp transport (#65), its response cache (#66), its call budget (#67) and its call facades (#68), all built ----
-            http = container "webtools-http" "A suspend HTTP stack: its common core, its outbound-URL policies, its OkHttp transport, its response cache, its call budget, the call facades that compose them and its published test fixtures." "Kotlin Multiplatform (jvm) · 1.0.0a unreleased" {
+            http = container "webtools-http" "A suspend HTTP stack: its common core, its outbound-URL policies, its OkHttp transport, its response cache, its call budget, the call facades that compose them and its published test fixtures." "Kotlin Multiplatform (jvm) · 1.0.0a (unreleased; Central 1.0.0)" {
                 core      = component "Common core" "The opt-in marker, the HttpFailure model, Url, HttpHeaders, HttpRequest, HttpResponse, the HttpTransport and WallClock ports, the logging seam." "commonMain + jvmMain"
                 fixtures  = component "Published test fixtures" "The webtools-http-test-fixtures variant: VirtualClock, the scripted FakeHttpTransport, Fixture and FixtureLoader for .http files, the gated, redacting FixtureRecorder and LoopbackTransports, the real transport over a loopback server, on a consumer's test classpath only." "jvmTestFixtures · capability webtools-http-test-fixtures" "Public"
                 policy    = component "Outbound-URL policy" "Trusted and Untrusted policies with TransportSettings, CidrBlock and MixedAnswers; an internal JVM-free address classifier; internal resolver and socket guards, which the OkHttp transport applies to every hop." "commonMain + jvmMain" "Public"
@@ -46,7 +46,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
                 facades   = component "Call facades" "UpstreamClient calls an upstream's endpoints, each an Endpoint, through the policy's pre-check, the cache, a permit inside the cache's loader and the transport; UrlFetcher fetches administrator-supplied URLs; the JVM owning factories build, size and close what they own; LoopbackFetchers in the fixtures." "commonMain + jvmMain" "Public"
             }
             // ---- webtools-feeds (#69), built ----
-            feeds = container "webtools-feeds" "RSS and Atom behind the FeedParser port with RomeFeedParser, the hardened Rome 2.1.0 parser, as its default, and FeedFetcher, a stateless conditional GET over UrlFetcher." "Kotlin Multiplatform (jvm) · 1.0.0 unreleased"
+            feeds = container "webtools-feeds" "RSS and Atom behind the FeedParser port with RomeFeedParser, the hardened Rome 2.1.0 parser, as its default, and FeedFetcher, a stateless conditional GET over UrlFetcher." "Kotlin Multiplatform (jvm) · 1.0.0"
             common = container "webtools-common" "Common code shared by the webtools modules: what is universal to the web, such as IP addresses." "internal to the repository · planned" "Planned"
         }
 
@@ -100,7 +100,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         webtools.gradleBuild.feedsCheck -> webtools.feeds "Compiles its commonMain for js"
         webtools.gradleBuild.feedsCheck -> webtools.gradleBuild.httpCheck "Depends on its js output for the http types"
         webtools.feeds -> webtools.http.facades "Fetches through UrlFetcher; webtools-http is an api dependency"
-        consumer -> webtools.feeds "Fetches feeds with FeedFetcher, parses with RomeFeedParser (1.0.0, not released)"
+        consumer -> webtools.feeds "Fetches feeds with FeedFetcher, parses with RomeFeedParser (1.0.0)"
         consumer -> webtools.http.budget "Builds WindowedCallBudget(windows) { }, acquires and settles permits (1.0.0a, not released)"
         webtools.http.budget -> webtools.http.core "Fails with BudgetExhausted, or Closed after close(); reads the wall clock and an HttpResponse; logs through the seam"
         webtools.gradleBuild.httpCheck -> webtools.http.budget "Compiles it for js"

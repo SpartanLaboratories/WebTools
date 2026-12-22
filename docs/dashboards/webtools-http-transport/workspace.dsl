@@ -1,5 +1,5 @@
 // webtools-http-transport — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-transport/index.html.
-// As-is at WebTools master 98b7749 (2026-11-22), the OkHttp transport inside webtools-http 1.0.0 (new, unreleased): OkHttpTransport and its factory, its internal client, exchange guard and hop pipeline, and the common list of controlled headers. Code is authoritative on any conflict.
+// As-is at WebTools master 346a09a (2026-12-22), the OkHttp transport inside webtools-http 1.0.0a (unreleased): OkHttpTransport and its factory, its internal client, exchange guard and hop pipeline, and the common list of controlled headers. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -9,9 +9,9 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         web = softwareSystem "Servers" "The HTTP servers a request and its redirects reach, through the system resolver." "External"
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            okhttp = container "webtools-http-transport" "The supplied HttpTransport under an outbound-URL policy: one request per hop and never a retry, manual redirects judged hop by hop, one deadline across them, a capped decoded body read where cancellation can reach it, and every outcome mapped to the failure model." "Kotlin · jvmMain · okhttp-jvm 5.5.0 · webtools-http 1.0.0 unreleased" {
+            okhttp = container "webtools-http-transport" "The supplied HttpTransport under an outbound-URL policy: one request per hop and never a retry, manual redirects judged hop by hop, one deadline across them, a capped decoded body read where cancellation can reach it, and every outcome mapped to the failure model." "Kotlin · jvmMain · okhttp-jvm 5.5.0 · webtools-http 1.0.0a unreleased" {
                 transport  = component "OkHttpTransport" "Final, built by the factory OkHttpTransport(userAgent, policy); usable without the opt-in. execute checks the closed flag, the controlled headers and the policy before any socket, then follows the hops under one deadline; close() cancels every call, shuts the dispatcher down and evicts the idle connections." "final class · factory" "Public"
-                controlled = component "TransportControlledHeaders" "The twelve request headers the transport refuses from a caller, JVM-free, so the check module compiles it for js and the planned facades can refuse the same names." "internal · commonMain" "Internal"
+                controlled = component "TransportControlledHeaders" "The twelve request headers the transport refuses from a caller, JVM-free, so the check module compiles it for js and the call facades refuse the same names." "internal · commonMain" "Internal"
                 client     = component "TransportClient" "One OkHttpClient per transport with its own daemon dispatcher, connection pool and timeouts; redirects, retries, authentication, cookies and the cache switched off." "internal · jvmMain" "Internal"
                 guard      = component "ExchangeGuard" "The one network interceptor: a second exchange of one hop fails as RetryRefused, and a 407, 408, 421 or 503 is hidden from OkHttp's follow-up logic and delivered once." "internal object · jvmMain" "Internal"
                 bridge     = component "CallBridge · CallDeadline" "awaitHop suspends on one enqueued Call and resumes exactly once with a value; one deadline across the hops." "internal · jvmMain" "Internal"
@@ -54,7 +54,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.okhttp "Components" "The OkHttp transport as built at master 98b7749." {
+        component webtools.okhttp "Components" "The OkHttp transport as built at master 346a09a." {
             include *
             autoLayout tb
         }

@@ -11,11 +11,11 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         actions = softwareSystem "GitHub Actions" "Runs the repository's two workflows: ci.yml's docs job on a push or pull request to master, and pages.yml on a push to master, which deploys the project site with the API reference at /api/. Neither workflow belongs to a registered system." "External"
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            udp      = container "webtools-udp" "Multi-client UDP connection layer. Its build file applies webtools.kotlin-jvm-library and adds its version 2.0.1 and its UDP-port lock." "Kotlin/JVM library · 2.0.1 · Java 11 bytecode"
+            udp      = container "webtools-udp" "Multi-client UDP connection layer. Its build file applies webtools.kotlin-jvm-library and adds its version 2.0.1a and its UDP-port lock." "Kotlin/JVM library · 2.0.1a · Java 11 bytecode"
             scraping = container "webtools-scraping" "Connector: open a URL and read it line by line, plus one-shot helpers. Its build file applies webtools.kotlin-jvm-library and sets version 1.0.0a." "Kotlin/JVM library · 1.0.0a · Java 11 bytecode"
             browser  = container "webtools-browser" "WebViewer: headless-Chrome screenshots. Its build file applies webtools.kotlin-jvm-library and sets version 1.0.0a." "Kotlin/JVM library · 1.0.0a · Java 11 bytecode"
-            feeds    = container "webtools-feeds" "RSS and Atom behind a hardened parser port and a conditional-GET fetcher. Its build file applies webtools.kotlin-multiplatform-library with explicitApi() and the opt-in on its main source sets, webtools-http as api, Rome 2.1.0 and slf4j-api as jvmMain implementation, and webtools-http's test fixtures for its jvm tests." "Kotlin Multiplatform (jvm) · 1.0.0 unreleased"
-            http     = container "webtools-http" "The HTTP stack's common core and its test fixtures. Its build file applies webtools.kotlin-multiplatform-library with explicitApi() and the opt-in on its main source sets, declares the test-fixtures variant (recipe B) with its jar in verifyJavaFloor, unsuppresses that source set for Dokka, and makes check depend on fixturesPublicationCheck when WebTools is the root build; 1.0.0 from the root default, unreleased." "Kotlin Multiplatform library · jvm() · 1.0.0 unreleased"
+            feeds    = container "webtools-feeds" "RSS and Atom behind a hardened parser port and a conditional-GET fetcher. Its build file applies webtools.kotlin-multiplatform-library with explicitApi() and the opt-in on its main source sets, webtools-http as api, Rome 2.1.0 and slf4j-api as jvmMain implementation, and webtools-http's test fixtures for its jvm tests." "Kotlin Multiplatform (jvm) · 1.0.0"
+            http     = container "webtools-http" "The HTTP stack's common core and its test fixtures. Its build file applies webtools.kotlin-multiplatform-library with explicitApi() and the opt-in on its main source sets, declares the test-fixtures variant (recipe B) with its jar in verifyJavaFloor, unsuppresses that source set for Dokka, and makes check depend on fixturesPublicationCheck when WebTools is the root build; 1.0.0 from the root default." "Kotlin Multiplatform library · jvm() · 1.0.0"
 
             gradleBuild = container "Gradle build" "Builds, tests and publishes every module: the wrapper, the settings, the root script and the included build-logic build with its convention plugins. Publishes nothing of its own." "Gradle 9.7.1 · Kotlin 2.2.0 · Java floor 11" "Internal" {
                 // ---- what a module build script may use: the plugin ids and WebToolsBuild ----
@@ -53,7 +53,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         webtools.gradleBuild.kmpLib -> webtools.gradleBuild.published "Applies"
         webtools.gradleBuild.jvmLib -> webtools.gradleBuild.levels "registerLevelTasks over the test source set"
         webtools.gradleBuild.kmpLib -> webtools.gradleBuild.levels "registerLevelTasks over the jvm test compilation"
-        webtools.gradleBuild.root -> webtools.udp "Sets group; version 1.0.0, which the module overrides with 2.0.1"
+        webtools.gradleBuild.root -> webtools.udp "Sets group; version 1.0.0, which the module overrides with 2.0.1a"
         webtools.gradleBuild.root -> webtools.scraping "Sets group; version 1.0.0, which the module overrides with 1.0.0a"
         webtools.gradleBuild.root -> webtools.browser "Sets group; version 1.0.0, which the module overrides with 1.0.0a"
         webtools.gradleBuild.jvmLib -> webtools.udp "Configures: applied by id in its plugins block"

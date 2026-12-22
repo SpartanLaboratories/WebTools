@@ -1,5 +1,5 @@
 // webtools-http-budget — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-budget/index.html.
-// As-is at WebTools master 98b7749 (2026-11-22), the call budget inside webtools-http 1.0.0 (new, unreleased): the CallBudget port with Permit and withPermit, CallBudget.Unlimited, WindowedCallBudget, the rate-signal vocabulary with RetryAfter, the store and observer seams with their defaults, the internal ledger, and two test fixtures. Code is authoritative on any conflict.
+// As-is at WebTools master 346a09a (2026-12-22), the call budget inside webtools-http 1.0.0a (unreleased): the CallBudget port with Permit and withPermit, CallBudget.Unlimited, WindowedCallBudget, the rate-signal vocabulary with RetryAfter, the store and observer seams with their defaults, the internal ledger, and two test fixtures. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -9,7 +9,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         provider = softwareSystem "Rate-limited provider" "An HTTP API with documented rate windows: it counts calls, answers 429 or 503 when over, and may send Retry-After and remaining-count headers." "External"
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            budget = container "webtools-http-budget" "The call budget: grants permits under a provider's rate windows and lane shares, pauses on server signals and holds a hard window across a restart. Ships inside webtools-http; all of it in commonMain, its two fixtures in the test-fixtures variant." "Kotlin Multiplatform · commonMain · webtools-http 1.0.0 unreleased" {
+            budget = container "webtools-http-budget" "The call budget: grants permits under a provider's rate windows and lane shares, pauses on server signals and holds a hard window across a restart. Ships inside webtools-http; all of it in commonMain, its two fixtures in the test-fixtures variant." "Kotlin Multiplatform · commonMain · webtools-http 1.0.0a unreleased" {
                 // ---- the port ----
                 port      = component "CallBudget" "The port: suspend acquire(cost, lane, maxWait): Result<Permit>, utilisation(), flush() and an idempotent, non-suspending close(), under a ten-point contract. Implementing it needs the opt-in." "interface · AutoCloseable · gated" "Public"
                 permit    = component "Permit" "A granted unit, charged at the grant: complete(signals) when the request was sent, release() when it never was; both idempotent and run under NonCancellable." "interface · gated" "Public"
@@ -83,7 +83,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.budget "Components" "The call budget as built at master 98b7749." {
+        component webtools.budget "Components" "The call budget as built at master 346a09a." {
             include *
             autoLayout tb
         }

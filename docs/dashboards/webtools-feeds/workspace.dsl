@@ -1,5 +1,5 @@
 // webtools-feeds — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-feeds/index.html.
-// As-is at WebTools master 98b7749 (2026-11-22), webtools-feeds 1.0.0 (new, unreleased): the FeedParser port with FeedInput and FeedLimits, the model, the FeedFailure group and its reasons, FeedValidators, FeedFetch and FeedFetcher with its common and two JVM owning factories, and RomeFeedParser over Rome 2.1.0, with their internals. Code is authoritative on any conflict.
+// As-is at WebTools master 98b7749 (2026-11-22), webtools-feeds 1.0.0 (on Maven Central): the FeedParser port with FeedInput and FeedLimits, the model, the FeedFailure group and its reasons, FeedValidators, FeedFetch and FeedFetcher with its common and two JVM owning factories, and RomeFeedParser over Rome 2.1.0, with their internals. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -10,7 +10,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         rome = softwareSystem "Rome and JDOM" "com.rometools:rome 2.1.0 with rome-utils 2.1.0 and jdom2 2.0.6.1: the feed reader RomeFeedParser runs inside one guarded region." "External"
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            feeds = container "webtools-feeds" "RSS 0.90 to 2.0, RSS 1.0 and Atom 0.3 and 1.0 behind a hardened parser port with a Rome default, and a stateless conditional-GET FeedFetcher over UrlFetcher. Publishes webtools-feeds and webtools-feeds-jvm." "Kotlin Multiplatform (jvm) · 1.0.0 unreleased" {
+            feeds = container "webtools-feeds" "RSS 0.90 to 2.0, RSS 1.0 and Atom 0.3 and 1.0 behind a hardened parser port with a Rome default, and a stateless conditional-GET FeedFetcher over UrlFetcher. Publishes webtools-feeds and webtools-feeds-jvm." "Kotlin Multiplatform (jvm) · 1.0.0" {
                 // ---- the fetcher ----
                 fetcher       = component "FeedFetcher" "fetch(url, validators) { }: the closed check, a GET with Accept and the validators sent verbatim through UrlFetcher.fetch, the status verdict, then a parse under a permit on parseDispatcher; close() closes only a UrlFetcher it built." "final class · AutoCloseable · common factory" "Public"
                 fetcherConfig = component "FeedFetcherConfig" "The fetcher's settings: parser (the platform's default), parseDispatcher (Dispatchers.Default), maxConcurrentParses (2) and accept; checked before anything is built." "final class · @WebToolsDsl" "Public"
@@ -33,7 +33,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
                 entryRules    = component "entry rules" "The id rule and its SHA-256 digest (webtools-feeds:v1:), the link rule (RFC 3986 resolution, http and https only) and the text and date rules." "internal functions · commonMain" "Internal"
                 support       = component "module support" "The module's copies of webtools-http's internal logging seam, catchNonFatal and flatMap; origin(), which prints a URL as scheme, host and port; the constant messages." "internal · commonMain" "Internal"
             }
-            facades = container "webtools-http-facades" "UrlFetcher: the outbound-URL policy's pre-check, the call budget and the transport for administrator-supplied URLs. Its own board." "Kotlin Multiplatform · webtools-http 1.0.0 unreleased"
+            facades = container "webtools-http-facades" "UrlFetcher: the outbound-URL policy's pre-check, the call budget and the transport for administrator-supplied URLs. Its own board." "Kotlin Multiplatform · webtools-http 1.0.0"
             core    = container "webtools-http common core" "What the feeds module uses from the rest of webtools-http: Url, HttpRequest and HttpResponse, HttpFailure with UpstreamError, DecodeFailure and Closed, FetchSpec, WebToolsDsl and the opt-in marker. Its own board." "Kotlin Multiplatform · commonMain"
             check   = container "webtools-feeds-commoncheck" "Compiles webtools-feeds' commonMain for js with no environment, so a JVM API in common code is a compile error; publishes nothing. On the Gradle build's board." "Kotlin/JS compile only · unpublished"
         }
