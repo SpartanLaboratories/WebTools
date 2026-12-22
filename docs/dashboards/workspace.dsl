@@ -32,7 +32,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             }
 
             // ---- webtools-http: its common core (#62), its test fixtures (#63), its outbound-URL policy (#64), its OkHttp transport (#65), its response cache (#66), its call budget (#67) and its call facades (#68), all built ----
-            http = container "webtools-http" "A suspend HTTP stack: its common core, its outbound-URL policies, its OkHttp transport, its response cache, its call budget, the call facades that compose them and its published test fixtures." "Kotlin Multiplatform (jvm) · 1.0.0a (unreleased; Central 1.0.0)" {
+            http = container "webtools-http" "A suspend HTTP stack: its common core, its outbound-URL policies, its OkHttp transport, its response cache, its call budget, the call facades that compose them and its published test fixtures." "Kotlin Multiplatform (jvm) · 1.0.0a" {
                 core      = component "Common core" "The opt-in marker, the HttpFailure model, Url, HttpHeaders, HttpRequest, HttpResponse, the HttpTransport and WallClock ports, the logging seam." "commonMain + jvmMain"
                 fixtures  = component "Published test fixtures" "The webtools-http-test-fixtures variant: VirtualClock, the scripted FakeHttpTransport, Fixture and FixtureLoader for .http files, the gated, redacting FixtureRecorder and LoopbackTransports, the real transport over a loopback server, on a consumer's test classpath only." "jvmTestFixtures · capability webtools-http-test-fixtures" "Public"
                 policy    = component "Outbound-URL policy" "Trusted and Untrusted policies with TransportSettings, CidrBlock and MixedAnswers; an internal JVM-free address classifier; internal resolver and socket guards, which the OkHttp transport applies to every hop." "commonMain + jvmMain" "Public"
@@ -74,22 +74,22 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         webtools.gradleBuild.buildLogic -> webtools.http "Configures: webtools.kotlin-multiplatform-library, applied by id"
         webtools.gradleBuild.buildLogic -> webtools.gradleBuild.httpCheck "Configures: webtools.kotlin-common-check, applied by id"
         webtools.gradleBuild.httpCheck -> webtools.http.core "Compiles its commonMain for js"
-        consumer -> webtools.http.core "Builds requests and implements or calls HttpTransport (1.0.0a, not released)"
-        consumer -> webtools.http.fixtures "Tests its providers with testFixtures(...), no network (1.0.0a, not released)"
+        consumer -> webtools.http.core "Builds requests and implements or calls HttpTransport (1.0.0a)"
+        consumer -> webtools.http.fixtures "Tests its providers with testFixtures(...), no network (1.0.0a)"
         webtools.http.fixtures -> webtools.http.core "Fakes HttpTransport and WallClock; decorates a live transport to record"
         webtools.gradleBuild.buildLogic -> webtools.http.fixtures "Checks its publication: fixturesPublicationCheck, in webtools-http's check"
-        consumer -> webtools.http.policy "Builds Trusted or Untrusted policies (1.0.0a, not released)"
+        consumer -> webtools.http.policy "Builds Trusted or Untrusted policies (1.0.0a)"
         webtools.http.policy -> webtools.http.core "Judges Url hops; refuses with a RefusalReason"
         webtools.gradleBuild.httpCheck -> webtools.http.policy "Compiles its classifier for js"
-        consumer -> webtools.http.transport "Builds OkHttpTransport(userAgent, policy), calls execute (1.0.0a, not released)"
+        consumer -> webtools.http.transport "Builds OkHttpTransport(userAgent, policy), calls execute (1.0.0a)"
         webtools.http.transport -> webtools.http.policy "Checks every hop and address"
         webtools.http.transport -> webtools.http.core "Implements HttpTransport"
         webtools.http.fixtures -> webtools.http.transport "Builds it for loopback tests: LoopbackTransports"
         webtools.http.transport -> web "Fetches: one request per hop, capped"
-        consumer -> webtools.http.cache "Builds CaffeineResponseCache { }, calls getOrLoad (1.0.0a, not released)"
+        consumer -> webtools.http.cache "Builds CaffeineResponseCache { }, calls getOrLoad (1.0.0a)"
         webtools.http.cache -> webtools.http.core "Fails with Closed after close(); logs through the seam"
         webtools.gradleBuild.httpCheck -> webtools.http.cache "Compiles its port and values for js"
-        consumer -> webtools.http.facades "Calls endpoints with UpstreamClient, fetches URLs with UrlFetcher (1.0.0a, not released)"
+        consumer -> webtools.http.facades "Calls endpoints with UpstreamClient, fetches URLs with UrlFetcher (1.0.0a)"
         webtools.http.facades -> webtools.http.policy "Pre-checks every request before anything is spent"
         webtools.http.facades -> webtools.http.cache "Loads a GET through: cache first"
         webtools.http.facades -> webtools.http.budget "Takes a permit inside the cache's loader"
@@ -101,7 +101,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         webtools.gradleBuild.feedsCheck -> webtools.gradleBuild.httpCheck "Depends on its js output for the http types"
         webtools.feeds -> webtools.http.facades "Fetches through UrlFetcher; webtools-http is an api dependency"
         consumer -> webtools.feeds "Fetches feeds with FeedFetcher, parses with RomeFeedParser (1.0.0)"
-        consumer -> webtools.http.budget "Builds WindowedCallBudget(windows) { }, acquires and settles permits (1.0.0a, not released)"
+        consumer -> webtools.http.budget "Builds WindowedCallBudget(windows) { }, acquires and settles permits (1.0.0a)"
         webtools.http.budget -> webtools.http.core "Fails with BudgetExhausted, or Closed after close(); reads the wall clock and an HttpResponse; logs through the seam"
         webtools.gradleBuild.httpCheck -> webtools.http.budget "Compiles it for js"
     }
