@@ -1,5 +1,5 @@
 // webtools-http-cache — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-cache/index.html.
-// As-is at WebTools master 346a09a (2026-12-22), the response cache inside webtools-http 1.0.0a (unreleased): the ResponseCache port, its values and the pass-through ResponseCache.Disabled in common code, and the CaffeineResponseCache default on the JVM. Code is authoritative on any conflict.
+// As-is at WebTools master 346a09a (2026-12-22), the response cache inside webtools-http 1.0.0a: the ResponseCache port, its values and the pass-through ResponseCache.Disabled in common code, and the CaffeineResponseCache default on the JVM. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -8,7 +8,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         consumer = person "Consumer" "A Kotlin service that builds a cache, loads each answer through getOrLoad with its own loader, invalidates, reads the counts and closes the cache."
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            cache = container "webtools-http-cache" "Serves one decoded value per key to many concurrent callers from one load, for a bounded time, never caching a failure. The port and its values in commonMain; the Caffeine default in jvmMain." "Kotlin Multiplatform · commonMain, jvmMain · webtools-http 1.0.0a unreleased" {
+            cache = container "webtools-http-cache" "Serves one decoded value per key to many concurrent callers from one load, for a bounded time, never caching a failure. The port and its values in commonMain; the Caffeine default in jvmMain." "Kotlin Multiplatform · commonMain, jvmMain · webtools-http 1.0.0a" {
                 port     = component "ResponseCache" "getOrLoad, an overload accepting any live entry, invalidate, invalidateAll, stats and an idempotent close(), under an eleven-point contract. Implementing it needs the opt-in." "interface · AutoCloseable · gated · commonMain" "Public"
                 disabled = component "ResponseCache.Disabled" "Stores nothing and shares nothing: every call runs its own loader on the caller's coroutine. Final, stateless and shared; needs no opt-in." "object · commonMain" "Public"
                 values   = component "Cache values" "CacheKey, CachePolicy with its builder and factory, the sealed Lookup (Found, Missing) and CacheStats: immutable; toString() prints names and weights, never a value." "final classes · a sealed pair · commonMain" "Public"

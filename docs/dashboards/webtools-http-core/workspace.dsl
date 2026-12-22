@@ -1,5 +1,5 @@
 // webtools-http-core — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-core/index.html.
-// As-is at WebTools master 346a09a (2026-12-22), the common core of webtools-http 1.0.0a (unreleased): the opt-in marker, the failure model, the request and response values, Url with its internal parsing pipeline, the transport and wall-clock ports, the DSL marker, the internal logging seam and helpers, and their two JVM actuals. Code is authoritative on any conflict.
+// As-is at WebTools master 346a09a (2026-12-22), the common core of webtools-http 1.0.0a: the opt-in marker, the failure model, the request and response values, Url with its internal parsing pipeline, the transport and wall-clock ports, the DSL marker, the internal logging seam and helpers, and their two JVM actuals. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -8,7 +8,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         consumer = person "Consumer" "A Kotlin service that parses URLs, builds requests, calls an HttpTransport or implements one with the opt-in, reads the wall clock and matches the failures."
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            core = container "webtools-http-core" "The common core of webtools-http: the vocabulary every other part of the stack speaks. All of it in commonMain but two JVM actuals; compiled for js by the check module." "Kotlin Multiplatform · commonMain · webtools-http 1.0.0a unreleased" {
+            core = container "webtools-http-core" "The common core of webtools-http: the vocabulary every other part of the stack speaks. All of it in commonMain but two JVM actuals; compiled for js by the check module." "Kotlin Multiplatform · commonMain · webtools-http 1.0.0a" {
                 // ---- the seams ----
                 marker    = component "ExperimentalForInheritanceWebToolsApi" "The one opt-in marker: @RequiresOptIn(level = ERROR), applied only through @SubclassOptInRequired on the twelve gated types and @OptIn in an implementer; never removed." "annotation class" "Public"
                 transport = component "HttpTransport" "suspend execute(request): Result<HttpResponse> and an idempotent close(), under an eight-point contract. Implementing it needs the opt-in." "interface · AutoCloseable · gated" "Public"
