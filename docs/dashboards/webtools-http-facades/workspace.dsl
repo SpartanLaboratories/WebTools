@@ -1,5 +1,5 @@
 // webtools-http-facades — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http-facades/index.html.
-// As-is at WebTools master 98b7749 (2026-11-22), the call facades inside webtools-http 1.0.0 (new, unreleased): Endpoint, CallSpec, UpstreamClientConfig and UpstreamClient with its common and JVM owning factories, FetchSpec, UrlFetcherConfig and UrlFetcher with its common and two JVM owning factories, LoopbackFetchers in the test fixtures, and their shared internals. Code is authoritative on any conflict.
+// As-is at WebTools master 346a09a (2026-12-22), the call facades inside webtools-http 1.0.0a (unreleased): Endpoint, CallSpec, UpstreamClientConfig and UpstreamClient with its common and JVM owning factories, FetchSpec, UrlFetcherConfig and UrlFetcher with its common and two JVM owning factories, LoopbackFetchers in the test fixtures, and their shared internals. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -9,7 +9,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         servers = softwareSystem "Servers" "The upstream API a client calls from its base URL, and the servers an administrator's URLs name." "External"
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            facades = container "webtools-http-facades" "The call facades: UpstreamClient calls an upstream's endpoints through the policy's pre-check, the response cache, the call budget inside the cache's loader and the transport; UrlFetcher fetches administrator-supplied URLs through the pre-check, the budget and the transport. Ships inside webtools-http; common code, three JVM owning factories and one test fixture." "Kotlin Multiplatform · commonMain · jvmMain · webtools-http 1.0.0 unreleased" {
+            facades = container "webtools-http-facades" "The call facades: UpstreamClient calls an upstream's endpoints through the policy's pre-check, the response cache, the call budget inside the cache's loader and the transport; UrlFetcher fetches administrator-supplied URLs through the pre-check, the budget and the transport. Ships inside webtools-http; common code, three JVM owning factories and one test fixture." "Kotlin Multiplatform · commonMain · jvmMain · webtools-http 1.0.0a unreleased" {
                 // ---- UpstreamClient: an upstream's endpoints ----
                 endpoint     = component "Endpoint" "One call an upstream offers: a stable id, the decoder, ttl, missTtl, cost, lane and the miss statuses. Built once by Endpoint(id, decode) { } over an internal constructor; immutable; toString() never prints the decoder." "final class · factory · Builder" "Public"
                 callSpec     = component "CallSpec" "A call's settings, seeded from the endpoint and the client: path segments, query pairs, headers, method, body, lane, maxWait and maxAge. Confined to call's lambda." "final class · @WebToolsDsl" "Public"
@@ -83,7 +83,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.facades "Components" "The call facades as built at master 98b7749." {
+        component webtools.facades "Components" "The call facades as built at master 346a09a." {
             include *
             autoLayout tb
         }
