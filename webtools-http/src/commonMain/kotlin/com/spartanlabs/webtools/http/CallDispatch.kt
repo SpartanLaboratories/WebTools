@@ -64,7 +64,7 @@ internal class CallDispatch(
     suspend fun throttleOf(sent: Sent, subject: String): UpstreamFailure.RateLimited {
         // Read after `complete(signals)`, so the pause this throttle started is in the reading; read here, once, so every caller of a shared load
         // receives the same failure.
-        val pausedFor = catchNonFatal { budget.utilisation().pausedFor }.getOrElse { failure ->
+        val pausedFor = catchNonFatalSuspend { budget.utilisation().pausedFor }.getOrElse { failure ->
             log.warn("budget utilisation failed: {}", failure::class.simpleName)
             Duration.ZERO
         }
@@ -75,7 +75,7 @@ internal class CallDispatch(
 
     // A transport that throws instead of returning a Result has broken its contract; the facade still returns a value.
     private suspend fun executeCatching(request: HttpRequest): Result<HttpResponse> =
-        catchNonFatal { transport.execute(request) }.fold(onSuccess = { it }, onFailure = { Result.failure(TransportFailure.Io(it)) })
+        catchNonFatalSuspend { transport.execute(request) }.fold(onSuccess = { it }, onFailure = { Result.failure(TransportFailure.Io(it)) })
 
     private fun readSignals(response: HttpResponse): RateSignals =
         catchNonFatal { rateSignals.read(response, wallClock.nowEpochMillis()) }.getOrElse { failure ->

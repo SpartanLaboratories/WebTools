@@ -8,6 +8,7 @@ import com.spartanlabs.webtools.http.HttpResponse
 import com.spartanlabs.webtools.http.HttpTransport
 import com.spartanlabs.webtools.http.RateSignals
 import com.spartanlabs.webtools.http.RateSignalsReader
+import kotlinx.coroutines.awaitCancellation
 
 /**
  * A [RateSignalsReader] whose `read` throws [throwable]: a reader that breaks its "never throws" contract.
@@ -28,6 +29,16 @@ internal class ThrowingSignalsReader(private val throwable: Throwable) : RateSig
 @OptIn(ExperimentalForInheritanceWebToolsApi::class)
 internal class UtilisationThrowingBudget(private val delegate: CallBudget, private val throwable: Throwable) : CallBudget by delegate {
     override suspend fun utilisation(): BudgetUtilisation = throw throwable
+}
+
+/**
+ * A [CallBudget] that passes every call to [delegate] except `utilisation()`, which suspends until its caller is cancelled.
+ *
+ * @param delegate the budget every other call is passed to.
+ */
+@OptIn(ExperimentalForInheritanceWebToolsApi::class)
+internal class SuspendedUtilisationBudget(private val delegate: CallBudget) : CallBudget by delegate {
+    override suspend fun utilisation(): BudgetUtilisation = awaitCancellation()
 }
 
 /**

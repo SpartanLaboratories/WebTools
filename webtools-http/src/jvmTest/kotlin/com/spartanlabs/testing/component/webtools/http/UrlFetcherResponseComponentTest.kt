@@ -3,6 +3,7 @@ package com.spartanlabs.testing.component.webtools.http
 import ch.qos.logback.classic.Level
 import com.spartanlabs.testing.support.webtools.http.FETCH_URL
 import com.spartanlabs.testing.support.webtools.http.PermitRecordingBudget
+import com.spartanlabs.testing.support.webtools.http.ThrowingTransport
 import com.spartanlabs.testing.support.webtools.http.budgetOn
 import com.spartanlabs.testing.support.webtools.http.captureTransportLogs
 import com.spartanlabs.testing.support.webtools.http.facadeEvents
@@ -22,6 +23,7 @@ import com.spartanlabs.webtools.http.testing.FakeHttpTransport
 import com.spartanlabs.webtools.http.testing.RequestMatch
 import com.spartanlabs.webtools.http.testing.Step
 import com.spartanlabs.webtools.http.testing.virtualClock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +36,7 @@ import kotlin.time.Duration.Companion.seconds
  * Level 2 - what `UrlFetcher.fetch` returns for a response, over the fake transport and a recorded budget: every status is the response (a `200`
  * as the very instance the transport produced, a `304` with its headers, a `404`, a `500` and a returned `3xx`), except a throttle, which is
  * `RateLimited` with the longer of `Retry-After` and the budget's pause (a `429`; a `503` only with `Retry-After`); a transport failure is returned
- * with the permit left spent, and an `InvalidRequest` from the transport releases the permit; a throttle is logged once at `WARN` on the fetcher's
+ * with the permit left spent, as is a `CancellationException` that is not the caller's own, as `Io`, and an `InvalidRequest` from the transport releases the permit; a throttle is logged once at `WARN` on the fetcher's
  * logger with the redacted URL, the status and `retryAfter`, and no header value, query or body.
  */
 class UrlFetcherResponseComponentTest {
@@ -161,6 +163,22 @@ class UrlFetcherResponseComponentTest {
             val recording = PermitRecordingBudget(real)
             fetcherOn(clock, fake) { budget = recording }.use { fetcher ->
                 assertSame(timeout, fetcher.fetch(request).exceptionOrNull())
+                assertEquals(listOf("complete()"), recording.calls)
+                assertEquals(1, real.utilisation().windows.single().used)
+            }
+        }
+    }
+
+    @Test
+    fun `a foreign CancellationException from the transport is returned as Io and the permit stays spent`() = runTest {
+        val clock = virtualClock()
+        val cancellation = CancellationException("inner timeout")
+        budgetOn(clock, minuteWindow(10)).use { real ->
+            val recording = PermitRecordingBudget(real)
+            fetcherOn(clock, ThrowingTransport(cancellation)) { budget = recording }.use { fetcher ->
+                val failure = assertIs<TransportFailure.Io>(fetcher.fetch(request).exceptionOrNull())
+
+                assertSame(cancellation, failure.cause)
                 assertEquals(listOf("complete()"), recording.calls)
                 assertEquals(1, real.utilisation().windows.single().used)
             }

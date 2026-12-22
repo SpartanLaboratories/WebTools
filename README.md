@@ -29,15 +29,16 @@ dependencies {
     // and/or
     implementation("io.github.spartanlaboratories:webtools-scraping:1.0.0")
     implementation("io.github.spartanlaboratories:webtools-browser:1.0.0")
-    implementation("io.github.spartanlaboratories:webtools-http:1.0.0")
+    implementation("io.github.spartanlaboratories:webtools-http:1.0.0a")
     // tests only (Gradle): fakes, a virtual clock, .http fixtures and a recorder
-    testImplementation(testFixtures("io.github.spartanlaboratories:webtools-http:1.0.0"))
+    testImplementation(testFixtures("io.github.spartanlaboratories:webtools-http:1.0.0a"))
     implementation("io.github.spartanlaboratories:webtools-feeds:1.0.0")
 }
 ```
 
 Requires JDK 11 or newer (`webtools-scraping` and `webtools-browser` 1.0.0: JDK 23 or newer). Built with Kotlin 2.2.
-Gradle sorts `webtools-udp` `2.0.1a` below `2.0.1`, so request it `strictly` if another dependency asks for `2.0.1`.
+Gradle sorts `webtools-udp` `2.0.1a` below `2.0.1` and `webtools-http` `1.0.0a` below `1.0.0`, so request either
+`strictly` if another dependency asks for the plain version, as `webtools-feeds` 1.0.0 does for `webtools-http`.
 
 `webtools-http` is a Kotlin Multiplatform module that publishes `webtools-http` and `webtools-http-jvm`;
 a Gradle build resolves the right one itself, a Maven build depends on `webtools-http-jvm`. Its `okhttp-jvm`

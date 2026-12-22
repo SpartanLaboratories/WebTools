@@ -2,6 +2,7 @@ package com.spartanlabs.testing.component.webtools.http
 
 import ch.qos.logback.classic.Level
 import com.spartanlabs.testing.support.webtools.http.PermitRecordingBudget
+import com.spartanlabs.testing.support.webtools.http.ThrowingTransport
 import com.spartanlabs.testing.support.webtools.http.budgetOn
 import com.spartanlabs.testing.support.webtools.http.cacheOn
 import com.spartanlabs.testing.support.webtools.http.captureTransportLogs
@@ -23,6 +24,7 @@ import com.spartanlabs.webtools.http.testing.RequestMatch
 import com.spartanlabs.webtools.http.testing.Step
 import com.spartanlabs.webtools.http.testing.VirtualClock
 import com.spartanlabs.webtools.http.testing.virtualClock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -40,8 +42,8 @@ import kotlin.time.Duration.Companion.seconds
  * Level 2 - how `UpstreamClient` classifies a response, with a cache and a recorded budget on a virtual clock: a `2xx` is decoded into `Found`; a
  * decoder's failure or exception is `DecodeFailure` and never stored, while its own `HttpFailure` passes through unchanged; a declared miss status
  * (a `2xx` included) is `Missing`, stored for `missTtl`, and the decoder is not called; any other status (an undeclared `404`, a `5xx`, a returned
- * `3xx`, a `304`) is `UpstreamError` and is not stored; a transport failure reaches the caller without the decoder running; a decoder's `Error`
- * propagates.
+ * `3xx`, a `304`) is `UpstreamError` and is not stored; a transport failure reaches the caller without the decoder running, and a
+ * `CancellationException` from the transport that is not the caller's own reaches it as `Io`; a decoder's `Error` propagates.
  */
 class UpstreamClientClassificationComponentTest {
 
@@ -181,6 +183,21 @@ class UpstreamClientClassificationComponentTest {
             assertEquals(0, decoded.get())
             assertEquals(listOf("complete()"), rig.budget.calls)                 // the permit is left spent
         }
+
+    @Test
+    fun `a foreign CancellationException from the transport is returned as Io`() = runTest {
+        val clock = virtualClock()
+        val cancellation = CancellationException("inner timeout")
+        cacheOn(clock).use { responseCache ->
+            budgetOn(clock, minuteWindow(100)).use { real ->
+                clientOn(clock, ThrowingTransport(cancellation)) { cache(responseCache); budget(real) }.use { client ->
+                    val failure = assertIs<TransportFailure.Io>(client.call(stringEndpoint()).exceptionOrNull())
+
+                    assertSame(cancellation, failure.cause)
+                }
+            }
+        }
+    }
 
     @Test
     fun `a decoder Error propagates to the caller`() = rigged(respondWith(200, "body")) { rig ->

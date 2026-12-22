@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0a] - 2026-12-22
+
+### Fixed
+
+- `webtools-http`: a call returns a failure when its transport throws a `CancellationException` while the caller is still
+  active, such as an inner `withTimeout` that expires. `UrlFetcher` threw the exception, which ended the caller's
+  coroutine as cancelled with no failure reported; it now returns `TransportFailure.Io` with the exception as its cause,
+  and `UpstreamClient` returns the same in place of an `IllegalStateException`. A custom budget whose `utilisation()`
+  throws one falls back to the response's own `Retry-After`, or to zero, as for any other exception. The caller's own
+  cancellation still propagates. No public API change (Issue #115).
+
 ## [2.0.1a] - 2026-11-21
 
 ### Fixed

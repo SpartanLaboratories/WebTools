@@ -24,6 +24,13 @@ plugins {
 // main code implements those ports, so it opts in; its tests do not, and stay a consumer.
 val gateMarker = "com.spartanlabs.webtools.http.ExperimentalForInheritanceWebToolsApi"
 
+// Explicit per-module version, overriding the root allprojects { version = "1.0.0" }. Set here, above the
+// test-fixtures variants, whose capability reads it when they are declared.
+// 1.0.0a: a transport's or a budget's CancellationException that is not the caller's own is handled as a failure
+// (Issue #115). No public API change. Gradle orders 1.0.0a below 1.0.0, so a consumer that also asks for plain
+// 1.0.0 requests 1.0.0a strictly.
+version = "1.0.0a"
+
 kotlin {
     explicitApi()
 
