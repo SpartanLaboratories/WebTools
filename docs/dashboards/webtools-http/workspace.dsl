@@ -1,5 +1,5 @@
 // webtools-http — C4 model as code (Structurizr DSL). Source of truth for the structure shown on docs/dashboards/webtools-http/index.html.
-// As-is at WebTools master 98b7749 (2026-11-22), webtools-http 1.0.0 (new, unreleased), drawn as the parts it binds, one component each: the common core, the outbound-URL policy, the OkHttp transport, the response cache, the call budget, the call facades and the published test fixtures, each with its own board and model under docs/dashboards/<part>/, and its check-only js module. Code is authoritative on any conflict.
+// As-is at WebTools master 346a09a (2026-12-22), webtools-http 1.0.0a (unreleased), drawn as the parts it binds, one component each: the common core, the outbound-URL policy, the OkHttp transport, the response cache, the call budget, the call facades and the published test fixtures, each with its own board and model under docs/dashboards/<part>/, and its check-only js module. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin internet I/O helpers, published as independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -9,7 +9,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
         web = softwareSystem "Servers" "The HTTP servers a request and its redirects reach." "External"
 
         webtools = softwareSystem "WebTools" "Gradle multi-module build publishing io.github.spartanlaboratories artifacts to Maven Central." {
-            http = container "webtools-http" "A suspend HTTP stack: its common core, its outbound-URL policies, the OkHttp transport, the response cache, the call budget, the call facades that compose them and its published test-fixtures variant." "Kotlin Multiplatform library · jvm() · 1.0.0 unreleased" {
+            http = container "webtools-http" "A suspend HTTP stack: its common core, its outbound-URL policies, the OkHttp transport, the response cache, the call budget, the call facades that compose them and its published test-fixtures variant." "Kotlin Multiplatform library · jvm() · 1.0.0a unreleased" {
                 core     = component "webtools-http-core" "The common core: the opt-in marker, the failure model, the request and response values, Url, the transport and wall-clock ports, the DSL marker, the logging seam and helpers. Its own board: webtools-http-core." "commonMain · two jvmMain actuals" "Public"
                 policy   = component "webtools-http-url-policy" "The outbound-URL policies Trusted and Untrusted with TransportSettings, an internal JVM-free classifier and internal JVM resolver and socket guards. Its own board: webtools-http-url-policy." "commonMain values and classifier · jvmMain guards" "Public"
                 okhttp   = component "webtools-http-transport" "OkHttpTransport, the supplied HttpTransport: one request per hop and never a retry, manual redirects judged by the policy, one deadline, a capped decoded body. Its own board: webtools-http-transport." "jvmMain · okhttp-jvm 5.5.0" "Public"
@@ -57,7 +57,7 @@ workspace "WebTools" "Kotlin internet I/O helpers, published as independent sing
             include *
             autoLayout lr
         }
-        component webtools.http "Components" "webtools-http as built at master 98b7749, one component per part, each with its own board." {
+        component webtools.http "Components" "webtools-http as built at master 346a09a, one component per part, each with its own board." {
             include *
             autoLayout tb
         }
