@@ -777,9 +777,9 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
      everything the page says that its other blocks do not hold is drawn (system/RULES.md §2, "The content of a board, as data"). -->
 <script type="application/json" id="content">
 {
-  "schema": "state-board/1",
+  "schema": "state-board/2",
   "kind": "system",
-  "key": "webtools-http-core",
+  "slug": "webtools-http-core",
   "header": {
     "trail": "[WebTools](at:docs/dashboards) › [webtools-http](at:docs/dashboards/webtools-http) › webtools-http-core",
     "name": "webtools-http-core",
@@ -787,12 +787,12 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
     "chips": [
       {"from": "version"},
       {
-        "key": "platform",
+        "id": "platform",
         "label": "platform",
         "value": "**Kotlin Multiplatform** · `commonMain` · two `jvmMain` actuals · compiled for `js` by the check module"
       },
-      {"key": "ships-in", "label": "ships in", "value": "**webtools-http** · its main artifact"},
-      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"id": "ships-in", "label": "ships in", "value": "**webtools-http** · its main artifact"},
+      {"id": "visibility", "label": "visibility", "value": "**internal · org**"},
       {"from": "asis"},
       {"from": "written"},
       {"from": "model"}
@@ -800,36 +800,36 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   },
   "figures": [
     {
-      "key": "source",
+      "id": "source",
       "label": "Source",
       "value": "27 files",
       "note": "1,702 lines · `commonMain` 25 (1,685) · `jvmMain` 2 (17) · package `com.spartanlabs.webtools.http`"
     },
     {
-      "key": "types",
+      "id": "types",
       "label": "Types",
       "value": "37 public",
       "note": "16 top-level · 21 nested: eleven transport leaves, two upstream leaves, three direct leaves, three builders, `HttpHeaders.Entry`, `WallClock.System` · 9 internal or private"
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "value": "0 of its own",
       "note": "everything runs on the caller's thread or coroutine; a transport moves its blocking I/O off it, as the port's contract says"
     },
     {
-      "key": "contracts",
+      "id": "contracts",
       "label": "Contracts",
       "value": "5 gated types",
       "note": "`HttpTransport`'s eight points · `WallClock` · `HttpFailure`, `TransportFailure`, `UpstreamFailure` · 1 opt-in marker · 1 DSL marker on 16 builders"
     },
     {
-      "key": "tests",
+      "id": "tests",
       "label": "Tests",
       "value": "38 classes",
       "note": "135 tests across 4 testing levels · 30 classes in `commonTest`, 8 in `jvmTest`, all run on the JVM"
     },
-    {"key": "open-issues", "label": "Open issues", "value": "4", "note": "all unscheduled · 1 bug · 1 enhancement · 2 untyped"}
+    {"id": "open-issues", "label": "Open issues", "value": "4", "note": "all unscheduled · 1 bug · 1 enhancement · 2 untyped"}
   ],
   "sides": {
     "server": "the core · commonMain",
@@ -840,7 +840,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   },
   "tabs": [
     {
-      "key": "structure",
+      "id": "structure",
       "label": "Structure",
       "title": "Component map",
       "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
@@ -848,13 +848,13 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       "map": {
         "h": 560,
         "lanes": [
-          {"key": "core-commonmain", "text": "THE CORE · commonMain", "at": {"x": 40, "y": 44}, "align": "start"},
-          {"key": "seams-gated-ports-markers", "text": "THE SEAMS · gated ports and markers", "at": {"x": 960, "y": 44}, "align": "end"},
-          {"key": "jvm-actuals-jvmmain", "text": "JVM ACTUALS · jvmMain", "at": {"x": 960, "y": 292}, "align": "end"}
+          {"id": "core-commonmain", "text": "THE CORE · commonMain", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"id": "seams-gated-ports-markers", "text": "THE SEAMS · gated ports and markers", "at": {"x": 960, "y": 44}, "align": "end"},
+          {"id": "jvm-actuals-jvmmain", "text": "JVM ACTUALS · jvmMain", "at": {"x": 960, "y": 292}, "align": "end"}
         ],
         "notes": [
           {
-            "key": "compiled-for-js-in-check",
+            "id": "compiled-for-js-in-check",
             "at": {"x": 40, "y": 524},
             "lines": [
               "Compiled for js in check by webtools-http-commoncheck, a part of the Gradle build, which supplies a no-op Log and Date.now();",
@@ -1347,14 +1347,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
         ]
       },
       "legend": [
-        {"key": "public-values-failures-url", "mark": {"side": "server", "visibility": "public"}, "text": "public · values, failures, Url"},
-        {"key": "internal-pipeline-helpers", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · the pipeline and helpers"},
-        {"key": "public-seams-markers", "mark": {"side": "wire", "visibility": "public"}, "text": "public · the seams and markers"},
-        {"key": "internal-jvm-actuals", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · the JVM actuals"}
+        {"id": "public-values-failures-url", "mark": {"side": "server", "visibility": "public"}, "text": "public · values, failures, Url"},
+        {"id": "internal-pipeline-helpers", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · the pipeline and helpers"},
+        {"id": "public-seams-markers", "mark": {"side": "wire", "visibility": "public"}, "text": "public · the seams and markers"},
+        {"id": "internal-jvm-actuals", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · the JVM actuals"}
       ]
     },
     {
-      "key": "c4",
+      "id": "c4",
       "label": "C4 model",
       "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
       "elements": {
@@ -1390,13 +1390,13 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       }
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "title": "Thread inventory",
       "lede": "The core starts no thread. Click a row for what runs there.",
       "groups": [
-        {"key": "core-on-caller", "title": "The core · on the caller", "threads": ["the caller's thread or coroutine"]},
-        {"key": "seams-where-implementation-runs", "title": "The seams · where an implementation runs", "threads": ["a transport's own threads"]}
+        {"id": "core-on-caller", "title": "The core · on the caller", "threads": ["the caller's thread or coroutine"]},
+        {"id": "seams-where-implementation-runs", "title": "The seams · where an implementation runs", "threads": ["a transport's own threads"]}
       ],
       "threads": [
         {
@@ -1426,64 +1426,64 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ],
       "after": [
         {
-          "key": "who-runs-what",
+          "id": "who-runs-what",
           "title": "Who runs what",
           "lede": "`HttpTransport`'s contract, points 7 and 8, decides the transport rows for every implementation.",
           "body": [
             {
-              "key": "table",
+              "id": "table",
               "kind": "table",
               "use": "matrix",
               "wide": true,
               "columns": [
-                {"key": "work", "text": "Work"},
-                {"key": "caller-s-thread-or-coroutine", "text": "The caller's thread or coroutine"},
-                {"key": "transport-s-own-threads", "text": "A transport's own threads"}
+                {"id": "work", "text": "Work"},
+                {"id": "caller-s-thread-or-coroutine", "text": "The caller's thread or coroutine"},
+                {"id": "transport-s-own-threads", "text": "A transport's own threads"}
               ],
               "rows": [
-                {"key": "url-parse-httpmethod-factories-their", "cells": ["`Url.parse`, `HttpMethod.of`, the factories and their builders", "{dot}", ""]},
+                {"id": "url-parse-httpmethod-factories-their", "cells": ["`Url.parse`, `HttpMethod.of`, the factories and their builders", "{dot}", ""]},
                 {
-                  "key": "wallclock-system-nowepochmillis-catchnonfatal-flatmap",
+                  "id": "wallclock-system-nowepochmillis-catchnonfatal-flatmap",
                   "cells": ["`WallClock.System.nowEpochMillis()`, `catchNonFatal`, `flatMap`", "{dot}", ""]
                 },
                 {
-                  "key": "entering-execute-request-suspend-call",
+                  "id": "entering-execute-request-suspend-call",
                   "cells": ["Entering `execute(request)`, a `suspend` call; concurrent calls are allowed; `close()`", "{dot}", ""]
                 },
                 {
-                  "key": "blocking-i-o-behind-execute",
+                  "id": "blocking-i-o-behind-execute",
                   "cells": ["The blocking I/O behind `execute`, on a dispatcher the implementation documents (contract point 8)", "", "{dot}"]
                 },
-                {"key": "log-call-on-thread-part", "cells": ["A `Log` call: on the thread of the part that logs, through slf4j on the JVM", "{dot}", "{dot}"]}
+                {"id": "log-call-on-thread-part", "cells": ["A `Log` call: on the thread of the part that logs, through slf4j on the JVM", "{dot}", "{dot}"]}
               ]
             }
           ]
         }
       ],
       "legend": [
-        {"key": "core", "mark": {"thread": "server"}, "text": "the core"},
-        {"key": "seams", "mark": {"thread": "wire"}, "text": "the seams"},
-        {"key": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
-        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
-        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+        {"id": "core", "mark": {"thread": "server"}, "text": "the core"},
+        {"id": "seams", "mark": {"thread": "wire"}, "text": "the seams"},
+        {"id": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
+        {"id": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"id": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
       ]
     },
     {
-      "key": "datagrams",
+      "id": "datagrams",
       "label": "Parse and build",
       "title": "How `Url.parse` and the request factory decide",
       "lede": "Pick a variant and its inputs; the steps that settle it light up.",
       "alt": "Decision paths of Url.parse and the HttpRequest factory",
       "flows": [
         {
-          "key": "parse",
+          "id": "parse",
           "label": "Url.parse",
           "kicker": "URL PARSE",
           "runsOn": "the caller's thread or coroutine",
           "foot": "runs on the caller's thread · pure, never throws",
           "controls": [
             {
-              "key": "text",
+              "id": "text",
               "label": "Text",
               "def": "ok",
               "options": [
@@ -1541,56 +1541,56 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           ],
           "paths": [
             {
-              "key": "ok",
+              "id": "ok",
               "when": {"text": "ok"},
               "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "PORT", "HOST", "ASM", "OK"],
               "outcome": "Result.success: https://example.com/b?q — the host lower-cased and the dot segments resolved; the default port is implied.",
               "irrelevant": []
             },
             {
-              "key": "empty",
+              "id": "empty",
               "when": {"text": "empty"},
               "path": ["TRIM", "F0"],
               "outcome": "Result.failure(IllegalArgumentException): \"The URL is empty.\" The message never echoes the input.",
               "irrelevant": []
             },
             {
-              "key": "chars",
+              "id": "chars",
               "when": {"text": "chars"},
               "path": ["TRIM", "SCAN", "F1"],
               "outcome": "Result.failure(IllegalArgumentException): \"The URL contains whitespace or a control character.\" The message never echoes the input.",
               "irrelevant": []
             },
             {
-              "key": "scheme",
+              "id": "scheme",
               "when": {"text": "scheme"},
               "path": ["TRIM", "SCAN", "SCHEME", "F2"],
               "outcome": "Result.failure(IllegalArgumentException): \"The URL must begin with http:// or https://.\" The message never echoes the input.",
               "irrelevant": []
             },
             {
-              "key": "user",
+              "id": "user",
               "when": {"text": "user"},
               "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "F3"],
               "outcome": "Result.failure(IllegalArgumentException): \"The URL contains user-info.\" The message never echoes the input.",
               "irrelevant": []
             },
             {
-              "key": "port",
+              "id": "port",
               "when": {"text": "port"},
               "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "PORT", "F4"],
               "outcome": "Result.failure(IllegalArgumentException): \"The URL port must be a number from 1 to 65535.\" The message never echoes the input.",
               "irrelevant": []
             },
             {
-              "key": "host",
+              "id": "host",
               "when": {"text": "host"},
               "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "PORT", "HOST", "F5"],
               "outcome": "Result.failure(IllegalArgumentException): \"The URL host is not a valid host name or IP address literal.\" The message never echoes the input.",
               "irrelevant": []
             },
             {
-              "key": "idn",
+              "id": "idn",
               "when": {"text": "idn"},
               "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "PORT", "HOST", "F5"],
               "outcome": "Result.failure(IllegalArgumentException): \"The URL host contains an internationalised (xn--) label.\" The message never echoes the input.",
@@ -1599,16 +1599,16 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           ]
         },
         {
-          "key": "request",
+          "id": "request",
           "label": "HttpRequest(method, url) { }",
           "kicker": "REQUEST FACTORY",
           "runsOn": "the caller's thread or coroutine",
           "foot": "the factory's checks, in the order the code makes them · a developer-written value throws",
           "controls": [
-            {"key": "method", "label": "Method", "def": "post", "options": [["post", "POST"], ["get", "GET, HEAD or TRACE"], ["connect", "CONNECT"]]},
-            {"key": "value", "label": "A header value", "def": "ok", "options": [["ok", "visible ASCII, space or tab"], ["bad", "another character, say é"]]},
-            {"key": "body", "label": "Body", "def": "none", "options": [["none", "none"], ["some", "a body"]]},
-            {"key": "ct", "label": "Content type", "def": "one", "options": [["one", "at most one"], ["two", "the body's and a Content-Type header"]]}
+            {"id": "method", "label": "Method", "def": "post", "options": [["post", "POST"], ["get", "GET, HEAD or TRACE"], ["connect", "CONNECT"]]},
+            {"id": "value", "label": "A header value", "def": "ok", "options": [["ok", "visible ASCII, space or tab"], ["bad", "another character, say é"]]},
+            {"id": "body", "label": "Body", "def": "none", "options": [["none", "none"], ["some", "a body"]]},
+            {"id": "ct", "label": "Content type", "def": "one", "options": [["one", "at most one"], ["two", "the body's and a Content-Type header"]]}
           ],
           "names": {"post": "HttpRequest(HttpMethod.Post, url)", "get": "HttpRequest(HttpMethod.Get, url)", "connect": "HttpRequest(HttpMethod.of(\"CONNECT\"), url)"},
           "nodes": {
@@ -1636,42 +1636,42 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           ],
           "paths": [
             {
-              "key": "post-get-ok-none",
+              "id": "post-get-ok-none",
               "when": {"method": ["post", "get"], "value": "ok", "body": "none"},
               "path": ["IN", "C1", "C2", "C3", "C4", "OK"],
               "outcome": "The request: immutable, identity equality; its toString() prints the method, the redacted URL, the header names and the body's size, never a value or the body.",
               "irrelevant": ["ct"]
             },
             {
-              "key": "post-ok-some-one",
+              "id": "post-ok-some-one",
               "when": {"method": "post", "value": "ok", "body": "some", "ct": "one"},
               "path": ["IN", "C1", "C2", "C3", "C4", "OK"],
               "outcome": "The request: immutable, identity equality; its toString() prints the method, the redacted URL, the header names and the body's size, never a value or the body.",
               "irrelevant": []
             },
             {
-              "key": "post-ok-some-two",
+              "id": "post-ok-some-two",
               "when": {"method": "post", "value": "ok", "body": "some", "ct": "two"},
               "path": ["IN", "C1", "C2", "C3", "C4", "T4"],
               "outcome": "Throws IllegalArgumentException: a request with a body content type must not also set a Content-Type header.",
               "irrelevant": []
             },
             {
-              "key": "post-get-bad",
+              "id": "post-get-bad",
               "when": {"method": ["post", "get"], "value": "bad"},
               "path": ["IN", "C1", "C2", "T2"],
               "outcome": "Throws IllegalArgumentException naming the header, never its value: a value must be visible ASCII, space or tab to be sent. HttpHeaders itself refuses only CR, LF and NUL, so such a value builds a header set and fails here.",
               "irrelevant": ["body", "ct"]
             },
             {
-              "key": "get-ok-some",
+              "id": "get-ok-some",
               "when": {"method": "get", "value": "ok", "body": "some"},
               "path": ["IN", "C1", "C2", "C3", "T3"],
               "outcome": "Throws IllegalArgumentException(\"A GET request must not have a body\"), and the same for HEAD and TRACE.",
               "irrelevant": ["ct"]
             },
             {
-              "key": "connect",
+              "id": "connect",
               "when": {"method": "connect"},
               "path": ["IN", "C1", "T1"],
               "outcome": "Throws IllegalArgumentException(\"A CONNECT request is not supported\"): the first check.",
@@ -1682,7 +1682,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ]
     },
     {
-      "key": "reliable",
+      "id": "reliable",
       "label": "Request",
       "title": "A request through the port",
       "lede": "A consumer parses a URL, builds a request and sends it through any `HttpTransport`. Step through it, or click any message.",
@@ -1690,23 +1690,23 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       "sequence": {
         "kicker": "REQUEST",
         "lifelines": [
-          {"key": "consumer-code", "n": "consumer code", "side": "consumer"},
-          {"key": "url", "n": "Url", "side": "server"},
-          {"key": "httprequest-httpheaders", "n": "HttpRequest · HttpHeaders", "side": "server"},
-          {"key": "httptransport", "n": "HttpTransport", "side": "wire"},
-          {"key": "implementation", "n": "an implementation", "side": "external"},
-          {"key": "httpfailure", "n": "HttpFailure", "side": "server"}
+          {"id": "consumer-code", "n": "consumer code", "side": "consumer"},
+          {"id": "url", "n": "Url", "side": "server"},
+          {"id": "httprequest-httpheaders", "n": "HttpRequest · HttpHeaders", "side": "server"},
+          {"id": "httptransport", "n": "HttpTransport", "side": "wire"},
+          {"id": "implementation", "n": "an implementation", "side": "external"},
+          {"id": "httpfailure", "n": "HttpFailure", "side": "server"}
         ],
         "steps": [
           {
-            "key": "url-parse-text",
+            "id": "url-parse-text",
             "from": "consumer-code",
             "to": "url",
             "label": "Url.parse(text)",
             "n": "Canonical as OkHttp's HttpUrl for ASCII hosts, only ever stricter; pure, on the caller's thread."
           },
           {
-            "key": "result-url",
+            "id": "result-url",
             "from": "url",
             "to": "consumer-code",
             "label": "Result<Url>",
@@ -1714,14 +1714,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "A failure is an IllegalArgumentException with a constant message that never echoes the text."
           },
           {
-            "key": "httprequest-httpmethod-get-url-headers",
+            "id": "httprequest-httpmethod-get-url-headers",
             "from": "consumer-code",
             "to": "httprequest-httpheaders",
             "label": "HttpRequest(HttpMethod.Get, url) { headers = HttpHeaders { … } }",
             "n": "Names must be RFC 9110 tokens and values free of CR, LF and NUL; the request factory then refuses CONNECT, an unsendable value, a body on GET, HEAD or TRACE and a second content type."
           },
           {
-            "key": "request-or-illegalargumentexception",
+            "id": "request-or-illegalargumentexception",
             "from": "httprequest-httpheaders",
             "to": "consumer-code",
             "label": "the request, or IllegalArgumentException",
@@ -1729,21 +1729,21 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "A broken developer-written value throws at construction: a programmer error, never a Result."
           },
           {
-            "key": "execute-request",
+            "id": "execute-request",
             "from": "consumer-code",
             "to": "httptransport",
             "label": "execute(request)",
             "n": "A suspend call through the port; concurrent calls are allowed and the call is main-safe."
           },
           {
-            "key": "one-request-per-hop",
+            "id": "one-request-per-hop",
             "from": "httptransport",
             "to": "implementation",
             "label": "one request per hop",
             "n": "Whatever implements the port (OkHttpTransport, a fixture's fake, a consumer's own with the opt-in) sends one request per hop and never retries."
           },
           {
-            "key": "status-headers-body",
+            "id": "status-headers-body",
             "from": "implementation",
             "to": "httptransport",
             "label": "status · headers · body",
@@ -1751,7 +1751,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "A name that is not a token is dropped and CR, LF and NUL in a value become SP: handled, never failed."
           },
           {
-            "key": "result-httpresponse",
+            "id": "result-httpresponse",
             "from": "httptransport",
             "to": "consumer-code",
             "label": "Result<HttpResponse>",
@@ -1759,21 +1759,21 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "Any status in 100..599 is a response, a 304 included; a status outside it is Result.failure(TransportFailure.Protocol). Cancellation is thrown, never wrapped."
           },
           {
-            "key": "when-failure-is-transportfailure-timeout",
+            "id": "when-failure-is-transportfailure-timeout",
             "from": "consumer-code",
             "to": "httpfailure",
             "label": "when (failure) { is TransportFailure.Timeout -> …; else -> … }",
             "n": "Matching the failure model needs no opt-in; the groups may gain leaves, so a when keeps an else."
           },
           {
-            "key": "close",
+            "id": "close",
             "from": "consumer-code",
             "to": "httptransport",
             "label": "close()",
             "n": "Idempotent, non-suspending, never throws; the port's default does nothing."
           },
           {
-            "key": "later-execute-closed-transport",
+            "id": "later-execute-closed-transport",
             "from": "httptransport",
             "to": "consumer-code",
             "label": "later execute → Closed(\"transport\")",
@@ -1782,146 +1782,142 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           }
         ],
         "phases": [
-          {"key": "build", "label": "BUILD", "from": "url-parse-text", "to": "request-or-illegalargumentexception"},
-          {"key": "send", "label": "SEND", "from": "execute-request", "to": "when-failure-is-transportfailure-timeout"},
-          {"key": "close", "label": "CLOSE", "from": "close", "to": "later-execute-closed-transport"}
+          {"id": "build", "label": "BUILD", "from": "url-parse-text", "to": "request-or-illegalargumentexception"},
+          {"id": "send", "label": "SEND", "from": "execute-request", "to": "when-failure-is-transportfailure-timeout"},
+          {"id": "close", "label": "CLOSE", "from": "close", "to": "later-execute-closed-transport"}
         ]
       }
     },
     {
-      "key": "lifecycles",
+      "id": "lifecycles",
       "label": "Lifecycles",
       "title": "Lifecycles and rules",
       "lede": "A transport's life under the port's contract, how values are built, and the rules the core holds to.",
       "cards": [
         {
-          "key": "transport-s-life",
+          "id": "transport-s-life",
           "title": "A transport's life",
           "sub": "`HttpTransport`'s contract",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "constructed-by-its-implementation-supplied",
+                  "id": "constructed-by-its-implementation-supplied",
                   "text": "constructed by its implementation: the supplied `OkHttpTransport`, a fixture's `FakeHttpTransport`, or a consumer's own with the opt-in",
                   "phase": "start"
                 },
                 {
-                  "key": "execute-request-one-request-per",
+                  "id": "execute-request-one-request-per",
                   "text": "`execute(request)`: one request per hop, never a retry; the documented caps reported as their `TransportFailure`; concurrent calls allowed",
                   "phase": "run"
                 },
                 {
-                  "key": "status-in-100-599-is",
+                  "id": "status-in-100-599-is",
                   "text": "a status in 100..599 is a response, a `304` included; outside it, `Protocol`; a received entry the types cannot hold is dropped or sanitised, never failed",
                   "phase": "run"
                 },
                 {
-                  "key": "close-idempotent-non-suspending-never",
+                  "id": "close-idempotent-non-suspending-never",
                   "text": "`close()`: idempotent, non-suspending, never throws; the default does nothing",
                   "phase": "stop"
                 },
-                {"key": "after-it-execute-returns-httpfailure", "text": "after it, `execute` returns `HttpFailure.Closed(\"transport\")`", "phase": "stop"}
+                {"id": "after-it-execute-returns-httpfailure", "text": "after it, `execute` returns `HttpFailure.Closed(\"transport\")`", "phase": "stop"}
               ]
             },
-            {"key": "cancellation-is-thrown-never-wrapped", "kind": "note", "text": "**Cancellation is thrown,** never wrapped in a `Result`."}
+            {"id": "cancellation-is-thrown-never-wrapped", "kind": "note", "text": "**Cancellation is thrown,** never wrapped in a `Result`."}
           ]
         },
         {
-          "key": "building-value",
+          "id": "building-value",
           "title": "Building a value",
           "sub": "the factories",
           "phase": "start",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "httpheaders-add-name-value-names",
+                  "id": "httpheaders-add-name-value-names",
                   "text": "`HttpHeaders { add(name, value) }`: names are RFC 9110 tokens, values hold no CR, LF or NUL"
                 },
                 {
-                  "key": "httprequest-method-url-refuses-in",
+                  "id": "httprequest-method-url-refuses-in",
                   "text": "`HttpRequest(method, url) { … }` refuses, in order: `CONNECT`, an unsendable value, a body on `GET`, `HEAD` or `TRACE`, a second content type"
                 },
-                {"key": "httpresponse-status-url-takes-100", "text": "`HttpResponse(status, url) { … }` takes 100..599; `RedirectHop` 300..399"}
+                {"id": "httpresponse-status-url-takes-100", "text": "`HttpResponse(status, url) { … }` takes 100..599; `RedirectHop` 300..399"}
               ]
             },
             {
-              "key": "developer-written-value-throws-illegalargumentexception",
+              "id": "developer-written-value-throws-illegalargumentexception",
               "kind": "note",
               "text": "**A developer-written value throws** `IllegalArgumentException` at construction; text from outside the process returns `Result`."
             }
           ]
         },
         {
-          "key": "parsing-url",
+          "id": "parsing-url",
           "title": "Parsing a URL",
           "sub": "`Url.parse`",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "trim-ends-then-scan-for",
+                  "id": "trim-ends-then-scan-for",
                   "text": "trim the ends, then scan for a backslash, whitespace, a control character or a lone surrogate",
                   "phase": "start"
                 },
+                {"id": "scheme-http-or-https-no", "text": "the scheme, `http://` or `https://`; no user-info; the port, judged before the host", "phase": "run"},
                 {
-                  "key": "scheme-http-or-https-no",
-                  "text": "the scheme, `http://` or `https://`; no user-info; the port, judged before the host",
-                  "phase": "run"
-                },
-                {
-                  "key": "host-name-in-z-0",
+                  "id": "host-name-in-z-0",
                   "text": "the host: a name in a-z 0-9 - _ . within the DNS rules with no `xn--` label, or a bracketed IPv6 literal printed in RFC 5952 form",
                   "phase": "run"
                 },
                 {
-                  "key": "path-query-canonicalised-with-httpurl",
+                  "id": "path-query-canonicalised-with-httpurl",
                   "text": "the path and query canonicalised with `HttpUrl`'s encode sets; the fragment dropped",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "pure-total-no-step-throws",
+              "id": "pure-total-no-step-throws",
               "kind": "note",
               "text": "**Pure and total:** no step throws; the first that fails decides the kind, and the message never echoes the input."
             }
           ]
         },
         {
-          "key": "rules-core-holds-to",
+          "id": "rules-core-holds-to",
           "title": "Rules the core holds to",
           "phase": "run",
           "body": [
             {
-              "key": "values-are-immutable-byte-arrays",
+              "id": "values-are-immutable-byte-arrays",
               "kind": "note",
               "text": "**Values are immutable.** Byte arrays are copied in and read back as copies, so a response shared by several callers cannot be changed by one. `Url`, `HttpMethod`, `HttpHeaders`, `RedirectHop` and the reasons compare by value; `HttpRequest`, `HttpResponse` and `RequestBody` by identity."
             },
             {
-              "key": "nothing-prints-secret-tostring-shows",
+              "id": "nothing-prints-secret-tostring-shows",
               "kind": "note",
               "text": "**Nothing prints a secret.** `toString()` shows names, the method or status, the redacted URL and sizes, never a header value or a body; a failure's message is constant text plus named non-sensitive fields."
             },
             {
-              "key": "common-code-stays-common-webtools",
+              "id": "common-code-stays-common-webtools",
               "kind": "note",
               "text": "**Common code stays common.** `webtools-http-commoncheck` compiles `commonMain` for `js` in `check`, with a no-op `Log` and `Date.now()`, so a JVM API there is a compile error."
             },
             {
-              "key": "one-dsl-scope-per-block",
+              "id": "one-dsl-scope-per-block",
               "kind": "note",
               "text": "**One DSL scope per block.** `@WebToolsDsl` marks the eleven builders a consumer's lambda receives, so inside a nested block an outer builder is reached only through its label."
             },
             {
-              "key": "one-opt-in-marker-implementing",
+              "id": "one-opt-in-marker-implementing",
               "kind": "note",
               "text": "**One opt-in marker.** Implementing a port or subclassing a failure group needs `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; calling, passing and matching need none."
             }
@@ -1929,64 +1925,64 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
         }
       ],
       "legend": [
-        {"key": "start-construction-first-step", "mark": {"phase": "start"}, "text": "start · construction, the first step"},
-        {"key": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
-        {"key": "stop-close-last-step", "mark": {"phase": "stop"}, "text": "stop · close, the last step"}
+        {"id": "start-construction-first-step", "mark": {"phase": "start"}, "text": "start · construction, the first step"},
+        {"id": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
+        {"id": "stop-close-last-step", "mark": {"phase": "stop"}, "text": "stop · close, the last step"}
       ]
     }
   ],
   "guarantees": [
     {
-      "key": "failure-model",
+      "id": "failure-model",
       "title": "Failure model",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "url-parse-httpmethod-return-result",
+              "id": "url-parse-httpmethod-return-result",
               "text": "`Url.parse` and `HttpMethod.of` return `Result.failure(IllegalArgumentException)` with a constant message that never echoes the input."
             },
             {
-              "key": "port-returns-its-httpfailure-inside",
+              "id": "port-returns-its-httpfailure-inside",
               "text": "A port returns its `HttpFailure` inside the `Result`: a `TransportFailure` leaf (eleven), an `UpstreamFailure`, or a direct leaf: `Closed` after `close()`, `BudgetExhausted`, `DecodeFailure`."
             },
             {
-              "key": "thrown-not-returned-illegalargumentexception-from",
+              "id": "thrown-not-returned-illegalargumentexception-from",
               "text": "Thrown, not returned: `IllegalArgumentException` from a factory given a broken developer-written value; cancellation."
             },
             {
-              "key": "catchnonfatal-turns-exception-other-than",
+              "id": "catchnonfatal-turns-exception-other-than",
               "text": "`catchNonFatal` turns an `Exception` other than a cancellation into a failure and lets an `Error` through; `catchNonFatalSuspend`, its counterpart around a suspending port call, also returns a cancellation as a failure while the calling coroutine is still active, and rethrows it once that coroutine is cancelled. Both are internal."
             },
-            {"key": "retried-inside-nothing-transport-sends", "text": "Retried inside: nothing; a transport sends one request per hop."}
+            {"id": "retried-inside-nothing-transport-sends", "text": "Retried inside: nothing; a transport sends one request per hop."}
           ]
         }
       ]
     },
     {
-      "key": "extension-points",
+      "id": "extension-points",
       "title": "Extension points",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "httptransport-wallclock-implement-experimental-behind",
+              "id": "httptransport-wallclock-implement-experimental-behind",
               "text": "`HttpTransport`, `WallClock` — implement {badge|Experimental} behind `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; calling and passing them are Stable Core"
             },
             {
-              "key": "httpfailure-transportfailure-upstreamfailure-subclass-experimental",
+              "id": "httpfailure-transportfailure-upstreamfailure-subclass-experimental",
               "text": "`HttpFailure`, `TransportFailure`, `UpstreamFailure` — subclass {badge|Experimental}, the same marker; their leaves are final, with public constructors but `RateLimited`'s"
             },
             {
-              "key": "wallclock-system-needs-no-opt",
+              "id": "wallclock-system-needs-no-opt",
               "text": "`WallClock.System` needs no opt-in; `RefusalReason` and `ExhaustedReason` may gain constants, so a `when` keeps an `else` {badge|Stable Core}"
             },
             {
-              "key": "every-value-type-is-final",
+              "id": "every-value-type-is-final",
               "text": "Every value type is final, built by its factory over an internal constructor; `WebToolsDsl` marks every builder; the marker itself is never removed {badge|Stable Core}"
             }
           ]
@@ -1994,103 +1990,103 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ]
     },
     {
-      "key": "test-levels",
+      "id": "test-levels",
       "title": "Test levels",
       "sub": "39 classes",
       "body": [
         {
-          "key": "bars",
+          "id": "bars",
           "kind": "bars",
           "label": "Test classes per testing level",
           "rows": [
-            {"key": "gating", "name": "gating", "count": 3, "text": "3"},
-            {"key": "component", "name": "component", "count": 16, "text": "16"},
-            {"key": "deterministic", "name": "deterministic", "count": 16, "text": "16"},
-            {"key": "non-functional", "name": "non-functional", "count": 4, "text": "4"}
+            {"id": "gating", "name": "gating", "count": 3, "text": "3"},
+            {"id": "component", "name": "component", "count": 16, "text": "16"},
+            {"id": "deterministic", "name": "deterministic", "count": 16, "text": "16"},
+            {"id": "non-functional", "name": "non-functional", "count": 4, "text": "4"}
           ]
         },
         {
-          "key": "141-tests-in-com-spartanlabs",
+          "id": "141-tests-in-com-spartanlabs",
           "kind": "text",
           "text": "141 tests in `com.spartanlabs.testing.<level>.webtools.http`: gating 8, component 76, deterministic 48, non-functional 9. Three differentials hold OkHttp 5.5.0 as the oracle for `Url`, its encoders and header names; the gating classes compile a consumer that names, passes and matches the gated types with no opt-in, and one that nests the builders, reaching an outer one through its label. The test report: `webtools-http/build/reports/tests/`. {gap|No integration, e2e or UAT class; on `js` the code is compiled, never tested; three IDE items of the manual UAT pass were not performed.}"
         }
       ]
     },
     {
-      "key": "compatibility-versioning",
+      "id": "compatibility-versioning",
       "title": "Compatibility & versioning",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "ships-in-webtools-http-1",
+              "id": "ships-in-webtools-http-1",
               "text": "Ships in `webtools-http` `1.0.0a`, the module's own version over the root's `1.0.0`, set for the foreign-cancellation fix with no public API change: on Maven Central since 2026-12-22."
             },
             {
-              "key": "checked-module-s-abi-dump",
+              "id": "checked-module-s-abi-dump",
               "text": "Checked: the module's ABI dump `api/webtools-http.api` (1,031 lines) by `apiCheck`, and the Java 11 floor by `verifyJavaFloor`, both in `check`. {gap|The dump does not record `@SubclassOptInRequired`, and no permanent check proves the effect of `WebToolsDsl`.}"
             },
             {
-              "key": "webtoolsdsl-on-request-response-header",
+              "id": "webtoolsdsl-on-request-response-header",
               "text": "`WebToolsDsl` on the request, response and header builders tightens a consumer's source: a lambda that reaches an outer builder implicitly stops compiling. It shipped with `1.0.0`, the first release, so no published version came before it."
             },
-            {"key": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
+            {"id": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
           ]
         }
       ]
     },
     {
-      "key": "thread-safety",
+      "id": "thread-safety",
       "title": "Thread safety",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
-            {"key": "safe-to-share-every-value", "text": "Safe to share: every value type, which is immutable, and `WallClock.System`, which is stateless."},
+            {"id": "safe-to-share-every-value", "text": "Safe to share: every value type, which is immutable, and `WallClock.System`, which is stateless."},
             {
-              "key": "httptransport-execute-may-be-called",
+              "id": "httptransport-execute-may-be-called",
               "text": "`HttpTransport.execute` may be called concurrently and is main-safe, by the contract every implementation meets. A `WallClock` implementation must be safe for concurrent calls and cheap."
             },
-            {"key": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
+            {"id": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
           ]
         }
       ]
     },
     {
-      "key": "resources-to-close",
+      "id": "resources-to-close",
       "title": "Resources to close",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "httptransport-is-autocloseable-close-is",
+              "id": "httptransport-is-autocloseable-close-is",
               "text": "`HttpTransport` is `AutoCloseable`: `close()` is idempotent, non-suspending and never throws; the default does nothing. What an implementation frees is its own: see the transport's board."
             },
-            {"key": "no-other-type-core-holds", "text": "No other type of the core holds a resource."}
+            {"id": "no-other-type-core-holds", "text": "No other type of the core holds a resource."}
           ]
         }
       ]
     },
     {
-      "key": "on-your-classpath",
+      "id": "on-your-classpath",
       "title": "On your classpath",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "org-jetbrains-kotlinx-kotlinx-coroutines",
+              "id": "org-jetbrains-kotlinx-kotlinx-coroutines",
               "text": "`org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2` — api, the module's one: a suspend API's runtime"
             },
-            {"key": "kotlin-stdlib-2-2-0", "text": "`kotlin-stdlib` 2.2.0 in compile scope"},
-            {"key": "runtime-only-slf4j-api-2", "text": "Runtime only: `slf4j-api` 2.0.13, behind the logging seam's JVM actual; no slf4j backend ships"},
-            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+            {"id": "kotlin-stdlib-2-2-0", "text": "`kotlin-stdlib` 2.2.0 in compile scope"},
+            {"id": "runtime-only-slf4j-api-2", "text": "Runtime only: `slf4j-api` 2.0.13, behind the logging seam's JVM actual; no slf4j backend ships"},
+            {"id": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
           ]
         }
       ]
@@ -2098,16 +2094,16 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   ],
   "context": [
     {
-      "key": "roadmap",
+      "id": "roadmap",
       "title": "Roadmap",
       "sub": "1 item · 2026-12-22",
       "body": [
         {
-          "key": "roadmap",
+          "id": "roadmap",
           "kind": "roadmap",
           "rows": [
             {
-              "key": "webtools-55",
+              "id": "webtools-55",
               "issue": 55,
               "repo": "SpartanLaboratories/WebTools",
               "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
@@ -2128,52 +2124,52 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
                   {"name": "HTTP-stack documentation", "state": "done"}
                 ]
               },
-              "badges": [{"key": "closed", "text": "closed"}],
+              "badges": [{"id": "closed", "text": "closed"}],
               "holds": [
                 {
-                  "key": "issues",
+                  "id": "issues",
                   "kind": "issues",
                   "rows": [
                     {
-                      "key": "webtools-62",
+                      "id": "webtools-62",
                       "issue": 62,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: module skeleton, opt-in marker, failure model, request/response types, transport and wall-clock ports, logging seam and the check-only `js` compile",
                       "board": true,
                       "note": "unit 3 · this board's system · landed in 7de8207",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-64",
+                      "id": "webtools-64",
                       "issue": 64,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: outbound-URL policies `Trusted`/`Untrusted`, `TransportSettings` and the common address classifier",
                       "board": true,
                       "note": "unit 5 · added `WebToolsDsl` and marked the builders · landed in 53965c8",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-68",
+                      "id": "webtools-68",
                       "issue": 68,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
                       "board": true,
                       "note": "unit 9 · creates `RateLimited` and uses the internal encoders; reworded `RateLimited`'s KDoc and the DSL marker's list · landed in 0374c8d",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-70",
+                      "id": "webtools-70",
                       "issue": 70,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
                       "board": true,
                       "note": "unit 11 · landed in c40ff34",
-                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "docs", "text": "docs"}, {"id": "closed", "text": "closed"}]
                     }
                   ]
                 },
                 {
-                  "key": "7-more-its-issues-touch",
+                  "id": "7-more-its-issues-touch",
                   "kind": "text",
                   "text": "7 more of its issues touch other systems: #61 and #47 the build, #63 the test fixtures, #65 the transport, #66 the cache, #67 the call budget, #69 webtools-feeds.",
                   "role": "more"
@@ -2185,81 +2181,81 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ]
     },
     {
-      "key": "unscheduled-issues",
+      "id": "unscheduled-issues",
       "title": "Unscheduled issues",
       "sub": "4 open · 2026-12-22",
       "body": [
         {
-          "key": "issues",
+          "id": "issues",
           "kind": "issues",
           "rows": [
             {
-              "key": "webtools-106",
+              "id": "webtools-106",
               "issue": 106,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Log through kotlin-logging instead of slf4j directly",
               "board": true,
               "note": "its JVM log seam, `Log.jvm.kt`, calls slf4j directly",
-              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-105",
+              "id": "webtools-105",
               "issue": 105,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
               "board": true,
               "note": "five of its types carry the subclass gate: `HttpFailure`, `HttpTransport`, `TransportFailure`, `UpstreamFailure`, `WallClock`",
-              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-93",
+              "id": "webtools-93",
               "issue": 93,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-http: `Url.redacted()` shows the path, so a secret carried in a URL's path is logged",
               "board": true,
               "note": "`Url.redacted()` hides the query and shows the path; the transport's and the facades' lines print through it",
-              "badges": [{"key": "enhancement", "text": "enhancement"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "enhancement", "text": "enhancement"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-87",
+              "id": "webtools-87",
               "issue": 87,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-http: UrlParseLinearTimeNonFunctionalTest exceeds its 100x bound when the level test tasks run in parallel",
               "board": true,
               "note": "one failure in a forced concurrent run; it passes on its own",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}, {"id": "open", "text": "open"}]
             }
           ]
         }
       ]
     },
     {
-      "key": "plans-documents",
+      "id": "plans-documents",
       "title": "Plans and documents",
       "body": [
         {
-          "key": "documents",
+          "id": "documents",
           "kind": "documents",
           "items": [
             {
-              "key": "issue-boards-that-amended-this",
+              "id": "issue-boards-that-amended-this",
               "text": "Issue boards that amended this system: [#62](issue:62) http-core — gap, options, verdict and as built · [#64](issue:64) url-policy — the DSL marker · [#68](issue:68) call-facades — `RateLimited`'s KDoc and the DSL marker's list · [#55](issue:55) the tracking board, the eleven units in landing order"
             },
             {
-              "key": "62-plan-as-built-compile",
+              "id": "62-plan-as-built-compile",
               "text": "[#62 plan](file:docs/plans/55-http-client-stack/62-http-core/plan.md) · [as built](file:docs/plans/55-http-client-stack/62-http-core/final-implementation.md) — the compile proof, the differentials, every measurement · [impact](file:docs/plans/55-http-client-stack/62-http-core/impact.md) — what the later units build on · [research](file:docs/plans/55-http-client-stack/62-http-core/research/README.md)"
             },
             {
-              "key": "55-architecture-6-2-common",
+              "id": "55-architecture-6-2-common",
               "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.2 the common core, §6.9 the mechanism per type, §9 extension and stability · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
             },
-            {"key": "readme-webtools-http-row-its", "text": "[README](file:README.md) — the `webtools-http` row and its install lines, at `1.0.0a`"},
+            {"id": "readme-webtools-http-row-its", "text": "[README](file:README.md) — the `webtools-http` row and its install lines, at `1.0.0a`"},
             {
-              "key": "workspace-dsl-c4-model-beside",
+              "id": "workspace-dsl-c4-model-beside",
               "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the [webtools-http](at:docs/dashboards/webtools-http) board · the parts built on it: [URL policy](at:docs/dashboards/webtools-http-url-policy), [OkHttp transport](at:docs/dashboards/webtools-http-transport), [response cache](at:docs/dashboards/webtools-http-cache), [call budget](at:docs/dashboards/webtools-http-budget), [call facades](at:docs/dashboards/webtools-http-facades), [test fixtures](at:docs/dashboards/webtools-http-test-fixtures) · its check module: the [Gradle build](at:docs/dashboards/gradle-build) board"
             },
             {
-              "key": "repository-work-board-every-planning",
+              "id": "repository-work-board-every-planning",
               "text": "[Repository work board](work-board:) — every planning and development run in the repository"
             }
           ]
@@ -2432,6 +2428,8 @@ const day=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s
    system/scripts/contentlib.js runs this same text to read and check a board: the marks of a text and the look-up of a decision path stand
    here once. A board that keeps its content as HTML has no content block and none of those places, and none of this applies to it. */
 const boardContent=(()=>{
+/* the form of the content this text draws (system/content.schema.json); a check reads it here, on the page */
+const FORM="state-board/2";
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), q=v=>JSON.stringify(v), list=v=>v==null?[]:[].concat(v);
 const E=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"), A=s=>E(s).replace(/"/g,"&quot;");
 /* ----- A marked text ----- */
@@ -2490,7 +2488,7 @@ const wordsOf=R=>R.map(r=>r.text||r.code||wordsOf(r.bold||r.stress||r.words||[])
 const plainText=s=>wordsOf(parseText(s));
 /* ----- A decision path ----- */
 /* the state every combination of a flow's controls gives, and the line of its paths a state takes: the first whose `when` matches, or null */
-const statesOf=controls=>controls.reduce((L,c)=>L.flatMap(s=>c.options.map(o=>({...s,[c.key]:o[0]}))),[{}]);
+const statesOf=controls=>controls.reduce((L,c)=>L.flatMap(s=>c.options.map(o=>({...s,[c.id]:o[0]}))),[{}]);
 const takes=(line,s)=>Object.entries(line.when).every(([k,v])=>list(v).includes(s[k]));
 const litPath=(flow,s)=>flow.paths.find(p=>takes(p,s))||null;
 /* ----- Links ----- */
@@ -2498,12 +2496,12 @@ const litPath=(flow,s)=>flow.paths.find(p=>takes(p,s))||null;
    board's is dashboard.html, any other's index.html */
 function relative(dir,to){ const a=dir.split("/").filter(Boolean), b=to.split("/"); let k=0; while(k<a.length&&k<b.length-1&&a[k]===b[k]) k++; return "../".repeat(a.length-k)+b.slice(k).join("/"); }
 const boardFile=(t,issue)=>{ const [p,...f]=t.split("#"); return `${p}/${issue||/^docs\/plans\/[^/]/.test(p)?"dashboard":"index"}.html${f.length?"#"+f.join("#"):""}`; };
-const folderOf=C=>C.kind==="repository"?"docs/dashboards":`docs/dashboards/${C.key}`;
+const folderOf=C=>C.kind==="repository"?"docs/dashboards":`docs/dashboards/${C.slug}`;
 
 /* the parts of the board of content C, standing in the folder `dir` of its repository */
 function parts(C,dir){
   dir=dir==null?folderOf(C):dir;
-  const one=C.kind==="system", tab=k=>C.tabs.find(t=>t.key===k)||{}, PH={start:"ph1",run:"ph2",stop:"ph3"}, SIDE={server:"srv",client:"cli",wire:"wir",consumer:"con",external:"ext"}, BAR={server:"bs",client:"bc",wire:"bw"};
+  const one=C.kind==="system", tab=k=>C.tabs.find(t=>t.id===k)||{}, PH={start:"ph1",run:"ph2",stop:"ph3"}, SIDE={server:"srv",client:"cli",wire:"wir",consumer:"con",external:"ext"}, BAR={server:"bs",client:"bc",wire:"bw"};
   const cls=(...L)=>{ const c=L.filter(Boolean).join(" "); return c?` class="${c}"`:""; }, tied=x=>(x.part?` data-part="${A(x.part)}"`:"");
   const maps={};
   /* a text's HTML; one whose marks do not read is shown as it is written (contentlib.js refuses it) */
@@ -2548,11 +2546,11 @@ function parts(C,dir){
   /* boxes and lines at their places: a box is a system's, in its colour, or a third party's, neutral; a line of scope api is thick, one of
      scope implementation thin. bodyMaps(), below, gives a box its entry in the inspector */
   const edge=(b,t)=>{ const cx=b.at.x+b.size.width/2, cy=b.at.y+b.size.height/2, dx=t.at.x+t.size.width/2-cx, dy=t.at.y+t.size.height/2-cy; if(!dx&&!dy) return [cx,cy]; const k=Math.min(Math.abs(b.size.width/2/(dx||1e-9)),Math.abs(b.size.height/2/(dy||1e-9))); return [cx+dx*k,cy+dy*k].map(v=>Math.round(v*100)/100); };
-  const map=(b,at)=>{ const id="arrow-"+at, box=k=>b.boxes.find(x=>x.key===k), far=l=>l.planned||box(l.from).planned||box(l.to).planned; maps[at]=b;
+  const map=(b,at)=>{ const id="arrow-"+at, box=k=>b.boxes.find(x=>x.id===k), far=l=>l.planned||box(l.from).planned||box(l.to).planned; maps[at]=b;
     return `<div class="scroll"><svg class="body-map" data-map="${A(at)}" viewBox="0 0 ${b.size.width} ${b.size.height}" role="img" aria-label="${A(b.label)}">${arrow(id)}`
       +b.lines.map(l=>{ const [ax,ay]=edge(box(l.from),box(l.to)), [bx,by]=edge(box(l.to),box(l.from)), mx=(ax+bx)/2, my=(ay+by)/2, w=l.label?l.label.length*5.4+10:0;
         return `<g${cls("ddep",l.scope==="implementation"?"impl":l.scope,far(l)&&"planned")}><path d="M${ax},${ay} L${bx},${by}" marker-end="url(#${id})"/>${l.label?`<rect class="lbg" x="${mx-w/2}" y="${my-7}" width="${w}" height="13" rx="6"/><text x="${mx}" y="${my+3}" text-anchor="middle">${E(l.label)}</text>`:""}</g>`; }).join("")
-      +b.boxes.map(x=>`<g${cls("dnode",x.outside&&"lib",x.planned&&"planned")} tabindex="0" role="button" data-id="${A(x.key)}"${x.system?` data-sys="${A(x.system)}"`:""} aria-label="${A(x.name)}"><rect x="${x.at.x}" y="${x.at.y}" width="${x.size.width}" height="${x.size.height}" rx="6"/><text class="t" x="${x.at.x+8}" y="${x.at.y+19}">${E(x.name)}</text><text class="s" x="${x.at.x+8}" y="${x.at.y+34}">${E(x.sub)}</text></g>`).join("")
+      +b.boxes.map(x=>`<g${cls("dnode",x.outside&&"lib",x.planned&&"planned")} tabindex="0" role="button" data-id="${A(x.id)}"${x.system?` data-sys="${A(x.system)}"`:""} aria-label="${A(x.name)}"><rect x="${x.at.x}" y="${x.at.y}" width="${x.size.width}" height="${x.size.height}" rx="6"/><text class="t" x="${x.at.x+8}" y="${x.at.y+19}">${E(x.name)}</text><text class="s" x="${x.at.x+8}" y="${x.at.y+34}">${E(x.sub)}</text></g>`).join("")
       +list(b.notes).map(n=>label(n,"note")).join("")+`</svg></div>`; };
   const BLOCK={
     text:b=>`<p${cls({more:"more",remark:"note"}[b.role])}>${rich(b.text)}</p>`,
@@ -2561,49 +2559,49 @@ function parts(C,dir){
     documents:b=>`<ul class="docs">${b.items.map(x=>`<li>${rich(x.text)}</li>`).join("")}</ul>`,
     steps:b=>`<ol class="steps">${b.items.map(x=>`<li${cls(PH[x.phase],x.planned&&"planned")}${tied(x)}>${rich(x.text)}</li>`).join("")}</ol>`,
     issues:b=>`<ul class="issues">${b.rows.map(r=>`<li>${issue(r)}</li>`).join("")}</ul>`,
-    roadmap:(b,at)=>`<ol class="roadmap">${b.rows.map(r=>`<li>${r.issue!=null||r.lead!=null?`<div class="ri">${issue(r)}</div>`:rich(r.text)}${blocks(r.holds,at+"-"+r.key)}</li>`).join("")}</ol>`,
+    roadmap:(b,at)=>`<ol class="roadmap">${b.rows.map(r=>`<li>${r.issue!=null||r.lead!=null?`<div class="ri">${issue(r)}</div>`:rich(r.text)}${blocks(r.holds,at+"-"+r.id)}</li>`).join("")}</ol>`,
     table,bars,states,map};
-  const blocks=(L,at)=>list(L).map(b=>BLOCK[b.kind](b,at+"-"+b.key)).join("");
-  const card=(c,name,at)=>`<div${cls(name,PH[c.phase])}${tied(c)}>${head("h3",c)}${blocks(c.body,at+"-"+c.key)}</div>`;
+  const blocks=(L,at)=>list(L).map(b=>BLOCK[b.kind](b,at+"-"+b.id)).join("");
+  const card=(c,name,at)=>`<div${cls(name,PH[c.phase])}${tied(c)}>${head("h3",c)}${blocks(c.body,at+"-"+c.id)}</div>`;
 
   /* ----- Legends ----- */
   const mark=m=>m.start?`<span class="pill ${m.start}">${rich(m.word)}</span>`:`<i${cls(...(m.side?[m.visibility==="public"&&"pub",SIDE[m.side],m.state==="planned"&&"pln"]:[PH[m.phase]||BAR[m.thread]||{dot:"dot",standalone:"std"}[m.shape]||(m.state==="planned"?"pln":"")]))}></i>`;
   const entries=t=>list(t.legend).map(l=>`<span>${mark(l.mark)}${rich(l.text)}</span>`).join("");
   /* a Legend of the board's own entries; `more` marks one bodyKeys(), below, completes from what its Tab draws */
-  const legend=(t,more)=>t.legend||more?`<div class="legend"${more?` id="${t.key}-key" data-drawn="${more}"`:""}>${entries(t)}</div>`:"";
+  const legend=(t,more)=>t.legend||more?`<div class="legend"${more?` id="${t.id}-key" data-drawn="${more}"`:""}>${entries(t)}</div>`:"";
 
   /* ----- The Tabs ----- */
   const T=tab("threads"), byName=Object.fromEntries(list(T.threads).map(t=>[t.name,t]));
   const thread=t=>`<div${cls("thread",!t.plainRow&&t.side,t.planned&&"planned")}${t.sys?` data-sys="${A(t.sys)}"`:""}${tied(t)} data-t="${A(t.name)}" tabindex="0" role="button"><span class="n">${t.shown!=null?rich(t.shown):E(t.name)}</span>${t.start?`<span class="pill ${t.start.kind}">${rich(t.start.word)}</span>`:""}<span class="r">${rich(t.short)}</span></div>`;
-  const group=g=>g.kind?blocks([g],"threads"):`<div class="tside">${head("h3",g)}${list(g.threads).map(n=>thread(byName[n])).join("")}${list(g.body).map(b=>b.kind==="thread"?thread(byName[b.thread]):blocks([b],"threads-"+g.key)).join("")}</div>`;
-  const under=s=>s.kind?blocks([s],"threads"):head("h2",s).replace("<h2>",'<h2 style="margin-top:16px">')+lede(s)+blocks(s.body,"threads-"+s.key);
+  const group=g=>g.kind?blocks([g],"threads"):`<div class="tside">${head("h3",g)}${list(g.threads).map(n=>thread(byName[n])).join("")}${list(g.body).map(b=>b.kind==="thread"?thread(byName[b.thread]):blocks([b],"threads-"+g.id)).join("")}</div>`;
+  const under=s=>s.kind?blocks([s],"threads"):head("h2",s).replace("<h2>",'<h2 style="margin-top:16px">')+lede(s)+blocks(s.body,"threads-"+s.id);
   const svg=(id,h,t)=>`<svg id="${id}" viewBox="0 0 ${h}" role="img" aria-label="${A(t.alt!=null?t.alt:plainOf(t.title||t.label||""))}"></svg>`;
   const plainOf=s=>{ try{ return plainText(s); }catch(e){ return s; } };
   const S=tab("structure"), M=S.map||{}, L=tab("lifecycles");
-  const CORE=["systems","structure","c4","threads","datagrams","reliable","lifecycles"], own=C.tabs.filter(t=>!CORE.includes(t.key));
+  const CORE=["systems","structure","c4","threads","datagrams","reliable","lifecycles"], own=C.tabs.filter(t=>!CORE.includes(t.id));
   const CHIP={version:'<span class="chip" id="chip-version" hidden></span>',asis:'<span class="chip" id="chip-asis" hidden></span>',written:'<span class="chip" id="chip-written" hidden></span>',model:'<span class="chip model"><span class="ck">C4 model</span> <b>workspace.dsl</b> · <span id="dsl-stats">…</span></span>',systems:'<span class="chip"><span class="ck">systems</span> <b id="sys-count">…</b></span>'};
   const slots={
     header:`<header><div class="crumbs">${rich(C.header.trail)}</div><h1>${rich(C.header.name)}</h1><p class="function">${rich(C.header.function)}</p><div class="chips">${C.header.chips.map(c=>c.from?CHIP[c.from]:`<span${cls("chip",c.wide&&"wide")}${c.status?` data-sys-status="${A(c.status)}"`:""}><span class="ck">${rich(c.label)}</span> ${rich(c.value)}</span>`).join("")}</div></header>`,
     figures:C.figures?`<section class="kpis" aria-label="Key figures">${C.figures.map(f=>`<div class="kpi-tile"><div class="l">${rich(f.label)}</div><div class="v">${rich(f.value)}</div>${f.note!=null?`<div class="s">${rich(f.note)}</div>`:""}${f.bar?`<div class="seg-bar" aria-hidden="true">${f.bar.map(b=>`<i style="width:${b.share}%;background:var(--${b.tone})"></i>`).join("")}</div>`:""}</div>`).join("")}</section>`:"",
-    tabs:C.tabs.map((t,i)=>`<button${cls("tab",t.key==="c4"&&"model")} role="tab" id="t-${t.key}" aria-controls="p-${t.key}" aria-selected="${i===0}">${rich(t.label)}</button>`).join(""),
+    tabs:C.tabs.map((t,i)=>`<button${cls("tab",t.id==="c4"&&"model")} role="tab" id="t-${t.id}" aria-controls="p-${t.id}" aria-selected="${i===0}">${rich(t.label)}</button>`).join(""),
     "structure-map":svg("svg-structure",one?`1000 ${M.h||612}`:`1000 ${M.height||330}`,S), "structure-legend":legend(S),
     "c4-lede":tab("c4").lede!=null?lede(tab("c4")):"",
     "threads-groups":`<div class="threads">${list(T.groups).map(group).join("")}</div>`, "threads-legend":legend(T), "threads-after":list(T.after).map(under).join(""),
     "datagrams-path":svg("svg-flow",one?"980 580":"980 300",tab("datagrams")), "reliable-steps":svg("svg-seq",one?"1000 600":"1000 300",tab("reliable")),
-    "lifecycles-cards":`<div class="lgrid">${list(L.cards).map(c=>card(c,"card","lifecycles")).join("")}</div>`, "lifecycles-legend":legend({...L,key:"lifecycles"},!one&&"systems"),
-    "own-tabs":own.map(t=>`<section class="view" role="tabpanel" id="p-${t.key}" aria-labelledby="t-${t.key}" data-body hidden>${head("h2",{...t,title:t.title!=null?t.title:t.label})}${lede(t)}${blocks(t.body,t.key)}${legend(t,"all")}</section>`).join(""),
+    "lifecycles-cards":`<div class="lgrid">${list(L.cards).map(c=>card(c,"card","lifecycles")).join("")}</div>`, "lifecycles-legend":legend({...L,id:"lifecycles"},!one&&"systems"),
+    "own-tabs":own.map(t=>`<section class="view" role="tabpanel" id="p-${t.id}" aria-labelledby="t-${t.id}" data-body hidden>${head("h2",{...t,title:t.title!=null?t.title:t.label})}${lede(t)}${blocks(t.body,t.id)}${legend(t,"all")}</section>`).join(""),
     guarantees:C.guarantees.map(c=>card(c,"guarantee-card","guarantees")).join(""), context:C.context.map(c=>card(c,"card","context")).join(""), footer:rich(C.footer)};
-  ["systems","structure","threads","datagrams","reliable","lifecycles"].forEach(k=>{ const t=tab(k); slots[k+"-head"]=t.key?head("h2",{...t,title:t.title!=null?t.title:t.label})+lede(t):""; });
+  ["systems","structure","threads","datagrams","reliable","lifecycles"].forEach(k=>{ const t=tab(k); slots[k+"-head"]=t.id?head("h2",{...t,title:t.title!=null?t.title:t.label})+lede(t):""; });
 
   /* ----- What the renderers read: MODEL, the links, what the inspector says on a Tab ----- */
   const lines=T.threads?Object.fromEntries(T.threads.map(({name,short,shown,start,plainRow,...x})=>[name,one&&!x.sends?{...x,sends:[]}:x])):{};
-  const Q=tab("reliable").sequence||{kicker:"",lifelines:[],steps:[],phases:[]}, at=(K,k)=>K.findIndex(x=>x.key===k);
-  const NONE=[{key:"none",label:"",kicker:"",runsOn:"",foot:"",controls:[{key:"none",label:"",def:"",options:[["",""]]}],nodes:{},edges:[],paths:[{when:{},path:[],outcome:"",irrelevant:[]}]}];
+  const Q=tab("reliable").sequence||{kicker:"",lifelines:[],steps:[],phases:[]}, at=(K,k)=>K.findIndex(x=>x.id===k);
+  const NONE=[{id:"none",label:"",kicker:"",runsOn:"",foot:"",controls:[{id:"none",label:"",def:"",options:[["",""]]}],nodes:{},edges:[],paths:[{when:{},path:[],outcome:"",irrelevant:[]}]}];
   const model={sides:C.sides,
     structure:{...M,lanes:list(M.lanes).map(l=>[l.text,l.at.x,l.at.y,...(l.align?[l.align]:[])]),notes:list(M.notes).map(n=>({x:n.at.x,y:n.at.y,lines:n.lines})),nodes:list(M.nodes),...(one?{}:{deps:list(M.deps)})},
     c4:tab("c4").elements||{},threads:lines,
-    flows:(tab("datagrams").flows||NONE).map(f=>{ const {key,label,paths,...x}=f; return {id:key,label,...x,paths:paths.map(({key:k,...p})=>p),rules:s=>litPath(f,s)}; }),
-    sequence:{kicker:Q.kicker,lifelines:Q.lifelines.map(({key,...x})=>x),phases:Q.phases.map(p=>[p.label,at(Q.steps,p.from),at(Q.steps,p.to)]),steps:Q.steps.map(({key,from,to,label:l,...x})=>({f:at(Q.lifelines,from),t:at(Q.lifelines,to),l,...x}))},
+    flows:(tab("datagrams").flows||NONE).map(f=>{ return {...f,controls:f.controls.map(({id,...c})=>({key:id,...c})),paths:f.paths.map(({id,...p})=>p),rules:s=>litPath(f,s)}; }),
+    sequence:{kicker:Q.kicker,lifelines:Q.lifelines.map(({id,...x})=>x),phases:Q.phases.map(p=>[p.label,at(Q.steps,p.from),at(Q.steps,p.to)]),steps:Q.steps.map(({id,from,to,label:l,...x})=>({f:at(Q.lifelines,from),t:at(Q.lifelines,to),l,...x}))},
     ...(C.words?{words:C.words}:{})};
   const K=C.links, target=(a,is)=>relative(dir,boardFile(a.replace(/^at:/,""),is));
   /* the page's title, on the browser's tab: the board's name, and on a system board its repository's after it, which two boards of one name differ by */
@@ -2611,7 +2609,7 @@ function parts(C,dir){
   return {title:plainOf(C.header.name)+(repoName?" · "+repoName:""),slots,model,maps,hints:Object.fromEntries(Object.entries(C.hints||{}).map(([k,h])=>[k,`<p>${rich(h)}</p>`])),
     links:{repository:K.repository||"",source:K.source||"",boards:Object.fromEntries(Object.entries(K.boards||{}).map(([n,a])=>[n,target(a,true)])),workBoard:{committed:K.workBoard?relative(dir,K.workBoard.replace(/^at:/,"")+"/index.html"):null,live:relative(dir,"docs/plans/.live/index.js")}}};
 }
-return {MARKS,linkTarget,parseText,plainText,statesOf,litPath,relative,boardFile,folderOf,parts};
+return {FORM,MARKS,linkTarget,parseText,plainText,statesOf,litPath,relative,boardFile,folderOf,parts};
 })();
 /* The board drawn from its content block before anything below reads the page: the places filled, a Tab the content leaves out hidden with
    its Panel. CONTENT is what the renderers take from it: MODEL, the links, the boxes of the maps, what the inspector says on a Tab. */
@@ -3248,9 +3246,9 @@ sectionKeys();
 /* ---------- What a Tab of the board's own draws (content.json, a Tab with a body) ----------
    A map's boxes in the inspector, and the Legends completed from what their Panel draws: the systems, what a map's boxes and lines are, how
    far an input is checked, a gap, planned. A board that keeps its content as HTML has none of these. */
-function bodyMaps(){ document.querySelectorAll("svg.body-map").forEach(svg=>{ const m=CONTENT.maps[svg.dataset.map], box=k=>m.boxes.find(x=>x.key===k), list=(L,f)=>L.map(f).join("<br>");
+function bodyMaps(){ document.querySelectorAll("svg.body-map").forEach(svg=>{ const m=CONTENT.maps[svg.dataset.map], box=k=>m.boxes.find(x=>x.id===k), list=(L,f)=>L.map(f).join("<br>");
   const SCOPE={api:"api: on the consumer's compile classpath",implementation:"implementation: at runtime only"}, line=(l,k,a)=>`${a} <b>${esc(box(l[k]).name)}</b>${l.scope?" — "+SCOPE[l.scope]:l.label?" — "+esc(l.label):""}`;
-  svg.querySelectorAll(".dnode").forEach(g=>{ const x=box(g.dataset.id), out=m.lines.filter(l=>l.from===x.key), inn=m.lines.filter(l=>l.to===x.key);
+  svg.querySelectorAll(".dnode").forEach(g=>{ const x=box(g.dataset.id), out=m.lines.filter(l=>l.from===x.id), inn=m.lines.filter(l=>l.to===x.id);
     const go=()=>{ svg.querySelectorAll(".dnode").forEach(y=>y.classList.toggle("sel",y===g));
       inspect(`<div class="kicker">${x.outside?"OUTSIDE THE REPOSITORY":"SYSTEM"}${x.planned?" · PLANNED":""}</div><div class="name">${esc(x.name)}</div><div class="vis">${esc(x.sub)}</div><p>${esc(x.detail)}</p><dl>${out.length?`<dt>Depends on</dt><dd>${list(out,l=>line(l,"to","→"))}</dd>`:""}${inn.length?`<dt>Used by</dt><dd>${list(inn,l=>line(l,"from","←"))}</dd>`:""}</dl>`); };
     g.addEventListener("click",go); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }); }

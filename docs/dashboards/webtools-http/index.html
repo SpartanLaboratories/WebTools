@@ -777,24 +777,24 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
      everything the page says that its other blocks do not hold is drawn (system/RULES.md §2, "The content of a board, as data"). -->
 <script type="application/json" id="content">
 {
-  "schema": "state-board/1",
+  "schema": "state-board/2",
   "kind": "system",
-  "key": "webtools-http",
+  "slug": "webtools-http",
   "header": {
     "trail": "[WebTools](at:docs/dashboards) › webtools-http",
     "name": "webtools-http",
     "function": "A suspend HTTP stack for Kotlin, and the board that binds its parts: each has a board of its own. The common core speaks the stack's vocabulary: the request and response values, a canonical `Url`, a typed failure model returned inside `Result`, and the transport and wall-clock ports. The outbound-URL policy decides whether each hop and each resolved address may be fetched, from parameters that never admit what its built-in tables deny. The OkHttp transport delivers one request per hop under that policy. The response cache serves one load to many callers and never stores a failure. The call budget grants permits under a provider's rate windows. The call facades compose them: `UpstreamClient` calls an upstream's endpoints through the policy's pre-check, the cache and a permit taken inside the cache's loader, and `UrlFetcher` fetches the URLs an administrator supplies. The published test fixtures let a consumer test its providers with no network, or with the real transport over loopback.",
     "chips": [
       {"from": "version"},
-      {"key": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `jvm()` · Java 11 bytecode"},
-      {"key": "check-only-target", "label": "check-only target", "value": "**js** · `webtools-http-commoncheck`"},
+      {"id": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `jvm()` · Java 11 bytecode"},
+      {"id": "check-only-target", "label": "check-only target", "value": "**js** · `webtools-http-commoncheck`"},
       {
-        "key": "parts",
+        "id": "parts",
         "label": "parts",
         "value": "[common core](at:docs/dashboards/webtools-http-core) · [URL policy](at:docs/dashboards/webtools-http-url-policy) · [OkHttp transport](at:docs/dashboards/webtools-http-transport) · [response cache](at:docs/dashboards/webtools-http-cache) · [call budget](at:docs/dashboards/webtools-http-budget) · [call facades](at:docs/dashboards/webtools-http-facades) · [test fixtures](at:docs/dashboards/webtools-http-test-fixtures)",
         "wide": true
       },
-      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"id": "visibility", "label": "visibility", "value": "**internal · org**"},
       {"from": "asis"},
       {"from": "written"},
       {"from": "model"}
@@ -802,31 +802,31 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   },
   "figures": [
     {
-      "key": "source",
+      "id": "source",
       "label": "Source",
       "value": "131 files",
       "note": "10,430 lines · commonMain 79 · jvmMain 24 · jvmTestFixtures 27 · the check module's jsMain 1"
     },
     {
-      "key": "parts",
+      "id": "parts",
       "label": "Parts",
       "value": "7 built",
       "note": "each on its own board: the core 27 files · the policy 14 · the transport 13 · the cache 8 · the budget 28 · the facades 16 · the fixtures 24"
     },
-    {"key": "types", "label": "Types", "value": "71 public", "note": "top-level: 53 in the main variant · 18 in the fixtures · two flat packages"},
+    {"id": "types", "label": "Types", "value": "71 public", "note": "top-level: 53 in the main variant · 18 in the fixtures · two flat packages"},
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "value": "1 daemon pool",
       "note": "per `OkHttpTransport`, on demand; the cache, the budget and the facades own none; every other call runs on the caller's thread or coroutine"
     },
     {
-      "key": "tests",
+      "id": "tests",
       "label": "Tests",
       "value": "263 classes",
       "note": "1,447 tests across 5 testing levels, on the JVM · the core 38 · the policy 34 · the transport 50 · the cache 33 · the budget 47 · the facades 36 · the fixtures 25"
     },
-    {"key": "open-issues", "label": "Open issues", "value": "8", "note": "all unscheduled · 2 bugs · 1 enhancement · 1 docs · enhancement · 4 untyped"}
+    {"id": "open-issues", "label": "Open issues", "value": "8", "note": "all unscheduled · 2 bugs · 1 enhancement · 1 docs · enhancement · 4 untyped"}
   ],
   "sides": {
     "server": "common code first: the core, the policy, the cache, the budget, the facades",
@@ -837,7 +837,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   },
   "tabs": [
     {
-      "key": "structure",
+      "id": "structure",
       "label": "Structure",
       "title": "Component map",
       "lede": "One box per part; each part's own board, linked in the header, draws its components. Click a box.",
@@ -845,12 +845,12 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       "map": {
         "h": 470,
         "lanes": [
-          {"key": "webtools-http-its-parts-each", "text": "WEBTOOLS-HTTP · its parts, each with its own board", "at": {"x": 40, "y": 44}, "align": "start"},
-          {"key": "check-module-js", "text": "CHECK MODULE · js", "at": {"x": 960, "y": 396}, "align": "end"}
+          {"id": "webtools-http-its-parts-each", "text": "WEBTOOLS-HTTP · its parts, each with its own board", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"id": "check-module-js", "text": "CHECK MODULE · js", "at": {"x": 960, "y": 396}, "align": "end"}
         ],
         "notes": [
           {
-            "key": "each-part-s-components-threads",
+            "id": "each-part-s-components-threads",
             "at": {"x": 40, "y": 462},
             "lines": ["Each part's components, threads, decision paths and lifecycles are on its own board; the header's parts tag links them."]
           }
@@ -1036,20 +1036,20 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       },
       "legend": [
         {
-          "key": "public-common-code-first-core",
+          "id": "public-common-code-first-core",
           "mark": {"side": "server", "visibility": "public"},
           "text": "public · common code first: the core, the policy, the cache, the budget, the facades"
         },
         {
-          "key": "public-jvm-only-transport-test",
+          "id": "public-jvm-only-transport-test",
           "mark": {"side": "client", "visibility": "public"},
           "text": "public · JVM only: the transport, the test fixtures"
         },
-        {"key": "internal-check-only-js-module", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · check-only js module"}
+        {"id": "internal-check-only-js-module", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · check-only js module"}
       ]
     },
     {
-      "key": "c4",
+      "id": "c4",
       "label": "C4 model",
       "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
       "elements": {
@@ -1065,16 +1065,16 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       }
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "title": "Thread inventory",
       "lede": "Only `OkHttpTransport` starts threads; the cache, the budget and the facades run where they are told. Click a row.",
       "groups": [
-        {"key": "common-code-on-caller", "title": "Common code · on the caller", "threads": ["caller's thread or coroutine", "a call waiting on the budget"]},
-        {"key": "test-fixtures-in-consumer-s", "title": "Test fixtures · in a consumer's tests", "threads": ["the test's scheduler", "Dispatchers.IO"]},
-        {"key": "okhttp-transport-its-own-threads", "title": "OkHttp transport · its own threads", "threads": ["OkHttpTransport's dispatcher"]},
+        {"id": "common-code-on-caller", "title": "Common code · on the caller", "threads": ["caller's thread or coroutine", "a call waiting on the budget"]},
+        {"id": "test-fixtures-in-consumer-s", "title": "Test fixtures · in a consumer's tests", "threads": ["the test's scheduler", "Dispatchers.IO"]},
+        {"id": "okhttp-transport-its-own-threads", "title": "OkHttp transport · its own threads", "threads": ["OkHttpTransport's dispatcher"]},
         {
-          "key": "response-cache-where-its-builder",
+          "id": "response-cache-where-its-builder",
           "title": "Response cache · where its builder says",
           "threads": ["the cache's load scope", "the cache's maintenanceExecutor"]
         }
@@ -1167,45 +1167,45 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ],
       "after": [
         {
-          "key": "who-runs-what",
+          "id": "who-runs-what",
           "title": "Who runs what",
           "lede": "One row per part; each part's board has its own table.",
           "body": [
             {
-              "key": "table",
+              "id": "table",
               "kind": "table",
               "use": "matrix",
               "wide": true,
               "columns": [
-                {"key": "part", "text": "Part"},
-                {"key": "caller-s-thread-or-coroutine", "text": "Caller's thread or coroutine"},
-                {"key": "test-s-scheduler-dispatchers-io", "text": "The test's scheduler · `Dispatchers.IO`"},
-                {"key": "okhttptransport-s-dispatcher", "text": "`OkHttpTransport`'s dispatcher"},
-                {"key": "cache-s-load-scope-maintenance", "text": "The cache's load scope · maintenance"}
+                {"id": "part", "text": "Part"},
+                {"id": "caller-s-thread-or-coroutine", "text": "Caller's thread or coroutine"},
+                {"id": "test-s-scheduler-dispatchers-io", "text": "The test's scheduler · `Dispatchers.IO`"},
+                {"id": "okhttptransport-s-dispatcher", "text": "`OkHttpTransport`'s dispatcher"},
+                {"id": "cache-s-load-scope-maintenance", "text": "The cache's load scope · maintenance"}
               ],
               "rows": [
                 {
-                  "key": "common-core-url-parse-factories",
+                  "id": "common-core-url-parse-factories",
                   "cells": ["Common core: `Url.parse`, the factories, the clock read, the failure model", "{dot}", "", "", ""]
                 },
                 {
-                  "key": "url-policy-building-policy-request",
+                  "id": "url-policy-building-policy-request",
                   "cells": ["URL policy: building a policy, the request's check; its resolver and socket guards", "{dot}", "", "{dot}", ""]
                 },
                 {
-                  "key": "okhttp-transport-preflight-suspension-every",
+                  "id": "okhttp-transport-preflight-suspension-every",
                   "cells": ["OkHttp transport: the preflight and the suspension; every blocking step and the body read", "{dot}", "", "{dot}", ""]
                 },
                 {
-                  "key": "response-cache-claim-await-each",
+                  "id": "response-cache-claim-await-each",
                   "cells": ["Response cache: the claim and the await; each loader and Caffeine's maintenance", "{dot}", "", "", "{dot}"]
                 },
                 {
-                  "key": "call-budget-acquire-waiting-call",
+                  "id": "call-budget-acquire-waiting-call",
                   "cells": ["Call budget: `acquire`, a waiting call, a permit's settlement, the store and the observer", "{dot}", "", "", ""]
                 },
                 {
-                  "key": "call-facades-call-s-checks",
+                  "id": "call-facades-call-s-checks",
                   "cells": [
                     "Call facades: a call's checks, the pre-check and the cache's await, a fetch; a call's loader in the cache's load scope; an owned transport's request",
                     "{dot}",
@@ -1215,7 +1215,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
                   ]
                 },
                 {
-                  "key": "test-fixtures-fake-files-virtual",
+                  "id": "test-fixtures-fake-files-virtual",
                   "cells": ["Test fixtures: the fake and the files; the virtual clock; the recorder's write; a loopback call", "{dot}", "{dot}", "{dot}", ""]
                 }
               ]
@@ -1224,34 +1224,34 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
         }
       ],
       "legend": [
-        {"key": "common-code", "mark": {"thread": "server"}, "text": "common code"},
-        {"key": "jvm-test-fixtures-okhttp-transport", "mark": {"thread": "client"}, "text": "JVM: the test fixtures, the OkHttp transport, the response cache"},
-        {"key": "runs-where-caller-or-test", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller or the test calls"},
+        {"id": "common-code", "mark": {"thread": "server"}, "text": "common code"},
+        {"id": "jvm-test-fixtures-okhttp-transport", "mark": {"thread": "client"}, "text": "JVM: the test fixtures, the OkHttp transport, the response cache"},
+        {"id": "runs-where-caller-or-test", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller or the test calls"},
         {
-          "key": "thread-started-when-call-needs",
+          "id": "thread-started-when-call-needs",
           "mark": {"start": "lazy", "word": "on demand"},
           "text": "a thread started when a call needs one, gone after 60 s idle"
         },
-        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
-        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+        {"id": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"id": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
       ]
     },
     {
-      "key": "datagrams",
+      "id": "datagrams",
       "label": "Choose a part",
       "title": "Which part a consumer reaches for",
       "lede": "Pick what the code needs; the part that serves it lights up.",
       "alt": "Decision path: which part of webtools-http a consumer reaches for",
       "flows": [
         {
-          "key": "choose",
+          "id": "choose",
           "label": "which part",
           "kicker": "CHOOSE A PART",
           "runsOn": "a consumer's design, not a thread",
           "foot": "the call facades compose the parts; each part is usable on its own too",
           "controls": [
             {
-              "key": "need",
+              "id": "need",
               "label": "The code needs",
               "def": "untrusted",
               "options": [
@@ -1303,56 +1303,56 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           ],
           "paths": [
             {
-              "key": "values",
+              "id": "values",
               "when": {"need": "values"},
               "path": ["Q", "CORE"],
               "outcome": "The common core alone: Url.parse, the request and response factories, the failure model inside Result, and the HttpTransport and WallClock ports to call, or to implement with the opt-in. Its board: webtools-http-core.",
               "irrelevant": []
             },
             {
-              "key": "untrusted",
+              "id": "untrusted",
               "when": {"need": "untrusted"},
               "path": ["Q", "SEND", "UNT"],
               "outcome": "UrlFetcher(userAgent) { }: the Untrusted policy's pre-check before anything is spent, an owned OkHttpTransport that refuses reserved names, special-purpose addresses and other ports on every hop and every resolved address, a budget if one is set, and every status but a throttle as the response. The boards: webtools-http-facades, webtools-http-transport and webtools-http-url-policy.",
               "irrelevant": []
             },
             {
-              "key": "trusted",
+              "id": "trusted",
               "when": {"need": "trusted"},
               "path": ["Q", "SEND", "TRU"],
               "outcome": "UpstreamClient(baseUrl, userAgent) { }: each endpoint declared once with Endpoint(id, decode) { }, a Trusted policy pinned to the base URL's host, a Caffeine cache, a windowed budget from budget(windows), and Found, Missing or a typed failure from call(endpoint) { }. Its board: webtools-http-facades.",
               "irrelevant": []
             },
             {
-              "key": "cache",
+              "id": "cache",
               "when": {"need": "cache"},
               "path": ["Q", "CACHE"],
               "outcome": "CaffeineResponseCache { }: one load per key at a time, per-entry lifetimes, a weight bound and a per-call maxAge; ResponseCache.Disabled where no cache is wanted. Its board: webtools-http-cache.",
               "irrelevant": []
             },
             {
-              "key": "budget",
+              "id": "budget",
               "when": {"need": "budget"},
               "path": ["Q", "BUD"],
               "outcome": "WindowedCallBudget(windows) { }: permits under the provider's windows and lane shares, pauses on Retry-After, a hard window saved write-ahead; withPermit around each call. Its board: webtools-http-budget.",
               "irrelevant": []
             },
             {
-              "key": "fake",
+              "id": "fake",
               "when": {"need": "fake"},
               "path": ["Q", "TEST", "FAKE"],
               "outcome": "testFixtures(...): a scripted FakeHttpTransport and one VirtualClock for every clock, with .http fixtures from the consumer's own classpath. Its board: webtools-http-test-fixtures.",
               "irrelevant": []
             },
             {
-              "key": "loop",
+              "id": "loop",
               "when": {"need": "loop"},
               "path": ["Q", "TEST", "LOOP"],
               "outcome": "LoopbackTransports with a MockWebServer: the real transport with every rule of the policy live but loopback, one fixture file serving the fake and the server. Its board: webtools-http-test-fixtures.",
               "irrelevant": []
             },
             {
-              "key": "compose",
+              "id": "compose",
               "when": {"need": "compose"},
               "path": ["Q", "FAC"],
               "outcome": "OkHttpTransport(userAgent, policy) with an Untrusted or Trusted policy: one request per hop and never a retry, with the cache and the budget composed by the consumer's own code. The boards: webtools-http-transport and webtools-http-url-policy.",
@@ -1363,7 +1363,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ]
     },
     {
-      "key": "reliable",
+      "id": "reliable",
       "label": "Request",
       "title": "A request and its answer",
       "lede": "A consumer parses a URL, builds a request and passes it to `OkHttpTransport` under a policy. Step through it, or click any message.",
@@ -1371,23 +1371,23 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       "sequence": {
         "kicker": "REQUEST",
         "lifelines": [
-          {"key": "consumer-code", "n": "consumer code", "side": "consumer"},
-          {"key": "url-values", "n": "Url · values", "side": "server"},
-          {"key": "okhttptransport", "n": "OkHttpTransport", "side": "client"},
-          {"key": "dispatcher-thread", "n": "dispatcher thread", "side": "client"},
-          {"key": "policy-s-guards", "n": "the policy's guards", "side": "server"},
-          {"key": "server", "n": "a server", "side": "external"}
+          {"id": "consumer-code", "n": "consumer code", "side": "consumer"},
+          {"id": "url-values", "n": "Url · values", "side": "server"},
+          {"id": "okhttptransport", "n": "OkHttpTransport", "side": "client"},
+          {"id": "dispatcher-thread", "n": "dispatcher thread", "side": "client"},
+          {"id": "policy-s-guards", "n": "the policy's guards", "side": "server"},
+          {"id": "server", "n": "a server", "side": "external"}
         ],
         "steps": [
           {
-            "key": "url-parse-text",
+            "id": "url-parse-text",
             "from": "consumer-code",
             "to": "url-values",
             "label": "Url.parse(text)",
             "n": "The common core: canonical as OkHttp's HttpUrl for ASCII hosts, only ever stricter; pure, on the caller's thread."
           },
           {
-            "key": "result-url",
+            "id": "result-url",
             "from": "url-values",
             "to": "consumer-code",
             "label": "Result<Url>",
@@ -1395,28 +1395,28 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "A failure is an IllegalArgumentException with a constant message that never echoes the text."
           },
           {
-            "key": "httprequest-httpmethod-get-url",
+            "id": "httprequest-httpmethod-get-url",
             "from": "consumer-code",
             "to": "url-values",
             "label": "HttpRequest(HttpMethod.Get, url) { … }",
             "n": "Refuses CONNECT, an unsendable header value, a body on GET, HEAD or TRACE, and a second content type; a broken developer-written value throws IllegalArgumentException."
           },
           {
-            "key": "okhttptransport-useragent-policy",
+            "id": "okhttptransport-useragent-policy",
             "from": "consumer-code",
             "to": "okhttptransport",
             "label": "OkHttpTransport(userAgent, policy)",
             "n": "The transport: the factory validates both, then builds one client with its own dispatcher and pool; every number comes from the policy's settings."
           },
           {
-            "key": "execute-request",
+            "id": "execute-request",
             "from": "consumer-code",
             "to": "okhttptransport",
             "label": "execute(request)",
             "n": "A suspend call; concurrent calls are allowed and the caller's thread never blocks."
           },
           {
-            "key": "controlled-headers-then-policy",
+            "id": "controlled-headers-then-policy",
             "from": "okhttptransport",
             "to": "okhttptransport",
             "label": "controlled headers, then the policy",
@@ -1424,28 +1424,28 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "Before any socket: one of twelve controlled headers is InvalidRequest, and the policy's refusal RefusedByPolicy."
           },
           {
-            "key": "one-call-enqueued",
+            "id": "one-call-enqueued",
             "from": "okhttptransport",
             "to": "dispatcher-thread",
             "label": "one Call, enqueued",
             "n": "One Call per hop, its limit what is left of the one deadline. A cancelled caller cancels it."
           },
           {
-            "key": "resolve-connect",
+            "id": "resolve-connect",
             "from": "dispatcher-thread",
             "to": "policy-s-guards",
             "label": "resolve · connect",
             "n": "The URL policy: for an Untrusted policy GuardedDns judges every resolver answer and GuardedSocket, with no proxy, every target, before any I/O."
           },
           {
-            "key": "request-once",
+            "id": "request-once",
             "from": "dispatcher-thread",
             "to": "server",
             "label": "the request, once",
             "n": "The one-exchange guard fails any second exchange of the hop as RetryRefused."
           },
           {
-            "key": "status-headers-body",
+            "id": "status-headers-body",
             "from": "server",
             "to": "dispatcher-thread",
             "label": "status · headers · body",
@@ -1453,7 +1453,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "A 407, 408, 421 or 503 is hidden from OkHttp's follow-up logic, so nothing is re-sent and the response arrives once."
           },
           {
-            "key": "settleresponse",
+            "id": "settleresponse",
             "from": "dispatcher-thread",
             "to": "dispatcher-thread",
             "label": "settleResponse",
@@ -1461,7 +1461,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "Inside onResponse: the status, Protocol outside 100..599, the redirect decision with the policy judging the target, then the headers and the capped body."
           },
           {
-            "key": "done-redirect-failed",
+            "id": "done-redirect-failed",
             "from": "dispatcher-thread",
             "to": "okhttptransport",
             "label": "Done · Redirect · Failed",
@@ -1469,7 +1469,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "A value, never a throwable, resumed exactly once; a Redirect runs another hop."
           },
           {
-            "key": "result-httpresponse",
+            "id": "result-httpresponse",
             "from": "okhttptransport",
             "to": "consumer-code",
             "label": "Result<HttpResponse>",
@@ -1477,14 +1477,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "Any status in 100..599 is a response, a 304 included, or Result.failure with one TransportFailure leaf. Cancellation is thrown, never wrapped."
           },
           {
-            "key": "close",
+            "id": "close",
             "from": "consumer-code",
             "to": "okhttptransport",
             "label": "close()",
             "n": "Idempotent, non-suspending, never throws: cancels every call in flight, shuts the dispatcher down and evicts the idle connections."
           },
           {
-            "key": "later-execute-closed-transport",
+            "id": "later-execute-closed-transport",
             "from": "okhttptransport",
             "to": "consumer-code",
             "label": "later execute → Closed(\"transport\")",
@@ -1493,213 +1493,213 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           }
         ],
         "phases": [
-          {"key": "build", "label": "BUILD", "from": "url-parse-text", "to": "okhttptransport-useragent-policy"},
-          {"key": "send", "label": "SEND", "from": "execute-request", "to": "result-httpresponse"},
-          {"key": "close", "label": "CLOSE", "from": "close", "to": "later-execute-closed-transport"}
+          {"id": "build", "label": "BUILD", "from": "url-parse-text", "to": "okhttptransport-useragent-policy"},
+          {"id": "send", "label": "SEND", "from": "execute-request", "to": "result-httpresponse"},
+          {"id": "close", "label": "CLOSE", "from": "close", "to": "later-execute-closed-transport"}
         ]
       }
     },
     {
-      "key": "lifecycles",
+      "id": "lifecycles",
       "label": "Lifecycles",
       "title": "Lifecycles and rules",
       "lede": "Each part's life in short; its own board has the rest. Then the rules the module holds to.",
       "cards": [
         {
-          "key": "transport-s-life",
+          "id": "transport-s-life",
           "title": "A transport's life",
           "sub": "[the OkHttp transport's board](at:docs/dashboards/webtools-http-transport)",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "okhttptransport-useragent-policy-one-client",
+                  "id": "okhttptransport-useragent-policy-one-client",
                   "text": "`OkHttpTransport(userAgent, policy)`: one client, one dispatcher, one pool per transport",
                   "phase": "start"
                 },
                 {
-                  "key": "execute-request-controlled-headers-policy",
+                  "id": "execute-request-controlled-headers-policy",
                   "text": "`execute(request)`: the controlled headers and the policy before any socket, then one `Call` per hop under one deadline",
                   "phase": "run"
                 },
                 {
-                  "key": "close-cancels-every-call-in",
+                  "id": "close-cancels-every-call-in",
                   "text": "`close()`: cancels every call in flight, shuts the dispatcher down; then `Closed(\"transport\")`",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "never-retry-one-request-per",
+              "id": "never-retry-one-request-per",
               "kind": "note",
               "text": "**Never a retry:** one request per hop, under the core's eight-point `HttpTransport` contract."
             }
           ]
         },
         {
-          "key": "policy-s-life",
+          "id": "policy-s-life",
           "title": "A policy's life",
           "sub": "[the URL policy's board](at:docs/dashboards/webtools-http-url-policy)",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
-                {"key": "untrusted-or-trusted-validated-when", "text": "`untrusted { }` or `trusted { }`, validated when the block ends", "phase": "start"},
+                {"id": "untrusted-or-trusted-validated-when", "text": "`untrusted { }` or `trusted { }`, validated when the block ends", "phase": "start"},
                 {
-                  "key": "applied-by-call-facade-s",
+                  "id": "applied-by-call-facade-s",
                   "text": "applied by a call facade's pre-check, before the cache and the budget, and by the transport to the request, every redirect target, every resolver answer and every connect",
                   "phase": "run"
                 },
                 {
-                  "key": "refusal-reaches-caller-as-refusedbypolicy",
+                  "id": "refusal-reaches-caller-as-refusedbypolicy",
                   "text": "a refusal reaches the caller as `RefusedByPolicy` with its reason",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "built-in-tables-hold-no",
+              "id": "built-in-tables-hold-no",
               "kind": "note",
               "text": "**The built-in tables hold:** no parameter admits an address or name they deny; `allowedPorts` sets the port list (`null` admits any port), and `mixedAnswers` chooses between refusing a mixed answer and using its allowed addresses."
             }
           ]
         },
         {
-          "key": "cache-s-life",
+          "id": "cache-s-life",
           "title": "A cache's life",
           "sub": "[the response cache's board](at:docs/dashboards/webtools-http-cache)",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
-                {"key": "caffeineresponsecache-or-responsecache-disabled", "text": "`CaffeineResponseCache { }`, or `ResponseCache.Disabled`", "phase": "start"},
+                {"id": "caffeineresponsecache-or-responsecache-disabled", "text": "`CaffeineResponseCache { }`, or `ResponseCache.Disabled`", "phase": "start"},
                 {
-                  "key": "getorload-live-entry-served-load",
+                  "id": "getorload-live-entry-served-load",
                   "text": "`getOrLoad`: a live entry served, a load in flight joined, else one load in the cache's own scope; a failure never stored",
                   "phase": "run"
                 },
                 {
-                  "key": "close-loads-cancelled-waiters-closed",
+                  "id": "close-loads-cancelled-waiters-closed",
                   "text": "`close()`: the loads cancelled, the waiters `Closed(\"cache\")`, the entries dropped",
                   "phase": "stop"
                 }
               ]
             },
-            {"key": "one-load-per-key-at", "kind": "note", "text": "**One load per key at a time,** under the port's eleven-point contract."}
+            {"id": "one-load-per-key-at", "kind": "note", "text": "**One load per key at a time,** under the port's eleven-point contract."}
           ]
         },
         {
-          "key": "budget-s-life",
+          "id": "budget-s-life",
           "title": "A budget's life",
           "sub": "[the call budget's board](at:docs/dashboards/webtools-http-budget)",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "windowedcallbudget-windows-store-restored-once",
+                  "id": "windowedcallbudget-windows-store-restored-once",
                   "text": "`WindowedCallBudget(windows) { }`; the store restored once, lazily",
                   "phase": "start"
                 },
                 {
-                  "key": "acquire-grants-queues-first-come",
+                  "id": "acquire-grants-queues-first-come",
                   "text": "`acquire` grants, queues first come first served or refuses with `BudgetExhausted`; a permit is completed with the answer's signals or released",
                   "phase": "run"
                 },
                 {
-                  "key": "flush-writes-exact-counts-close",
+                  "id": "flush-writes-exact-counts-close",
                   "text": "`flush()` writes the exact counts; `close()` writes nothing and ends every waiting call with `Closed(\"budget\")`",
                   "phase": "stop"
                 }
               ]
             },
-            {"key": "no-thread-its-own-call", "kind": "note", "text": "**No thread of its own:** a call waits in its own coroutine."}
+            {"id": "no-thread-its-own-call", "kind": "note", "text": "**No thread of its own:** a call waits in its own coroutine."}
           ]
         },
         {
-          "key": "facade-s-life",
+          "id": "facade-s-life",
           "title": "A facade's life",
           "sub": "[the call facades' board](at:docs/dashboards/webtools-http-facades)",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "upstreamclient-baseurl-useragent-builds-budget",
+                  "id": "upstreamclient-baseurl-useragent-builds-budget",
                   "text": "`UpstreamClient(baseUrl, userAgent) { }` builds the budget, a transport sized to it and a Caffeine cache; `UrlFetcher(userAgent) { }` an `Untrusted` transport",
                   "phase": "start"
                 },
                 {
-                  "key": "call-endpoint-checks-pre-check",
+                  "id": "call-endpoint-checks-pre-check",
                   "text": "`call(endpoint) { }`: the checks and the pre-check, then the cache, a permit inside its loader and one request; `fetch(request) { }`: the pre-check, a permit and one request",
                   "phase": "run"
                 },
                 {
-                  "key": "close-what-facade-built-in",
+                  "id": "close-what-facade-built-in",
                   "text": "`close()`: what the facade built, in the order cache, budget, transport; then `Closed(\"client\")` or `Closed(\"fetcher\")`",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "nothing-facade-refuses-costs-anything",
+              "id": "nothing-facade-refuses-costs-anything",
               "kind": "note",
               "text": "**Nothing the facade refuses costs anything:** a granted permit is spent by any response, and given back only for the transport's `InvalidRequest`."
             }
           ]
         },
         {
-          "key": "test-with-fixtures",
+          "id": "test-with-fixtures",
           "title": "A test with the fixtures",
           "sub": "[the test fixtures' board](at:docs/dashboards/webtools-http-test-fixtures)",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "runtest-val-clock-virtualclock-fakehttptransport",
+                  "id": "runtest-val-clock-virtualclock-fakehttptransport",
                   "text": "`runTest { val clock = virtualClock() }`, a `FakeHttpTransport` with its stubs, or `LoopbackTransports` over a local server",
                   "phase": "start"
                 },
                 {
-                  "key": "calls-answered-by-stubs-or",
+                  "id": "calls-answered-by-stubs-or",
                   "text": "calls answered by the stubs, or by the real transport with the policy live but loopback",
                   "phase": "run"
                 },
-                {"key": "close-recorded-fixtures-written-only", "text": "`close()`; recorded fixtures written only behind the gate", "phase": "stop"}
+                {"id": "close-recorded-fixtures-written-only", "text": "`close()`; recorded fixtures written only behind the gate", "phase": "stop"}
               ]
             },
             {
-              "key": "test-classpath-only-nothing-in",
+              "id": "test-classpath-only-nothing-in",
               "kind": "note",
               "text": "**Test classpath only:** nothing in the fixtures is reachable from the main artifact."
             }
           ]
         },
         {
-          "key": "rules-module-holds-to",
+          "id": "rules-module-holds-to",
           "title": "Rules the module holds to",
           "phase": "run",
           "body": [
             {
-              "key": "values-are-immutable-nothing-prints",
+              "id": "values-are-immutable-nothing-prints",
               "kind": "note",
               "text": "**Values are immutable,** and nothing prints a secret: a `toString()`, a log line or a failure's message names, counts and sizes, never a header value, a body, a credential, an address or a cached value."
             },
             {
-              "key": "common-code-stays-common-webtools",
+              "id": "common-code-stays-common-webtools",
               "kind": "note",
               "text": "**Common code stays common.** `webtools-http-commoncheck` compiles `commonMain` for `js` in `check`: the core, the policy's classifier, the cache's port, the call budget and the call facades."
             },
             {
-              "key": "one-opt-in-marker-one",
+              "id": "one-opt-in-marker-one",
               "kind": "note",
               "text": "**One opt-in marker, one DSL marker.** Implementing a gated port or subclassing a failure group needs `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; `@WebToolsDsl` marks the sixteen builders a consumer's lambda receives."
             }
@@ -1707,57 +1707,57 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
         }
       ],
       "legend": [
-        {"key": "start-construction", "mark": {"phase": "start"}, "text": "start · construction"},
-        {"key": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
-        {"key": "stop-close", "mark": {"phase": "stop"}, "text": "stop · close"}
+        {"id": "start-construction", "mark": {"phase": "start"}, "text": "start · construction"},
+        {"id": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
+        {"id": "stop-close", "mark": {"phase": "stop"}, "text": "stop · close"}
       ]
     }
   ],
   "guarantees": [
     {
-      "key": "failure-model",
+      "id": "failure-model",
       "title": "Failure model",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "every-part-returns-core-s",
+              "id": "every-part-returns-core-s",
               "text": "Every part returns the core's `HttpFailure` inside `Result`: a `TransportFailure` leaf from the transport, `RefusedByPolicy` for the policy, a loader's failure or `Closed(\"cache\")` from the cache, `BudgetExhausted` or `Closed(\"budget\")` from the budget; the facades pass these through and add `RateLimited`, `UpstreamError` and `DecodeFailure`, `Found` and `Missing` inside `Lookup`, and `Closed(\"client\")` or `Closed(\"fetcher\")`."
             },
             {
-              "key": "thrown-not-returned-illegalargumentexception-from",
+              "id": "thrown-not-returned-illegalargumentexception-from",
               "text": "Thrown, not returned: `IllegalArgumentException` from a factory given a broken developer-written value; the caller's own cancellation. A cancellation a transport throws while its caller is still active, such as an inner timeout, comes back from the facades as `TransportFailure.Io`."
             },
             {
-              "key": "retried-inside-nothing-transport-sends",
+              "id": "retried-inside-nothing-transport-sends",
               "text": "Retried inside: nothing; a transport sends one request per hop, and a facade returns a throttle as `RateLimited`."
             },
-            {"key": "each-part-s-own-board", "text": "Each part's own board states the rest, leaf by leaf."}
+            {"id": "each-part-s-own-board", "text": "Each part's own board states the rest, leaf by leaf."}
           ]
         }
       ]
     },
     {
-      "key": "extension-points",
+      "id": "extension-points",
       "title": "Extension points",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "twelve-gated-types-implement-or",
+              "id": "twelve-gated-types-implement-or",
               "text": "Twelve gated types — implement or subclass {badge|Experimental} behind `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`: the core's five, the cache's port and the budget's six; calling, passing and matching them are Stable Core"
             },
             {
-              "key": "supplied-implementations-need-no-opt",
+              "id": "supplied-implementations-need-no-opt",
               "text": "The supplied implementations need no opt-in: `OkHttpTransport`, `CaffeineResponseCache` and `ResponseCache.Disabled`, `WindowedCallBudget` and `CallBudget.Unlimited`, `WallClock.System`; the facades are final and add no seam {badge|Stable Core}"
             },
-            {"key": "policy-is-data-its-classifier", "text": "The policy is data, and its classifier and guards are internal {badge|Stable Core}"},
+            {"id": "policy-is-data-its-classifier", "text": "The policy is data, and its classifier and guards are internal {badge|Stable Core}"},
             {
-              "key": "test-fixtures-are-stable-core",
+              "id": "test-fixtures-are-stable-core",
               "text": "The test fixtures are Stable Core with source compatibility only; five of them are the worked examples of the gated ports"
             }
           ]
@@ -1765,116 +1765,116 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ]
     },
     {
-      "key": "test-levels",
+      "id": "test-levels",
       "title": "Test levels",
       "sub": "264 classes",
       "body": [
         {
-          "key": "bars",
+          "id": "bars",
           "kind": "bars",
           "label": "Test classes per testing level",
           "rows": [
-            {"key": "gating", "name": "gating", "count": 14, "text": "14"},
-            {"key": "component", "name": "component", "count": 134, "text": "134"},
-            {"key": "integration", "name": "integration", "count": 30, "text": "30"},
-            {"key": "deterministic", "name": "deterministic", "count": 60, "text": "60"},
-            {"key": "non-functional", "name": "non-functional", "count": 26, "text": "26"}
+            {"id": "gating", "name": "gating", "count": 14, "text": "14"},
+            {"id": "component", "name": "component", "count": 134, "text": "134"},
+            {"id": "integration", "name": "integration", "count": 30, "text": "30"},
+            {"id": "deterministic", "name": "deterministic", "count": 60, "text": "60"},
+            {"id": "non-functional", "name": "non-functional", "count": 26, "text": "26"}
           ]
         },
         {
-          "key": "1-459-tests-in-com",
+          "id": "1-459-tests-in-com",
           "kind": "text",
           "text": "1,459 tests in `com.spartanlabs.testing.<level>.webtools.http`, in `commonTest` and `jvmTest`, all run on the JVM: gating 40, component 932, integration 124, deterministic 317, non-functional 46. Each part's board breaks its share down. No e2e or UAT class here: the fixtures' publication is tested in the e2e set by the Gradle build's `fixturesPublicationCheck`, in this module's `check`. The test report: `webtools-http/build/reports/tests/`. {gap|On `js` the code is compiled, never tested; items of each part's manual UAT pass were not performed; the transport, the cache and the facades are measured only on Windows 11 with JDK 23.0.2 on loopback. Four classes set JVM-wide properties or `System.err` and run isolated.}"
         }
       ]
     },
     {
-      "key": "compatibility-versioning",
+      "id": "compatibility-versioning",
       "title": "Compatibility & versioning",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "version-1-0-0a-module",
+              "id": "version-1-0-0a-module",
               "text": "Version `1.0.0a`, the module's own, set in its build file over the root's `1.0.0` for the foreign-cancellation fix, with no public API change. On Maven Central since 2026-12-22; `1.0.0` since 2026-11-09. Gradle orders `1.0.0a` below `1.0.0`, so a consumer that also asks for `1.0.0` requests `1.0.0a` strictly. Its javadoc jar holds the Dokka reference, the test fixtures included."
             },
             {
-              "key": "checked-abi-dump-api-webtools",
+              "id": "checked-abi-dump-api-webtools",
               "text": "Checked: the ABI dump `api/webtools-http.api` (1,031 lines, the call facades the last addition) by `apiCheck`, and the Java 11 floor by `verifyJavaFloor`, both in `check`. {gap|The dump does not record `@SubclassOptInRequired` or `sealed`.}"
             },
             {
-              "key": "test-fixtures-variant-rides-in",
+              "id": "test-fixtures-variant-rides-in",
               "text": "The test-fixtures variant rides in the same `1.0.0a` (capability `webtools-http-test-fixtures`); no dump covers it, and `fixturesPublicationCheck` asserts its publication."
             },
-            {"key": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
+            {"id": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
           ]
         }
       ]
     },
     {
-      "key": "thread-safety",
+      "id": "thread-safety",
       "title": "Thread safety",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
-            {"key": "every-value-type-is-immutable", "text": "Every value type is immutable; every port may be called concurrently, as its contract states."},
+            {"id": "every-value-type-is-immutable", "text": "Every value type is immutable; every port may be called concurrently, as its contract states."},
             {
-              "key": "okhttptransport-is-safe-to-share",
+              "id": "okhttptransport-is-safe-to-share",
               "text": "`OkHttpTransport` is safe to share and main-safe; `CaffeineResponseCache`, `WindowedCallBudget`, `UpstreamClient` and `UrlFetcher` take any number of concurrent callers; the policy's classifier and guards are stateless."
             },
-            {"key": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
+            {"id": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
           ]
         }
       ]
     },
     {
-      "key": "resources-to-close",
+      "id": "resources-to-close",
       "title": "Resources to close",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "okhttptransport-caffeineresponsecache-windowedcallbudget-are-autocloseable",
+              "id": "okhttptransport-caffeineresponsecache-windowedcallbudget-are-autocloseable",
               "text": "`OkHttpTransport`, `CaffeineResponseCache` and `WindowedCallBudget` are `AutoCloseable`: each `close()` is idempotent, non-suspending and never throws; the budget's writes nothing, so `flush()` comes first."
             },
             {
-              "key": "skipped-nothing-keeps-jvm-alive",
+              "id": "skipped-nothing-keeps-jvm-alive",
               "text": "Skipped, nothing keeps the JVM alive: the transport's threads are daemons gone after 60 s idle; the cache and the budget own no thread."
             },
             {
-              "key": "upstreamclient-urlfetcher-are-autocloseable-too",
+              "id": "upstreamclient-urlfetcher-are-autocloseable-too",
               "text": "`UpstreamClient` and `UrlFetcher` are `AutoCloseable` too: each closes only what it built, in the order cache, budget, transport, never what it was handed."
             },
-            {"key": "no-other-type-holds-resource", "text": "No other type holds a resource, a policy included."}
+            {"id": "no-other-type-holds-resource", "text": "No other type holds a resource, a policy included."}
           ]
         }
       ]
     },
     {
-      "key": "on-your-classpath",
+      "id": "on-your-classpath",
       "title": "On your classpath",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
-            {"key": "org-jetbrains-kotlinx-kotlinx-coroutines", "text": "`org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2` — api: a suspend API's runtime"},
-            {"key": "kotlin-stdlib-2-2-0", "text": "`kotlin-stdlib` 2.2.0 in compile scope; `okhttp-jvm` lifts it to 2.2.21 or newer at runtime"},
+            {"id": "org-jetbrains-kotlinx-kotlinx-coroutines", "text": "`org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2` — api: a suspend API's runtime"},
+            {"id": "kotlin-stdlib-2-2-0", "text": "`kotlin-stdlib` 2.2.0 in compile scope; `okhttp-jvm` lifts it to 2.2.21 or newer at runtime"},
             {
-              "key": "runtime-only-okhttp-jvm-5",
+              "id": "runtime-only-okhttp-jvm-5",
               "text": "Runtime only: `okhttp-jvm` 5.5.0 (the transport and the policy's guards), `caffeine` 3.3.1 (the cache), `slf4j-api` 2.0.13 (the core's logging seam); no slf4j backend ships"
             },
             {
-              "key": "test-classpath-only-through-testfixtures",
+              "id": "test-classpath-only-through-testfixtures",
               "text": "Test classpath only, through `testFixtures(…)`: the `-test-fixtures.jar`, `kotlinx-coroutines-test` 1.10.2 and `mockwebserver3` 5.5.0. Gradle only."
             },
-            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+            {"id": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
           ]
         }
       ]
@@ -1882,16 +1882,16 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   ],
   "context": [
     {
-      "key": "roadmap",
+      "id": "roadmap",
       "title": "Roadmap",
       "sub": "1 item · 2026-12-22",
       "body": [
         {
-          "key": "roadmap",
+          "id": "roadmap",
           "kind": "roadmap",
           "rows": [
             {
-              "key": "webtools-55",
+              "id": "webtools-55",
               "issue": 55,
               "repo": "SpartanLaboratories/WebTools",
               "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
@@ -1912,88 +1912,88 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
                   {"name": "HTTP-stack documentation", "state": "done"}
                 ]
               },
-              "badges": [{"key": "closed", "text": "closed"}],
+              "badges": [{"id": "closed", "text": "closed"}],
               "holds": [
                 {
-                  "key": "issues",
+                  "id": "issues",
                   "kind": "issues",
                   "rows": [
                     {
-                      "key": "webtools-62",
+                      "id": "webtools-62",
                       "issue": 62,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: module skeleton, opt-in marker, failure model, request/response types, transport and wall-clock ports, logging seam and the check-only `js` compile",
                       "board": true,
                       "note": "unit 3 · landed in 7de8207: the [common core](at:docs/dashboards/webtools-http-core)",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-63",
+                      "id": "webtools-63",
                       "issue": 63,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: published test-fixtures variant with the fake transport, virtual clock, `.http` fixtures, recorder and the publication check",
                       "board": true,
                       "note": "unit 4 · landed in 4fcc6e0: the [test fixtures](at:docs/dashboards/webtools-http-test-fixtures)",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-64",
+                      "id": "webtools-64",
                       "issue": 64,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: outbound-URL policies `Trusted`/`Untrusted`, `TransportSettings` and the common address classifier",
                       "board": true,
                       "note": "unit 5 · landed in 53965c8: the [URL policy](at:docs/dashboards/webtools-http-url-policy)",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-65",
+                      "id": "webtools-65",
                       "issue": 65,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `OkHttpTransport` with manual redirects, the one-exchange guard, the resolver and socket guards, and the loopback test factories",
                       "board": true,
                       "note": "unit 6 · landed in e8f0a88: the [OkHttp transport](at:docs/dashboards/webtools-http-transport) and the loopback fixtures",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-66",
+                      "id": "webtools-66",
                       "issue": 66,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `ResponseCache` port and `CaffeineResponseCache` default",
                       "board": true,
                       "note": "unit 7 · landed in 8122af7: the [response cache](at:docs/dashboards/webtools-http-cache)",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-67",
+                      "id": "webtools-67",
                       "issue": 67,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `CallBudget` port, `WindowedCallBudget`, rate signals, the persistence and observer seams and their fakes",
                       "board": true,
                       "note": "unit 8 · landed in 5f221ce: the [call budget](at:docs/dashboards/webtools-http-budget)",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-68",
+                      "id": "webtools-68",
                       "issue": 68,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
                       "board": true,
                       "note": "unit 9 · landed in 0374c8d: the [call facades](at:docs/dashboards/webtools-http-facades)",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-70",
+                      "id": "webtools-70",
                       "issue": 70,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
                       "board": true,
                       "note": "unit 11 · landed in c40ff34: the stack's architecture document",
-                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "docs", "text": "docs"}, {"id": "closed", "text": "closed"}]
                     }
                   ]
                 },
                 {
-                  "key": "3-more-its-issues-touch",
+                  "id": "3-more-its-issues-touch",
                   "kind": "text",
                   "text": "3 more of its issues touch other systems: #61 and #47 the build, #69 webtools-feeds.",
                   "role": "more"
@@ -2005,124 +2005,124 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ]
     },
     {
-      "key": "unscheduled-issues",
+      "id": "unscheduled-issues",
       "title": "Unscheduled issues",
       "sub": "8 open · 2026-12-22",
       "body": [
         {
-          "key": "issues",
+          "id": "issues",
           "kind": "issues",
           "rows": [
             {
-              "key": "webtools-109",
+              "id": "webtools-109",
               "issue": 109,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Group imports as the Commenting page sets out",
               "board": true,
               "note": "every Kotlin file, this module's included",
-              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-107",
+              "id": "webtools-107",
               "issue": 107,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Split each multiplatform library into a core module and device-family modules",
               "board": true,
               "note": "this module would become `webtools-http-core` and a `-desktop` module, each its own artifact",
-              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-106",
+              "id": "webtools-106",
               "issue": 106,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Log through kotlin-logging instead of slf4j directly",
               "board": true,
               "note": "the common core's JVM log seam, `Log.jvm.kt`, calls slf4j directly",
-              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-105",
+              "id": "webtools-105",
               "issue": 105,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
               "board": true,
               "note": "twelve of its types carry the subclass gate: five of the common core, one of the cache, six of the call budget",
-              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-93",
+              "id": "webtools-93",
               "issue": 93,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-http: `Url.redacted()` shows the path, so a secret carried in a URL's path is logged",
               "board": true,
               "note": "the common core's redaction, which the transport's and the facades' log lines use",
-              "badges": [{"key": "enhancement", "text": "enhancement"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "enhancement", "text": "enhancement"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-91",
+              "id": "webtools-91",
               "issue": 91,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-http: save a hard window when a server reading or a clock step raises its count",
               "board": true,
               "note": "the call budget",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-87",
+              "id": "webtools-87",
               "issue": 87,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-http: UrlParseLinearTimeNonFunctionalTest exceeds its 100x bound when the level test tasks run in parallel",
               "board": true,
               "note": "the common core: one failure in a forced concurrent run; it passes on its own",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-58",
+              "id": "webtools-58",
               "issue": 58,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Repository practices: CI, CONTRIBUTING.md, CHANGELOG.md, release tags, and the foojay resolver for Gradle 9",
               "board": true,
               "note": "the CI build and test jobs that would run `apiCheck` and the differentials, which must keep the four isolated classes isolated and needs a JDK for the child-JVM test; `ci.yml` has only the `docs` job today",
-              "badges": [{"key": "docs-enhancement", "text": "docs · enhancement"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "docs-enhancement", "text": "docs · enhancement"}, {"id": "open", "text": "open"}]
             }
           ]
         }
       ]
     },
     {
-      "key": "plans-documents",
+      "id": "plans-documents",
       "title": "Plans and documents",
       "body": [
         {
-          "key": "documents",
+          "id": "documents",
           "kind": "documents",
           "items": [
             {
-              "key": "parts-own-boards-webtools-http",
+              "id": "parts-own-boards-webtools-http",
               "text": "The parts' own boards: [webtools-http-core](at:docs/dashboards/webtools-http-core) · [webtools-http-url-policy](at:docs/dashboards/webtools-http-url-policy) · [webtools-http-transport](at:docs/dashboards/webtools-http-transport) · [webtools-http-cache](at:docs/dashboards/webtools-http-cache) · [webtools-http-budget](at:docs/dashboards/webtools-http-budget) · [webtools-http-facades](at:docs/dashboards/webtools-http-facades) · [webtools-http-test-fixtures](at:docs/dashboards/webtools-http-test-fixtures), each with its plan, as-built record and consequences"
             },
             {
-              "key": "issue-boards-that-amended-this",
+              "id": "issue-boards-that-amended-this",
               "text": "Issue boards that amended this system: [#99](issue:99) Dokka and the 1.0.0 preparation · [#68](issue:68) call-facades · [#67](issue:67) call-budget · [#66](issue:66) response-cache · [#65](issue:65) okhttp-transport · [#64](issue:64) url-policy · [#63](issue:63) test-support · [#62](issue:62) http-core · [#55](issue:55) the tracking board, the eleven units in landing order"
             },
             {
-              "key": "webtools-http-architecture-stack-as",
+              "id": "webtools-http-architecture-stack-as",
               "text": "[webtools-http architecture](file:docs/webtools-http-architecture.md) — the stack as built, `webtools-feeds` included: its modules and components, how they compose on a call, where each outbound-URL check runs, the failure model, the threads, closing, logging, the stability tiers, the test support and the known limitations"
             },
             {
-              "key": "55-architecture-6-2-to",
+              "id": "55-architecture-6-2-to",
               "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.2 to §6.7 the parts built, §6.8 the check-only js modules, §9 extension and stability, §11 the decomposition · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
             },
             {
-              "key": "readme-artifact-row-which-names",
+              "id": "readme-artifact-row-which-names",
               "text": "[README](file:README.md) — the artifact row, which names the call facades, `OkHttpTransport`, the response cache, the call budget and the outbound-URL policies, its \"HTTP client stack\" section, and the install lines, the `testFixtures(…)` line among them, at `1.0.0a`; \"Build & test\""
             },
             {
-              "key": "workspace-dsl-c4-model-beside",
+              "id": "workspace-dsl-c4-model-beside",
               "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the build it is made with: the [Gradle build](at:docs/dashboards/gradle-build) board"
             },
             {
-              "key": "repository-work-board-every-planning",
+              "id": "repository-work-board-every-planning",
               "text": "[Repository work board](work-board:) — every planning and development run in the repository"
             }
           ]
@@ -2280,6 +2280,8 @@ const day=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s
    system/scripts/contentlib.js runs this same text to read and check a board: the marks of a text and the look-up of a decision path stand
    here once. A board that keeps its content as HTML has no content block and none of those places, and none of this applies to it. */
 const boardContent=(()=>{
+/* the form of the content this text draws (system/content.schema.json); a check reads it here, on the page */
+const FORM="state-board/2";
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), q=v=>JSON.stringify(v), list=v=>v==null?[]:[].concat(v);
 const E=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"), A=s=>E(s).replace(/"/g,"&quot;");
 /* ----- A marked text ----- */
@@ -2338,7 +2340,7 @@ const wordsOf=R=>R.map(r=>r.text||r.code||wordsOf(r.bold||r.stress||r.words||[])
 const plainText=s=>wordsOf(parseText(s));
 /* ----- A decision path ----- */
 /* the state every combination of a flow's controls gives, and the line of its paths a state takes: the first whose `when` matches, or null */
-const statesOf=controls=>controls.reduce((L,c)=>L.flatMap(s=>c.options.map(o=>({...s,[c.key]:o[0]}))),[{}]);
+const statesOf=controls=>controls.reduce((L,c)=>L.flatMap(s=>c.options.map(o=>({...s,[c.id]:o[0]}))),[{}]);
 const takes=(line,s)=>Object.entries(line.when).every(([k,v])=>list(v).includes(s[k]));
 const litPath=(flow,s)=>flow.paths.find(p=>takes(p,s))||null;
 /* ----- Links ----- */
@@ -2346,12 +2348,12 @@ const litPath=(flow,s)=>flow.paths.find(p=>takes(p,s))||null;
    board's is dashboard.html, any other's index.html */
 function relative(dir,to){ const a=dir.split("/").filter(Boolean), b=to.split("/"); let k=0; while(k<a.length&&k<b.length-1&&a[k]===b[k]) k++; return "../".repeat(a.length-k)+b.slice(k).join("/"); }
 const boardFile=(t,issue)=>{ const [p,...f]=t.split("#"); return `${p}/${issue||/^docs\/plans\/[^/]/.test(p)?"dashboard":"index"}.html${f.length?"#"+f.join("#"):""}`; };
-const folderOf=C=>C.kind==="repository"?"docs/dashboards":`docs/dashboards/${C.key}`;
+const folderOf=C=>C.kind==="repository"?"docs/dashboards":`docs/dashboards/${C.slug}`;
 
 /* the parts of the board of content C, standing in the folder `dir` of its repository */
 function parts(C,dir){
   dir=dir==null?folderOf(C):dir;
-  const one=C.kind==="system", tab=k=>C.tabs.find(t=>t.key===k)||{}, PH={start:"ph1",run:"ph2",stop:"ph3"}, SIDE={server:"srv",client:"cli",wire:"wir",consumer:"con",external:"ext"}, BAR={server:"bs",client:"bc",wire:"bw"};
+  const one=C.kind==="system", tab=k=>C.tabs.find(t=>t.id===k)||{}, PH={start:"ph1",run:"ph2",stop:"ph3"}, SIDE={server:"srv",client:"cli",wire:"wir",consumer:"con",external:"ext"}, BAR={server:"bs",client:"bc",wire:"bw"};
   const cls=(...L)=>{ const c=L.filter(Boolean).join(" "); return c?` class="${c}"`:""; }, tied=x=>(x.part?` data-part="${A(x.part)}"`:"");
   const maps={};
   /* a text's HTML; one whose marks do not read is shown as it is written (contentlib.js refuses it) */
@@ -2396,11 +2398,11 @@ function parts(C,dir){
   /* boxes and lines at their places: a box is a system's, in its colour, or a third party's, neutral; a line of scope api is thick, one of
      scope implementation thin. bodyMaps(), below, gives a box its entry in the inspector */
   const edge=(b,t)=>{ const cx=b.at.x+b.size.width/2, cy=b.at.y+b.size.height/2, dx=t.at.x+t.size.width/2-cx, dy=t.at.y+t.size.height/2-cy; if(!dx&&!dy) return [cx,cy]; const k=Math.min(Math.abs(b.size.width/2/(dx||1e-9)),Math.abs(b.size.height/2/(dy||1e-9))); return [cx+dx*k,cy+dy*k].map(v=>Math.round(v*100)/100); };
-  const map=(b,at)=>{ const id="arrow-"+at, box=k=>b.boxes.find(x=>x.key===k), far=l=>l.planned||box(l.from).planned||box(l.to).planned; maps[at]=b;
+  const map=(b,at)=>{ const id="arrow-"+at, box=k=>b.boxes.find(x=>x.id===k), far=l=>l.planned||box(l.from).planned||box(l.to).planned; maps[at]=b;
     return `<div class="scroll"><svg class="body-map" data-map="${A(at)}" viewBox="0 0 ${b.size.width} ${b.size.height}" role="img" aria-label="${A(b.label)}">${arrow(id)}`
       +b.lines.map(l=>{ const [ax,ay]=edge(box(l.from),box(l.to)), [bx,by]=edge(box(l.to),box(l.from)), mx=(ax+bx)/2, my=(ay+by)/2, w=l.label?l.label.length*5.4+10:0;
         return `<g${cls("ddep",l.scope==="implementation"?"impl":l.scope,far(l)&&"planned")}><path d="M${ax},${ay} L${bx},${by}" marker-end="url(#${id})"/>${l.label?`<rect class="lbg" x="${mx-w/2}" y="${my-7}" width="${w}" height="13" rx="6"/><text x="${mx}" y="${my+3}" text-anchor="middle">${E(l.label)}</text>`:""}</g>`; }).join("")
-      +b.boxes.map(x=>`<g${cls("dnode",x.outside&&"lib",x.planned&&"planned")} tabindex="0" role="button" data-id="${A(x.key)}"${x.system?` data-sys="${A(x.system)}"`:""} aria-label="${A(x.name)}"><rect x="${x.at.x}" y="${x.at.y}" width="${x.size.width}" height="${x.size.height}" rx="6"/><text class="t" x="${x.at.x+8}" y="${x.at.y+19}">${E(x.name)}</text><text class="s" x="${x.at.x+8}" y="${x.at.y+34}">${E(x.sub)}</text></g>`).join("")
+      +b.boxes.map(x=>`<g${cls("dnode",x.outside&&"lib",x.planned&&"planned")} tabindex="0" role="button" data-id="${A(x.id)}"${x.system?` data-sys="${A(x.system)}"`:""} aria-label="${A(x.name)}"><rect x="${x.at.x}" y="${x.at.y}" width="${x.size.width}" height="${x.size.height}" rx="6"/><text class="t" x="${x.at.x+8}" y="${x.at.y+19}">${E(x.name)}</text><text class="s" x="${x.at.x+8}" y="${x.at.y+34}">${E(x.sub)}</text></g>`).join("")
       +list(b.notes).map(n=>label(n,"note")).join("")+`</svg></div>`; };
   const BLOCK={
     text:b=>`<p${cls({more:"more",remark:"note"}[b.role])}>${rich(b.text)}</p>`,
@@ -2409,49 +2411,49 @@ function parts(C,dir){
     documents:b=>`<ul class="docs">${b.items.map(x=>`<li>${rich(x.text)}</li>`).join("")}</ul>`,
     steps:b=>`<ol class="steps">${b.items.map(x=>`<li${cls(PH[x.phase],x.planned&&"planned")}${tied(x)}>${rich(x.text)}</li>`).join("")}</ol>`,
     issues:b=>`<ul class="issues">${b.rows.map(r=>`<li>${issue(r)}</li>`).join("")}</ul>`,
-    roadmap:(b,at)=>`<ol class="roadmap">${b.rows.map(r=>`<li>${r.issue!=null||r.lead!=null?`<div class="ri">${issue(r)}</div>`:rich(r.text)}${blocks(r.holds,at+"-"+r.key)}</li>`).join("")}</ol>`,
+    roadmap:(b,at)=>`<ol class="roadmap">${b.rows.map(r=>`<li>${r.issue!=null||r.lead!=null?`<div class="ri">${issue(r)}</div>`:rich(r.text)}${blocks(r.holds,at+"-"+r.id)}</li>`).join("")}</ol>`,
     table,bars,states,map};
-  const blocks=(L,at)=>list(L).map(b=>BLOCK[b.kind](b,at+"-"+b.key)).join("");
-  const card=(c,name,at)=>`<div${cls(name,PH[c.phase])}${tied(c)}>${head("h3",c)}${blocks(c.body,at+"-"+c.key)}</div>`;
+  const blocks=(L,at)=>list(L).map(b=>BLOCK[b.kind](b,at+"-"+b.id)).join("");
+  const card=(c,name,at)=>`<div${cls(name,PH[c.phase])}${tied(c)}>${head("h3",c)}${blocks(c.body,at+"-"+c.id)}</div>`;
 
   /* ----- Legends ----- */
   const mark=m=>m.start?`<span class="pill ${m.start}">${rich(m.word)}</span>`:`<i${cls(...(m.side?[m.visibility==="public"&&"pub",SIDE[m.side],m.state==="planned"&&"pln"]:[PH[m.phase]||BAR[m.thread]||{dot:"dot",standalone:"std"}[m.shape]||(m.state==="planned"?"pln":"")]))}></i>`;
   const entries=t=>list(t.legend).map(l=>`<span>${mark(l.mark)}${rich(l.text)}</span>`).join("");
   /* a Legend of the board's own entries; `more` marks one bodyKeys(), below, completes from what its Tab draws */
-  const legend=(t,more)=>t.legend||more?`<div class="legend"${more?` id="${t.key}-key" data-drawn="${more}"`:""}>${entries(t)}</div>`:"";
+  const legend=(t,more)=>t.legend||more?`<div class="legend"${more?` id="${t.id}-key" data-drawn="${more}"`:""}>${entries(t)}</div>`:"";
 
   /* ----- The Tabs ----- */
   const T=tab("threads"), byName=Object.fromEntries(list(T.threads).map(t=>[t.name,t]));
   const thread=t=>`<div${cls("thread",!t.plainRow&&t.side,t.planned&&"planned")}${t.sys?` data-sys="${A(t.sys)}"`:""}${tied(t)} data-t="${A(t.name)}" tabindex="0" role="button"><span class="n">${t.shown!=null?rich(t.shown):E(t.name)}</span>${t.start?`<span class="pill ${t.start.kind}">${rich(t.start.word)}</span>`:""}<span class="r">${rich(t.short)}</span></div>`;
-  const group=g=>g.kind?blocks([g],"threads"):`<div class="tside">${head("h3",g)}${list(g.threads).map(n=>thread(byName[n])).join("")}${list(g.body).map(b=>b.kind==="thread"?thread(byName[b.thread]):blocks([b],"threads-"+g.key)).join("")}</div>`;
-  const under=s=>s.kind?blocks([s],"threads"):head("h2",s).replace("<h2>",'<h2 style="margin-top:16px">')+lede(s)+blocks(s.body,"threads-"+s.key);
+  const group=g=>g.kind?blocks([g],"threads"):`<div class="tside">${head("h3",g)}${list(g.threads).map(n=>thread(byName[n])).join("")}${list(g.body).map(b=>b.kind==="thread"?thread(byName[b.thread]):blocks([b],"threads-"+g.id)).join("")}</div>`;
+  const under=s=>s.kind?blocks([s],"threads"):head("h2",s).replace("<h2>",'<h2 style="margin-top:16px">')+lede(s)+blocks(s.body,"threads-"+s.id);
   const svg=(id,h,t)=>`<svg id="${id}" viewBox="0 0 ${h}" role="img" aria-label="${A(t.alt!=null?t.alt:plainOf(t.title||t.label||""))}"></svg>`;
   const plainOf=s=>{ try{ return plainText(s); }catch(e){ return s; } };
   const S=tab("structure"), M=S.map||{}, L=tab("lifecycles");
-  const CORE=["systems","structure","c4","threads","datagrams","reliable","lifecycles"], own=C.tabs.filter(t=>!CORE.includes(t.key));
+  const CORE=["systems","structure","c4","threads","datagrams","reliable","lifecycles"], own=C.tabs.filter(t=>!CORE.includes(t.id));
   const CHIP={version:'<span class="chip" id="chip-version" hidden></span>',asis:'<span class="chip" id="chip-asis" hidden></span>',written:'<span class="chip" id="chip-written" hidden></span>',model:'<span class="chip model"><span class="ck">C4 model</span> <b>workspace.dsl</b> · <span id="dsl-stats">…</span></span>',systems:'<span class="chip"><span class="ck">systems</span> <b id="sys-count">…</b></span>'};
   const slots={
     header:`<header><div class="crumbs">${rich(C.header.trail)}</div><h1>${rich(C.header.name)}</h1><p class="function">${rich(C.header.function)}</p><div class="chips">${C.header.chips.map(c=>c.from?CHIP[c.from]:`<span${cls("chip",c.wide&&"wide")}${c.status?` data-sys-status="${A(c.status)}"`:""}><span class="ck">${rich(c.label)}</span> ${rich(c.value)}</span>`).join("")}</div></header>`,
     figures:C.figures?`<section class="kpis" aria-label="Key figures">${C.figures.map(f=>`<div class="kpi-tile"><div class="l">${rich(f.label)}</div><div class="v">${rich(f.value)}</div>${f.note!=null?`<div class="s">${rich(f.note)}</div>`:""}${f.bar?`<div class="seg-bar" aria-hidden="true">${f.bar.map(b=>`<i style="width:${b.share}%;background:var(--${b.tone})"></i>`).join("")}</div>`:""}</div>`).join("")}</section>`:"",
-    tabs:C.tabs.map((t,i)=>`<button${cls("tab",t.key==="c4"&&"model")} role="tab" id="t-${t.key}" aria-controls="p-${t.key}" aria-selected="${i===0}">${rich(t.label)}</button>`).join(""),
+    tabs:C.tabs.map((t,i)=>`<button${cls("tab",t.id==="c4"&&"model")} role="tab" id="t-${t.id}" aria-controls="p-${t.id}" aria-selected="${i===0}">${rich(t.label)}</button>`).join(""),
     "structure-map":svg("svg-structure",one?`1000 ${M.h||612}`:`1000 ${M.height||330}`,S), "structure-legend":legend(S),
     "c4-lede":tab("c4").lede!=null?lede(tab("c4")):"",
     "threads-groups":`<div class="threads">${list(T.groups).map(group).join("")}</div>`, "threads-legend":legend(T), "threads-after":list(T.after).map(under).join(""),
     "datagrams-path":svg("svg-flow",one?"980 580":"980 300",tab("datagrams")), "reliable-steps":svg("svg-seq",one?"1000 600":"1000 300",tab("reliable")),
-    "lifecycles-cards":`<div class="lgrid">${list(L.cards).map(c=>card(c,"card","lifecycles")).join("")}</div>`, "lifecycles-legend":legend({...L,key:"lifecycles"},!one&&"systems"),
-    "own-tabs":own.map(t=>`<section class="view" role="tabpanel" id="p-${t.key}" aria-labelledby="t-${t.key}" data-body hidden>${head("h2",{...t,title:t.title!=null?t.title:t.label})}${lede(t)}${blocks(t.body,t.key)}${legend(t,"all")}</section>`).join(""),
+    "lifecycles-cards":`<div class="lgrid">${list(L.cards).map(c=>card(c,"card","lifecycles")).join("")}</div>`, "lifecycles-legend":legend({...L,id:"lifecycles"},!one&&"systems"),
+    "own-tabs":own.map(t=>`<section class="view" role="tabpanel" id="p-${t.id}" aria-labelledby="t-${t.id}" data-body hidden>${head("h2",{...t,title:t.title!=null?t.title:t.label})}${lede(t)}${blocks(t.body,t.id)}${legend(t,"all")}</section>`).join(""),
     guarantees:C.guarantees.map(c=>card(c,"guarantee-card","guarantees")).join(""), context:C.context.map(c=>card(c,"card","context")).join(""), footer:rich(C.footer)};
-  ["systems","structure","threads","datagrams","reliable","lifecycles"].forEach(k=>{ const t=tab(k); slots[k+"-head"]=t.key?head("h2",{...t,title:t.title!=null?t.title:t.label})+lede(t):""; });
+  ["systems","structure","threads","datagrams","reliable","lifecycles"].forEach(k=>{ const t=tab(k); slots[k+"-head"]=t.id?head("h2",{...t,title:t.title!=null?t.title:t.label})+lede(t):""; });
 
   /* ----- What the renderers read: MODEL, the links, what the inspector says on a Tab ----- */
   const lines=T.threads?Object.fromEntries(T.threads.map(({name,short,shown,start,plainRow,...x})=>[name,one&&!x.sends?{...x,sends:[]}:x])):{};
-  const Q=tab("reliable").sequence||{kicker:"",lifelines:[],steps:[],phases:[]}, at=(K,k)=>K.findIndex(x=>x.key===k);
-  const NONE=[{key:"none",label:"",kicker:"",runsOn:"",foot:"",controls:[{key:"none",label:"",def:"",options:[["",""]]}],nodes:{},edges:[],paths:[{when:{},path:[],outcome:"",irrelevant:[]}]}];
+  const Q=tab("reliable").sequence||{kicker:"",lifelines:[],steps:[],phases:[]}, at=(K,k)=>K.findIndex(x=>x.id===k);
+  const NONE=[{id:"none",label:"",kicker:"",runsOn:"",foot:"",controls:[{id:"none",label:"",def:"",options:[["",""]]}],nodes:{},edges:[],paths:[{when:{},path:[],outcome:"",irrelevant:[]}]}];
   const model={sides:C.sides,
     structure:{...M,lanes:list(M.lanes).map(l=>[l.text,l.at.x,l.at.y,...(l.align?[l.align]:[])]),notes:list(M.notes).map(n=>({x:n.at.x,y:n.at.y,lines:n.lines})),nodes:list(M.nodes),...(one?{}:{deps:list(M.deps)})},
     c4:tab("c4").elements||{},threads:lines,
-    flows:(tab("datagrams").flows||NONE).map(f=>{ const {key,label,paths,...x}=f; return {id:key,label,...x,paths:paths.map(({key:k,...p})=>p),rules:s=>litPath(f,s)}; }),
-    sequence:{kicker:Q.kicker,lifelines:Q.lifelines.map(({key,...x})=>x),phases:Q.phases.map(p=>[p.label,at(Q.steps,p.from),at(Q.steps,p.to)]),steps:Q.steps.map(({key,from,to,label:l,...x})=>({f:at(Q.lifelines,from),t:at(Q.lifelines,to),l,...x}))},
+    flows:(tab("datagrams").flows||NONE).map(f=>{ return {...f,controls:f.controls.map(({id,...c})=>({key:id,...c})),paths:f.paths.map(({id,...p})=>p),rules:s=>litPath(f,s)}; }),
+    sequence:{kicker:Q.kicker,lifelines:Q.lifelines.map(({id,...x})=>x),phases:Q.phases.map(p=>[p.label,at(Q.steps,p.from),at(Q.steps,p.to)]),steps:Q.steps.map(({id,from,to,label:l,...x})=>({f:at(Q.lifelines,from),t:at(Q.lifelines,to),l,...x}))},
     ...(C.words?{words:C.words}:{})};
   const K=C.links, target=(a,is)=>relative(dir,boardFile(a.replace(/^at:/,""),is));
   /* the page's title, on the browser's tab: the board's name, and on a system board its repository's after it, which two boards of one name differ by */
@@ -2459,7 +2461,7 @@ function parts(C,dir){
   return {title:plainOf(C.header.name)+(repoName?" · "+repoName:""),slots,model,maps,hints:Object.fromEntries(Object.entries(C.hints||{}).map(([k,h])=>[k,`<p>${rich(h)}</p>`])),
     links:{repository:K.repository||"",source:K.source||"",boards:Object.fromEntries(Object.entries(K.boards||{}).map(([n,a])=>[n,target(a,true)])),workBoard:{committed:K.workBoard?relative(dir,K.workBoard.replace(/^at:/,"")+"/index.html"):null,live:relative(dir,"docs/plans/.live/index.js")}}};
 }
-return {MARKS,linkTarget,parseText,plainText,statesOf,litPath,relative,boardFile,folderOf,parts};
+return {FORM,MARKS,linkTarget,parseText,plainText,statesOf,litPath,relative,boardFile,folderOf,parts};
 })();
 /* The board drawn from its content block before anything below reads the page: the places filled, a Tab the content leaves out hidden with
    its Panel. CONTENT is what the renderers take from it: MODEL, the links, the boxes of the maps, what the inspector says on a Tab. */
@@ -3096,9 +3098,9 @@ sectionKeys();
 /* ---------- What a Tab of the board's own draws (content.json, a Tab with a body) ----------
    A map's boxes in the inspector, and the Legends completed from what their Panel draws: the systems, what a map's boxes and lines are, how
    far an input is checked, a gap, planned. A board that keeps its content as HTML has none of these. */
-function bodyMaps(){ document.querySelectorAll("svg.body-map").forEach(svg=>{ const m=CONTENT.maps[svg.dataset.map], box=k=>m.boxes.find(x=>x.key===k), list=(L,f)=>L.map(f).join("<br>");
+function bodyMaps(){ document.querySelectorAll("svg.body-map").forEach(svg=>{ const m=CONTENT.maps[svg.dataset.map], box=k=>m.boxes.find(x=>x.id===k), list=(L,f)=>L.map(f).join("<br>");
   const SCOPE={api:"api: on the consumer's compile classpath",implementation:"implementation: at runtime only"}, line=(l,k,a)=>`${a} <b>${esc(box(l[k]).name)}</b>${l.scope?" — "+SCOPE[l.scope]:l.label?" — "+esc(l.label):""}`;
-  svg.querySelectorAll(".dnode").forEach(g=>{ const x=box(g.dataset.id), out=m.lines.filter(l=>l.from===x.key), inn=m.lines.filter(l=>l.to===x.key);
+  svg.querySelectorAll(".dnode").forEach(g=>{ const x=box(g.dataset.id), out=m.lines.filter(l=>l.from===x.id), inn=m.lines.filter(l=>l.to===x.id);
     const go=()=>{ svg.querySelectorAll(".dnode").forEach(y=>y.classList.toggle("sel",y===g));
       inspect(`<div class="kicker">${x.outside?"OUTSIDE THE REPOSITORY":"SYSTEM"}${x.planned?" · PLANNED":""}</div><div class="name">${esc(x.name)}</div><div class="vis">${esc(x.sub)}</div><p>${esc(x.detail)}</p><dl>${out.length?`<dt>Depends on</dt><dd>${list(out,l=>line(l,"to","→"))}</dd>`:""}${inn.length?`<dt>Used by</dt><dd>${list(inn,l=>line(l,"from","←"))}</dd>`:""}</dl>`); };
     g.addEventListener("click",go); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }); }

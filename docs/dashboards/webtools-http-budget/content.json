@@ -1,16 +1,16 @@
 {
-  "schema": "state-board/1",
+  "schema": "state-board/2",
   "kind": "system",
-  "key": "webtools-http-budget",
+  "slug": "webtools-http-budget",
   "header": {
     "trail": "[WebTools](at:docs/dashboards) › [webtools-http](at:docs/dashboards/webtools-http) › webtools-http-budget",
     "name": "webtools-http-budget",
     "function": "The call budget of the suspend HTTP stack: it grants permits under a provider's rate windows and lane shares, pauses on the server's signals and holds a hard window across a restart. A consumer calls the `CallBudget` port, or wraps a call in `withPermit`, and settles each `Permit` with what the answer said; `WindowedCallBudget`, the supplied budget, counts epoch-aligned fixed windows with a boundary guard, holds back a floor per lane, queues calls first come first served and fails one fast when its wait would pass `maxWait`, refunds and re-plans on a cancel or a release, pauses on `Retry-After` and reset hints, and saves a hard window write-ahead to a `BudgetStore`; `CallBudget.Unlimited` grants everything. `RateSignalsReader.Standard` and `RetryAfter.parse` read an answer, a `BudgetObserver` receives every event, and two test fixtures stand in for the store and the observer.",
     "chips": [
       {"from": "version"},
-      {"key": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `commonMain` only · compiled for `js` by the check module"},
-      {"key": "ships-in", "label": "ships in", "value": "**webtools-http** · its artifact and its test-fixtures variant"},
-      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"id": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `commonMain` only · compiled for `js` by the check module"},
+      {"id": "ships-in", "label": "ships in", "value": "**webtools-http** · its artifact and its test-fixtures variant"},
+      {"id": "visibility", "label": "visibility", "value": "**internal · org**"},
       {"from": "asis"},
       {"from": "written"},
       {"from": "model"}
@@ -18,36 +18,36 @@
   },
   "figures": [
     {
-      "key": "source",
+      "id": "source",
       "label": "Source",
       "value": "28 files",
       "note": "2,523 lines · `commonMain` 26 (2,343) · `jvmTestFixtures` 2 (180) · package `com.spartanlabs.webtools.http`"
     },
     {
-      "key": "types",
+      "id": "types",
       "label": "Types",
       "value": "21 public",
       "note": "top-level: 19 in `commonMain`, 2 fixtures; 13 public nested (seven event leaves, three builders, `Unlimited`, `Standard`, `None`) · 15 internal"
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "value": "0 of its own",
       "note": "no thread, scope or timer: a call waits in its own coroutine; events reach the observer on the thread of the call that made them; `close()` from any thread"
     },
     {
-      "key": "contracts",
+      "id": "contracts",
       "label": "Contracts",
       "value": "5 gated ports",
       "note": "`CallBudget`'s ten points · `Permit` · `RateSignalsReader` · `BudgetStore` · `BudgetObserver` · the open `BudgetEvent` · 335 lines of the ABI dump"
     },
     {
-      "key": "tests",
+      "id": "tests",
       "label": "Tests",
       "value": "47 classes",
       "note": "324 tests across 5 testing levels · 18 classes in `commonTest`, 29 in `jvmTest`, all run on the JVM"
     },
-    {"key": "open-issues", "label": "Open issues", "value": "2", "note": "both unscheduled · 1 bug · 1 untyped"}
+    {"id": "open-issues", "label": "Open issues", "value": "2", "note": "both unscheduled · 1 bug · 1 untyped"}
   ],
   "sides": {
     "server": "the budget · commonMain",
@@ -58,7 +58,7 @@
   },
   "tabs": [
     {
-      "key": "structure",
+      "id": "structure",
       "label": "Structure",
       "title": "Component map",
       "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
@@ -66,13 +66,13 @@
       "map": {
         "h": 640,
         "lanes": [
-          {"key": "budget-commonmain", "text": "THE BUDGET · commonMain", "at": {"x": 40, "y": 44}, "align": "start"},
-          {"key": "seams-gated-ports-their-defaults", "text": "THE SEAMS · gated ports and their defaults", "at": {"x": 960, "y": 44}, "align": "end"},
-          {"key": "test-fixtures-jvmtestfixtures", "text": "TEST FIXTURES · jvmTestFixtures", "at": {"x": 960, "y": 452}, "align": "end"}
+          {"id": "budget-commonmain", "text": "THE BUDGET · commonMain", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"id": "seams-gated-ports-their-defaults", "text": "THE SEAMS · gated ports and their defaults", "at": {"x": 960, "y": 44}, "align": "end"},
+          {"id": "test-fixtures-jvmtestfixtures", "text": "TEST FIXTURES · jvmTestFixtures", "at": {"x": 960, "y": 452}, "align": "end"}
         ],
         "notes": [
           {
-            "key": "from-webtools-http-s-common",
+            "id": "from-webtools-http-s-common",
             "at": {"x": 40, "y": 612},
             "lines": [
               "From webtools-http's common core, outside this board: HttpFailure.BudgetExhausted and Closed, ExhaustedReason, HttpResponse, WallClock, the opt-in marker, WebToolsDsl and the Log seam."
@@ -704,15 +704,15 @@
         ]
       },
       "legend": [
-        {"key": "public-budget", "mark": {"side": "server", "visibility": "public"}, "text": "public · the budget"},
-        {"key": "internal-budget", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · the budget"},
-        {"key": "public-seams", "mark": {"side": "wire", "visibility": "public"}, "text": "public · the seams"},
-        {"key": "internal-seams", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · the seams"},
-        {"key": "public-test-fixtures", "mark": {"side": "client", "visibility": "public"}, "text": "public · the test fixtures"}
+        {"id": "public-budget", "mark": {"side": "server", "visibility": "public"}, "text": "public · the budget"},
+        {"id": "internal-budget", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · the budget"},
+        {"id": "public-seams", "mark": {"side": "wire", "visibility": "public"}, "text": "public · the seams"},
+        {"id": "internal-seams", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · the seams"},
+        {"id": "public-test-fixtures", "mark": {"side": "client", "visibility": "public"}, "text": "public · the test fixtures"}
       ]
     },
     {
-      "key": "c4",
+      "id": "c4",
       "label": "C4 model",
       "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
       "elements": {
@@ -755,17 +755,17 @@
       }
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "title": "Thread inventory",
       "lede": "The budget starts no thread: every row is a caller's. Click one for what runs there.",
       "groups": [
         {
-          "key": "budget-on-its-callers",
+          "id": "budget-on-its-callers",
           "title": "The budget · on its callers",
           "threads": ["the acquiring coroutine", "a waiting call", "the settling coroutine", "the closing thread"]
         },
-        {"key": "seams-where-budget-calls-them", "title": "The seams · where the budget calls them", "threads": ["the observer's callback", "a store call"]}
+        {"id": "seams-where-budget-calls-them", "title": "The seams · where the budget calls them", "threads": ["the observer's callback", "a store call"]}
       ],
       "threads": [
         {
@@ -843,50 +843,50 @@
       ],
       "after": [
         {
-          "key": "who-runs-what",
+          "id": "who-runs-what",
           "title": "Who runs what",
           "lede": "`CallBudget`'s contract, point 10, lets every member be called concurrently from any thread and coroutine.",
           "body": [
             {
-              "key": "table",
+              "id": "table",
               "kind": "table",
               "use": "matrix",
               "wide": true,
               "columns": [
-                {"key": "work", "text": "Work"},
-                {"key": "calling-coroutine", "text": "The calling coroutine"},
-                {"key": "any-thread", "text": "Any thread"},
-                {"key": "observer-s-callback", "text": "The observer's callback"},
-                {"key": "store-call", "text": "A store call"}
+                {"id": "work", "text": "Work"},
+                {"id": "calling-coroutine", "text": "The calling coroutine"},
+                {"id": "any-thread", "text": "Any thread"},
+                {"id": "observer-s-callback", "text": "The observer's callback"},
+                {"id": "store-call", "text": "A store call"}
               ],
               "rows": [
                 {
-                  "key": "acquire-argument-checks-lock-section",
+                  "id": "acquire-argument-checks-lock-section",
                   "cells": ["`acquire`: the argument checks, the lock section, the slot search, a grant or a refusal", "{dot}", "", "", ""]
                 },
                 {
-                  "key": "waiting-call-its-select-then",
+                  "id": "waiting-call-its-select-then",
                   "cells": ["A waiting call: its `select`, then each step section that re-reads its plan", "{dot}", "", "", ""]
                 },
                 {
-                  "key": "cancelled-wait-s-refund-re",
+                  "id": "cancelled-wait-s-refund-re",
                   "cells": ["A cancelled wait's refund and the re-plan behind it, under `NonCancellable`", "{dot}", "", "", ""]
                 },
                 {
-                  "key": "permit-complete-signals-release-utilisation",
+                  "id": "permit-complete-signals-release-utilisation",
                   "cells": ["`Permit.complete(signals)`, `release()`, `utilisation()`, `flush()`", "{dot}", "", "", ""]
                 },
-                {"key": "close-latch-alone-no-lock", "cells": ["`close()`: the latch alone, no lock, no suspension", "", "{dot}", "", ""]},
+                {"id": "close-latch-alone-no-lock", "cells": ["`close()`: the latch alone, no lock, no suspension", "", "{dot}", "", ""]},
                 {
-                  "key": "budgetobserver-onevent-budget-s-log",
+                  "id": "budgetobserver-onevent-budget-s-log",
                   "cells": ["`BudgetObserver.onEvent` and the budget's log line for each event, after the lock is released", "", "", "{dot}", ""]
                 },
                 {
-                  "key": "budgetstore-load-at-restore-save",
+                  "id": "budgetstore-load-at-restore-save",
                   "cells": ["`BudgetStore.load` at the restore, `save` write-ahead and in `flush()`, inside the lock section", "", "", "", "{dot}"]
                 },
                 {
-                  "key": "ratesignalsreader-read-retryafter-parse-factories",
+                  "id": "ratesignalsreader-read-retryafter-parse-factories",
                   "cells": [
                     "`RateSignalsReader.read`, `RetryAfter.parse`, the factories and their builders: called by the consumer, no budget involved",
                     "{dot}",
@@ -901,38 +901,38 @@
         }
       ],
       "legend": [
-        {"key": "budget", "mark": {"thread": "server"}, "text": "the budget"},
-        {"key": "seams", "mark": {"thread": "wire"}, "text": "the seams"},
-        {"key": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
-        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
-        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+        {"id": "budget", "mark": {"thread": "server"}, "text": "the budget"},
+        {"id": "seams", "mark": {"thread": "wire"}, "text": "the seams"},
+        {"id": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
+        {"id": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"id": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
       ]
     },
     {
-      "key": "datagrams",
+      "id": "datagrams",
       "label": "Admission",
       "title": "How a call is admitted, waits and is settled",
       "lede": "Pick a variant and its inputs; the steps that settle it light up.",
       "alt": "Decision paths of acquire, a waiting call and a permit's settlement",
       "flows": [
         {
-          "key": "acquire",
+          "id": "acquire",
           "label": "acquire",
           "kicker": "ADMISSION",
           "runsOn": "the acquiring coroutine",
           "foot": "WindowedCallBudget.acquire, as built: the checks before the lock, then one lock section",
           "controls": [
-            {"key": "args", "label": "Arguments", "def": "ok", "options": [["ok", "valid"], ["bad", "cost < 1 or maxWait < 0"]]},
-            {"key": "caller", "label": "Caller", "def": "active", "options": [["active", "active"], ["cancelled", "already cancelled"]]},
-            {"key": "closed", "label": "Budget", "def": "open", "options": [["open", "open"], ["closed", "closed"]]},
-            {"key": "cost", "label": "Cost", "def": "fits", "options": [["fits", "fits the lane's capacity"], ["big", "above it"]]},
+            {"id": "args", "label": "Arguments", "def": "ok", "options": [["ok", "valid"], ["bad", "cost < 1 or maxWait < 0"]]},
+            {"id": "caller", "label": "Caller", "def": "active", "options": [["active", "active"], ["cancelled", "already cancelled"]]},
+            {"id": "closed", "label": "Budget", "def": "open", "options": [["open", "open"], ["closed", "closed"]]},
+            {"id": "cost", "label": "Cost", "def": "fits", "options": [["fits", "fits the lane's capacity"], ["big", "above it"]]},
             {
-              "key": "slot",
+              "id": "slot",
               "label": "Its slot",
               "def": "now",
               "options": [["now", "free now"], ["within", "a wait within maxWait"], ["beyond", "a wait beyond maxWait"]]
             },
-            {"key": "lane", "label": "Its lane", "def": "empty", "options": [["empty", "no waiter"], ["some", "waiters ahead"], ["full", "maxQueued waiters"]]}
+            {"id": "lane", "label": "Its lane", "def": "empty", "options": [["empty", "no waiter"], ["some", "waiters ahead"], ["full", "maxQueued waiters"]]}
           ],
           "names": {"ok": "acquire(cost, lane, maxWait)", "bad": "acquire(0, lane, maxWait)"},
           "nodes": {
@@ -978,63 +978,63 @@
           ],
           "paths": [
             {
-              "key": "ok-active-open-fits-now",
+              "id": "ok-active-open-fits-now",
               "when": {"args": "ok", "caller": "active", "closed": "open", "cost": "fits", "slot": "now", "lane": "empty"},
               "path": ["IN", "ARGS", "ACT", "CLS", "LOCK", "CAP", "PLAN", "NOW", "WAL", "GRANT"],
               "outcome": "Granted at once: the units are charged now, after a write-ahead save when a hard window's persisted mark is due; the Granted event reaches the observer after the unlock.",
               "irrelevant": []
             },
             {
-              "key": "ok-active-open-fits-now-2",
+              "id": "ok-active-open-fits-now-2",
               "when": {"args": "ok", "caller": "active", "closed": "open", "cost": "fits", "slot": ["now", "within"], "lane": "some"},
               "path": ["IN", "ARGS", "ACT", "CLS", "LOCK", "CAP", "PLAN", "NOW", "CAPW", "QF", "Q"],
               "outcome": "Queued behind its lane's earlier waiters, first come first served: its slot's units are reserved and the call waits in its own coroutine (the waiting call variant).",
               "irrelevant": []
             },
             {
-              "key": "ok-active-open-fits-now-3",
+              "id": "ok-active-open-fits-now-3",
               "when": {"args": "ok", "caller": "active", "closed": "open", "cost": "fits", "slot": ["now", "within"], "lane": "full"},
               "path": ["IN", "ARGS", "ACT", "CLS", "LOCK", "CAP", "PLAN", "NOW", "CAPW", "QF", "RQ"],
               "outcome": "Its lane already has maxQueued waiters: BudgetExhausted with QueueFull.",
               "irrelevant": []
             },
             {
-              "key": "ok-active-open-fits-within",
+              "id": "ok-active-open-fits-within",
               "when": {"args": "ok", "caller": "active", "closed": "open", "cost": "fits", "slot": "within", "lane": ["empty", "some"]},
               "path": ["IN", "ARGS", "ACT", "CLS", "LOCK", "CAP", "PLAN", "NOW", "CAPW", "QF", "Q"],
               "outcome": "Queued behind its lane's earlier waiters, first come first served: its slot's units are reserved and the call waits in its own coroutine (the waiting call variant).",
               "irrelevant": []
             },
             {
-              "key": "ok-active-open-fits-beyond",
+              "id": "ok-active-open-fits-beyond",
               "when": {"args": "ok", "caller": "active", "closed": "open", "cost": "fits", "slot": "beyond"},
               "path": ["IN", "ARGS", "ACT", "CLS", "LOCK", "CAP", "PLAN", "NOW", "CAPW", "RW"],
               "outcome": "The wait the call would need passes maxWait: BudgetExhausted carries that wait, the reason (Window, or Paused while a pause is in force) and the window, charging nothing.",
               "irrelevant": ["lane"]
             },
             {
-              "key": "ok-active-open-big",
+              "id": "ok-active-open-big",
               "when": {"args": "ok", "caller": "active", "closed": "open", "cost": "big"},
               "path": ["IN", "ARGS", "ACT", "CLS", "LOCK", "CAP", "RCAP"],
               "outcome": "A cost above the window's limit less the other lanes' reserves can never fit: BudgetExhausted with CostExceedsLimit and an infinite wait, and a Refused event.",
               "irrelevant": ["slot", "lane"]
             },
             {
-              "key": "ok-active-closed",
+              "id": "ok-active-closed",
               "when": {"args": "ok", "caller": "active", "closed": "closed"},
               "path": ["IN", "ARGS", "ACT", "CLS", "CLOSED"],
               "outcome": "After close(), acquire returns Result.failure(HttpFailure.Closed(\"budget\")) as a value, charging nothing.",
               "irrelevant": ["cost", "slot", "lane"]
             },
             {
-              "key": "ok-cancelled",
+              "id": "ok-cancelled",
               "when": {"args": "ok", "caller": "cancelled"},
               "path": ["IN", "ARGS", "ACT", "CE"],
               "outcome": "An already-cancelled caller gets its CancellationException, even after close(), and never a permit.",
               "irrelevant": ["closed", "cost", "slot", "lane"]
             },
             {
-              "key": "bad",
+              "id": "bad",
               "when": {"args": "bad"},
               "path": ["IN", "ARGS", "IAE"],
               "outcome": "A cost below 1 or a negative maxWait is a programmer error: IllegalArgumentException is thrown before anything else.",
@@ -1043,14 +1043,14 @@
           ]
         },
         {
-          "key": "wait",
+          "id": "wait",
           "label": "a waiting call",
           "kicker": "ADMISSION",
           "runsOn": "a waiting call",
           "foot": "WindowedCallBudget.awaitSlot and its step section, as built",
           "controls": [
             {
-              "key": "what",
+              "id": "what",
               "label": "What happens",
               "def": "slot",
               "options": [
@@ -1098,42 +1098,42 @@
           ],
           "paths": [
             {
-              "key": "slot",
+              "id": "slot",
               "when": {"what": "slot"},
               "path": ["W", "SEL", "SECT", "FAIL", "CLO", "DUE", "GRANT"],
               "outcome": "Its slot came and no pause is in force: it is granted, after a write-ahead save when one is due, and the Granted event carries its wait.",
               "irrelevant": []
             },
             {
-              "key": "earlier",
+              "id": "earlier",
               "when": {"what": "earlier"},
               "path": ["W", "SEL", "SECT", "FAIL", "CLO", "DUE", "GRANT"],
               "outcome": "A refund or a release ahead of it re-planned it earlier and sent its wake signal: it re-reads its plan, finds its slot reached and is granted, after a write-ahead save when one is due.",
               "irrelevant": []
             },
             {
-              "key": "later",
+              "id": "later",
               "when": {"what": "later"},
               "path": ["W", "SEL", "SECT", "FAIL", "RF"],
               "outcome": "A re-plan by another call (a server reading, a pause, a restore) moved its slot past its maxWait: it fails with BudgetExhausted carrying the new wait, and a Refused event.",
               "irrelevant": []
             },
             {
-              "key": "step",
+              "id": "step",
               "when": {"what": "step"},
               "path": ["W", "SEL", "SECT", "FAIL", "CLO", "DUE", "AGAIN"],
               "outcome": "A backward step across a boundary copies the counts it left; a forward jump that left its reserved period behind re-plans it from the new reading, and it waits again.",
               "irrelevant": []
             },
             {
-              "key": "close",
+              "id": "close",
               "when": {"what": "close"},
               "path": ["W", "SEL", "SECT", "FAIL", "CLO", "CLOSED"],
               "outcome": "The latch wins a tie: it returns Closed(\"budget\") as a value and its reservation is returned, with no re-plan, as everyone is leaving.",
               "irrelevant": []
             },
             {
-              "key": "cancel",
+              "id": "cancel",
               "when": {"what": "cancel"},
               "path": ["W", "SEL", "CAN"],
               "outcome": "Its own cancellation: under NonCancellable its reservation is refunded and the waiters behind it are re-planned, then the CancellationException propagates.",
@@ -1142,14 +1142,14 @@
           ]
         },
         {
-          "key": "settle",
+          "id": "settle",
           "label": "a permit's end",
           "kicker": "ADMISSION",
           "runsOn": "the settling coroutine",
           "foot": "WindowedPermit.complete and release, under NonCancellable",
           "controls": [
             {
-              "key": "how",
+              "id": "how",
               "label": "The permit",
               "def": "none",
               "options": [
@@ -1199,42 +1199,42 @@
           ],
           "paths": [
             {
-              "key": "none",
+              "id": "none",
               "when": {"how": "none"},
               "path": ["P", "OPEN", "KIND", "SIG", "NONE"],
               "outcome": "RateSignals.None changes nothing: the units stay spent as charged at the grant.",
               "irrelevant": []
             },
             {
-              "key": "reading",
+              "id": "reading",
               "when": {"how": "reading"},
               "path": ["P", "OPEN", "KIND", "SIG", "REC", "PAUSE", "RECD"],
               "outcome": "A reading raises the window's local count to what the server counted, never lowers it; a Reconciled event, a DEBUG line, and the waiters re-planned.",
               "irrelevant": []
             },
             {
-              "key": "retry",
+              "id": "retry",
               "when": {"how": "retry"},
               "path": ["P", "OPEN", "KIND", "SIG", "REC", "PAUSE", "PSD"],
               "outcome": "A throttle pauses every lane until the longest hint, here Retry-After, capped by maxPause; a later hint never shortens it. A Paused event (RetryAfter), a WARN line, and the waiters re-planned.",
               "irrelevant": []
             },
             {
-              "key": "nohint",
+              "id": "nohint",
               "when": {"how": "nohint"},
               "path": ["P", "OPEN", "KIND", "SIG", "REC", "PAUSE", "PSD"],
               "outcome": "A throttle with no timing hint pauses every lane until the next boundary of the exhausted windows (or of the shortest window) plus the guard, capped by maxPause: a Paused event (Boundary), and the waiters re-planned.",
               "irrelevant": []
             },
             {
-              "key": "release",
+              "id": "release",
               "when": {"how": "release"},
               "path": ["P", "OPEN", "KIND", "REF", "RP"],
               "outcome": "The request was never sent: the units are refunded and every waiter is re-planned, each from the ledger as it then stands.",
               "irrelevant": []
             },
             {
-              "key": "again",
+              "id": "again",
               "when": {"how": "again"},
               "path": ["P", "OPEN", "IGN"],
               "outcome": "complete and release are idempotent: a second call, or a complete after a release, changes nothing.",
@@ -1245,7 +1245,7 @@
       ]
     },
     {
-      "key": "reliable",
+      "id": "reliable",
       "label": "Permit",
       "title": "One call under a permit",
       "lede": "A consumer wraps one call in `withPermit`; the provider throttles it. Step through it, or click any message.",
@@ -1253,61 +1253,61 @@
       "sequence": {
         "kicker": "PERMIT",
         "lifelines": [
-          {"key": "caller", "n": "caller", "side": "consumer"},
-          {"key": "withpermit", "n": "withPermit", "side": "server"},
-          {"key": "windowedcallbudget", "n": "WindowedCallBudget", "side": "server"},
-          {"key": "ledger", "n": "ledger", "side": "server"},
-          {"key": "transport", "n": "transport", "side": "external"},
-          {"key": "ratesignalsreader", "n": "RateSignalsReader", "side": "wire"},
-          {"key": "budgetobserver", "n": "BudgetObserver", "side": "wire"}
+          {"id": "caller", "n": "caller", "side": "consumer"},
+          {"id": "withpermit", "n": "withPermit", "side": "server"},
+          {"id": "windowedcallbudget", "n": "WindowedCallBudget", "side": "server"},
+          {"id": "ledger", "n": "ledger", "side": "server"},
+          {"id": "transport", "n": "transport", "side": "external"},
+          {"id": "ratesignalsreader", "n": "RateSignalsReader", "side": "wire"},
+          {"id": "budgetobserver", "n": "BudgetObserver", "side": "wire"}
         ],
         "steps": [
           {
-            "key": "withpermit-1-lane-tracker-5",
+            "id": "withpermit-1-lane-tracker-5",
             "from": "caller",
             "to": "withpermit",
             "label": "withPermit(1, Lane.Tracker, 5.seconds) { … }",
             "n": "The consumer wraps one call; cost 1 on the Tracker lane, waiting at most five seconds."
           },
           {
-            "key": "acquire-1-tracker-5-s",
+            "id": "acquire-1-tracker-5-s",
             "from": "withpermit",
             "to": "windowedcallbudget",
             "label": "acquire(1, Tracker, 5 s)",
             "n": "The checks before the lock, then one lock section; the first acquire restores the store's snapshot once."
           },
           {
-            "key": "plan-grantdirect",
+            "id": "plan-grantdirect",
             "from": "windowedcallbudget",
             "to": "ledger",
             "label": "plan · grantDirect",
             "n": "The slot is free now and the lane has no waiter: the units are charged at once, after a write-ahead save if a hard window's mark is due."
           },
           {
-            "key": "onevent-granted",
+            "id": "onevent-granted",
             "from": "windowedcallbudget",
             "to": "budgetobserver",
             "label": "onEvent(Granted)",
             "n": "Delivered after the lock is released, on this call's thread."
           },
           {
-            "key": "result-success-permit",
+            "id": "result-success-permit",
             "from": "windowedcallbudget",
             "to": "withpermit",
             "label": "Result.success(permit)",
             "ret": true,
             "n": "A permit charged at the grant: the budget holds no lock or lease for it."
           },
-          {"key": "block-permit", "from": "withpermit", "to": "caller", "label": "block(permit)", "n": "withPermit runs the consumer's block with the permit."},
+          {"id": "block-permit", "from": "withpermit", "to": "caller", "label": "block(permit)", "n": "withPermit runs the consumer's block with the permit."},
           {
-            "key": "execute-request",
+            "id": "execute-request",
             "from": "caller",
             "to": "transport",
             "label": "execute(request)",
             "n": "The call itself, through any transport; the budget never sees the request or the response."
           },
           {
-            "key": "429-retry-after-30",
+            "id": "429-retry-after-30",
             "from": "transport",
             "to": "caller",
             "label": "429 · Retry-After: 30",
@@ -1315,14 +1315,14 @@
             "n": "The provider throttles the call."
           },
           {
-            "key": "read-response-now",
+            "id": "read-response-now",
             "from": "caller",
             "to": "ratesignalsreader",
             "label": "read(response, now)",
             "n": "A 429 is throttled; every Retry-After line is parsed and the longest wait taken, a date measured against the answer's Date when it parses."
           },
           {
-            "key": "ratesignals-throttled-30-s",
+            "id": "ratesignals-throttled-30-s",
             "from": "ratesignalsreader",
             "to": "caller",
             "label": "RateSignals(throttled, 30 s)",
@@ -1330,28 +1330,28 @@
             "n": "Never throws for bad input: an unparsable value is no hint."
           },
           {
-            "key": "permit-complete-signals",
+            "id": "permit-complete-signals",
             "from": "caller",
             "to": "windowedcallbudget",
             "label": "permit.complete(signals)",
             "n": "Under NonCancellable, inside one lock section."
           },
           {
-            "key": "extendpause-replan",
+            "id": "extendpause-replan",
             "from": "windowedcallbudget",
             "to": "ledger",
             "label": "extendPause · replan",
             "n": "Every lane pauses for 30 s, capped by maxPause, and every waiter is re-planned behind the pause."
           },
           {
-            "key": "onevent-paused-retryafter",
+            "id": "onevent-paused-retryafter",
             "from": "windowedcallbudget",
             "to": "budgetobserver",
             "label": "onEvent(Paused, RetryAfter)",
             "n": "After the unlock; the budget logs one WARN line with the source and the length."
           },
           {
-            "key": "block-s-result",
+            "id": "block-s-result",
             "from": "caller",
             "to": "withpermit",
             "label": "the block's Result",
@@ -1359,7 +1359,7 @@
             "n": "The consumer's block returns its own Result."
           },
           {
-            "key": "result-t-complete-no-op",
+            "id": "result-t-complete-no-op",
             "from": "withpermit",
             "to": "caller",
             "label": "Result<T> · complete() a no-op",
@@ -1368,195 +1368,195 @@
           }
         ],
         "phases": [
-          {"key": "acquire", "label": "ACQUIRE", "from": "withpermit-1-lane-tracker-5", "to": "result-success-permit"},
-          {"key": "call", "label": "THE CALL", "from": "block-permit", "to": "read-response-now"},
-          {"key": "settle", "label": "SETTLE", "from": "ratesignals-throttled-30-s", "to": "extendpause-replan"},
-          {"key": "return", "label": "RETURN", "from": "onevent-paused-retryafter", "to": "result-t-complete-no-op"}
+          {"id": "acquire", "label": "ACQUIRE", "from": "withpermit-1-lane-tracker-5", "to": "result-success-permit"},
+          {"id": "call", "label": "THE CALL", "from": "block-permit", "to": "read-response-now"},
+          {"id": "settle", "label": "SETTLE", "from": "ratesignals-throttled-30-s", "to": "extendpause-replan"},
+          {"id": "return", "label": "RETURN", "from": "onevent-paused-retryafter", "to": "result-t-complete-no-op"}
         ]
       }
     },
     {
-      "key": "lifecycles",
+      "id": "lifecycles",
       "label": "Lifecycles",
       "title": "Lifecycles and rules",
       "lede": "A budget's, a permit's and a waiting call's life, the hard window's store, and the rules the budget holds to.",
       "cards": [
         {
-          "key": "windowedcallbudget-s-life",
+          "id": "windowedcallbudget-s-life",
           "title": "A `WindowedCallBudget`'s life",
           "sub": "the supplied budget",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "windowedcallbudget-windows-checks-every-setting",
+                  "id": "windowedcallbudget-windows-checks-every-setting",
                   "text": "`WindowedCallBudget(windows) { … }` checks every setting and throws `IllegalArgumentException` naming the property, never a value; one `INFO` line with the settings' numbers",
                   "phase": "start"
                 },
                 {
-                  "key": "first-acquire-utilisation-or-flush",
+                  "id": "first-acquire-utilisation-or-flush",
                   "text": "the first `acquire`, `utilisation()` or `flush()` restores the store's snapshot once: a stale period dropped, the current one merged, a stamp further ahead than `maxRestoreSkew` keeping its counts only",
                   "phase": "run"
                 },
-                {"key": "acquire-grants-queues-or-refuses", "text": "`acquire` grants, queues or refuses; permits complete or release", "phase": "run"},
+                {"id": "acquire-grants-queues-or-refuses", "text": "`acquire` grants, queues or refuses; permits complete or release", "phase": "run"},
                 {
-                  "key": "flush-writes-exact-counts-returns",
+                  "id": "flush-writes-exact-counts-returns",
                   "text": "`flush()` writes the exact counts, and returns the store's failure when it cannot",
                   "phase": "stop"
                 },
                 {
-                  "key": "close-every-waiting-call-every",
+                  "id": "close-every-waiting-call-every",
                   "text": "`close()`: every waiting call and every later `acquire` returns `Closed(\"budget\")`; `flush()`, `utilisation()` and the permits keep working",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "close-writes-nothing-never-closes",
+              "id": "close-writes-nothing-never-closes",
               "kind": "note",
               "text": "**`close()` writes nothing** and never closes the store or the observer: call `flush()` first for the exact final write."
             }
           ]
         },
         {
-          "key": "permit-s-life",
+          "id": "permit-s-life",
           "title": "A permit's life",
           "sub": "`Permit`",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "granted-its-units-are-charged",
+                  "id": "granted-its-units-are-charged",
                   "text": "granted: its units are charged now; the budget holds no lock or lease for it",
                   "phase": "start"
                 },
                 {
-                  "key": "complete-signals-request-was-sent",
+                  "id": "complete-signals-request-was-sent",
                   "text": "`complete(signals)`: the request was sent; a reading raises a local count, a throttle extends the pause, and the waiters are re-planned",
                   "phase": "run"
                 },
                 {
-                  "key": "release-it-was-never-sent",
+                  "id": "release-it-was-never-sent",
                   "text": "`release()`: it was never sent; the units are refunded and every waiter re-planned",
                   "phase": "stop"
                 },
-                {"key": "second-complete-or-release-or", "text": "a second `complete` or `release`, or one after the other, is ignored", "phase": "stop"}
+                {"id": "second-complete-or-release-or", "text": "a second `complete` or `release`, or one after the other, is ignored", "phase": "stop"}
               ]
             },
             {
-              "key": "both-run-under-noncancellable-so",
+              "id": "both-run-under-noncancellable-so",
               "kind": "note",
               "text": "**Both run under `NonCancellable`**, so a cancelled coroutine still settles its permit; `withPermit` completes it as spent in a `finally`, and a permit never completed is simply spent."
             }
           ]
         },
         {
-          "key": "waiting-call",
+          "id": "waiting-call",
           "title": "A waiting call",
           "sub": "first come first served per lane",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "queued-planned-at-earliest-slot",
+                  "id": "queued-planned-at-earliest-slot",
                   "text": "queued: planned at the earliest slot that fits, never before its lane's last waiter, and its units reserved",
                   "phase": "start"
                 },
                 {
-                  "key": "it-waits-on-close-latch",
+                  "id": "it-waits-on-close-latch",
                   "text": "it waits on the close latch and its wake signal, at most one minute a time, then re-reads its plan under the lock",
                   "phase": "run"
                 },
                 {
-                  "key": "refund-ahead-it-release-server",
+                  "id": "refund-ahead-it-release-server",
                   "text": "a refund ahead of it, a `release()`, a server reading or a clock step re-plans it; a new wait past its `maxWait` fails it with `BudgetExhausted`",
                   "phase": "run"
                 },
                 {
-                  "key": "granted-at-its-slot-or",
+                  "id": "granted-at-its-slot-or",
                   "text": "granted at its slot, or `Closed(\"budget\")` after `close()`, or its own cancellation: refunded, and the calls behind it re-planned",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "wake-is-only-hint-every",
+              "id": "wake-is-only-hint-every",
               "kind": "note",
               "text": "**A wake is only a hint:** every wake re-reads the plan under the lock, so a lost, stale or double wake costs one lock section."
             }
           ]
         },
         {
-          "key": "hard-window-its-store",
+          "id": "hard-window-its-store",
           "title": "The hard window and its store",
           "sub": "`BudgetStore`",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "one-restore-lazily-failed-one",
+                  "id": "one-restore-lazily-failed-one",
                   "text": "one restore, lazily; a failed one is a `StoreFailed` event, and `acquire` tries again after `storeRetryInterval`",
                   "phase": "start"
                 },
                 {
-                  "key": "before-grant-passes-persisted-mark",
+                  "id": "before-grant-passes-persisted-mark",
                   "text": "before a grant passes the persisted mark, a save write-ahead of `persistAhead` grants, under the lock and before the grant; at most three saves in one section",
                   "phase": "run"
                 },
                 {
-                  "key": "full-hard-window-refuses-until",
+                  "id": "full-hard-window-refuses-until",
                   "text": "a full hard window refuses until its boundary, raising `HardStop` once per period",
                   "phase": "run"
                 },
                 {
-                  "key": "failed-or-timed-out-save",
+                  "id": "failed-or-timed-out-save",
                   "text": "a failed or timed-out save never advances the mark; grants go on from the in-process count, and the next save waits `storeRetryInterval`",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "no-save-before-restore-has",
+              "id": "no-save-before-restore-has",
               "kind": "note",
               "text": "**No save before a restore has succeeded,** so a budget whose store cannot be read never overwrites what the store holds."
             }
           ]
         },
         {
-          "key": "rules-budget-holds-to",
+          "id": "rules-budget-holds-to",
           "title": "Rules the budget holds to",
           "phase": "run",
           "body": [
             {
-              "key": "one-lock-events-after-it",
+              "id": "one-lock-events-after-it",
               "kind": "note",
               "text": "**One lock, events after it.** Every field is under one coroutine `Mutex`, held across a store call for at most `storeTimeout`; the events of a section reach the observer after the unlock, so an observer may call back into the budget."
             },
             {
-              "key": "two-clocks-wall-clock-decides",
+              "id": "two-clocks-wall-clock-decides",
               "kind": "note",
               "text": "**Two clocks.** The wall clock decides where in the provider's calendar now is (indices, boundaries, the guard, the snapshot's stamp); the time source measures every wait. A backward step across a boundary copies the counts it left into the current period; a forward jump is trusted."
             },
             {
-              "key": "guard-within-boundaryguard-boundary-call",
+              "id": "guard-within-boundaryguard-boundary-call",
               "kind": "note",
               "text": "**The guard.** Within `boundaryGuard` of a boundary a call is charged to both adjacent periods, so a provider whose clock differs by up to the guard never sees a period over its limit."
             },
             {
-              "key": "lane-floors-are-never-lent",
+              "id": "lane-floors-are-never-lent",
               "kind": "note",
               "text": "**Lane floors are never lent.** A share is `ceil(share × limit)` units, at least 1, held back from the other lanes; the default reserves 20 % for `Lane.Interactive`."
             },
             {
-              "key": "nothing-prints-secret-budget-receives",
+              "id": "nothing-prints-secret-budget-receives",
               "kind": "note",
               "text": "**Nothing prints a secret.** The budget receives `RateSignals`, never a response, and logs numbers and class names only; `RetryAfter`'s failures never echo the value."
             }
@@ -1564,43 +1564,43 @@
         }
       ],
       "legend": [
-        {"key": "start-construction-grant-queued-call", "mark": {"phase": "start"}, "text": "start · construction, a grant, a queued call"},
-        {"key": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
-        {"key": "stop-close-release-call-s", "mark": {"phase": "stop"}, "text": "stop · close, a release, a call's end"}
+        {"id": "start-construction-grant-queued-call", "mark": {"phase": "start"}, "text": "start · construction, a grant, a queued call"},
+        {"id": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
+        {"id": "stop-close-release-call-s", "mark": {"phase": "stop"}, "text": "stop · close, a release, a call's end"}
       ]
     }
   ],
   "guarantees": [
     {
-      "key": "failure-model",
+      "id": "failure-model",
       "title": "Failure model",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "acquire-returns-result-failure-httpfailure",
+              "id": "acquire-returns-result-failure-httpfailure",
               "text": "`acquire` returns `Result.failure(HttpFailure.BudgetExhausted(wait, reason, window))` when the call's wait would pass `maxWait` (`Window`, or `Paused` during a pause), when its lane has `maxQueued` waiters (`QueueFull`) or when it can never fit (`CostExceedsLimit`, `wait` infinite), charging nothing."
             },
             {
-              "key": "after-close-acquire-every-waiting",
+              "id": "after-close-acquire-every-waiting",
               "text": "After `close()`, `acquire` and every waiting call return `Closed(\"budget\")` as a value, never as a cancellation."
             },
             {
-              "key": "thrown-not-returned-illegalargumentexception-for",
+              "id": "thrown-not-returned-illegalargumentexception-for",
               "text": "Thrown, not returned: `IllegalArgumentException` for a `cost` below 1, a negative `maxWait` or a setting out of range; the caller's own `CancellationException`, its wait refunded."
             },
             {
-              "key": "store-s-failure-never-fails",
+              "id": "store-s-failure-never-fails",
               "text": "A store's failure never fails a grant: it is a `StoreFailed` event and a `WARN` line with the cause's class name; `flush()` returns it. An observer's `Exception` is logged and ignored; an `Error` propagates."
             },
             {
-              "key": "error-store-throws-is-not",
+              "id": "error-store-throws-is-not",
               "text": "An `Error` a store throws is not a store failure: it propagates to the caller of the member that made the store call, raises no `StoreFailed` and grants nothing; the lock is released."
             },
             {
-              "key": "retryafter-parse-returns-result-failure",
+              "id": "retryafter-parse-returns-result-failure",
               "text": "`RetryAfter.parse` returns `Result.failure(IllegalArgumentException)` with a constant message; a `RateSignalsReader` never throws for bad input."
             }
           ]
@@ -1608,31 +1608,31 @@
       ]
     },
     {
-      "key": "extension-points",
+      "id": "extension-points",
       "title": "Extension points",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "callbudget-permit-ratesignalsreader-budgetstore-budgetobserver",
+              "id": "callbudget-permit-ratesignalsreader-budgetstore-budgetobserver",
               "text": "`CallBudget`, `Permit`, `RateSignalsReader`, `BudgetStore`, `BudgetObserver` — implement {badge|Experimental} behind `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; calling and passing them are Stable Core"
             },
             {
-              "key": "budgetevent-subclass-experimental-same-marker",
+              "id": "budgetevent-subclass-experimental-same-marker",
               "text": "`BudgetEvent` — subclass {badge|Experimental}, the same marker; its seven leaves are final"
             },
             {
-              "key": "callbudget-unlimited-ratesignalsreader-standard-inmemorybudgetstore",
+              "id": "callbudget-unlimited-ratesignalsreader-standard-inmemorybudgetstore",
               "text": "`CallBudget.Unlimited`, `RateSignalsReader.Standard`, `InMemoryBudgetStore`, `BudgetObserver.None` — need no opt-in, and are the seams' worked examples {badge|Stable Core}"
             },
             {
-              "key": "windowedcallbudget-final-built-by-its",
+              "id": "windowedcallbudget-final-built-by-its",
               "text": "`WindowedCallBudget` — final, built by its factory; its builder's twelve properties take a consumer's `store`, `observer`, `timeSource` and `wallClock` {badge|Stable Core}"
             },
             {
-              "key": "lane-takes-any-name-pausesource",
+              "id": "lane-takes-any-name-pausesource",
               "text": "`Lane` takes any name; `PauseSource` and `StoreOperation` may gain constants, so a `when` keeps an `else` {badge|Stable Core}"
             }
           ]
@@ -1640,76 +1640,76 @@
       ]
     },
     {
-      "key": "test-levels",
+      "id": "test-levels",
       "title": "Test levels",
       "sub": "47 classes",
       "body": [
         {
-          "key": "bars",
+          "id": "bars",
           "kind": "bars",
           "label": "Test classes per testing level",
           "rows": [
-            {"key": "gating", "name": "gating", "count": 2, "text": "2"},
-            {"key": "component", "name": "component", "count": 31, "text": "31"},
-            {"key": "integration", "name": "integration", "count": 1, "text": "1"},
-            {"key": "deterministic", "name": "deterministic", "count": 10, "text": "10"},
-            {"key": "non-functional", "name": "non-functional", "count": 3, "text": "3"}
+            {"id": "gating", "name": "gating", "count": 2, "text": "2"},
+            {"id": "component", "name": "component", "count": 31, "text": "31"},
+            {"id": "integration", "name": "integration", "count": 1, "text": "1"},
+            {"id": "deterministic", "name": "deterministic", "count": 10, "text": "10"},
+            {"id": "non-functional", "name": "non-functional", "count": 3, "text": "3"}
           ]
         },
         {
-          "key": "324-tests-in-com-spartanlabs",
+          "id": "324-tests-in-com-spartanlabs",
           "kind": "text",
           "text": "324 tests in `com.spartanlabs.testing.<level>.webtools.http`: gating 7, component 229, integration 6, deterministic 79, non-functional 3. The eighteen `WindowedCallBudget*ComponentTest` classes run on virtual time; the integration class reads real `429`s and `503`s over loopback; the non-functional ones race `close()`, re-plan 1,000 waiters per lane and contend 400 coroutines on real threads. The test report: `webtools-http/build/reports/tests/`. {gap|No e2e or UAT class. The close-race test does not see the loss of the admission's latch re-check, which a component test holds; the window between a waiter's section and its wait has no deterministic seam; real clock steps and the `js` target are not exercised.}"
         }
       ]
     },
     {
-      "key": "compatibility-versioning",
+      "id": "compatibility-versioning",
       "title": "Compatibility & versioning",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "ships-in-webtools-http-1",
+              "id": "ships-in-webtools-http-1",
               "text": "Ships in `webtools-http` `1.0.0a`, the module's own version over the root's `1.0.0`, set for the foreign-cancellation fix with no public API change and none to the budget: on Maven Central since 2026-12-22."
             },
             {
-              "key": "checked-abi-dump-api-webtools",
+              "id": "checked-abi-dump-api-webtools",
               "text": "Checked: the ABI dump `api/webtools-http.api`, 557 to 892 lines with the budget and 1,031 today, by `apiCheck` in `check`; the common code compiles for `js`. {gap|The dump does not record `@SubclassOptInRequired`: dropping the gate from a port passes `apiCheck`.}"
             },
             {
-              "key": "budgetsnapshot-current-version-is-1",
+              "id": "budgetsnapshot-current-version-is-1",
               "text": "`BudgetSnapshot.CURRENT_VERSION` is 1; a snapshot of a version the budget does not know is dropped whole."
             },
-            {"key": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
+            {"id": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
           ]
         }
       ]
     },
     {
-      "key": "thread-safety",
+      "id": "thread-safety",
       "title": "Thread safety",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "every-member-callbudget-may-be",
+              "id": "every-member-callbudget-may-be",
               "text": "Every member of a `CallBudget` may be called concurrently from any thread and any number of coroutines."
             },
             {
-              "key": "windowedcallbudget-all-state-under-one",
+              "id": "windowedcallbudget-all-state-under-one",
               "text": "`WindowedCallBudget`: all state under one coroutine `Mutex`, never held while the observer runs; `close()` takes no lock."
             },
             {
-              "key": "values-lane-ratewindow-ratesignals-readings",
+              "id": "values-lane-ratewindow-ratesignals-readings",
               "text": "Values (`Lane`, `RateWindow`, `RateSignals`, the readings, the snapshots, the utilisations, the events) are immutable; `Unlimited`, `Standard` and `None` are stateless; `InMemoryBudgetStore` is safe to share."
             },
             {
-              "key": "confined-builder-reachable-only-inside",
+              "id": "confined-builder-reachable-only-inside",
               "text": "Confined: a builder, reachable only inside its factory's lambda. A `RateSignalsReader` must be safe for concurrent calls; a `BudgetStore` must be cancellable."
             }
           ]
@@ -1717,27 +1717,27 @@
       ]
     },
     {
-      "key": "resources-to-close",
+      "id": "resources-to-close",
       "title": "Resources to close",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "callbudget-is-autocloseable-close-is",
+              "id": "callbudget-is-autocloseable-close-is",
               "text": "`CallBudget` is `AutoCloseable`: `close()` is idempotent, non-suspending and never throws; the default and `Unlimited` do nothing."
             },
             {
-              "key": "windowedcallbudget-close-ends-every-waiting",
+              "id": "windowedcallbudget-close-ends-every-waiting",
               "text": "`WindowedCallBudget.close()` ends every waiting call with `Closed(\"budget\")` and writes nothing: `flush()` first. It never closes its store or its observer."
             },
             {
-              "key": "skipped-nothing-leaks-budget-owns",
+              "id": "skipped-nothing-leaks-budget-owns",
               "text": "Skipped, nothing leaks: the budget owns no thread, scope or timer; only its waiting calls stay waiting for their slots."
             },
             {
-              "key": "permit-is-not-autocloseable-complete",
+              "id": "permit-is-not-autocloseable-complete",
               "text": "A `Permit` is not `AutoCloseable`: `complete()` or `release()` it; one never completed is simply spent."
             }
           ]
@@ -1745,48 +1745,48 @@
       ]
     },
     {
-      "key": "on-your-classpath",
+      "id": "on-your-classpath",
       "title": "On your classpath",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "nothing-its-own-budget-is",
+              "id": "nothing-its-own-budget-is",
               "text": "Nothing of its own: the budget is part of `io.github.spartanlaboratories:webtools-http` and added no dependency."
             },
             {
-              "key": "org-jetbrains-kotlinx-kotlinx-coroutines",
+              "id": "org-jetbrains-kotlinx-kotlinx-coroutines",
               "text": "`org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2` — api, already the module's: the `Mutex`, the `select` and the `Job` latch"
             },
             {
-              "key": "test-classpath-only-through-testfixtures",
+              "id": "test-classpath-only-through-testfixtures",
               "text": "Test classpath only, through `testFixtures(…)`: `RecordingBudgetObserver` and `FakeBudgetStore`. Gradle only."
             },
-            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+            {"id": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
           ]
         }
       ]
     },
     {
-      "key": "clocks-persistence",
+      "id": "clocks-persistence",
       "title": "Clocks and persistence",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "windows-start-at-multiples-their",
+              "id": "windows-start-at-multiples-their",
               "text": "Windows start at multiples of their period since the Unix epoch (UTC), so they meet the provider's own boundaries."
             },
             {
-              "key": "crash-over-counts-hard-window",
+              "id": "crash-over-counts-hard-window",
               "text": "A crash over-counts a hard window by at most `persistAhead − 1` while saves succeed and nothing written ahead is given back. {gap|Grants made while saves fail run unsaved, and a count a server reading or a backward step raised is saved only with the next grant or `flush()`.}"
             },
             {
-              "key": "clock-set-forward-by-mistake",
+              "id": "clock-set-forward-by-mistake",
               "text": "{gap|A clock set forward by mistake and left uncorrected can under-count a hard window; several processes sharing one store or one provider are invisible to a local budget.}"
             }
           ]
@@ -1796,16 +1796,16 @@
   ],
   "context": [
     {
-      "key": "roadmap",
+      "id": "roadmap",
       "title": "Roadmap",
       "sub": "1 item · 2026-12-22",
       "body": [
         {
-          "key": "roadmap",
+          "id": "roadmap",
           "kind": "roadmap",
           "rows": [
             {
-              "key": "webtools-55",
+              "id": "webtools-55",
               "issue": 55,
               "repo": "SpartanLaboratories/WebTools",
               "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
@@ -1826,43 +1826,43 @@
                   {"name": "HTTP-stack documentation", "state": "done"}
                 ]
               },
-              "badges": [{"key": "closed", "text": "closed"}],
+              "badges": [{"id": "closed", "text": "closed"}],
               "holds": [
                 {
-                  "key": "issues",
+                  "id": "issues",
                   "kind": "issues",
                   "rows": [
                     {
-                      "key": "webtools-67",
+                      "id": "webtools-67",
                       "issue": 67,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `CallBudget` port, `WindowedCallBudget`, rate signals, the persistence and observer seams and their fakes",
                       "board": true,
                       "note": "unit 8 · this board's system · landed in 5f221ce",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-68",
+                      "id": "webtools-68",
                       "issue": 68,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
                       "board": true,
                       "note": "unit 9 · acquires a permit in the cache's loader · landed in 0374c8d",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-70",
+                      "id": "webtools-70",
                       "issue": 70,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
                       "board": true,
                       "note": "unit 11 · landed in c40ff34",
-                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "docs", "text": "docs"}, {"id": "closed", "text": "closed"}]
                     }
                   ]
                 },
                 {
-                  "key": "8-more-its-issues-touch",
+                  "id": "8-more-its-issues-touch",
                   "kind": "text",
                   "text": "8 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #63 the test fixtures, #64 the URL policy, #65 the transport, #66 the cache, #69 webtools-feeds.",
                   "role": "more"
@@ -1874,66 +1874,66 @@
       ]
     },
     {
-      "key": "unscheduled-issues",
+      "id": "unscheduled-issues",
       "title": "Unscheduled issues",
       "sub": "2 open · 2026-12-22",
       "body": [
         {
-          "key": "issues",
+          "id": "issues",
           "kind": "issues",
           "rows": [
             {
-              "key": "webtools-105",
+              "id": "webtools-105",
               "issue": 105,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
               "board": true,
               "note": "six of its types carry the subclass gate: `BudgetEvent`, `BudgetObserver`, `BudgetStore`, `CallBudget`, `Permit`, `RateSignalsReader`",
-              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
             },
             {
-              "key": "webtools-91",
+              "id": "webtools-91",
               "issue": 91,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-http: save a hard window when a server reading or a clock step raises its count",
               "board": true,
               "note": "the gap the Clocks and persistence card states",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}, {"id": "open", "text": "open"}]
             }
           ]
         }
       ]
     },
     {
-      "key": "plans-documents",
+      "id": "plans-documents",
       "title": "Plans and documents",
       "body": [
         {
-          "key": "documents",
+          "id": "documents",
           "kind": "documents",
           "items": [
             {
-              "key": "issue-boards-that-amended-this",
+              "id": "issue-boards-that-amended-this",
               "text": "Issue boards that amended this system: [#67](issue:67) call-budget — gap, options, verdict and as built · [#55](issue:55) the tracking board, the eleven units in landing order"
             },
             {
-              "key": "67-plan-as-built-what",
+              "id": "67-plan-as-built-what",
               "text": "[#67 plan](file:docs/plans/55-http-client-stack/67-call-budget/plan.md) · [as built](file:docs/plans/55-http-client-stack/67-call-budget/final-implementation.md) — what was built, the deviations, the measurements · [consequences](file:docs/plans/55-http-client-stack/67-call-budget/consequences.md) — the sibling units' contracts, the follow-ups and the known gaps · [research](file:docs/plans/55-http-client-stack/67-call-budget/research/README.md)"
             },
             {
-              "key": "55-architecture-6-5-call",
+              "id": "55-architecture-6-5-call",
               "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.5 the call budget, §9 extension and stability, §11 the decomposition · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
             },
             {
-              "key": "readme-webtools-http-row-which",
+              "id": "readme-webtools-http-row-which",
               "text": "[README](file:README.md) — the `webtools-http` row, which names the budget, and the fixtures paragraph, which names its two fixtures"
             },
             {
-              "key": "workspace-dsl-c4-model-beside",
+              "id": "workspace-dsl-c4-model-beside",
               "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the [webtools-http](at:docs/dashboards/webtools-http) board · built on the [common core](at:docs/dashboards/webtools-http-core) · its fixtures ride in the [test fixtures](at:docs/dashboards/webtools-http-test-fixtures) variant"
             },
             {
-              "key": "repository-work-board-every-planning",
+              "id": "repository-work-board-every-planning",
               "text": "[Repository work board](work-board:) — every planning and development run in the repository"
             }
           ]

@@ -777,19 +777,19 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
      everything the page says that its other blocks do not hold is drawn (system/RULES.md §2, "The content of a board, as data"). -->
 <script type="application/json" id="content">
 {
-  "schema": "state-board/1",
+  "schema": "state-board/2",
   "kind": "system",
-  "key": "webtools-http-cache",
+  "slug": "webtools-http-cache",
   "header": {
     "trail": "[WebTools](at:docs/dashboards) › [webtools-http](at:docs/dashboards/webtools-http) › webtools-http-cache",
     "name": "webtools-http-cache",
     "function": "The response cache of the suspend HTTP stack: it serves one decoded value per key to many concurrent callers from one load, for a bounded time, and never caches a failure. A consumer calls the `ResponseCache` port's `getOrLoad(key, policy, maxAge, loader)` under its eleven-point contract: a call joins the load in flight for an equal key, a `Found` lives for the policy's `ttl` and a `Missing` for its `missTtl` from the load's completion, a stored entry older than the call's `maxAge` is not served, and a caller's cancellation cancels only that caller. `CaffeineResponseCache`, the supplied default on the JVM, holds one shared future per key under a weight bound and runs each load in its own scope; `ResponseCache.Disabled` stores nothing and runs every loader on the caller's coroutine. The port, its values and `Disabled` are common code.",
     "chips": [
       {"from": "version"},
-      {"key": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `commonMain` port and values · `jvmMain` Caffeine default"},
-      {"key": "built-on", "label": "built on", "value": "**caffeine 3.3.1** · on the JVM only"},
-      {"key": "ships-in", "label": "ships in", "value": "**webtools-http** · its main artifact"},
-      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"id": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `commonMain` port and values · `jvmMain` Caffeine default"},
+      {"id": "built-on", "label": "built on", "value": "**caffeine 3.3.1** · on the JVM only"},
+      {"id": "ships-in", "label": "ships in", "value": "**webtools-http** · its main artifact"},
+      {"id": "visibility", "label": "visibility", "value": "**internal · org**"},
       {"from": "asis"},
       {"from": "written"},
       {"from": "model"}
@@ -797,36 +797,36 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   },
   "figures": [
     {
-      "key": "source",
+      "id": "source",
       "label": "Source",
       "value": "8 files",
       "note": "815 lines · `commonMain` 6 (379) · `jvmMain` 2 (436) · package `com.spartanlabs.webtools.http`"
     },
     {
-      "key": "types",
+      "id": "types",
       "label": "Types",
       "value": "11 public",
       "note": "6 top-level · 5 nested: `Disabled`, `Found`, `Missing`, two builders · 5 internal, with the shared `runLoader`"
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "value": "0 of its own",
       "note": "loads on its `loadDispatcher`, `Dispatchers.Default` by default; maintenance on its `maintenanceExecutor`, `ForkJoinPool.commonPool()` by default"
     },
     {
-      "key": "contracts",
+      "id": "contracts",
       "label": "Contracts",
       "value": "1 gated port",
       "note": "`ResponseCache`'s eleven points · a sealed `Lookup` pair · four counts in `CacheStats`"
     },
     {
-      "key": "tests",
+      "id": "tests",
       "label": "Tests",
       "value": "33 classes",
       "note": "153 tests across 5 testing levels · 27 classes in `jvmTest`, 6 in `commonTest`, all run on the JVM"
     },
-    {"key": "open-issues", "label": "Open issues", "value": "1", "note": "unscheduled · untyped"}
+    {"id": "open-issues", "label": "Open issues", "value": "1", "note": "unscheduled · untyped"}
   ],
   "sides": {
     "server": "the port · commonMain",
@@ -837,7 +837,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   },
   "tabs": [
     {
-      "key": "structure",
+      "id": "structure",
       "label": "Structure",
       "title": "Component map",
       "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
@@ -845,12 +845,12 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       "map": {
         "h": 380,
         "lanes": [
-          {"key": "port-commonmain", "text": "THE PORT · commonMain", "at": {"x": 40, "y": 44}, "align": "start"},
-          {"key": "caffeine-default-jvmmain", "text": "THE CAFFEINE DEFAULT · jvmMain", "at": {"x": 960, "y": 44}, "align": "end"}
+          {"id": "port-commonmain", "text": "THE PORT · commonMain", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"id": "caffeine-default-jvmmain", "text": "THE CAFFEINE DEFAULT · jvmMain", "at": {"x": 960, "y": 44}, "align": "end"}
         ],
         "notes": [
           {
-            "key": "built-on-common-core-closed",
+            "id": "built-on-common-core-closed",
             "at": {"x": 40, "y": 332},
             "lines": [
               "Built on the common core: Closed(\"cache\") after close(), catchNonFatal and flatMap in the runner, the opt-in marker, WebToolsDsl on both builders, the Log seam.",
@@ -1062,14 +1062,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
         ]
       },
       "legend": [
-        {"key": "public-port-its-values", "mark": {"side": "server", "visibility": "public"}, "text": "public · the port and its values"},
-        {"key": "internal-loader-runner", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · the loader runner"},
-        {"key": "public-caffeine-default", "mark": {"side": "client", "visibility": "public"}, "text": "public · the Caffeine default"},
-        {"key": "internal-its-entry-rules", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · its entry and rules"}
+        {"id": "public-port-its-values", "mark": {"side": "server", "visibility": "public"}, "text": "public · the port and its values"},
+        {"id": "internal-loader-runner", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · the loader runner"},
+        {"id": "public-caffeine-default", "mark": {"side": "client", "visibility": "public"}, "text": "public · the Caffeine default"},
+        {"id": "internal-its-entry-rules", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · its entry and rules"}
       ]
     },
     {
-      "key": "c4",
+      "id": "c4",
       "label": "C4 model",
       "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
       "elements": {
@@ -1088,14 +1088,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       }
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "title": "Thread inventory",
       "lede": "The cache owns no thread, timer or pool: it runs where its builder says. Click a row.",
       "groups": [
-        {"key": "port-on-caller", "title": "The port · on the caller", "threads": ["the caller's coroutine"]},
+        {"id": "port-on-caller", "title": "The port · on the caller", "threads": ["the caller's coroutine"]},
         {
-          "key": "caffeine-default-where-its-builder",
+          "id": "caffeine-default-where-its-builder",
           "title": "The Caffeine default · where its builder says",
           "threads": ["the cache's load scope", "the cache's maintenanceExecutor"]
         }
@@ -1140,24 +1140,24 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ],
       "after": [
         {
-          "key": "who-runs-what",
+          "id": "who-runs-what",
           "title": "Who runs what",
           "lede": "`ResponseCache`'s contract, point 9: every member may be called concurrently from any thread.",
           "body": [
             {
-              "key": "table",
+              "id": "table",
               "kind": "table",
               "use": "matrix",
               "wide": true,
               "columns": [
-                {"key": "work", "text": "Work"},
-                {"key": "caller-s-coroutine", "text": "The caller's coroutine"},
-                {"key": "cache-s-loaddispatcher", "text": "The cache's `loadDispatcher`"},
-                {"key": "cache-s-maintenanceexecutor", "text": "The cache's `maintenanceExecutor`"}
+                {"id": "work", "text": "Work"},
+                {"id": "caller-s-coroutine", "text": "The caller's coroutine"},
+                {"id": "cache-s-loaddispatcher", "text": "The cache's `loadDispatcher`"},
+                {"id": "cache-s-maintenanceexecutor", "text": "The cache's `maintenanceExecutor`"}
               ],
               "rows": [
                 {
-                  "key": "caffeineresponsecache-getorload-s-claim-its",
+                  "id": "caffeineresponsecache-getorload-s-claim-its",
                   "cells": [
                     "`CaffeineResponseCache.getOrLoad`'s claim and its await; a caller's own cancellation; `invalidate`, `invalidateAll`, `stats` and `close()`",
                     "{dot}",
@@ -1165,9 +1165,9 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
                     ""
                   ]
                 },
-                {"key": "responsecache-disabled-getorload-loader-itself", "cells": ["`ResponseCache.Disabled.getOrLoad`: the loader itself", "{dot}", "", ""]},
+                {"id": "responsecache-disabled-getorload-loader-itself", "cells": ["`ResponseCache.Disabled.getOrLoad`: the loader itself", "{dot}", "", ""]},
                 {
-                  "key": "caffeineresponsecache-loader-in-cache-s",
+                  "id": "caffeineresponsecache-loader-in-cache-s",
                   "cells": [
                     "A `CaffeineResponseCache` loader, in the cache's own scope; the load's end, its stored or not stored note and its `DEBUG` line",
                     "",
@@ -1176,7 +1176,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
                   ]
                 },
                 {
-                  "key": "caffeine-s-maintenance-expiry-size",
+                  "id": "caffeine-s-maintenance-expiry-size",
                   "cells": ["Caffeine's maintenance: expiry, size eviction and the listener that counts it", "", "", "{dot}"]
                 }
               ]
@@ -1185,54 +1185,54 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
         }
       ],
       "legend": [
-        {"key": "port", "mark": {"thread": "server"}, "text": "the port"},
-        {"key": "caffeine-default", "mark": {"thread": "client"}, "text": "the Caffeine default"},
-        {"key": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
-        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
-        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+        {"id": "port", "mark": {"thread": "server"}, "text": "the port"},
+        {"id": "caffeine-default", "mark": {"thread": "client"}, "text": "the Caffeine default"},
+        {"id": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
+        {"id": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"id": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
       ]
     },
     {
-      "key": "datagrams",
+      "id": "datagrams",
       "label": "getOrLoad",
       "title": "How `getOrLoad` decides",
       "lede": "Pick a variant and its inputs; the steps that settle it light up.",
       "alt": "Decision paths of CaffeineResponseCache.getOrLoad and ResponseCache.Disabled.getOrLoad",
       "flows": [
         {
-          "key": "cache",
+          "id": "cache",
           "label": "CaffeineResponseCache.getOrLoad",
           "kicker": "RESPONSE CACHE",
           "runsOn": "the caller's coroutine, which only awaits; a load runs in the cache's load scope",
           "foot": "one shared future per key · a failure, a zero TTL or a value over maxWeight is delivered and never stored",
           "controls": [
-            {"key": "state", "label": "The cache", "def": "open", "options": [["open", "open"], ["closed", "closed before the call"]]},
+            {"id": "state", "label": "The cache", "def": "open", "options": [["open", "open"], ["closed", "closed before the call"]]},
             {
-              "key": "call",
+              "id": "call",
               "label": "The call",
               "def": "ok",
               "options": [["ok", "active, maxAge not negative"], ["neg", "a negative maxAge"], ["cancelled", "already cancelled"]]
             },
             {
-              "key": "held",
+              "id": "held",
               "label": "The key holds",
               "def": "none",
               "options": [["none", "nothing"], ["fresh", "an entry within maxAge"], ["stale", "an entry older than maxAge"], ["load", "a load in flight"]]
             },
             {
-              "key": "wait",
+              "id": "wait",
               "label": "While it waits",
               "def": "none",
               "options": [["none", "nothing happens"], ["cancelled", "the caller is cancelled"], ["close", "close() runs"]]
             },
             {
-              "key": "end",
+              "id": "end",
               "label": "The load ends",
               "def": "found",
               "options": [["found", "a Found or a Missing"], ["failure", "a failure"], ["error", "an Error"], ["cancel", "its own cancellation"]]
             },
             {
-              "key": "store",
+              "id": "store",
               "label": "The entry",
               "def": "yes",
               "options": [["yes", "a live TTL, within maxWeight"], ["zero", "a zero TTL"], ["over", "a Found over maxWeight"]]
@@ -1284,196 +1284,196 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           ],
           "paths": [
             {
-              "key": "open-ok-none-none-found",
+              "id": "open-ok-none-none-found",
               "when": {"state": "open", "call": "ok", "held": "none", "wait": "none", "end": "found", "store": "yes"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "START", "WAIT", "END", "OK"],
               "outcome": "This call starts the load, counted a miss; the loader runs in the cache's own scope, not the caller's context. Result.success of the Lookup for every waiter: a Found stored for the policy's ttl, a Missing for its missTtl, each from the load's completion. One DEBUG line says so, never the value.",
               "irrelevant": []
             },
             {
-              "key": "open-ok-none-none-found-2",
+              "id": "open-ok-none-none-found-2",
               "when": {"state": "open", "call": "ok", "held": "none", "wait": "none", "end": "found", "store": "zero"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "START", "WAIT", "END", "NS"],
               "outcome": "This call starts the load, counted a miss; the loader runs in the cache's own scope, not the caller's context. Result.success of the Lookup for every waiter: a zero TTL coalesces the loads in flight and stores nothing, so the next call loads anew.",
               "irrelevant": []
             },
             {
-              "key": "open-ok-none-none-found-3",
+              "id": "open-ok-none-none-found-3",
               "when": {"state": "open", "call": "ok", "held": "none", "wait": "none", "end": "found", "store": "over"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "START", "WAIT", "END", "NS"],
               "outcome": "This call starts the load, counted a miss; the loader runs in the cache's own scope, not the caller's context. Result.success of the Found for every waiter, and never stored, so the weight bound holds at every instant.",
               "irrelevant": []
             },
             {
-              "key": "open-ok-none-none-failure",
+              "id": "open-ok-none-none-failure",
               "when": {"state": "open", "call": "ok", "held": "none", "wait": "none", "end": "failure"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "START", "WAIT", "END", "FL"],
               "outcome": "This call starts the load, counted a miss; the loader runs in the cache's own scope, not the caller's context. Result.failure: the same instance for every waiter, never stored, counted once in failedLoads. The next call loads anew.",
               "irrelevant": ["store"]
             },
             {
-              "key": "open-ok-none-none-error",
+              "id": "open-ok-none-none-error",
               "when": {"state": "open", "call": "ok", "held": "none", "wait": "none", "end": "error"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "START", "WAIT", "END", "ER"],
               "outcome": "This call starts the load, counted a miss; the loader runs in the cache's own scope, not the caller's context. The Error is rethrown to every waiter as the same instance, never stored, counted once in failedLoads.",
               "irrelevant": ["store"]
             },
             {
-              "key": "open-ok-none-none-cancel",
+              "id": "open-ok-none-none-cancel",
               "when": {"state": "open", "call": "ok", "held": "none", "wait": "none", "end": "cancel"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "START", "WAIT", "END", "FL"],
               "outcome": "This call starts the load, counted a miss; the loader runs in the cache's own scope, not the caller's context. The loader's own cancellation (a withTimeout expiring inside it) becomes Result.failure(IllegalStateException(…, cause)), never a CancellationException and never Closed; it is not stored.",
               "irrelevant": ["store"]
             },
             {
-              "key": "open-ok-none-cancelled",
+              "id": "open-ok-none-cancelled",
               "when": {"state": "open", "call": "ok", "held": "none", "wait": "cancelled"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "START", "WAIT", "CAN"],
               "outcome": "This call starts the load, counted a miss; the loader runs in the cache's own scope, not the caller's context. The caller's cancellation is thrown and cancels only this caller: the load goes on for the others and is stored as usual.",
               "irrelevant": ["end", "store"]
             },
             {
-              "key": "open-ok-none-close",
+              "id": "open-ok-none-close",
               "when": {"state": "open", "call": "ok", "held": "none", "wait": "close"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "START", "WAIT", "R1"],
               "outcome": "This call starts the load, counted a miss; the loader runs in the cache's own scope, not the caller's context. close() ends every waiting call with Result.failure(HttpFailure.Closed(\"cache\")), without waiting for a loader to unwind.",
               "irrelevant": ["end", "store"]
             },
             {
-              "key": "open-ok-fresh",
+              "id": "open-ok-fresh",
               "when": {"state": "open", "call": "ok", "held": "fresh"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "AGE", "HIT"],
               "outcome": "Result.success of the stored Lookup: a hit. The call's policy and loader are not used, and no load runs.",
               "irrelevant": ["wait", "end", "store"]
             },
             {
-              "key": "open-ok-stale-none-found",
+              "id": "open-ok-stale-none-found",
               "when": {"state": "open", "call": "ok", "held": "stale", "wait": "none", "end": "found", "store": "yes"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "AGE", "START", "WAIT", "END", "OK"],
               "outcome": "The stale entry is removed by identity and the key looked up again, at most one reload per call; this call starts the load, counted a miss. Result.success of the Lookup for every waiter: a Found stored for the policy's ttl, a Missing for its missTtl, each from the load's completion. One DEBUG line says so, never the value.",
               "irrelevant": []
             },
             {
-              "key": "open-ok-stale-none-found-2",
+              "id": "open-ok-stale-none-found-2",
               "when": {"state": "open", "call": "ok", "held": "stale", "wait": "none", "end": "found", "store": "zero"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "AGE", "START", "WAIT", "END", "NS"],
               "outcome": "The stale entry is removed by identity and the key looked up again, at most one reload per call; this call starts the load, counted a miss. Result.success of the Lookup for every waiter: a zero TTL coalesces the loads in flight and stores nothing, so the next call loads anew.",
               "irrelevant": []
             },
             {
-              "key": "open-ok-stale-none-found-3",
+              "id": "open-ok-stale-none-found-3",
               "when": {"state": "open", "call": "ok", "held": "stale", "wait": "none", "end": "found", "store": "over"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "AGE", "START", "WAIT", "END", "NS"],
               "outcome": "The stale entry is removed by identity and the key looked up again, at most one reload per call; this call starts the load, counted a miss. Result.success of the Found for every waiter, and never stored, so the weight bound holds at every instant.",
               "irrelevant": []
             },
             {
-              "key": "open-ok-stale-none-failure",
+              "id": "open-ok-stale-none-failure",
               "when": {"state": "open", "call": "ok", "held": "stale", "wait": "none", "end": "failure"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "AGE", "START", "WAIT", "END", "FL"],
               "outcome": "The stale entry is removed by identity and the key looked up again, at most one reload per call; this call starts the load, counted a miss. Result.failure: the same instance for every waiter, never stored, counted once in failedLoads. The next call loads anew.",
               "irrelevant": ["store"]
             },
             {
-              "key": "open-ok-stale-none-error",
+              "id": "open-ok-stale-none-error",
               "when": {"state": "open", "call": "ok", "held": "stale", "wait": "none", "end": "error"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "AGE", "START", "WAIT", "END", "ER"],
               "outcome": "The stale entry is removed by identity and the key looked up again, at most one reload per call; this call starts the load, counted a miss. The Error is rethrown to every waiter as the same instance, never stored, counted once in failedLoads.",
               "irrelevant": ["store"]
             },
             {
-              "key": "open-ok-stale-none-cancel",
+              "id": "open-ok-stale-none-cancel",
               "when": {"state": "open", "call": "ok", "held": "stale", "wait": "none", "end": "cancel"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "AGE", "START", "WAIT", "END", "FL"],
               "outcome": "The stale entry is removed by identity and the key looked up again, at most one reload per call; this call starts the load, counted a miss. The loader's own cancellation (a withTimeout expiring inside it) becomes Result.failure(IllegalStateException(…, cause)), never a CancellationException and never Closed; it is not stored.",
               "irrelevant": ["store"]
             },
             {
-              "key": "open-ok-stale-cancelled",
+              "id": "open-ok-stale-cancelled",
               "when": {"state": "open", "call": "ok", "held": "stale", "wait": "cancelled"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "AGE", "START", "WAIT", "CAN"],
               "outcome": "The stale entry is removed by identity and the key looked up again, at most one reload per call; this call starts the load, counted a miss. The caller's cancellation is thrown and cancels only this caller: the load goes on for the others and is stored as usual.",
               "irrelevant": ["end", "store"]
             },
             {
-              "key": "open-ok-stale-close",
+              "id": "open-ok-stale-close",
               "when": {"state": "open", "call": "ok", "held": "stale", "wait": "close"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "AGE", "START", "WAIT", "R1"],
               "outcome": "The stale entry is removed by identity and the key looked up again, at most one reload per call; this call starts the load, counted a miss. close() ends every waiting call with Result.failure(HttpFailure.Closed(\"cache\")), without waiting for a loader to unwind.",
               "irrelevant": ["end", "store"]
             },
             {
-              "key": "open-ok-load-none-found",
+              "id": "open-ok-load-none-found",
               "when": {"state": "open", "call": "ok", "held": "load", "wait": "none", "end": "found", "store": "yes"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "JOIN", "WAIT", "END", "OK"],
               "outcome": "The call joined the load in flight, counted a hit; its own policy and loader are not used. Result.success of the Lookup for every waiter: a Found stored for the policy's ttl, a Missing for its missTtl, each from the load's completion. One DEBUG line says so, never the value.",
               "irrelevant": []
             },
             {
-              "key": "open-ok-load-none-found-2",
+              "id": "open-ok-load-none-found-2",
               "when": {"state": "open", "call": "ok", "held": "load", "wait": "none", "end": "found", "store": "zero"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "JOIN", "WAIT", "END", "NS"],
               "outcome": "The call joined the load in flight, counted a hit; its own policy and loader are not used. Result.success of the Lookup for every waiter: a zero TTL coalesces the loads in flight and stores nothing, so the next call loads anew.",
               "irrelevant": []
             },
             {
-              "key": "open-ok-load-none-found-3",
+              "id": "open-ok-load-none-found-3",
               "when": {"state": "open", "call": "ok", "held": "load", "wait": "none", "end": "found", "store": "over"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "JOIN", "WAIT", "END", "NS"],
               "outcome": "The call joined the load in flight, counted a hit; its own policy and loader are not used. Result.success of the Found for every waiter, and never stored, so the weight bound holds at every instant.",
               "irrelevant": []
             },
             {
-              "key": "open-ok-load-none-failure",
+              "id": "open-ok-load-none-failure",
               "when": {"state": "open", "call": "ok", "held": "load", "wait": "none", "end": "failure"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "JOIN", "WAIT", "END", "FL"],
               "outcome": "The call joined the load in flight, counted a hit; its own policy and loader are not used. Result.failure: the same instance for every waiter, never stored, counted once in failedLoads. The next call loads anew.",
               "irrelevant": ["store"]
             },
             {
-              "key": "open-ok-load-none-error",
+              "id": "open-ok-load-none-error",
               "when": {"state": "open", "call": "ok", "held": "load", "wait": "none", "end": "error"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "JOIN", "WAIT", "END", "ER"],
               "outcome": "The call joined the load in flight, counted a hit; its own policy and loader are not used. The Error is rethrown to every waiter as the same instance, never stored, counted once in failedLoads.",
               "irrelevant": ["store"]
             },
             {
-              "key": "open-ok-load-none-cancel",
+              "id": "open-ok-load-none-cancel",
               "when": {"state": "open", "call": "ok", "held": "load", "wait": "none", "end": "cancel"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "JOIN", "WAIT", "END", "FL"],
               "outcome": "The call joined the load in flight, counted a hit; its own policy and loader are not used. The loader's own cancellation (a withTimeout expiring inside it) becomes Result.failure(IllegalStateException(…, cause)), never a CancellationException and never Closed; it is not stored.",
               "irrelevant": ["store"]
             },
             {
-              "key": "open-ok-load-cancelled",
+              "id": "open-ok-load-cancelled",
               "when": {"state": "open", "call": "ok", "held": "load", "wait": "cancelled"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "JOIN", "WAIT", "CAN"],
               "outcome": "The call joined the load in flight, counted a hit; its own policy and loader are not used. The caller's cancellation is thrown and cancels only this caller: the load goes on for the others and is stored as usual.",
               "irrelevant": ["end", "store"]
             },
             {
-              "key": "open-ok-load-close",
+              "id": "open-ok-load-close",
               "when": {"state": "open", "call": "ok", "held": "load", "wait": "close"},
               "path": ["NEG", "ACT", "CL", "CLAIM", "JOIN", "WAIT", "R1"],
               "outcome": "The call joined the load in flight, counted a hit; its own policy and loader are not used. close() ends every waiting call with Result.failure(HttpFailure.Closed(\"cache\")), without waiting for a loader to unwind.",
               "irrelevant": ["end", "store"]
             },
             {
-              "key": "neg",
+              "id": "neg",
               "when": {"call": "neg"},
               "path": ["NEG", "T0"],
               "outcome": "Throws IllegalArgumentException(\"maxAge must not be negative\"): a programmer error, read before anything else.",
               "irrelevant": ["state", "held", "wait", "end", "store"]
             },
             {
-              "key": "cancelled",
+              "id": "cancelled",
               "when": {"call": "cancelled"},
               "path": ["NEG", "ACT", "T1"],
               "outcome": "Throws CancellationException, even on a hit: a caller already cancelled gets it first.",
               "irrelevant": ["state", "held", "wait", "end", "store"]
             },
             {
-              "key": "closed-ok",
+              "id": "closed-ok",
               "when": {"state": "closed", "call": "ok"},
               "path": ["NEG", "ACT", "CL", "R0"],
               "outcome": "Result.failure(HttpFailure.Closed(\"cache\")), without running the loader.",
@@ -1482,20 +1482,20 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           ]
         },
         {
-          "key": "disabled",
+          "id": "disabled",
           "label": "ResponseCache.Disabled.getOrLoad",
           "kicker": "RESPONSE CACHE",
           "runsOn": "the caller's coroutine",
           "foot": "stores nothing, shares nothing · the same runner as the Caffeine default",
           "controls": [
             {
-              "key": "call",
+              "id": "call",
               "label": "The call",
               "def": "ok",
               "options": [["ok", "active, maxAge not negative"], ["neg", "a negative maxAge"], ["cancelled", "already cancelled"]]
             },
             {
-              "key": "end",
+              "id": "end",
               "label": "The loader",
               "def": "found",
               "options": [
@@ -1530,42 +1530,42 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           ],
           "paths": [
             {
-              "key": "ok-found",
+              "id": "ok-found",
               "when": {"call": "ok", "end": "found"},
               "path": ["NEG", "ACT", "RUN", "END", "OK"],
               "outcome": "Result.success of the loader's Lookup, stored nowhere: every call runs its own loader, so N concurrent callers cost N loads.",
               "irrelevant": []
             },
             {
-              "key": "ok-failure",
+              "id": "ok-failure",
               "when": {"call": "ok", "end": "failure"},
               "path": ["NEG", "ACT", "RUN", "END", "FL"],
               "outcome": "The loader's failure, or its Exception, as Result.failure.",
               "irrelevant": []
             },
             {
-              "key": "ok-cancel",
+              "id": "ok-cancel",
               "when": {"call": "ok", "end": "cancel"},
               "path": ["NEG", "ACT", "RUN", "END", "FL"],
               "outcome": "A cancellation the loader throws or returns while the caller is still active becomes Result.failure(IllegalStateException(…, cause)); a CancellationException is never put inside a Result.",
               "irrelevant": []
             },
             {
-              "key": "ok-error",
+              "id": "ok-error",
               "when": {"call": "ok", "end": "error"},
               "path": ["NEG", "ACT", "RUN", "END", "ER"],
               "outcome": "The Error propagates to the caller: runLoader never puts an Error in a Result.",
               "irrelevant": []
             },
             {
-              "key": "neg",
+              "id": "neg",
               "when": {"call": "neg"},
               "path": ["NEG", "T0"],
               "outcome": "Throws IllegalArgumentException(\"maxAge must not be negative\"), as every implementation does (contract point 11).",
               "irrelevant": ["end"]
             },
             {
-              "key": "cancelled",
+              "id": "cancelled",
               "when": {"call": "cancelled"},
               "path": ["NEG", "ACT", "T1"],
               "outcome": "Throws CancellationException before the loader runs.",
@@ -1576,7 +1576,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ]
     },
     {
-      "key": "reliable",
+      "id": "reliable",
       "label": "One load",
       "title": "Two callers, one load",
       "lede": "Two callers ask a `CaffeineResponseCache` for one key. Step through it, or click any message.",
@@ -1584,43 +1584,43 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       "sequence": {
         "kicker": "ONE LOAD",
         "lifelines": [
-          {"key": "caller", "n": "caller A", "side": "consumer"},
-          {"key": "caller-b", "n": "caller B", "side": "consumer"},
-          {"key": "caffeineresponsecache", "n": "CaffeineResponseCache", "side": "client"},
-          {"key": "load-scope", "n": "load scope", "side": "client"},
-          {"key": "loader-s-upstream", "n": "the loader's upstream", "side": "external"}
+          {"id": "caller", "n": "caller A", "side": "consumer"},
+          {"id": "caller-b", "n": "caller B", "side": "consumer"},
+          {"id": "caffeineresponsecache", "n": "CaffeineResponseCache", "side": "client"},
+          {"id": "load-scope", "n": "load scope", "side": "client"},
+          {"id": "loader-s-upstream", "n": "the loader's upstream", "side": "external"}
         ],
         "steps": [
           {
-            "key": "getorload-key-policy-maxage-fetch",
+            "id": "getorload-key-policy-maxage-fetch",
             "from": "caller",
             "to": "caffeineresponsecache",
             "label": "getOrLoad(key, policy, maxAge) { fetch() }",
             "n": "Nothing held for the key: this call claims it with one shared future, counted a miss."
           },
           {
-            "key": "launch-loader",
+            "id": "launch-loader",
             "from": "caffeineresponsecache",
             "to": "load-scope",
             "label": "launch the loader",
             "n": "In the cache's own scope on loadDispatcher, not in caller A's context; caller A only awaits the future."
           },
           {
-            "key": "getorload-key-another-loader",
+            "id": "getorload-key-another-loader",
             "from": "caller-b",
             "to": "caffeineresponsecache",
             "label": "getOrLoad(key, …) { another loader }",
             "n": "An equal key with a load in flight: caller B joins it, counted a hit; its policy and loader are not used."
           },
           {
-            "key": "loader-s-call",
+            "id": "loader-s-call",
             "from": "load-scope",
             "to": "loader-s-upstream",
             "label": "the loader's call",
             "n": "Whatever the consumer's loader does: a transport call, a decode."
           },
           {
-            "key": "answer",
+            "id": "answer",
             "from": "loader-s-upstream",
             "to": "load-scope",
             "label": "the answer",
@@ -1628,7 +1628,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "The loader returns a Lookup: Found(value, weight) or Missing."
           },
           {
-            "key": "runloader-residencyof",
+            "id": "runloader-residencyof",
             "from": "load-scope",
             "to": "load-scope",
             "label": "runLoader · residencyOf",
@@ -1636,14 +1636,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "The outcome is given its meaning once, and its lifetime decided: ttl for a Found, missTtl for a Missing, 0 for a failure, a zero TTL or a value over maxWeight."
           },
           {
-            "key": "complete-shared-future",
+            "id": "complete-shared-future",
             "from": "load-scope",
             "to": "caffeineresponsecache",
             "label": "complete the shared future",
             "n": "The first of three completers wins: the load's body, close()'s sweep, or the job's completion handler. One DEBUG line says stored or not stored, never the value."
           },
           {
-            "key": "result-success-lookup",
+            "id": "result-success-lookup",
             "from": "caffeineresponsecache",
             "to": "caller",
             "label": "Result.success(lookup)",
@@ -1651,7 +1651,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "The same Lookup for every waiter."
           },
           {
-            "key": "result-success-lookup-2",
+            "id": "result-success-lookup-2",
             "from": "caffeineresponsecache",
             "to": "caller-b",
             "label": "Result.success(lookup)",
@@ -1659,7 +1659,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "n": "A failure would reach both as the same instance and never be stored."
           },
           {
-            "key": "later-getorload-key-policy-maxage",
+            "id": "later-getorload-key-policy-maxage",
             "from": "caller",
             "to": "caffeineresponsecache",
             "label": "later getOrLoad(key, policy, maxAge)",
@@ -1667,121 +1667,121 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           }
         ],
         "phases": [
-          {"key": "claim", "label": "CLAIM", "from": "getorload-key-policy-maxage-fetch", "to": "getorload-key-another-loader"},
-          {"key": "load", "label": "LOAD", "from": "loader-s-call", "to": "complete-shared-future"},
-          {"key": "serve", "label": "SERVE", "from": "result-success-lookup", "to": "later-getorload-key-policy-maxage"}
+          {"id": "claim", "label": "CLAIM", "from": "getorload-key-policy-maxage-fetch", "to": "getorload-key-another-loader"},
+          {"id": "load", "label": "LOAD", "from": "loader-s-call", "to": "complete-shared-future"},
+          {"id": "serve", "label": "SERVE", "from": "result-success-lookup", "to": "later-getorload-key-policy-maxage"}
         ]
       }
     },
     {
-      "key": "lifecycles",
+      "id": "lifecycles",
       "label": "Lifecycles",
       "title": "Lifecycles and rules",
       "lede": "A cache's life, an entry's, and the rules the cache holds to.",
       "cards": [
         {
-          "key": "caffeineresponsecache-s-life",
+          "id": "caffeineresponsecache-s-life",
           "title": "A `CaffeineResponseCache`'s life",
           "sub": "the supplied cache",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "caffeineresponsecache-maxweight-5-000-every",
+                  "id": "caffeineresponsecache-maxweight-5-000-every",
                   "text": "`CaffeineResponseCache { maxWeight = 5_000 }`: every property has a default (`timeSource`, `maxWeight` 1,000, `loadDispatcher`, `maintenanceExecutor`); it throws `IllegalArgumentException` for a `maxWeight` below 1",
                   "phase": "start"
                 },
                 {
-                  "key": "getorload-key-policy-maxage-loader",
+                  "id": "getorload-key-policy-maxage-loader",
                   "text": "`getOrLoad(key, policy, maxAge, loader)`: a live entry within `maxAge` is served; a call while a load is in flight joins it; otherwise the call starts one, in the cache's own scope",
                   "phase": "run"
                 },
                 {
-                  "key": "load-s-end-found-stored",
+                  "id": "load-s-end-found-stored",
                   "text": "a load's end: a `Found` stored for `ttl`, a `Missing` for `missTtl`, each from the load's completion; a zero TTL or a value over `maxWeight` is delivered and not stored; a failure is never stored",
                   "phase": "run"
                 },
                 {
-                  "key": "close-idempotent-non-suspending-never",
+                  "id": "close-idempotent-non-suspending-never",
                   "text": "`close()`: idempotent, non-suspending, never throws; cancels the loads in flight, ends every waiting call with `Closed(\"cache\")` without waiting for a loader to unwind, and drops every stored entry",
                   "phase": "stop"
                 },
                 {
-                  "key": "after-it-getorload-returns-closed",
+                  "id": "after-it-getorload-returns-closed",
                   "text": "after it, `getOrLoad` returns `Closed(\"cache\")` without running its loader; `invalidate` and `invalidateAll` are no-ops, `stats` keeps working",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "three-execution-contexts-caller-only",
+              "id": "three-execution-contexts-caller-only",
               "kind": "note",
               "text": "**Three execution contexts:** a caller only awaits, and its cancellation cancels only that caller; a loader runs in the cache's scope on `loadDispatcher`; Caffeine's maintenance runs on `maintenanceExecutor`. A loader must not wait for a load of its own key."
             }
           ]
         },
         {
-          "key": "entry-s-life",
+          "id": "entry-s-life",
           "title": "An entry's life",
           "sub": "`CacheEntry`",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "claimed-one-shared-future-per",
+                  "id": "claimed-one-shared-future-per",
                   "text": "claimed: one shared future per key, created by the call that starts the load",
                   "phase": "start"
                 },
                 {
-                  "key": "settled-once-by-first-three",
+                  "id": "settled-once-by-first-three",
                   "text": "settled once by the first of three completers: the load's body, `close()`'s sweep, or the job's completion handler; every load ends as a value, so Caffeine never sees an exceptional completion",
                   "phase": "run"
                 },
                 {
-                  "key": "its-lifetime-decided-once-when",
+                  "id": "its-lifetime-decided-once-when",
                   "text": "its lifetime decided once, when the load ends: `ttl`, `missTtl` or 0 for a failure, a zero TTL or a value over the bound",
                   "phase": "run"
                 },
                 {
-                  "key": "expired-by-caffeine-evicted-by",
+                  "id": "expired-by-caffeine-evicted-by",
                   "text": "expired by Caffeine, evicted by size, invalidated, or dropped by `close()`; a stale one is removed by identity when a call finds it past its `maxAge`",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "its-own-counts-hits-joins",
+              "id": "its-own-counts-hits-joins",
               "kind": "note",
               "text": "**Its own counts:** hits (joins included), misses, size evictions only, and failed loads, kept by the cache itself, with no `recordStats()` and no Caffeine `Scheduler`."
             }
           ]
         },
         {
-          "key": "rules-cache-holds-to",
+          "id": "rules-cache-holds-to",
           "title": "Rules the cache holds to",
           "phase": "run",
           "body": [
             {
-              "key": "failures-are-never-stored-loader",
+              "id": "failures-are-never-stored-loader",
               "kind": "note",
               "text": "**Failures are never stored.** A loader's failure reaches every waiter as the same instance, and the next call loads anew."
             },
             {
-              "key": "weight-bound-holds-at-every",
+              "id": "weight-bound-holds-at-every",
               "kind": "note",
               "text": "**The weight bound holds at every instant.** A `Found` weighs what it reports, a `Missing` 1; one over `maxWeight` is delivered and never stored."
             },
             {
-              "key": "nothing-prints-secret-cachekey-prints",
+              "id": "nothing-prints-secret-cachekey-prints",
               "kind": "note",
               "text": "**Nothing prints a secret.** A `CacheKey` prints its parameter names only; a `Found` its weight; the log lines never a value, a parameter value or a message text, and nothing per hit or join."
             },
             {
-              "key": "common-code-stays-common-port",
+              "id": "common-code-stays-common-port",
               "kind": "note",
               "text": "**Common code stays common.** The port, its values, `Disabled` and the runner are compiled for `js` by the check module; only the Caffeine default is JVM code."
             }
@@ -1789,57 +1789,57 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
         }
       ],
       "legend": [
-        {"key": "start-construction-claim", "mark": {"phase": "start"}, "text": "start · construction, a claim"},
-        {"key": "run-loads-joins-their-rules", "mark": {"phase": "run"}, "text": "run · loads, joins and their rules"},
-        {"key": "stop-close-expiry-eviction", "mark": {"phase": "stop"}, "text": "stop · close, expiry, eviction"}
+        {"id": "start-construction-claim", "mark": {"phase": "start"}, "text": "start · construction, a claim"},
+        {"id": "run-loads-joins-their-rules", "mark": {"phase": "run"}, "text": "run · loads, joins and their rules"},
+        {"id": "stop-close-expiry-eviction", "mark": {"phase": "stop"}, "text": "stop · close, expiry, eviction"}
       ]
     }
   ],
   "guarantees": [
     {
-      "key": "failure-model",
+      "id": "failure-model",
       "title": "Failure model",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "getorload-returns-loader-s-failure",
+              "id": "getorload-returns-loader-s-failure",
               "text": "`getOrLoad` returns a loader's failure inside the `Result`, the same instance for every waiter, and never stores it, so the next call loads anew; `Closed(\"cache\")` after `close()`."
             },
             {
-              "key": "loader-s-error-is-rethrown",
+              "id": "loader-s-error-is-rethrown",
               "text": "A loader's `Error` is rethrown to every waiter as the same instance; a loader's own cancellation becomes `Result.failure(IllegalStateException(…, cause))`, never a `CancellationException` inside a `Result`."
             },
             {
-              "key": "thrown-not-returned-illegalargumentexception-for",
+              "id": "thrown-not-returned-illegalargumentexception-for",
               "text": "Thrown, not returned: `IllegalArgumentException` for a negative `maxAge` or a `maxWeight` below 1; a caller's own cancellation, which cancels only that caller."
             },
-            {"key": "retried-inside-nothing-at-most", "text": "Retried inside: nothing; at most one reload per call."}
+            {"id": "retried-inside-nothing-at-most", "text": "Retried inside: nothing; at most one reload per call."}
           ]
         }
       ]
     },
     {
-      "key": "extension-points",
+      "id": "extension-points",
       "title": "Extension points",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "responsecache-implement-experimental-behind-optin",
+              "id": "responsecache-implement-experimental-behind-optin",
               "text": "`ResponseCache` — implement {badge|Experimental} behind `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; calling and passing it are Stable Core"
             },
             {
-              "key": "caffeineresponsecache-final-built-by-its",
+              "id": "caffeineresponsecache-final-built-by-its",
               "text": "`CaffeineResponseCache` — final, built by its factory, usable without the opt-in; its builder sets `timeSource`, `maxWeight`, `loadDispatcher` and `maintenanceExecutor` {badge|Stable Core}"
             },
-            {"key": "responsecache-disabled-needs-no-opt", "text": "`ResponseCache.Disabled` needs no opt-in {badge|Stable Core}"},
+            {"id": "responsecache-disabled-needs-no-opt", "text": "`ResponseCache.Disabled` needs no opt-in {badge|Stable Core}"},
             {
-              "key": "lookup-sealed-its-closed-pair",
+              "id": "lookup-sealed-its-closed-pair",
               "text": "`Lookup` — sealed, its closed pair the contract, so a `when` over it needs no `else` {badge|Stable Core}"
             }
           ]
@@ -1847,114 +1847,114 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ]
     },
     {
-      "key": "test-levels",
+      "id": "test-levels",
       "title": "Test levels",
       "sub": "33 classes",
       "body": [
         {
-          "key": "bars",
+          "id": "bars",
           "kind": "bars",
           "label": "Test classes per testing level",
           "rows": [
-            {"key": "gating", "name": "gating", "count": 2, "text": "2"},
-            {"key": "component", "name": "component", "count": 24, "text": "24"},
-            {"key": "integration", "name": "integration", "count": 1, "text": "1"},
-            {"key": "deterministic", "name": "deterministic", "count": 2, "text": "2"},
-            {"key": "non-functional", "name": "non-functional", "count": 4, "text": "4"}
+            {"id": "gating", "name": "gating", "count": 2, "text": "2"},
+            {"id": "component", "name": "component", "count": 24, "text": "24"},
+            {"id": "integration", "name": "integration", "count": 1, "text": "1"},
+            {"id": "deterministic", "name": "deterministic", "count": 2, "text": "2"},
+            {"id": "non-functional", "name": "non-functional", "count": 4, "text": "4"}
           ]
         },
         {
-          "key": "153-tests-in-com-spartanlabs",
+          "id": "153-tests-in-com-spartanlabs",
           "kind": "text",
           "text": "153 tests in `com.spartanlabs.testing.<level>.webtools.http`: gating 4, component 122, integration 4, deterministic 19, non-functional 4. Among them one load for 16 callers over a real loopback server, the size bound and failure identity on real threads, and secrecy. The test report: `webtools-http/build/reports/tests/`. {gap|No e2e or UAT class; the IDE checks of the manual pass were not performed. Measured only on Windows 11 with JDK 23.0.2: the close-race test does not detect the loss of the closed flag's re-check, and the failure-identity check can pass without opening its window on a single-core host.}"
         }
       ]
     },
     {
-      "key": "compatibility-versioning",
+      "id": "compatibility-versioning",
       "title": "Compatibility & versioning",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "ships-in-webtools-http-1",
+              "id": "ships-in-webtools-http-1",
               "text": "Ships in `webtools-http` `1.0.0a`, the module's own version over the root's `1.0.0`, set for the foreign-cancellation fix with no public API change and none to the cache: on Maven Central since 2026-12-22."
             },
             {
-              "key": "checked-module-s-abi-dump",
+              "id": "checked-module-s-abi-dump",
               "text": "Checked: the module's ABI dump `api/webtools-http.api` by `apiCheck` in `check`. {gap|The dump does not record `sealed`; a Level 1 test's `when` with no `else` holds `Lookup`'s.}"
             },
             {
-              "key": "responsecache-s-implementation-seam-graduates",
+              "id": "responsecache-s-implementation-seam-graduates",
               "text": "`ResponseCache`'s implementation seam graduates to `@SupportedExtension` once a consumer has built against it, recorded in `CHANGELOG.md`."
             },
-            {"key": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
+            {"id": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
           ]
         }
       ]
     },
     {
-      "key": "thread-safety",
+      "id": "thread-safety",
       "title": "Thread safety",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "every-member-responsecache-may-be",
+              "id": "every-member-responsecache-may-be",
               "text": "Every member of a `ResponseCache` may be called concurrently from any thread and any number of coroutines."
             },
             {
-              "key": "cachekey-cachepolicy-lookup-cachestats-are",
+              "id": "cachekey-cachepolicy-lookup-cachestats-are",
               "text": "`CacheKey`, `CachePolicy`, `Lookup` and `CacheStats` are immutable; `Disabled` is stateless and shared."
             },
-            {"key": "stats-reads-its-four-counts", "text": "`stats()` reads its four counts separately, not atomically."},
-            {"key": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
+            {"id": "stats-reads-its-four-counts", "text": "`stats()` reads its four counts separately, not atomically."},
+            {"id": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
           ]
         }
       ]
     },
     {
-      "key": "resources-to-close",
+      "id": "resources-to-close",
       "title": "Resources to close",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "responsecache-is-autocloseable-close-is",
+              "id": "responsecache-is-autocloseable-close-is",
               "text": "`ResponseCache` is `AutoCloseable`: `close()` is idempotent, non-suspending and never throws."
             },
             {
-              "key": "caffeineresponsecache-close-cancels-loads-in",
+              "id": "caffeineresponsecache-close-cancels-loads-in",
               "text": "`CaffeineResponseCache.close()` cancels the loads in flight, ends every waiting call with `Closed(\"cache\")` and drops every stored entry. Skipped, nothing of its own keeps the JVM alive: it owns no thread, timer or pool, and it never shuts down the `maintenanceExecutor` it was given, which must outlive the cache's last write."
             },
-            {"key": "responsecache-disabled-close-does-nothing", "text": "`ResponseCache.Disabled.close()` does nothing."}
+            {"id": "responsecache-disabled-close-does-nothing", "text": "`ResponseCache.Disabled.close()` does nothing."}
           ]
         }
       ]
     },
     {
-      "key": "on-your-classpath",
+      "id": "on-your-classpath",
       "title": "On your classpath",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "com-github-ben-manes-caffeine",
+              "id": "com-github-ben-manes-caffeine",
               "text": "`com.github.ben-manes.caffeine:caffeine:3.3.1` — runtime only, an implementation dependency of `webtools-http`; no Caffeine type is in the cache's public API."
             },
             {
-              "key": "port-its-values-disabled-add",
+              "id": "port-its-values-disabled-add",
               "text": "The port, its values and `Disabled` add nothing beyond the module's `kotlinx-coroutines-core` api dependency."
             },
-            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+            {"id": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
           ]
         }
       ]
@@ -1962,16 +1962,16 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   ],
   "context": [
     {
-      "key": "roadmap",
+      "id": "roadmap",
       "title": "Roadmap",
       "sub": "1 item · 2026-12-22",
       "body": [
         {
-          "key": "roadmap",
+          "id": "roadmap",
           "kind": "roadmap",
           "rows": [
             {
-              "key": "webtools-55",
+              "id": "webtools-55",
               "issue": 55,
               "repo": "SpartanLaboratories/WebTools",
               "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
@@ -1992,43 +1992,43 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
                   {"name": "HTTP-stack documentation", "state": "done"}
                 ]
               },
-              "badges": [{"key": "closed", "text": "closed"}],
+              "badges": [{"id": "closed", "text": "closed"}],
               "holds": [
                 {
-                  "key": "issues",
+                  "id": "issues",
                   "kind": "issues",
                   "rows": [
                     {
-                      "key": "webtools-66",
+                      "id": "webtools-66",
                       "issue": 66,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `ResponseCache` port and `CaffeineResponseCache` default",
                       "board": true,
                       "note": "unit 7 · this board's system · landed in 8122af7",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-68",
+                      "id": "webtools-68",
                       "issue": 68,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
                       "board": true,
                       "note": "unit 9 · loads through it, cache first · landed in 0374c8d",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-70",
+                      "id": "webtools-70",
                       "issue": 70,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
                       "board": true,
                       "note": "unit 11 · landed in c40ff34",
-                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "docs", "text": "docs"}, {"id": "closed", "text": "closed"}]
                     }
                   ]
                 },
                 {
-                  "key": "8-more-its-issues-touch",
+                  "id": "8-more-its-issues-touch",
                   "kind": "text",
                   "text": "8 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #63 the test fixtures, #64 the URL policy, #65 the transport, #67 the call budget, #69 webtools-feeds.",
                   "role": "more"
@@ -2040,54 +2040,54 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       ]
     },
     {
-      "key": "unscheduled-issues",
+      "id": "unscheduled-issues",
       "title": "Unscheduled issues",
       "sub": "1 open · 2026-12-22",
       "body": [
         {
-          "key": "issues",
+          "id": "issues",
           "kind": "issues",
           "rows": [
             {
-              "key": "webtools-105",
+              "id": "webtools-105",
               "issue": 105,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
               "board": true,
               "note": "its port, `ResponseCache`, carries the subclass gate",
-              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+              "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
             }
           ]
         }
       ]
     },
     {
-      "key": "plans-documents",
+      "id": "plans-documents",
       "title": "Plans and documents",
       "body": [
         {
-          "key": "documents",
+          "id": "documents",
           "kind": "documents",
           "items": [
             {
-              "key": "issue-boards-that-amended-this",
+              "id": "issue-boards-that-amended-this",
               "text": "Issue boards that amended this system: [#66](issue:66) response-cache — gap, options, verdict and as built · [#55](issue:55) the tracking board, the eleven units in landing order"
             },
             {
-              "key": "66-plan-as-built-every",
+              "id": "66-plan-as-built-every",
               "text": "[#66 plan](file:docs/plans/55-http-client-stack/66-response-cache/plan.md) · [as built](file:docs/plans/55-http-client-stack/66-response-cache/final-implementation.md) — every measurement, the mutations and the deviations · [consequences](file:docs/plans/55-http-client-stack/66-response-cache/consequences.md) — the sibling units' contracts, the follow-ups and the known gaps · [research](file:docs/plans/55-http-client-stack/66-response-cache/research/README.md)"
             },
             {
-              "key": "55-architecture-6-4-response",
+              "id": "55-architecture-6-4-response",
               "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.4 the response cache, §9 extension and stability · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
             },
-            {"key": "readme-webtools-http-row-which", "text": "[README](file:README.md) — the `webtools-http` row, which names the response cache"},
+            {"id": "readme-webtools-http-row-which", "text": "[README](file:README.md) — the `webtools-http` row, which names the response cache"},
             {
-              "key": "workspace-dsl-c4-model-beside",
+              "id": "workspace-dsl-c4-model-beside",
               "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the [webtools-http](at:docs/dashboards/webtools-http) board · built on the [common core](at:docs/dashboards/webtools-http-core)"
             },
             {
-              "key": "repository-work-board-every-planning",
+              "id": "repository-work-board-every-planning",
               "text": "[Repository work board](work-board:) — every planning and development run in the repository"
             }
           ]
@@ -2221,6 +2221,8 @@ const day=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s
    system/scripts/contentlib.js runs this same text to read and check a board: the marks of a text and the look-up of a decision path stand
    here once. A board that keeps its content as HTML has no content block and none of those places, and none of this applies to it. */
 const boardContent=(()=>{
+/* the form of the content this text draws (system/content.schema.json); a check reads it here, on the page */
+const FORM="state-board/2";
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), q=v=>JSON.stringify(v), list=v=>v==null?[]:[].concat(v);
 const E=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"), A=s=>E(s).replace(/"/g,"&quot;");
 /* ----- A marked text ----- */
@@ -2279,7 +2281,7 @@ const wordsOf=R=>R.map(r=>r.text||r.code||wordsOf(r.bold||r.stress||r.words||[])
 const plainText=s=>wordsOf(parseText(s));
 /* ----- A decision path ----- */
 /* the state every combination of a flow's controls gives, and the line of its paths a state takes: the first whose `when` matches, or null */
-const statesOf=controls=>controls.reduce((L,c)=>L.flatMap(s=>c.options.map(o=>({...s,[c.key]:o[0]}))),[{}]);
+const statesOf=controls=>controls.reduce((L,c)=>L.flatMap(s=>c.options.map(o=>({...s,[c.id]:o[0]}))),[{}]);
 const takes=(line,s)=>Object.entries(line.when).every(([k,v])=>list(v).includes(s[k]));
 const litPath=(flow,s)=>flow.paths.find(p=>takes(p,s))||null;
 /* ----- Links ----- */
@@ -2287,12 +2289,12 @@ const litPath=(flow,s)=>flow.paths.find(p=>takes(p,s))||null;
    board's is dashboard.html, any other's index.html */
 function relative(dir,to){ const a=dir.split("/").filter(Boolean), b=to.split("/"); let k=0; while(k<a.length&&k<b.length-1&&a[k]===b[k]) k++; return "../".repeat(a.length-k)+b.slice(k).join("/"); }
 const boardFile=(t,issue)=>{ const [p,...f]=t.split("#"); return `${p}/${issue||/^docs\/plans\/[^/]/.test(p)?"dashboard":"index"}.html${f.length?"#"+f.join("#"):""}`; };
-const folderOf=C=>C.kind==="repository"?"docs/dashboards":`docs/dashboards/${C.key}`;
+const folderOf=C=>C.kind==="repository"?"docs/dashboards":`docs/dashboards/${C.slug}`;
 
 /* the parts of the board of content C, standing in the folder `dir` of its repository */
 function parts(C,dir){
   dir=dir==null?folderOf(C):dir;
-  const one=C.kind==="system", tab=k=>C.tabs.find(t=>t.key===k)||{}, PH={start:"ph1",run:"ph2",stop:"ph3"}, SIDE={server:"srv",client:"cli",wire:"wir",consumer:"con",external:"ext"}, BAR={server:"bs",client:"bc",wire:"bw"};
+  const one=C.kind==="system", tab=k=>C.tabs.find(t=>t.id===k)||{}, PH={start:"ph1",run:"ph2",stop:"ph3"}, SIDE={server:"srv",client:"cli",wire:"wir",consumer:"con",external:"ext"}, BAR={server:"bs",client:"bc",wire:"bw"};
   const cls=(...L)=>{ const c=L.filter(Boolean).join(" "); return c?` class="${c}"`:""; }, tied=x=>(x.part?` data-part="${A(x.part)}"`:"");
   const maps={};
   /* a text's HTML; one whose marks do not read is shown as it is written (contentlib.js refuses it) */
@@ -2337,11 +2339,11 @@ function parts(C,dir){
   /* boxes and lines at their places: a box is a system's, in its colour, or a third party's, neutral; a line of scope api is thick, one of
      scope implementation thin. bodyMaps(), below, gives a box its entry in the inspector */
   const edge=(b,t)=>{ const cx=b.at.x+b.size.width/2, cy=b.at.y+b.size.height/2, dx=t.at.x+t.size.width/2-cx, dy=t.at.y+t.size.height/2-cy; if(!dx&&!dy) return [cx,cy]; const k=Math.min(Math.abs(b.size.width/2/(dx||1e-9)),Math.abs(b.size.height/2/(dy||1e-9))); return [cx+dx*k,cy+dy*k].map(v=>Math.round(v*100)/100); };
-  const map=(b,at)=>{ const id="arrow-"+at, box=k=>b.boxes.find(x=>x.key===k), far=l=>l.planned||box(l.from).planned||box(l.to).planned; maps[at]=b;
+  const map=(b,at)=>{ const id="arrow-"+at, box=k=>b.boxes.find(x=>x.id===k), far=l=>l.planned||box(l.from).planned||box(l.to).planned; maps[at]=b;
     return `<div class="scroll"><svg class="body-map" data-map="${A(at)}" viewBox="0 0 ${b.size.width} ${b.size.height}" role="img" aria-label="${A(b.label)}">${arrow(id)}`
       +b.lines.map(l=>{ const [ax,ay]=edge(box(l.from),box(l.to)), [bx,by]=edge(box(l.to),box(l.from)), mx=(ax+bx)/2, my=(ay+by)/2, w=l.label?l.label.length*5.4+10:0;
         return `<g${cls("ddep",l.scope==="implementation"?"impl":l.scope,far(l)&&"planned")}><path d="M${ax},${ay} L${bx},${by}" marker-end="url(#${id})"/>${l.label?`<rect class="lbg" x="${mx-w/2}" y="${my-7}" width="${w}" height="13" rx="6"/><text x="${mx}" y="${my+3}" text-anchor="middle">${E(l.label)}</text>`:""}</g>`; }).join("")
-      +b.boxes.map(x=>`<g${cls("dnode",x.outside&&"lib",x.planned&&"planned")} tabindex="0" role="button" data-id="${A(x.key)}"${x.system?` data-sys="${A(x.system)}"`:""} aria-label="${A(x.name)}"><rect x="${x.at.x}" y="${x.at.y}" width="${x.size.width}" height="${x.size.height}" rx="6"/><text class="t" x="${x.at.x+8}" y="${x.at.y+19}">${E(x.name)}</text><text class="s" x="${x.at.x+8}" y="${x.at.y+34}">${E(x.sub)}</text></g>`).join("")
+      +b.boxes.map(x=>`<g${cls("dnode",x.outside&&"lib",x.planned&&"planned")} tabindex="0" role="button" data-id="${A(x.id)}"${x.system?` data-sys="${A(x.system)}"`:""} aria-label="${A(x.name)}"><rect x="${x.at.x}" y="${x.at.y}" width="${x.size.width}" height="${x.size.height}" rx="6"/><text class="t" x="${x.at.x+8}" y="${x.at.y+19}">${E(x.name)}</text><text class="s" x="${x.at.x+8}" y="${x.at.y+34}">${E(x.sub)}</text></g>`).join("")
       +list(b.notes).map(n=>label(n,"note")).join("")+`</svg></div>`; };
   const BLOCK={
     text:b=>`<p${cls({more:"more",remark:"note"}[b.role])}>${rich(b.text)}</p>`,
@@ -2350,49 +2352,49 @@ function parts(C,dir){
     documents:b=>`<ul class="docs">${b.items.map(x=>`<li>${rich(x.text)}</li>`).join("")}</ul>`,
     steps:b=>`<ol class="steps">${b.items.map(x=>`<li${cls(PH[x.phase],x.planned&&"planned")}${tied(x)}>${rich(x.text)}</li>`).join("")}</ol>`,
     issues:b=>`<ul class="issues">${b.rows.map(r=>`<li>${issue(r)}</li>`).join("")}</ul>`,
-    roadmap:(b,at)=>`<ol class="roadmap">${b.rows.map(r=>`<li>${r.issue!=null||r.lead!=null?`<div class="ri">${issue(r)}</div>`:rich(r.text)}${blocks(r.holds,at+"-"+r.key)}</li>`).join("")}</ol>`,
+    roadmap:(b,at)=>`<ol class="roadmap">${b.rows.map(r=>`<li>${r.issue!=null||r.lead!=null?`<div class="ri">${issue(r)}</div>`:rich(r.text)}${blocks(r.holds,at+"-"+r.id)}</li>`).join("")}</ol>`,
     table,bars,states,map};
-  const blocks=(L,at)=>list(L).map(b=>BLOCK[b.kind](b,at+"-"+b.key)).join("");
-  const card=(c,name,at)=>`<div${cls(name,PH[c.phase])}${tied(c)}>${head("h3",c)}${blocks(c.body,at+"-"+c.key)}</div>`;
+  const blocks=(L,at)=>list(L).map(b=>BLOCK[b.kind](b,at+"-"+b.id)).join("");
+  const card=(c,name,at)=>`<div${cls(name,PH[c.phase])}${tied(c)}>${head("h3",c)}${blocks(c.body,at+"-"+c.id)}</div>`;
 
   /* ----- Legends ----- */
   const mark=m=>m.start?`<span class="pill ${m.start}">${rich(m.word)}</span>`:`<i${cls(...(m.side?[m.visibility==="public"&&"pub",SIDE[m.side],m.state==="planned"&&"pln"]:[PH[m.phase]||BAR[m.thread]||{dot:"dot",standalone:"std"}[m.shape]||(m.state==="planned"?"pln":"")]))}></i>`;
   const entries=t=>list(t.legend).map(l=>`<span>${mark(l.mark)}${rich(l.text)}</span>`).join("");
   /* a Legend of the board's own entries; `more` marks one bodyKeys(), below, completes from what its Tab draws */
-  const legend=(t,more)=>t.legend||more?`<div class="legend"${more?` id="${t.key}-key" data-drawn="${more}"`:""}>${entries(t)}</div>`:"";
+  const legend=(t,more)=>t.legend||more?`<div class="legend"${more?` id="${t.id}-key" data-drawn="${more}"`:""}>${entries(t)}</div>`:"";
 
   /* ----- The Tabs ----- */
   const T=tab("threads"), byName=Object.fromEntries(list(T.threads).map(t=>[t.name,t]));
   const thread=t=>`<div${cls("thread",!t.plainRow&&t.side,t.planned&&"planned")}${t.sys?` data-sys="${A(t.sys)}"`:""}${tied(t)} data-t="${A(t.name)}" tabindex="0" role="button"><span class="n">${t.shown!=null?rich(t.shown):E(t.name)}</span>${t.start?`<span class="pill ${t.start.kind}">${rich(t.start.word)}</span>`:""}<span class="r">${rich(t.short)}</span></div>`;
-  const group=g=>g.kind?blocks([g],"threads"):`<div class="tside">${head("h3",g)}${list(g.threads).map(n=>thread(byName[n])).join("")}${list(g.body).map(b=>b.kind==="thread"?thread(byName[b.thread]):blocks([b],"threads-"+g.key)).join("")}</div>`;
-  const under=s=>s.kind?blocks([s],"threads"):head("h2",s).replace("<h2>",'<h2 style="margin-top:16px">')+lede(s)+blocks(s.body,"threads-"+s.key);
+  const group=g=>g.kind?blocks([g],"threads"):`<div class="tside">${head("h3",g)}${list(g.threads).map(n=>thread(byName[n])).join("")}${list(g.body).map(b=>b.kind==="thread"?thread(byName[b.thread]):blocks([b],"threads-"+g.id)).join("")}</div>`;
+  const under=s=>s.kind?blocks([s],"threads"):head("h2",s).replace("<h2>",'<h2 style="margin-top:16px">')+lede(s)+blocks(s.body,"threads-"+s.id);
   const svg=(id,h,t)=>`<svg id="${id}" viewBox="0 0 ${h}" role="img" aria-label="${A(t.alt!=null?t.alt:plainOf(t.title||t.label||""))}"></svg>`;
   const plainOf=s=>{ try{ return plainText(s); }catch(e){ return s; } };
   const S=tab("structure"), M=S.map||{}, L=tab("lifecycles");
-  const CORE=["systems","structure","c4","threads","datagrams","reliable","lifecycles"], own=C.tabs.filter(t=>!CORE.includes(t.key));
+  const CORE=["systems","structure","c4","threads","datagrams","reliable","lifecycles"], own=C.tabs.filter(t=>!CORE.includes(t.id));
   const CHIP={version:'<span class="chip" id="chip-version" hidden></span>',asis:'<span class="chip" id="chip-asis" hidden></span>',written:'<span class="chip" id="chip-written" hidden></span>',model:'<span class="chip model"><span class="ck">C4 model</span> <b>workspace.dsl</b> · <span id="dsl-stats">…</span></span>',systems:'<span class="chip"><span class="ck">systems</span> <b id="sys-count">…</b></span>'};
   const slots={
     header:`<header><div class="crumbs">${rich(C.header.trail)}</div><h1>${rich(C.header.name)}</h1><p class="function">${rich(C.header.function)}</p><div class="chips">${C.header.chips.map(c=>c.from?CHIP[c.from]:`<span${cls("chip",c.wide&&"wide")}${c.status?` data-sys-status="${A(c.status)}"`:""}><span class="ck">${rich(c.label)}</span> ${rich(c.value)}</span>`).join("")}</div></header>`,
     figures:C.figures?`<section class="kpis" aria-label="Key figures">${C.figures.map(f=>`<div class="kpi-tile"><div class="l">${rich(f.label)}</div><div class="v">${rich(f.value)}</div>${f.note!=null?`<div class="s">${rich(f.note)}</div>`:""}${f.bar?`<div class="seg-bar" aria-hidden="true">${f.bar.map(b=>`<i style="width:${b.share}%;background:var(--${b.tone})"></i>`).join("")}</div>`:""}</div>`).join("")}</section>`:"",
-    tabs:C.tabs.map((t,i)=>`<button${cls("tab",t.key==="c4"&&"model")} role="tab" id="t-${t.key}" aria-controls="p-${t.key}" aria-selected="${i===0}">${rich(t.label)}</button>`).join(""),
+    tabs:C.tabs.map((t,i)=>`<button${cls("tab",t.id==="c4"&&"model")} role="tab" id="t-${t.id}" aria-controls="p-${t.id}" aria-selected="${i===0}">${rich(t.label)}</button>`).join(""),
     "structure-map":svg("svg-structure",one?`1000 ${M.h||612}`:`1000 ${M.height||330}`,S), "structure-legend":legend(S),
     "c4-lede":tab("c4").lede!=null?lede(tab("c4")):"",
     "threads-groups":`<div class="threads">${list(T.groups).map(group).join("")}</div>`, "threads-legend":legend(T), "threads-after":list(T.after).map(under).join(""),
     "datagrams-path":svg("svg-flow",one?"980 580":"980 300",tab("datagrams")), "reliable-steps":svg("svg-seq",one?"1000 600":"1000 300",tab("reliable")),
-    "lifecycles-cards":`<div class="lgrid">${list(L.cards).map(c=>card(c,"card","lifecycles")).join("")}</div>`, "lifecycles-legend":legend({...L,key:"lifecycles"},!one&&"systems"),
-    "own-tabs":own.map(t=>`<section class="view" role="tabpanel" id="p-${t.key}" aria-labelledby="t-${t.key}" data-body hidden>${head("h2",{...t,title:t.title!=null?t.title:t.label})}${lede(t)}${blocks(t.body,t.key)}${legend(t,"all")}</section>`).join(""),
+    "lifecycles-cards":`<div class="lgrid">${list(L.cards).map(c=>card(c,"card","lifecycles")).join("")}</div>`, "lifecycles-legend":legend({...L,id:"lifecycles"},!one&&"systems"),
+    "own-tabs":own.map(t=>`<section class="view" role="tabpanel" id="p-${t.id}" aria-labelledby="t-${t.id}" data-body hidden>${head("h2",{...t,title:t.title!=null?t.title:t.label})}${lede(t)}${blocks(t.body,t.id)}${legend(t,"all")}</section>`).join(""),
     guarantees:C.guarantees.map(c=>card(c,"guarantee-card","guarantees")).join(""), context:C.context.map(c=>card(c,"card","context")).join(""), footer:rich(C.footer)};
-  ["systems","structure","threads","datagrams","reliable","lifecycles"].forEach(k=>{ const t=tab(k); slots[k+"-head"]=t.key?head("h2",{...t,title:t.title!=null?t.title:t.label})+lede(t):""; });
+  ["systems","structure","threads","datagrams","reliable","lifecycles"].forEach(k=>{ const t=tab(k); slots[k+"-head"]=t.id?head("h2",{...t,title:t.title!=null?t.title:t.label})+lede(t):""; });
 
   /* ----- What the renderers read: MODEL, the links, what the inspector says on a Tab ----- */
   const lines=T.threads?Object.fromEntries(T.threads.map(({name,short,shown,start,plainRow,...x})=>[name,one&&!x.sends?{...x,sends:[]}:x])):{};
-  const Q=tab("reliable").sequence||{kicker:"",lifelines:[],steps:[],phases:[]}, at=(K,k)=>K.findIndex(x=>x.key===k);
-  const NONE=[{key:"none",label:"",kicker:"",runsOn:"",foot:"",controls:[{key:"none",label:"",def:"",options:[["",""]]}],nodes:{},edges:[],paths:[{when:{},path:[],outcome:"",irrelevant:[]}]}];
+  const Q=tab("reliable").sequence||{kicker:"",lifelines:[],steps:[],phases:[]}, at=(K,k)=>K.findIndex(x=>x.id===k);
+  const NONE=[{id:"none",label:"",kicker:"",runsOn:"",foot:"",controls:[{id:"none",label:"",def:"",options:[["",""]]}],nodes:{},edges:[],paths:[{when:{},path:[],outcome:"",irrelevant:[]}]}];
   const model={sides:C.sides,
     structure:{...M,lanes:list(M.lanes).map(l=>[l.text,l.at.x,l.at.y,...(l.align?[l.align]:[])]),notes:list(M.notes).map(n=>({x:n.at.x,y:n.at.y,lines:n.lines})),nodes:list(M.nodes),...(one?{}:{deps:list(M.deps)})},
     c4:tab("c4").elements||{},threads:lines,
-    flows:(tab("datagrams").flows||NONE).map(f=>{ const {key,label,paths,...x}=f; return {id:key,label,...x,paths:paths.map(({key:k,...p})=>p),rules:s=>litPath(f,s)}; }),
-    sequence:{kicker:Q.kicker,lifelines:Q.lifelines.map(({key,...x})=>x),phases:Q.phases.map(p=>[p.label,at(Q.steps,p.from),at(Q.steps,p.to)]),steps:Q.steps.map(({key,from,to,label:l,...x})=>({f:at(Q.lifelines,from),t:at(Q.lifelines,to),l,...x}))},
+    flows:(tab("datagrams").flows||NONE).map(f=>{ return {...f,controls:f.controls.map(({id,...c})=>({key:id,...c})),paths:f.paths.map(({id,...p})=>p),rules:s=>litPath(f,s)}; }),
+    sequence:{kicker:Q.kicker,lifelines:Q.lifelines.map(({id,...x})=>x),phases:Q.phases.map(p=>[p.label,at(Q.steps,p.from),at(Q.steps,p.to)]),steps:Q.steps.map(({id,from,to,label:l,...x})=>({f:at(Q.lifelines,from),t:at(Q.lifelines,to),l,...x}))},
     ...(C.words?{words:C.words}:{})};
   const K=C.links, target=(a,is)=>relative(dir,boardFile(a.replace(/^at:/,""),is));
   /* the page's title, on the browser's tab: the board's name, and on a system board its repository's after it, which two boards of one name differ by */
@@ -2400,7 +2402,7 @@ function parts(C,dir){
   return {title:plainOf(C.header.name)+(repoName?" · "+repoName:""),slots,model,maps,hints:Object.fromEntries(Object.entries(C.hints||{}).map(([k,h])=>[k,`<p>${rich(h)}</p>`])),
     links:{repository:K.repository||"",source:K.source||"",boards:Object.fromEntries(Object.entries(K.boards||{}).map(([n,a])=>[n,target(a,true)])),workBoard:{committed:K.workBoard?relative(dir,K.workBoard.replace(/^at:/,"")+"/index.html"):null,live:relative(dir,"docs/plans/.live/index.js")}}};
 }
-return {MARKS,linkTarget,parseText,plainText,statesOf,litPath,relative,boardFile,folderOf,parts};
+return {FORM,MARKS,linkTarget,parseText,plainText,statesOf,litPath,relative,boardFile,folderOf,parts};
 })();
 /* The board drawn from its content block before anything below reads the page: the places filled, a Tab the content leaves out hidden with
    its Panel. CONTENT is what the renderers take from it: MODEL, the links, the boxes of the maps, what the inspector says on a Tab. */
@@ -3037,9 +3039,9 @@ sectionKeys();
 /* ---------- What a Tab of the board's own draws (content.json, a Tab with a body) ----------
    A map's boxes in the inspector, and the Legends completed from what their Panel draws: the systems, what a map's boxes and lines are, how
    far an input is checked, a gap, planned. A board that keeps its content as HTML has none of these. */
-function bodyMaps(){ document.querySelectorAll("svg.body-map").forEach(svg=>{ const m=CONTENT.maps[svg.dataset.map], box=k=>m.boxes.find(x=>x.key===k), list=(L,f)=>L.map(f).join("<br>");
+function bodyMaps(){ document.querySelectorAll("svg.body-map").forEach(svg=>{ const m=CONTENT.maps[svg.dataset.map], box=k=>m.boxes.find(x=>x.id===k), list=(L,f)=>L.map(f).join("<br>");
   const SCOPE={api:"api: on the consumer's compile classpath",implementation:"implementation: at runtime only"}, line=(l,k,a)=>`${a} <b>${esc(box(l[k]).name)}</b>${l.scope?" — "+SCOPE[l.scope]:l.label?" — "+esc(l.label):""}`;
-  svg.querySelectorAll(".dnode").forEach(g=>{ const x=box(g.dataset.id), out=m.lines.filter(l=>l.from===x.key), inn=m.lines.filter(l=>l.to===x.key);
+  svg.querySelectorAll(".dnode").forEach(g=>{ const x=box(g.dataset.id), out=m.lines.filter(l=>l.from===x.id), inn=m.lines.filter(l=>l.to===x.id);
     const go=()=>{ svg.querySelectorAll(".dnode").forEach(y=>y.classList.toggle("sel",y===g));
       inspect(`<div class="kicker">${x.outside?"OUTSIDE THE REPOSITORY":"SYSTEM"}${x.planned?" · PLANNED":""}</div><div class="name">${esc(x.name)}</div><div class="vis">${esc(x.sub)}</div><p>${esc(x.detail)}</p><dl>${out.length?`<dt>Depends on</dt><dd>${list(out,l=>line(l,"to","→"))}</dd>`:""}${inn.length?`<dt>Used by</dt><dd>${list(inn,l=>line(l,"from","←"))}</dd>`:""}</dl>`); };
     g.addEventListener("click",go); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }); }
