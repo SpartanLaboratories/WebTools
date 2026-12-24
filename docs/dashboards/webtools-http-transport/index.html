@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="template" content="system/template/system.html">
-<title>webtools-http-transport · WebTools</title>
+<meta name="template" content="templates/state/system.html">
+<title>State board</title>
 <script>/* the theme switch's choice (GUIDANCE.md §1, Themes) and the inspector switch's (§6, "The inspector switch"), applied before the first paint; none chosen: the system setting, the inspector shown */try{var t=localStorage.getItem("dashboards-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("dashboards-inspector")==="hidden")document.documentElement.dataset.inspector="hidden"}catch(e){}</script>
 <style>
 /* Layout: header band → KPI strip → tabbed stage with a sticky side inspector → guarantee cards → Context cards → provenance footer.
@@ -360,6 +360,32 @@ pre.dsl .c{color:var(--muted)} pre.dsl .k{color:var(--server);font-weight:600} p
 .st-rows th,.st-rows td{text-align:left;font-weight:400;padding:3px 8px 3px 0;border-top:1px solid var(--line);vertical-align:top}
 .st-rows thead th{font:11px/1.4 var(--mono);color:var(--muted);border-top:0}
 .st-typechip{font:600 11px/1 var(--mono);color:var(--ink-2)}
+
+/* A Tab of the board's own (content.json, a Tab with a body): a map's boxes in their system's colour, what is outside the repository
+   neutral, a line's weight its scope; a table row about a system ruled in its colour; how far an input is checked, a status glyph before its word */
+.body-map{min-width:640px}
+.body-map .note{font-size:10.5px;fill:var(--ink-2)}
+.dnode{cursor:pointer}
+.dnode rect{fill:color-mix(in srgb,var(--c,var(--ink-2)) 12%,var(--surface));stroke:var(--c,var(--ink-2));stroke-width:1.5}
+.dnode.lib rect{fill:var(--surface-2);stroke:var(--muted)}
+.dnode.sel rect,.dnode:focus-visible rect{stroke-width:3}
+.dnode.planned{opacity:.6}.dnode.planned rect{stroke-dasharray:6 4}
+.dnode text{fill:var(--ink);font-family:var(--sans)}
+.dnode .t{font:700 11px var(--mono)}
+.dnode .s{font-size:9.5px;fill:var(--ink-2)}
+.ddep path{stroke:var(--ink-2);stroke-width:1.8;fill:none}
+.ddep.api path{stroke-width:2.6}.ddep.impl path{stroke-width:1.2}
+.ddep.planned{opacity:.6}.ddep.planned path{stroke-dasharray:6 4}
+.ddep text{font-size:9px;fill:var(--ink-2);font-family:var(--mono)}
+.ddep .lbg{fill:var(--surface);stroke:none}
+.legend i.lnapi,.legend i.lnimpl{width:18px;height:0;border:0;border-top:2.6px solid var(--ink-2);border-radius:0;background:none}
+.legend i.lnimpl{border-top-width:1.2px}
+.view[data-body] .tbl tr[data-sys]>:first-child{border-left:4px solid var(--c)}
+.view[data-body] .tbl tr.planned{opacity:.6}.view[data-body] .tbl tr.planned>*{border-top-style:dashed}
+.chk{font:10px/1 var(--mono);padding:3px 6px;border-radius:3px;border:1px solid var(--line);white-space:nowrap;display:inline-block;margin:1px 0}
+.chk.ok{border-left:3px solid var(--good)}.chk.gapc{border-left:3px solid var(--serious)}.chk.none{border-left:3px solid var(--critical)}
+.chk.ok::before{content:"✓"}.chk.gapc::before{content:"!!"}.chk.none::before{content:"✕"}
+.chk:not(:empty)::before{margin-right:4px}
 /* guarantees — always visible under the tab stage, whatever tab is open; one compact titled guarantee card per guarantee */
 .guarantees{margin-top:20px}
 .guarantees>h2{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
@@ -663,52 +689,22 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 </head>
 <body>
 <div class="page">
-<header>
-  <div class="crumbs"><a href="../index.html">WebTools</a> › <a href="../webtools-http/index.html">webtools-http</a> › webtools-http-transport</div>
-  <h1>webtools-http-transport</h1>
-  <p class="function">The OkHttp transport of the suspend HTTP stack: <code>OkHttpTransport</code>, the supplied <code>HttpTransport</code>, delivers one request per hop to the network under an outbound-URL policy. A consumer builds it with the factory <code>OkHttpTransport(userAgent, policy)</code>, which takes every number from the policy's settings, and calls <code>execute(request)</code> and <code>close()</code>. It refuses a request carrying a header it controls and one the policy refuses before any socket; follows redirects itself, judging each target by the policy and dropping sensitive headers once the origin changes; keeps one deadline across every hop; reads a capped decoded body where cancellation can reach it; never retries, with a guard that fails any second exchange of a hop; and maps every outcome to the failure model. Its client, guard, bridge and mapping are internal; it owns one daemon dispatcher.</p>
-  <div class="chips">
-    <span class="chip" id="chip-version" hidden></span>
-    <span class="chip"><span class="ck">platform</span> <b>JVM</b> · <code>jvmMain</code> · Java 11 bytecode · one list in <code>commonMain</code></span>
-    <span class="chip"><span class="ck">built on</span> <b>okhttp-jvm 5.5.0</b></span>
-    <span class="chip"><span class="ck">ships in</span> <b>webtools-http</b> · its main artifact</span>
-    <span class="chip"><span class="ck">visibility</span> <b>internal · org</b></span>
-    <span class="chip" id="chip-asis" hidden></span>
-    <span class="chip" id="chip-written" hidden></span>
-    <span class="chip model"><span class="ck">C4 model</span> <b>workspace.dsl</b> · <span id="dsl-stats">…</span></span>
-  </div>
-</header>
+<template data-content="header"></template>
+<template data-content="figures"></template>
 
-<section class="kpis" aria-label="Key figures">
-  <div class="kpi-tile"><div class="l">Source</div><div class="v">13 files</div><div class="s">922 lines · <code>jvmMain</code> 12 (896) · <code>commonMain</code> 1 (26) · package <code>com.spartanlabs.webtools.http</code></div></div>
-  <div class="kpi-tile"><div class="l">Types</div><div class="v">1 public</div><div class="s"><code>OkHttpTransport</code> and its factory function · 16 internal types and 1 private, with internal functions for each step of a hop</div></div>
-  <div class="kpi-tile"><div class="l">Threads</div><div class="v">1 daemon pool</div><div class="s">per transport, on demand: <code>webtools-http-dispatcher-&lt;n&gt;</code>, gone after 60 s idle; the caller's coroutine only suspends</div></div>
-  <div class="kpi-tile"><div class="l">Contracts</div><div class="v">8 points</div><div class="s">the core's <code>HttpTransport</code> contract, met point by point · 12 controlled headers · 11 failure leaves, first match wins</div></div>
-  <div class="kpi-tile"><div class="l">Tests</div><div class="v">50 classes</div><div class="s">205 tests across 5 testing levels · 49 classes in <code>jvmTest</code>, 1 in <code>commonTest</code> · 20 over real loopback servers</div></div>
-  <div class="kpi-tile"><div class="l">Open issues</div><div class="v">1</div><div class="s">unscheduled · docs · enhancement</div></div>
-</section>
-
-<div class="tabs" role="tablist" aria-label="Views">
-  <button class="tab" role="tab" id="t-structure" aria-controls="p-structure" aria-selected="true">Structure</button>
-  <button class="tab model" role="tab" id="t-c4" aria-controls="p-c4" aria-selected="false">C4 model</button>
-  <button class="tab" role="tab" id="t-threads" aria-controls="p-threads" aria-selected="false">Threads</button>
-  <button class="tab" role="tab" id="t-datagrams" aria-controls="p-datagrams" aria-selected="false">Execute and redirect</button>
-  <button class="tab" role="tab" id="t-reliable" aria-controls="p-reliable" aria-selected="false">Request</button>
-  <button class="tab" role="tab" id="t-lifecycles" aria-controls="p-lifecycles" aria-selected="false">Lifecycles</button>
-</div>
+<div class="tabs" role="tablist" aria-label="Views"><template data-content="tabs"></template></div>
 
 <div class="stage">
 <div>
   <section class="view" role="tabpanel" id="p-structure" aria-labelledby="t-structure">
-    <h2>Component map</h2>
-    <p class="lede">Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.</p>
-    <svg id="svg-structure" viewBox="0 0 1000 470" role="img" aria-label="Component map of webtools-http-transport"></svg>
-    <div class="legend"><span><i class="pub srv"></i>public · the transport</span><span><i class="srv"></i>internal · its common list</span><span><i class="wir"></i>internal · the client and its guard</span><span><i class="cli"></i>internal · the hop pipeline</span></div>
+    <template data-content="structure-head"></template>
+    <template data-content="structure-map"></template>
+    <template data-content="structure-legend"></template>
   </section>
 
   <section class="view" role="tabpanel" id="p-c4" aria-labelledby="t-c4" hidden>
     <h2>C4 model <small style="font:11px var(--mono);color:var(--muted);font-weight:400">rendered from workspace.dsl at load</small></h2>
-    <p class="lede">Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.</p>
+    <template data-content="c4-lede"></template>
     <div class="c4wrap">
       <nav class="ladder" id="c4-ladder" aria-label="C4 levels"></nav>
       <div class="c4main">
@@ -721,147 +717,1367 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   </section>
 
   <section class="view" role="tabpanel" id="p-threads" aria-labelledby="t-threads" hidden>
-    <h2>Thread inventory</h2>
-    <p class="lede">The caller's coroutine only suspends; every blocking step runs on the transport's own pool. Click a row.</p>
-    <div class="threads">
-      <div class="tside"><h3>The transport · on the caller</h3>
-        <div class="thread server" data-t="the caller's coroutine" tabindex="0" role="button"><span class="n">the caller's coroutine</span><span class="pill eager">the caller's</span><span class="r">the preflight, building and enqueueing each hop's <code>Call</code>, the suspension, <code>close()</code></span></div>
-      </div>
-      <div class="tside"><h3>Its own threads · and OkHttp's</h3>
-        <div class="thread client" data-t="OkHttpTransport's dispatcher" tabindex="0" role="button"><span class="n">OkHttpTransport's dispatcher</span><span class="pill lazy">daemon · on demand</span><span class="r"><code>webtools-http-dispatcher-&lt;n&gt;</code>: DNS, connect, TLS, the write, the status, the redirect decision and the capped body read</span></div>
-        <div class="thread wire" data-t="OkHttp's fast-fallback threads" tabindex="0" role="button"><span class="n">OkHttp's fast-fallback threads</span><span class="pill cond">only when racing connects</span><span class="r">connect attempts OkHttp races to several addresses</span></div>
-      </div>
-    </div>
-    <div class="legend"><span><i class="bs"></i>the transport</span><span><i class="bc"></i>its hop pipeline</span><span><i class="bw"></i>its client</span><span><span class="pill eager">the caller's</span>runs where the caller calls</span><span><span class="pill lazy">on demand</span>a thread started when a call needs one, gone after 60 s idle</span><span><span class="pill cond">only …</span>only under a condition</span><span><i class="dot"></i>does the work (table below)</span></div>
-    <h2 style="margin-top:16px">Who runs what</h2>
-    <p class="lede"><code>HttpTransport</code>'s contract, points 7 and 8: concurrent calls allowed, and main-safe.</p>
-    <div class="scroll"><table class="matrix">
-      <thead><tr><th>Work</th><th>The caller's coroutine</th><th><code>OkHttpTransport</code>'s dispatcher</th><th>OkHttp's fast-fallback threads</th></tr></thead>
-      <tbody>
-        <tr><td>The factory: validating the user agent and the policy, building the client</td><td><span class="dot"></span></td><td></td><td></td></tr>
-        <tr><td><code>execute</code>'s preflight: the closed flag, the controlled headers, the policy's check of the request</td><td><span class="dot"></span></td><td></td><td></td></tr>
-        <tr><td>Building and enqueueing each hop's <code>Call</code> under the deadline, and the suspension; <code>close()</code></td><td><span class="dot"></span></td><td></td><td></td></tr>
-        <tr><td>DNS with the policy's resolver guard, connect with its socket guard, TLS, the write</td><td></td><td><span class="dot"></span></td><td></td></tr>
-        <tr><td>Inside <code>onResponse</code>: the status, the redirect decision, the headers and the capped body read, so a cancelled caller stops the read at once</td><td></td><td><span class="dot"></span></td><td></td></tr>
-        <tr><td>A connect attempt raced under fast fallback, judged by the same socket guard</td><td></td><td></td><td><span class="dot"></span></td></tr>
-      </tbody>
-    </table></div>
+    <template data-content="threads-head"></template>
+    <template data-content="threads-groups"></template>
+    <template data-content="threads-legend"></template>
+    <template data-content="threads-after"></template>
   </section>
 
   <section class="view" role="tabpanel" id="p-datagrams" aria-labelledby="t-datagrams" hidden>
-    <h2>How <code>execute</code> and a redirect decide</h2>
-    <p class="lede">Pick a variant and its inputs; the steps that settle it light up.</p>
+    <template data-content="datagrams-head"></template>
     <div class="ctl" id="flow-ctl"></div>
     <p class="outcome" id="outcome"></p>
-    <svg id="svg-flow" viewBox="0 0 980 580" role="img" aria-label="Decision paths of OkHttpTransport.execute and a redirect"></svg>
-    <!-- generated from the flow on screen: its shapes, the outcome levels its ends use (status colours, each with its label), lit and faded, planned -->
+    <template data-content="datagrams-path"></template>
+    <!-- generated from the flow on screen: its shapes, the status its ends take (each status colour with its glyph and its level's word), lit and faded, planned -->
     <div class="legend" id="flow-key"></div>
   </section>
 
   <section class="view" role="tabpanel" id="p-reliable" aria-labelledby="t-reliable" hidden>
-    <h2>A request and its answer</h2>
-    <p class="lede">A consumer passes a request to <code>OkHttpTransport</code>. Step through it, or click any message.</p>
+    <template data-content="reliable-head"></template>
     <div class="ctl">
       <button class="btn" id="seq-prev">‹ prev</button>
       <button class="btn" id="seq-next">next ›</button>
       <button class="btn" id="seq-play" aria-pressed="false">play</button>
       <span id="seq-pos" style="font:12px var(--mono);color:var(--muted)"></span>
     </div>
-    <svg id="svg-seq" viewBox="0 0 1000 600" role="img" aria-label="A request through OkHttpTransport, sequence diagram"></svg>
+    <template data-content="reliable-steps"></template>
     <!-- generated: the lifeline owners present (their side's hue, as on Structure and Threads), the line encodings, planned -->
     <div class="legend" id="seq-key"></div>
   </section>
 
   <section class="view" role="tabpanel" id="p-lifecycles" aria-labelledby="t-lifecycles" hidden>
-    <h2>Lifecycles and rules</h2>
-    <p class="lede">A transport's life, one hop's, and the rules the transport holds to.</p>
-    <div class="lgrid">
-      <div class="card"><h3>An <code>OkHttpTransport</code>'s life <small>one client per transport</small></h3>
-        <ol class="steps"><li class="ph1"><code>OkHttpTransport(userAgent, policy)</code> validates both, then builds one client with its own dispatcher and connection pool; it throws <code>IllegalArgumentException</code>, leaving no thread behind, for a blank or non-printable <code>userAgent</code> or a <code>maxResponseBytes</code> above 2,147,483,639</li><li class="ph2"><code>execute(request)</code>: the controlled headers, then the policy, both before any socket; then one <code>Call</code> per hop under one deadline</li><li class="ph2">a hop's response decides: <code>Protocol</code> outside 100..599, a followed redirect with no body read, else the response with its capped body</li><li class="ph3"><code>close()</code>: cancels every call in flight, each ending <code>Closed("transport")</code>; shuts the dispatcher down; evicts the idle connections</li><li class="ph3">after it, <code>execute</code> returns <code>Closed("transport")</code>; a second <code>close()</code> does nothing</li></ol>
-        <div class="callout"><b>Never a retry:</b> OkHttp's retries, redirects, authentication, cookies and cache are off, and a network interceptor fails a second exchange of one hop as <code>RetryRefused</code>; a <code>407</code>, <code>408</code>, <code>421</code> or <code>503</code> is delivered once, as the response it is.</div></div>
-      <div class="card"><h3>One hop <small>one enqueued <code>Call</code></small></h3>
-        <ol class="steps"><li class="ph1">the hop's request from the <code>Url</code>'s own text, the caller's headers, the factory's <code>User-Agent</code>, and <code>Accept-Encoding: identity</code> beside a <code>Range</code></li><li class="ph1">its limit what is left of the one deadline; below a millisecond the hop ends in <code>Timeout</code></li><li class="ph2">enqueued; the caller suspends, and its cancellation cancels the <code>Call</code></li><li class="ph2">inside <code>onResponse</code>: the status restored, then the redirect decision, the headers and the body</li><li class="ph3">resumed exactly once with a value, never a throwable; the response closed</li></ol>
-        <div class="callout"><b>A received value is sanitised:</b> a header name that is not a token is dropped, and CR, LF and NUL in a value become SP, as the port's contract says.</div></div>
-      <div class="card ph2"><h3>Rules the transport holds to</h3>
-        <div class="callout"><b>The policy before any socket.</b> The request and every redirect target are judged by the outbound-URL policy's classifier; its resolver and socket guards ride on the client for an <code>Untrusted</code> policy.</div>
-        <div class="callout"><b>Memory bounded by the cap.</b> A declared length above <code>maxResponseBytes</code> fails at once with no read; otherwise the read asks for one byte more than the cap, so memory stays within the cap plus one okio segment.</div>
-        <div class="callout"><b>Nothing prints a secret.</b> No header value, body, query string or resolved address in a log line or a failure; a cause is kept only where its text holds no address. <code>INFO</code> once on creation and on close, <code>DEBUG</code> per call, hop and failure, <code>WARN</code> once for a policy refusal and a refused second exchange.</div></div>
-    </div>
-    <div class="legend"><span><i class="ph1"></i>start · construction, a hop's request</span><span><i class="ph2"></i>run · the exchange and its rules</span><span><i class="ph3"></i>stop · close, a hop's end</span></div>
+    <template data-content="lifecycles-head"></template>
+    <template data-content="lifecycles-cards"></template>
+    <template data-content="lifecycles-legend"></template>
   </section>
+
+<template data-content="own-tabs"></template>
 </div>
 
 <aside class="inspector" id="inspector" aria-live="polite">
-  <h2>Inspector</h2>
-  <div id="insp-body"><p>Select a component, C4 element, thread, decision or sequence step to see its details here.</p></div>
+  <div class="insp-head"><h2>Inspector</h2><button class="hide-button" id="inspector-hide" type="button" aria-controls="inspector" aria-label="Hide the inspector"><svg class="hide-eye" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M1.5 8s2.4-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.4 4.5-6.5 4.5S1.5 8 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 2.5l11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="hide-word">Hide</span></button></div>
+  <div id="insp-body"><p>Select a component, a C4 element, a thread, a decision or a sequence step to see its details here.</p></div>
 </aside>
 </div>
 
 <section class="guarantees" aria-label="Guarantees">
   <h2>Guarantees</h2>
-  <div class="guarantee-cards">
-    <div class="guarantee-card"><h3>Failure model</h3>
-      <ul><li><code>execute</code> returns <code>Result</code>: any status in 100..599 is a response, a <code>304</code> included; every failure is one <code>TransportFailure</code> leaf, first match wins: a policy refusal (<code>RefusedByPolicy</code>), a second exchange (<code>RetryRefused</code>), <code>Closed</code>, then <code>DnsFailed</code>, <code>Timeout</code>, <code>TlsFailed</code>, <code>ConnectFailed</code>, <code>Protocol</code>, <code>Io</code>, with <code>BodyTooLarge</code> and <code>TooManyRedirects</code> for its caps.</li><li>A request carrying one of the twelve controlled headers fails with <code>InvalidRequest</code> before anything is sent, though <code>HttpRequest</code> builds it.</li><li>Thrown, not returned: the factory's <code>IllegalArgumentException</code>; the caller's cancellation, which cancels the <code>Call</code>.</li><li>Retried inside: nothing.</li></ul></div>
-    <div class="guarantee-card"><h3>Extension points</h3>
-      <ul><li><code>OkHttpTransport</code> — final, built by the factory <code>OkHttpTransport(userAgent, policy)</code>, usable without the opt-in <span class="badge">Stable Core</span></li><li>Every number comes from the policy's <code>TransportSettings</code>: no builder and nothing to override <span class="badge">Stable Core</span></li><li>To substitute the transport, implement the core's <code>HttpTransport</code> <span class="badge">Experimental</span>; the client, the guard, the bridge and the mapping are internal</li></ul></div>
-    <div class="guarantee-card"><h3>Test levels <small>50 classes</small></h3>
-      <div class="bars" role="table" aria-label="Test classes per testing level">
-        <span class="lbl">gating</span><span class="trk"><span class="fil" style="width:5%"></span></span><span class="val">1</span>
-        <span class="lbl">component</span><span class="trk"><span class="fil" style="width:70%"></span></span><span class="val">14</span>
-        <span class="lbl">integration</span><span class="trk"><span class="fil" style="width:100%"></span></span><span class="val">20</span>
-        <span class="lbl">deterministic</span><span class="trk"><span class="fil" style="width:50%"></span></span><span class="val">10</span>
-        <span class="lbl">non-functional</span><span class="trk"><span class="fil" style="width:25%"></span></span><span class="val">5</span>
-      </div>
-      <p>205 tests in <code>com.spartanlabs.testing.&lt;level&gt;.webtools.http</code>: gating 1, component 76, integration 68, deterministic 51, non-functional 9. Among them real loopback servers, one child JVM and a differential holding OkHttp 5.5.0's body-required methods. The test report: <code>webtools-http/build/reports/tests/</code>. <span class="gap">No e2e or UAT class; four IDE items of the manual UAT pass were not performed. Measured only on Windows 11 with JDK 23.0.2 over HTTP/1.1 on loopback: real networks and HTTP/2 are not exercised. Three classes set the JVM-wide proxy properties or <code>System.err</code> and run isolated.</span></p></div>
-    <div class="guarantee-card"><h3>Compatibility &amp; versioning</h3>
-      <ul><li>Ships in <code>webtools-http</code> <code>1.0.0a</code>, the module's own version over the root's <code>1.0.0</code>, set for the foreign-cancellation fix with no public API change and none to the transport: on Maven Central since 2026-12-22.</li><li>Checked: the module's ABI dump <code>api/webtools-http.api</code> by <code>apiCheck</code>, and the Java 11 floor by <code>verifyJavaFloor</code>, both in <code>check</code>.</li><li>Pinned to <code>okhttp-jvm</code> 5.5.0: the one-exchange guard and the status hiding are measured against that version.</li><li>Stable Core changes only in a major.</li></ul></div>
-    <div class="guarantee-card"><h3>Thread safety</h3>
-      <ul><li><code>OkHttpTransport</code> is safe to share: its only mutable state is its closed flag.</li><li><code>execute</code> may be called concurrently and is main-safe: every blocking step runs on the transport's own daemon dispatcher, never on the caller's thread or dispatcher; <code>maxConcurrentRequests</code> and its per-host limit bound the calls.</li></ul></div>
-    <div class="guarantee-card"><h3>Resources to close</h3>
-      <ul><li><code>close()</code> cancels every call in flight, shuts its dispatcher down and evicts its idle connections, and is the supported stop; it is idempotent, non-suspending and never throws.</li><li>Skipped, nothing keeps the JVM alive: its threads are daemons, gone after 60 s idle, and a pooled connection goes after <code>idleConnectionTtl</code>.</li></ul></div>
-    <div class="guarantee-card"><h3>On your classpath</h3>
-      <ul><li><code>com.squareup.okhttp3:okhttp-jvm:5.5.0</code> — runtime only, an implementation dependency of <code>webtools-http</code>; no OkHttp type is in the transport's public API. It lifts <code>kotlin-stdlib</code> to 2.2.21 or newer at runtime.</li><li><code>okhttp-tls</code> 5.5.0 is the module's own <code>jvmTest</code> dependency and reaches no consumer.</li><li>Who consumes it: other repositories of this organization only (visibility internal · org).</li></ul></div>
-  </div>
+  <div class="guarantee-cards"><template data-content="guarantees"></template></div>
 </section>
 
 <section class="context">
   <h2>Context</h2>
-  <div class="cards">
-    <div class="card"><h3>Roadmap <small>1 item · 2026-12-22</small></h3>
-      <ol class="roadmap">
-        <li><div class="ri"><a href="https://github.com/SpartanLaboratories/WebTools/issues/55" target="_blank" rel="noopener">#55</a><span><a data-board="55">HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes</a> <small>tracking issue</small> <span class="chainprog" data-landed="11" data-total="11"><span data-unit="done">Shared build logic</span><span data-unit="done">Java 11 floor (#47)</span><span data-unit="done">webtools-http common core</span><span data-unit="done">Published test fixtures</span><span data-unit="done">Outbound-URL policy</span><span data-unit="done">OkHttp transport</span><span data-unit="done">Response cache</span><span data-unit="done">Call budget</span><span data-unit="done">Call facades</span><span data-unit="done">webtools-feeds</span><span data-unit="done">HTTP-stack documentation</span></span></span><span class="tags"><span class="badge">closed</span></span></div>
-          <ul class="issues">
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/65" target="_blank" rel="noopener">#65</a><span><a data-board="65">webtools-http: <code>OkHttpTransport</code> with manual redirects, the one-exchange guard, the resolver and socket guards, and the loopback test factories</a> <small>unit 6 · this board's system · landed in e8f0a88</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/68" target="_blank" rel="noopener">#68</a><span><a data-board="68">webtools-http: <code>UpstreamClient</code> and <code>UrlFetcher</code> composing cache, budget and transport</a> <small>unit 9 · composes it with the cache and the budget · landed in 0374c8d</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/70" target="_blank" rel="noopener">#70</a><span><a data-board="70">Docs: evergreen <code>docs/webtools-http-architecture.md</code> and the README's HTTP-stack and feeds sections</a> <small>unit 11 · landed in c40ff34</small></span><span class="tags"><span class="badge">docs</span><span class="badge">closed</span></span></li>
-          </ul>
-          <p class="more">8 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #63 the test fixtures, #64 the URL policy, #66 the cache, #67 the call budget, #69 webtools-feeds.</p></li>
-      </ol></div>
-    <div class="card"><h3>Unscheduled issues <small>1 open · 2026-12-22</small></h3>
-      <ul class="issues">
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/58" target="_blank" rel="noopener">#58</a><span><a data-board="58">Repository practices: CI, CONTRIBUTING.md, CHANGELOG.md, release tags, and the foojay resolver for Gradle 9</a> <small>the first CI to run the transport's tests must keep its isolated classes isolated and needs a JDK for the child-JVM test</small></span><span class="tags"><span class="badge">docs · enhancement</span><span class="badge">open</span></span></li>
-      </ul></div>
-    <div class="card"><h3>Plans and documents</h3>
-      <ul class="docs">
-        <li>Issue boards that amended this system: <a data-issue="65">#65</a> okhttp-transport — gap, options, verdict and as built · <a data-issue="55">#55</a> the tracking board, the eleven units in landing order</li>
-        <li><a href="../../plans/55-http-client-stack/65-okhttp-transport/plan.md">#65 plan</a> · <a href="../../plans/55-http-client-stack/65-okhttp-transport/final-implementation.md">as built</a> — every measurement, the mutations and the deviations · <a href="../../plans/55-http-client-stack/65-okhttp-transport/consequences.md">consequences</a> — the sibling units' contracts, the follow-ups and the known gaps · <a href="../../plans/55-http-client-stack/65-okhttp-transport/research/README.md">research</a></li>
-        <li><a href="../../plans/55-http-client-stack/architecture.md">#55 architecture</a> — §6.3.2 the OkHttp transport, §9 extension and stability · <a href="../../plans/55-http-client-stack/consequences.md">#55 consequences</a></li>
-        <li><a href="../../../README.md">README</a> — the <code>webtools-http</code> row, which names <code>OkHttpTransport</code></li>
-        <li><code>workspace.dsl</code> — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the <a href="../webtools-http/index.html">webtools-http</a> board · the port it implements: the <a href="../webtools-http-core/index.html">common core</a> · the policy it enforces: the <a href="../webtools-http-url-policy/index.html">URL policy</a> · its loopback factories: the <a href="../webtools-http-test-fixtures/index.html">test fixtures</a></li>
-        <li><a data-workboard>Repository work board</a> — every planning and development run in the repository</li>
-      </ul></div>
-  </div>
+  <div class="cards"><template data-content="context"></template></div>
 </section>
 
-<footer>Corresponds to <code>workspace.dsl</code>. Code is authoritative on any conflict.<!-- Divergences from the system-board template (2026-11-05, the board's first writing at master 5f221ce):
-     None in the template parts: the board's CSS, tab set, script before MODEL and renderer are the template's. What it fills in:
-     1. The core tabs are named for what they show: "Execute and redirect" (the decision path: one execute and one redirect, two variants) and "Request" (the sequence: a request through the transport).
-     2. The Threads tab lists the caller's coroutine, the transport's own daemon dispatcher and OkHttp's fast-fallback threads.
-     3. The three sides are the transport with its common list, its client and exchange guard, and its hop pipeline.
-     Nothing is removed.
-     Refreshed at master 346a09a (2026-12-22): spliced onto the current system template; version 1.0.0a with 1.0.0 on Maven Central, the source lines counted again, the call facades that refuse the same header names, and the Context. -->
-</footer>
+<footer><template data-content="footer"></template></footer>
 </div>
+
+<!-- The board's content: a verbatim copy of content.json beside the board (scripts/embed.js content.json index.html content), from which
+     everything the page says that its other blocks do not hold is drawn (system/RULES.md §2, "The content of a board, as data"). -->
+<script type="application/json" id="content">
+{
+  "schema": "state-board/1",
+  "kind": "system",
+  "key": "webtools-http-transport",
+  "header": {
+    "trail": "[WebTools](at:docs/dashboards) › [webtools-http](at:docs/dashboards/webtools-http) › webtools-http-transport",
+    "name": "webtools-http-transport",
+    "function": "The OkHttp transport of the suspend HTTP stack: `OkHttpTransport`, the supplied `HttpTransport`, delivers one request per hop to the network under an outbound-URL policy. A consumer builds it with the factory `OkHttpTransport(userAgent, policy)`, which takes every number from the policy's settings, and calls `execute(request)` and `close()`. It refuses a request carrying a header it controls and one the policy refuses before any socket; follows redirects itself, judging each target by the policy and dropping sensitive headers once the origin changes; keeps one deadline across every hop; reads a capped decoded body where cancellation can reach it; never retries, with a guard that fails any second exchange of a hop; and maps every outcome to the failure model. Its client, guard, bridge and mapping are internal; it owns one daemon dispatcher.",
+    "chips": [
+      {"from": "version"},
+      {"key": "platform", "label": "platform", "value": "**JVM** · `jvmMain` · Java 11 bytecode · one list in `commonMain`"},
+      {"key": "built-on", "label": "built on", "value": "**okhttp-jvm 5.5.0**"},
+      {"key": "ships-in", "label": "ships in", "value": "**webtools-http** · its main artifact"},
+      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"from": "asis"},
+      {"from": "written"},
+      {"from": "model"}
+    ]
+  },
+  "figures": [
+    {
+      "key": "source",
+      "label": "Source",
+      "value": "13 files",
+      "note": "922 lines · `jvmMain` 12 (896) · `commonMain` 1 (26) · package `com.spartanlabs.webtools.http`"
+    },
+    {
+      "key": "types",
+      "label": "Types",
+      "value": "1 public",
+      "note": "`OkHttpTransport` and its factory function · 16 internal types and 1 private, with internal functions for each step of a hop"
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "value": "1 daemon pool",
+      "note": "per transport, on demand: `webtools-http-dispatcher-<n>`, gone after 60 s idle; the caller's coroutine only suspends"
+    },
+    {
+      "key": "contracts",
+      "label": "Contracts",
+      "value": "8 points",
+      "note": "the core's `HttpTransport` contract, met point by point · 12 controlled headers · 11 failure leaves, first match wins"
+    },
+    {
+      "key": "tests",
+      "label": "Tests",
+      "value": "50 classes",
+      "note": "205 tests across 5 testing levels · 49 classes in `jvmTest`, 1 in `commonTest` · 20 over real loopback servers"
+    },
+    {"key": "open-issues", "label": "Open issues", "value": "1", "note": "unscheduled · docs · enhancement"}
+  ],
+  "sides": {
+    "server": "the transport · public",
+    "client": "the hop pipeline · jvmMain",
+    "wire": "the client · jvmMain",
+    "consumer": "the consumer's code",
+    "external": "outside the transport: the policy's guards, a server"
+  },
+  "tabs": [
+    {
+      "key": "structure",
+      "label": "Structure",
+      "title": "Component map",
+      "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
+      "alt": "Component map of webtools-http-transport",
+      "map": {
+        "h": 470,
+        "lanes": [
+          {"key": "transport-jvmmain", "text": "THE TRANSPORT · jvmMain", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"key": "common-commonmain", "text": "COMMON · commonMain", "at": {"x": 960, "y": 44}, "align": "end"},
+          {"key": "client", "text": "THE CLIENT", "at": {"x": 40, "y": 146}, "align": "start"},
+          {"key": "hop-pipeline", "text": "THE HOP PIPELINE", "at": {"x": 960, "y": 146}, "align": "end"}
+        ],
+        "notes": [
+          {
+            "key": "enforces-outbound-url-policy-on",
+            "at": {"x": 40, "y": 424},
+            "lines": [
+              "Enforces the outbound-URL policy, on its own board: its classifier before any socket and for every redirect target; its resolver and socket guards on the client.",
+              "Implements the common core's HttpTransport; the test fixtures build it over a loopback server."
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "okT",
+            "side": "server",
+            "vis": "pub",
+            "x": 40,
+            "y": 56,
+            "w": 600,
+            "h": 70,
+            "t": "OkHttpTransport",
+            "s": [
+              "final · the factory OkHttpTransport(userAgent, policy) · usable without the opt-in",
+              "execute(request) · close() · one client, one dispatcher, one pool per transport"
+            ],
+            "d": {
+              "role": "Built by the factory OkHttpTransport(userAgent, policy), which throws IllegalArgumentException for a blank or non-printable userAgent or a maxResponseBytes above 2,147,483,639; usable without the opt-in. execute checks the closed flag, the controlled headers and the policy before any socket, then follows the hops under one CallDeadline, checked at the top of each hop. close() cancels every call in flight, shuts the dispatcher down and evicts the idle connections. INFO once on creation and on close; DEBUG per call, hop and failure; WARN once for a policy refusal and a refused second exchange. The internal constructor takes a guard, a resolver and a donor client for the fixtures, and a TimeSource and a Call.Factory for this module's own tests.",
+              "vis": "public · final class and factory · Stable Core",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/OkHttpTransport.kt"],
+              "threads": ["the caller's coroutine"]
+            }
+          },
+          {
+            "id": "ctl",
+            "side": "server",
+            "vis": "int",
+            "x": 660,
+            "y": 56,
+            "w": 300,
+            "h": 70,
+            "t": "TransportControlledHeaders",
+            "s": ["12 names · refused before anything is sent", "JVM-free · compiled for js"],
+            "d": {
+              "role": "The request headers the transport controls: User-Agent, Accept-Encoding, Host, Connection, Content-Length, Transfer-Encoding, Keep-Alive, Proxy-Connection, TE, Trailer, Upgrade and Expect. A caller-supplied value would change the exchange's framing, its decoding, the host or protocol it reaches, or the transport's identity. Range is not on the list: the transport sends Accept-Encoding: identity itself beside it. Common code, so the check module compiles it for js and the call facades refuse the same names.",
+              "vis": "internal · object · commonMain",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/TransportControlledHeaders.kt"],
+              "threads": ["the caller's coroutine"]
+            }
+          },
+          {
+            "id": "cliBox",
+            "side": "wire",
+            "vis": "int",
+            "container": true,
+            "x": 40,
+            "y": 158,
+            "w": 420,
+            "h": 236,
+            "t": "Transport client",
+            "s": "internal · one per transport · OkHttp's own retries, redirects and cache off",
+            "d": {
+              "role": "The OkHttpClient each transport builds and owns: redirects, retries, authentication, cookies and the cache switched off, the policy's resolver, socket factory and proxy, the settings' timeouts, and one network interceptor.",
+              "vis": "internal · jvmMain",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/TransportClient.kt", "jvmMain/kotlin/com/spartanlabs/webtools/http/ExchangeGuard.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "tClient",
+            "side": "wire",
+            "vis": "int",
+            "x": 56,
+            "y": 198,
+            "w": 388,
+            "h": 52,
+            "t": "TransportClient",
+            "s": ["a new Dispatcher, ConnectionPool and client per transport", "the policy's resolver, socket factory and proxy; the settings' timeouts"],
+            "d": {
+              "role": "Builds one transport's client: a new Dispatcher over its own ExecutorService, a new ConnectionPool, the policy's resolver, socket factory and proxy, and the settings' timeouts. A donor contributes only its TLS configuration and what is not set here; each hop's Call gets its limit from the shared deadline.",
+              "vis": "internal · class and function",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/TransportClient.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "pool",
+            "side": "wire",
+            "vis": "int",
+            "x": 56,
+            "y": 258,
+            "w": 388,
+            "h": 52,
+            "t": "webtools-http-dispatcher-<n>",
+            "s": ["0 to Int.MAX_VALUE daemon threads · 60 s keep-alive", "maxRequests and the per-host limit from the settings"],
+            "d": {
+              "role": "The dispatcher's ThreadPoolExecutor: daemon threads named webtools-http-dispatcher-<n>, created on demand and gone after 60 s idle; maxConcurrentRequests and its per-host limit bound the calls. Each transport has its own pool; close() shuts it down in order, never with an interrupt.",
+              "vis": "internal · private class and pool",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/TransportClient.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "tGuard",
+            "side": "wire",
+            "vis": "int",
+            "x": 56,
+            "y": 318,
+            "w": 388,
+            "h": 62,
+            "t": "ExchangeGuard",
+            "s": ["one exchange a hop · a second is RetryRefused", "407, 408, 421 and 503 hidden from OkHttp's follow-up, delivered once"],
+            "d": {
+              "role": "The one network interceptor. A per-hop counter, carried as a Request tag, fails any second exchange of a hop as RetryRefused. A 407, 408, 421 or 503 travels under the placeholder status 599 with its status in a private header, so OkHttp's follow-up logic neither re-sends nor throws; the response conversion restores it, every other header untouched. A server-sent copy of the private header is removed. Measured over HTTP/1.1 on loopback only.",
+              "vis": "internal · object",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/ExchangeGuard.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "hopBox",
+            "side": "client",
+            "vis": "int",
+            "container": true,
+            "x": 480,
+            "y": 158,
+            "w": 480,
+            "h": 236,
+            "t": "Hop pipeline",
+            "s": "internal · one Call per hop · settled inside onResponse",
+            "d": {
+              "role": "What each hop runs through: one enqueued Call under the shared deadline, its response settled on the dispatcher thread, and every failure mapped to one leaf.",
+              "vis": "internal · jvmMain",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/CallBridge.kt", "jvmMain/kotlin/com/spartanlabs/webtools/http/HopResponse.kt"],
+              "threads": ["the caller's coroutine", "OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "tBridge",
+            "side": "client",
+            "vis": "int",
+            "x": 496,
+            "y": 198,
+            "w": 216,
+            "h": 40,
+            "t": "CallBridge",
+            "s": "one Call · resumed exactly once",
+            "d": {
+              "role": "awaitHop suspends on one enqueued Call and resumes exactly once with a value, never a throwable; cancelling the caller cancels the Call.",
+              "vis": "internal · functions",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/CallBridge.kt"],
+              "threads": ["the caller's coroutine", "OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "tDeadline",
+            "side": "client",
+            "vis": "int",
+            "x": 728,
+            "y": 198,
+            "w": 216,
+            "h": 40,
+            "t": "CallDeadline",
+            "s": "one deadline across every hop",
+            "d": {
+              "role": "Holds the call timeout as one deadline across the hops; each hop's Call gets what is left, and below a millisecond the hop ends in Timeout.",
+              "vis": "internal · class",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/CallDeadline.kt"]
+            }
+          },
+          {
+            "id": "tReq",
+            "side": "client",
+            "vis": "int",
+            "x": 496,
+            "y": 244,
+            "w": 216,
+            "h": 40,
+            "t": "HopRequest",
+            "s": "the Url's own text · User-Agent",
+            "d": {
+              "role": "hopRequest builds the OkHttp request from the Url's own text, with the caller's headers, the factory's User-Agent and Accept-Encoding: identity beside a Range.",
+              "vis": "internal · functions",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/HopRequest.kt"],
+              "threads": ["the caller's coroutine"]
+            }
+          },
+          {
+            "id": "tResp",
+            "side": "client",
+            "vis": "int",
+            "x": 728,
+            "y": 244,
+            "w": 216,
+            "h": 40,
+            "t": "HopResponse · ReceivedResponse",
+            "s": "settleResponse · receiveHeaders",
+            "d": {
+              "role": "settleResponse, on the dispatcher thread inside onResponse, decides status, redirect, headers and body, then the Response is closed. receiveHeaders drops a name that is not a token and sanitises a value.",
+              "vis": "internal · functions",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/HopResponse.kt", "jvmMain/kotlin/com/spartanlabs/webtools/http/ReceivedResponse.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "tRedir",
+            "side": "client",
+            "vis": "int",
+            "x": 496,
+            "y": 290,
+            "w": 216,
+            "h": 40,
+            "t": "RedirectDecision",
+            "s": "follow, deliver or refuse",
+            "d": {
+              "role": "Pure but for its resolver, first match wins: only GET and HEAD follow, only 301, 302, 303, 307 and 308, with exactly one distinct Location; then the cap; then the policy admits the resolved target. A foreign scheme or an unresolvable target is RefusedByPolicy; any other 3xx is the response. headersForHop drops every sensitive header, for good, once the scheme, host or port changes.",
+              "vis": "internal · functions",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/RedirectDecision.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "tBody",
+            "side": "client",
+            "vis": "int",
+            "x": 728,
+            "y": 290,
+            "w": 216,
+            "h": 40,
+            "t": "CappedBody",
+            "s": "decoded-byte cap · cap plus one",
+            "d": {
+              "role": "Reads the decoded body when it holds at most maxResponseBytes: a declared length above the cap fails at once with no read, otherwise it asks for one byte more than the cap, so memory stays bounded by the cap plus one okio segment. No body is read for HEAD, a 1xx, 204 or 304, or a followed redirect.",
+              "vis": "internal · function",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/CappedBody.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "tFail",
+            "side": "client",
+            "vis": "int",
+            "x": 496,
+            "y": 336,
+            "w": 216,
+            "h": 40,
+            "t": "FailureMapping",
+            "s": "every outcome a leaf · report once",
+            "d": {
+              "role": "Maps any throwable to one leaf, first match wins, the markers before any type test because a call timeout wraps the real failure; it keeps a cause only where its text holds no address and reads no message but OkHttp's own negative-status one. report logs each failure once: WARN for a refusal and a refused exchange, DEBUG otherwise, nothing after close.",
+              "vis": "internal · functions",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/FailureMapping.kt"],
+              "threads": ["the caller's coroutine"]
+            }
+          },
+          {
+            "id": "tSearch",
+            "side": "client",
+            "vis": "int",
+            "x": 728,
+            "y": 336,
+            "w": 216,
+            "h": 40,
+            "t": "ThrowableSearch",
+            "s": "bounded · cycle-safe · shared",
+            "d": {
+              "role": "firstInChain: the bounded, cycle-safe walk through a throwable's causes and suppressed lists, at most 100 throwables, which FailureMapping and the URL policy's policyRefusal() share.",
+              "vis": "internal · object",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/ThrowableSearch.kt"]
+            }
+          }
+        ]
+      },
+      "legend": [
+        {"key": "public-transport", "mark": {"side": "server", "visibility": "public"}, "text": "public · the transport"},
+        {"key": "internal-its-common-list", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · its common list"},
+        {"key": "internal-client-its-guard", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · the client and its guard"},
+        {"key": "internal-hop-pipeline", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · the hop pipeline"}
+      ]
+    },
+    {
+      "key": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "okT": "webtools.okhttp.transport",
+        "ctl": "webtools.okhttp.controlled",
+        "cliBox": "webtools.okhttp.client",
+        "tClient": "webtools.okhttp.client",
+        "pool": "webtools.okhttp.client",
+        "tGuard": "webtools.okhttp.guard",
+        "hopBox": "webtools.okhttp",
+        "tBridge": "webtools.okhttp.bridge",
+        "tDeadline": "webtools.okhttp.bridge",
+        "tReq": "webtools.okhttp.hop",
+        "tResp": "webtools.okhttp.hop",
+        "tRedir": "webtools.okhttp.redirect",
+        "tBody": "webtools.okhttp.body",
+        "tFail": "webtools.okhttp.mapping",
+        "tSearch": "webtools.okhttp.mapping"
+      }
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "title": "Thread inventory",
+      "lede": "The caller's coroutine only suspends; every blocking step runs on the transport's own pool. Click a row.",
+      "groups": [
+        {"key": "transport-on-caller", "title": "The transport · on the caller", "threads": ["the caller's coroutine"]},
+        {
+          "key": "its-own-threads-okhttp-s",
+          "title": "Its own threads · and OkHttp's",
+          "threads": ["OkHttpTransport's dispatcher", "OkHttp's fast-fallback threads"]
+        }
+      ],
+      "threads": [
+        {
+          "name": "the caller's coroutine",
+          "side": "server",
+          "kind": "the caller's",
+          "daemon": false,
+          "created": "never by the transport: execute is a suspend call made where the caller makes it",
+          "runs": "the factory; execute's preflight (the closed flag, the controlled headers, the policy's check of the request); building each hop's request and Call, its enqueue and the suspension; mapping a failure; close().",
+          "sends": [],
+          "note": "The caller's thread is never blocked: contract point 8.",
+          "start": {"kind": "eager", "word": "the caller's"},
+          "short": "the preflight, building and enqueueing each hop's `Call`, the suspension, `close()`"
+        },
+        {
+          "name": "OkHttpTransport's dispatcher",
+          "side": "client",
+          "kind": "daemon · on demand",
+          "daemon": true,
+          "created": "by the pool each OkHttpTransport owns: a ThreadPoolExecutor of 0 to Int.MAX_VALUE daemon threads named webtools-http-dispatcher-<n>, with a 60 s keep-alive; maxConcurrentRequests and its per-host limit bound the calls",
+          "runs": "every blocking step of execute: DNS, with the policy's GuardedDns judging every resolver answer; connect, with its GuardedSocket judging every target; TLS and the write; then, inside onResponse, the status, the redirect decision and the capped body read, so cancelling the caller stops the read at once.",
+          "sends": [],
+          "note": "Daemon threads, so a transport never closed does not keep the JVM alive. Each transport has its own pool; close() shuts it down in order, never with an interrupt.",
+          "start": {"kind": "lazy", "word": "daemon · on demand"},
+          "short": "`webtools-http-dispatcher-<n>`: DNS, connect, TLS, the write, the status, the redirect decision and the capped body read"
+        },
+        {
+          "name": "OkHttp's fast-fallback threads",
+          "side": "wire",
+          "kind": "OkHttp's",
+          "daemon": true,
+          "created": "by OkHttp, when fast fallback races connect attempts to several addresses; left at OkHttp's default",
+          "runs": "a raced connect attempt, judged by the policy's socket guard like every other.",
+          "sends": [],
+          "note": "A refusal on one of them lands in a suppressed list, which the refusal search reads.",
+          "start": {"kind": "cond", "word": "only when racing connects"},
+          "short": "connect attempts OkHttp races to several addresses"
+        }
+      ],
+      "after": [
+        {
+          "key": "who-runs-what",
+          "title": "Who runs what",
+          "lede": "`HttpTransport`'s contract, points 7 and 8: concurrent calls allowed, and main-safe.",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "matrix",
+              "wide": true,
+              "columns": [
+                {"key": "work", "text": "Work"},
+                {"key": "caller-s-coroutine", "text": "The caller's coroutine"},
+                {"key": "okhttptransport-s-dispatcher", "text": "`OkHttpTransport`'s dispatcher"},
+                {"key": "okhttp-s-fast-fallback-threads", "text": "OkHttp's fast-fallback threads"}
+              ],
+              "rows": [
+                {
+                  "key": "factory-validating-user-agent-policy",
+                  "cells": ["The factory: validating the user agent and the policy, building the client", "{dot}", "", ""]
+                },
+                {
+                  "key": "execute-s-preflight-closed-flag",
+                  "cells": ["`execute`'s preflight: the closed flag, the controlled headers, the policy's check of the request", "{dot}", "", ""]
+                },
+                {
+                  "key": "building-enqueueing-each-hop-s",
+                  "cells": ["Building and enqueueing each hop's `Call` under the deadline, and the suspension; `close()`", "{dot}", "", ""]
+                },
+                {
+                  "key": "dns-with-policy-s-resolver",
+                  "cells": ["DNS with the policy's resolver guard, connect with its socket guard, TLS, the write", "", "{dot}", ""]
+                },
+                {
+                  "key": "inside-onresponse-status-redirect-decision",
+                  "cells": [
+                    "Inside `onResponse`: the status, the redirect decision, the headers and the capped body read, so a cancelled caller stops the read at once",
+                    "",
+                    "{dot}",
+                    ""
+                  ]
+                },
+                {
+                  "key": "connect-attempt-raced-under-fast",
+                  "cells": ["A connect attempt raced under fast fallback, judged by the same socket guard", "", "", "{dot}"]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "transport", "mark": {"thread": "server"}, "text": "the transport"},
+        {"key": "its-hop-pipeline", "mark": {"thread": "client"}, "text": "its hop pipeline"},
+        {"key": "its-client", "mark": {"thread": "wire"}, "text": "its client"},
+        {"key": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
+        {
+          "key": "thread-started-when-call-needs",
+          "mark": {"start": "lazy", "word": "on demand"},
+          "text": "a thread started when a call needs one, gone after 60 s idle"
+        },
+        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+      ]
+    },
+    {
+      "key": "datagrams",
+      "label": "Execute and redirect",
+      "title": "How `execute` and a redirect decide",
+      "lede": "Pick a variant and its inputs; the steps that settle it light up.",
+      "alt": "Decision paths of OkHttpTransport.execute and a redirect",
+      "flows": [
+        {
+          "key": "hop",
+          "label": "OkHttpTransport.execute",
+          "kicker": "TRANSPORT",
+          "runsOn": "the caller's coroutine, then OkHttpTransport's dispatcher",
+          "foot": "one request per hop · one deadline across every hop · the status and the redirect decided before any body is read",
+          "controls": [
+            {"key": "state", "label": "The transport", "def": "open", "options": [["open", "open"], ["closed", "closed"]]},
+            {"key": "headers", "label": "Request headers", "def": "ok", "options": [["ok", "none it controls"], ["ctl", "Host, User-Agent, …"]]},
+            {"key": "url", "label": "The policy", "def": "ok", "options": [["ok", "admits the request"], ["no", "refuses it"]]},
+            {"key": "exch", "label": "The exchange", "def": "ok", "options": [["ok", "answers"], ["fail", "fails"]]},
+            {
+              "key": "resp",
+              "label": "The response",
+              "def": "ok",
+              "options": [
+                ["ok", "200"],
+                ["nobody", "a 304, or to HEAD"],
+                ["hidden", "407, 408, 421, 503"],
+                ["big", "over the body cap"],
+                ["bad", "status outside 100..599"],
+                ["redir", "a 3xx it follows"]
+              ]
+            }
+          ],
+          "names": {"open": "an open transport", "closed": "a closed transport"},
+          "nodes": {
+            "CL": {"c": 0, "r": 0, "k": "d", "t": ["closed?"]},
+            "CH": {"c": 1, "r": 0, "k": "d", "t": ["a header it", "controls?"]},
+            "PO": {"c": 2, "r": 0, "k": "d", "t": ["the policy", "admits it?"]},
+            "EX": {"c": 3, "r": 0, "k": "d", "t": ["deadline left,", "an answer?"]},
+            "ST": {"c": 4, "r": 0, "k": "d", "t": ["status in", "100..599?"]},
+            "RD": {"c": 5, "r": 0, "k": "d", "t": ["a redirect", "it follows?"]},
+            "BC": {"c": 6, "r": 0, "k": "d", "t": ["over the", "body cap?"]},
+            "OK": {"c": 7, "r": 0, "k": "t", "lvl": "DELIVER", "t": ["Result.success", "(HttpResponse)"]},
+            "R0": {"c": 0, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["Closed", "(\"transport\")"]},
+            "R1": {"c": 1, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["InvalidRequest"]},
+            "R2": {"c": 2, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["RefusedByPolicy"]},
+            "F1": {"c": 3, "r": 1, "k": "t", "lvl": "FAIL", "t": ["one Transport-", "Failure leaf"]},
+            "R4": {"c": 4, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["Protocol"]},
+            "NX": {"c": 5, "r": 1, "k": "p", "t": ["the next hop: the", "redirect variant"]},
+            "BT": {"c": 6, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["BodyTooLarge", "(cap, declared)"]}
+          },
+          "edges": [
+            ["CL", "CH", "no"],
+            ["CH", "PO", "no"],
+            ["PO", "EX", "yes"],
+            ["EX", "ST", "yes"],
+            ["ST", "RD", "yes"],
+            ["RD", "BC", "no"],
+            ["BC", "OK", "no"],
+            ["CL", "R0", "yes"],
+            ["CH", "R1", "yes"],
+            ["PO", "R2", "no"],
+            ["EX", "F1", "no"],
+            ["ST", "R4", "no"],
+            ["RD", "NX", "yes"],
+            ["BC", "BT", "yes"]
+          ],
+          "paths": [
+            {
+              "key": "open-ok-ok-ok-ok",
+              "when": {"state": "open", "headers": "ok", "url": "ok", "exch": "ok", "resp": "ok"},
+              "path": ["CL", "CH", "PO", "EX", "ST", "RD", "BC", "OK"],
+              "outcome": "Result.success: the decoded body within the cap; a received value is sanitised, and a header name that is not a token dropped.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-ok-ok-nobody",
+              "when": {"state": "open", "headers": "ok", "url": "ok", "exch": "ok", "resp": "nobody"},
+              "path": ["CL", "CH", "PO", "EX", "ST", "RD", "BC", "OK"],
+              "outcome": "Result.success: no body is read for a response to HEAD, a 1xx, 204 or 304, whatever length it declares.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-ok-ok-hidden",
+              "when": {"state": "open", "headers": "ok", "url": "ok", "exch": "ok", "resp": "hidden"},
+              "path": ["CL", "CH", "PO", "EX", "ST", "RD", "BC", "OK"],
+              "outcome": "Result.success: the response as it is, delivered once. The one-exchange guard hides these four statuses from OkHttp's follow-up logic behind a placeholder, so nothing is re-sent, and they are restored here with every header untouched.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-ok-ok-big",
+              "when": {"state": "open", "headers": "ok", "url": "ok", "exch": "ok", "resp": "big"},
+              "path": ["CL", "CH", "PO", "EX", "ST", "RD", "BC", "BT"],
+              "outcome": "BodyTooLarge(cap, declared): a declared length above maxResponseBytes fails at once, with no read; otherwise the read asks for one byte more than the cap of decoded bytes.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-ok-ok-bad",
+              "when": {"state": "open", "headers": "ok", "url": "ok", "exch": "ok", "resp": "bad"},
+              "path": ["CL", "CH", "PO", "EX", "ST", "R4"],
+              "outcome": "Result.failure(TransportFailure.Protocol), decided before any body is read.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-ok-ok-redir",
+              "when": {"state": "open", "headers": "ok", "url": "ok", "exch": "ok", "resp": "redir"},
+              "path": ["CL", "CH", "PO", "EX", "ST", "RD", "NX"],
+              "outcome": "The redirect's body is never read: the redirect variant decides whether to follow, deliver or refuse, and a followed hop runs under what is left of the one deadline.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-ok-fail",
+              "when": {"state": "open", "headers": "ok", "url": "ok", "exch": "fail"},
+              "path": ["CL", "CH", "PO", "EX", "F1"],
+              "outcome": "One leaf, first match wins: a refusal from the resolver or socket guard (RefusedByPolicy), a second exchange (RetryRefused), Closed after close(), then DnsFailed, Timeout, TlsFailed, ConnectFailed, Protocol or Io. A cancelled caller cancels the Call and the cancellation is thrown, never returned.",
+              "irrelevant": ["resp"]
+            },
+            {
+              "key": "open-ok-no",
+              "when": {"state": "open", "headers": "ok", "url": "no"},
+              "path": ["CL", "CH", "PO", "R2"],
+              "outcome": "Result.failure(TransportFailure.RefusedByPolicy(reason)), with one WARN line, before any socket: the URL policy's board shows how the policy decides.",
+              "irrelevant": ["exch", "resp"]
+            },
+            {
+              "key": "open-ctl",
+              "when": {"state": "open", "headers": "ctl"},
+              "path": ["CL", "CH", "R1"],
+              "outcome": "Result.failure(TransportFailure.InvalidRequest), naming the first of the twelve headers the transport controls, before anything is sent. HttpRequest itself accepts them, so such a request builds and fails only here.",
+              "irrelevant": ["url", "exch", "resp"]
+            },
+            {
+              "key": "closed",
+              "when": {"state": "closed"},
+              "path": ["CL", "R0"],
+              "outcome": "Result.failure(HttpFailure.Closed(\"transport\")): nothing is sent. close() ends every call in flight the same way.",
+              "irrelevant": ["headers", "url", "exch", "resp"]
+            }
+          ]
+        },
+        {
+          "key": "redirect",
+          "label": "a 3xx response",
+          "kicker": "REDIRECT",
+          "runsOn": "OkHttpTransport's dispatcher",
+          "foot": "decideRedirect, first match wins: the method, the status, the Location values, the cap, resolution, admission",
+          "controls": [
+            {"key": "method", "label": "Method", "def": "get", "options": [["get", "GET or HEAD"], ["post", "POST, or another"]]},
+            {"key": "status", "label": "Status", "def": "302", "options": [["302", "301, 302, 303, 307 or 308"], ["300", "300, or another 3xx"]]},
+            {
+              "key": "loc",
+              "label": "Location",
+              "def": "one",
+              "options": [["one", "one distinct value"], ["none", "none, or empty"], ["two", "two different values"]]
+            },
+            {"key": "cap", "label": "Redirects so far", "def": "under", "options": [["under", "under maxRedirects"], ["at", "at maxRedirects"]]},
+            {
+              "key": "target",
+              "label": "The target",
+              "def": "ok",
+              "options": [["ok", "admitted by the policy"], ["refused", "refused by the policy"], ["foreign", "a foreign scheme"], ["bad", "unresolvable"]]
+            },
+            {"key": "origin", "label": "Its origin", "def": "same", "options": [["same", "the same scheme, host and port"], ["other", "another origin"]]}
+          ],
+          "names": {"get": "a 3xx to GET", "post": "a 3xx to POST"},
+          "nodes": {
+            "M": {"c": 0, "r": 0, "k": "d", "t": ["GET or", "HEAD?"]},
+            "S": {"c": 1, "r": 0, "k": "d", "t": ["301, 302, 303,", "307 or 308?"]},
+            "L": {"c": 2, "r": 0, "k": "d", "t": ["one distinct", "Location?"]},
+            "C": {"c": 3, "r": 0, "k": "d", "t": ["under the", "cap?"]},
+            "A": {"c": 4, "r": 0, "k": "d", "t": ["resolved and", "admitted?"]},
+            "H": {"c": 5, "r": 0, "k": "p", "t": ["headersForHop:", "drop sensitive?"]},
+            "FW": {"c": 6, "r": 0, "k": "t", "lvl": "DELIVER", "t": ["Follow: the", "next hop"]},
+            "D": {"c": 1, "r": 1, "k": "t", "lvl": "DELIVER", "t": ["the 3xx is", "the response"]},
+            "TM": {"c": 3, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["TooManyRedirects", "(maxRedirects)"]},
+            "RF": {"c": 4, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["RefusedByPolicy", "(reason)"]}
+          },
+          "edges": [
+            ["M", "S", "yes"],
+            ["S", "L", "yes"],
+            ["L", "C", "yes"],
+            ["C", "A", "yes"],
+            ["A", "H", "yes"],
+            ["H", "FW"],
+            ["M", "D", "no"],
+            ["S", "D", "no"],
+            ["L", "D", "no"],
+            ["C", "TM", "no"],
+            ["A", "RF", "no"]
+          ],
+          "paths": [
+            {
+              "key": "get-302-one-under-ok",
+              "when": {"method": "get", "status": "302", "loc": "one", "cap": "under", "target": "ok", "origin": "same"},
+              "path": ["M", "S", "L", "C", "A", "H", "FW"],
+              "outcome": "Followed: the body is never read; the next hop keeps the method, with no body, joins HttpResponse.redirectChain and runs under what is left of the deadline. The same origin: the headers go on unchanged.",
+              "irrelevant": []
+            },
+            {
+              "key": "get-302-one-under-ok-2",
+              "when": {"method": "get", "status": "302", "loc": "one", "cap": "under", "target": "ok", "origin": "other"},
+              "path": ["M", "S", "L", "C", "A", "H", "FW"],
+              "outcome": "Followed: the body is never read; the next hop keeps the method, with no body, joins HttpResponse.redirectChain and runs under what is left of the deadline. The origin changed, so every sensitive header is dropped, for good: later hops never get it back.",
+              "irrelevant": []
+            },
+            {
+              "key": "get-302-one-under-refused",
+              "when": {"method": "get", "status": "302", "loc": "one", "cap": "under", "target": "refused"},
+              "path": ["M", "S", "L", "C", "A", "RF"],
+              "outcome": "RefusedByPolicy(reason), with one WARN line: the policy's classifier judged the target as a hop, the downgrade rule against the hop before it.",
+              "irrelevant": ["origin"]
+            },
+            {
+              "key": "get-302-one-under-foreign",
+              "when": {"method": "get", "status": "302", "loc": "one", "cap": "under", "target": "foreign"},
+              "path": ["M", "S", "L", "C", "A", "RF"],
+              "outcome": "RefusedByPolicy(Scheme): a target with a foreign scheme cannot be resolved, and its raw scheme says so.",
+              "irrelevant": ["origin"]
+            },
+            {
+              "key": "get-302-one-under-bad",
+              "when": {"method": "get", "status": "302", "loc": "one", "cap": "under", "target": "bad"},
+              "path": ["M", "S", "L", "C", "A", "RF"],
+              "outcome": "RefusedByPolicy(HostForm): a target the resolver cannot print as an absolute URL.",
+              "irrelevant": ["origin"]
+            },
+            {
+              "key": "get-302-one-at",
+              "when": {"method": "get", "status": "302", "loc": "one", "cap": "at"},
+              "path": ["M", "S", "L", "C", "TM"],
+              "outcome": "Result.failure(TooManyRedirects(maxRedirects)): the cap comes before the target is judged, so a cap of 0 follows none.",
+              "irrelevant": ["target", "origin"]
+            },
+            {
+              "key": "get-302-none",
+              "when": {"method": "get", "status": "302", "loc": "none"},
+              "path": ["M", "S", "L", "D"],
+              "outcome": "Delivered as the response (DeliverReason.NoTarget): no Location, or only empty ones after trimming.",
+              "irrelevant": ["cap", "target", "origin"]
+            },
+            {
+              "key": "get-302-two",
+              "when": {"method": "get", "status": "302", "loc": "two"},
+              "path": ["M", "S", "L", "D"],
+              "outcome": "Delivered as the response (DeliverReason.AmbiguousTarget): more than one distinct Location value.",
+              "irrelevant": ["cap", "target", "origin"]
+            },
+            {
+              "key": "get-300",
+              "when": {"method": "get", "status": "300"},
+              "path": ["M", "S", "D"],
+              "outcome": "Delivered as the response (DeliverReason.Status): only 301, 302, 303, 307 and 308 follow.",
+              "irrelevant": ["loc", "cap", "target", "origin"]
+            },
+            {
+              "key": "post",
+              "when": {"method": "post"},
+              "path": ["M", "D"],
+              "outcome": "Delivered as the response (DeliverReason.Method): only GET and HEAD follow.",
+              "irrelevant": ["status", "loc", "cap", "target", "origin"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reliable",
+      "label": "Request",
+      "title": "A request and its answer",
+      "lede": "A consumer passes a request to `OkHttpTransport`. Step through it, or click any message.",
+      "alt": "A request through OkHttpTransport, sequence diagram",
+      "sequence": {
+        "kicker": "REQUEST",
+        "lifelines": [
+          {"key": "consumer-code", "n": "consumer code", "side": "consumer"},
+          {"key": "okhttptransport", "n": "OkHttpTransport", "side": "server"},
+          {"key": "callbridge", "n": "CallBridge", "side": "client"},
+          {"key": "dispatcher-thread", "n": "dispatcher thread", "side": "wire"},
+          {"key": "policy-s-guards", "n": "the policy's guards", "side": "external"},
+          {"key": "server", "n": "a server", "side": "external"}
+        ],
+        "steps": [
+          {
+            "key": "okhttptransport-useragent-policy",
+            "from": "consumer-code",
+            "to": "okhttptransport",
+            "label": "OkHttpTransport(userAgent, policy)",
+            "n": "The factory validates both, then builds one client with its own dispatcher and pool. Every number comes from the policy's settings."
+          },
+          {
+            "key": "execute-request",
+            "from": "consumer-code",
+            "to": "okhttptransport",
+            "label": "execute(request)",
+            "n": "A suspend call; concurrent calls are allowed and the caller's thread never blocks."
+          },
+          {
+            "key": "controlled-headers-then-policy",
+            "from": "okhttptransport",
+            "to": "okhttptransport",
+            "label": "controlled headers, then the policy",
+            "self": true,
+            "n": "Before any socket: one of twelve controlled headers is InvalidRequest, and the policy's refusal RefusedByPolicy."
+          },
+          {
+            "key": "awaithop-one-call-enqueued",
+            "from": "okhttptransport",
+            "to": "callbridge",
+            "label": "awaitHop: one Call, enqueued",
+            "n": "One Call per hop, its limit what is left of the one deadline; below a millisecond the hop ends in Timeout. A cancelled caller cancels it."
+          },
+          {
+            "key": "enqueue",
+            "from": "callbridge",
+            "to": "dispatcher-thread",
+            "label": "enqueue",
+            "n": "The dispatcher runs the Call on one of its daemon threads."
+          },
+          {
+            "key": "resolve-connect",
+            "from": "dispatcher-thread",
+            "to": "policy-s-guards",
+            "label": "resolve · connect",
+            "n": "For an Untrusted policy GuardedDns judges every resolver answer and GuardedSocket, with no proxy, every target, before any I/O. A Trusted policy keeps the base resolver and OkHttp's socket factory and proxy selection."
+          },
+          {
+            "key": "request-once",
+            "from": "dispatcher-thread",
+            "to": "server",
+            "label": "the request, once",
+            "n": "The hop's URL text, the caller's headers, the factory's User-Agent; Accept-Encoding: identity beside a Range. The one-exchange guard fails any second exchange of the hop as RetryRefused."
+          },
+          {
+            "key": "status-headers-body",
+            "from": "server",
+            "to": "dispatcher-thread",
+            "label": "status · headers · body",
+            "ret": true,
+            "n": "A 407, 408, 421 or 503 is hidden from OkHttp's follow-up logic behind a placeholder status, so nothing is re-sent and the response arrives once."
+          },
+          {
+            "key": "settleresponse",
+            "from": "dispatcher-thread",
+            "to": "dispatcher-thread",
+            "label": "settleResponse",
+            "self": true,
+            "n": "Inside onResponse, so cancelling the caller stops the read: the status restored, Protocol outside 100..599, the redirect decision, then the headers and the capped body. A followed redirect's body is never read."
+          },
+          {
+            "key": "done-redirect-failed",
+            "from": "dispatcher-thread",
+            "to": "callbridge",
+            "label": "Done · Redirect · Failed",
+            "ret": true,
+            "n": "A value, never a throwable, resumed exactly once. On a Redirect the loop runs another hop, with the sensitive headers gone once the origin changes."
+          },
+          {
+            "key": "result-httpresponse",
+            "from": "okhttptransport",
+            "to": "consumer-code",
+            "label": "Result<HttpResponse>",
+            "ret": true,
+            "n": "Any status in 100..599 is a response, a 304 included, or Result.failure with one TransportFailure leaf. Cancellation is thrown, never wrapped."
+          },
+          {
+            "key": "close",
+            "from": "consumer-code",
+            "to": "okhttptransport",
+            "label": "close()",
+            "n": "Idempotent, non-suspending, never throws: cancels every call in flight, shuts the dispatcher down and evicts the idle connections."
+          },
+          {
+            "key": "later-execute-closed-transport",
+            "from": "okhttptransport",
+            "to": "consumer-code",
+            "label": "later execute → Closed(\"transport\")",
+            "ret": true,
+            "n": "After close(), execute returns Result.failure(HttpFailure.Closed(\"transport\")); a call that was in flight ends the same way."
+          }
+        ],
+        "phases": [
+          {"key": "build", "label": "BUILD", "from": "okhttptransport-useragent-policy", "to": "okhttptransport-useragent-policy"},
+          {"key": "send", "label": "SEND", "from": "execute-request", "to": "result-httpresponse"},
+          {"key": "close", "label": "CLOSE", "from": "close", "to": "later-execute-closed-transport"}
+        ]
+      }
+    },
+    {
+      "key": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles and rules",
+      "lede": "A transport's life, one hop's, and the rules the transport holds to.",
+      "cards": [
+        {
+          "key": "okhttptransport-s-life",
+          "title": "An `OkHttpTransport`'s life",
+          "sub": "one client per transport",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "okhttptransport-useragent-policy-validates-both",
+                  "text": "`OkHttpTransport(userAgent, policy)` validates both, then builds one client with its own dispatcher and connection pool; it throws `IllegalArgumentException`, leaving no thread behind, for a blank or non-printable `userAgent` or a `maxResponseBytes` above 2,147,483,639",
+                  "phase": "start"
+                },
+                {
+                  "key": "execute-request-controlled-headers-then",
+                  "text": "`execute(request)`: the controlled headers, then the policy, both before any socket; then one `Call` per hop under one deadline",
+                  "phase": "run"
+                },
+                {
+                  "key": "hop-s-response-decides-protocol",
+                  "text": "a hop's response decides: `Protocol` outside 100..599, a followed redirect with no body read, else the response with its capped body",
+                  "phase": "run"
+                },
+                {
+                  "key": "close-cancels-every-call-in",
+                  "text": "`close()`: cancels every call in flight, each ending `Closed(\"transport\")`; shuts the dispatcher down; evicts the idle connections",
+                  "phase": "stop"
+                },
+                {
+                  "key": "after-it-execute-returns-closed",
+                  "text": "after it, `execute` returns `Closed(\"transport\")`; a second `close()` does nothing",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "never-retry-okhttp-s-retries",
+              "kind": "note",
+              "text": "**Never a retry:** OkHttp's retries, redirects, authentication, cookies and cache are off, and a network interceptor fails a second exchange of one hop as `RetryRefused`; a `407`, `408`, `421` or `503` is delivered once, as the response it is."
+            }
+          ]
+        },
+        {
+          "key": "one-hop",
+          "title": "One hop",
+          "sub": "one enqueued `Call`",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "hop-s-request-from-url",
+                  "text": "the hop's request from the `Url`'s own text, the caller's headers, the factory's `User-Agent`, and `Accept-Encoding: identity` beside a `Range`",
+                  "phase": "start"
+                },
+                {
+                  "key": "its-limit-what-is-left",
+                  "text": "its limit what is left of the one deadline; below a millisecond the hop ends in `Timeout`",
+                  "phase": "start"
+                },
+                {
+                  "key": "enqueued-caller-suspends-its-cancellation",
+                  "text": "enqueued; the caller suspends, and its cancellation cancels the `Call`",
+                  "phase": "run"
+                },
+                {
+                  "key": "inside-onresponse-status-restored-then",
+                  "text": "inside `onResponse`: the status restored, then the redirect decision, the headers and the body",
+                  "phase": "run"
+                },
+                {"key": "resumed-exactly-once-with-value", "text": "resumed exactly once with a value, never a throwable; the response closed", "phase": "stop"}
+              ]
+            },
+            {
+              "key": "received-value-is-sanitised-header",
+              "kind": "note",
+              "text": "**A received value is sanitised:** a header name that is not a token is dropped, and CR, LF and NUL in a value become SP, as the port's contract says."
+            }
+          ]
+        },
+        {
+          "key": "rules-transport-holds-to",
+          "title": "Rules the transport holds to",
+          "phase": "run",
+          "body": [
+            {
+              "key": "policy-before-any-socket-request",
+              "kind": "note",
+              "text": "**The policy before any socket.** The request and every redirect target are judged by the outbound-URL policy's classifier; its resolver and socket guards ride on the client for an `Untrusted` policy."
+            },
+            {
+              "key": "memory-bounded-by-cap-declared",
+              "kind": "note",
+              "text": "**Memory bounded by the cap.** A declared length above `maxResponseBytes` fails at once with no read; otherwise the read asks for one byte more than the cap, so memory stays within the cap plus one okio segment."
+            },
+            {
+              "key": "nothing-prints-secret-no-header",
+              "kind": "note",
+              "text": "**Nothing prints a secret.** No header value, body, query string or resolved address in a log line or a failure; a cause is kept only where its text holds no address. `INFO` once on creation and on close, `DEBUG` per call, hop and failure, `WARN` once for a policy refusal and a refused second exchange."
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "start-construction-hop-s-request", "mark": {"phase": "start"}, "text": "start · construction, a hop's request"},
+        {"key": "run-exchange-its-rules", "mark": {"phase": "run"}, "text": "run · the exchange and its rules"},
+        {"key": "stop-close-hop-s-end", "mark": {"phase": "stop"}, "text": "stop · close, a hop's end"}
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "key": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "execute-returns-result-any-status",
+              "text": "`execute` returns `Result`: any status in 100..599 is a response, a `304` included; every failure is one `TransportFailure` leaf, first match wins: a policy refusal (`RefusedByPolicy`), a second exchange (`RetryRefused`), `Closed`, then `DnsFailed`, `Timeout`, `TlsFailed`, `ConnectFailed`, `Protocol`, `Io`, with `BodyTooLarge` and `TooManyRedirects` for its caps."
+            },
+            {
+              "key": "request-carrying-one-twelve-controlled",
+              "text": "A request carrying one of the twelve controlled headers fails with `InvalidRequest` before anything is sent, though `HttpRequest` builds it."
+            },
+            {
+              "key": "thrown-not-returned-factory-s",
+              "text": "Thrown, not returned: the factory's `IllegalArgumentException`; the caller's cancellation, which cancels the `Call`."
+            },
+            {"key": "retried-inside-nothing", "text": "Retried inside: nothing."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "okhttptransport-final-built-by-factory",
+              "text": "`OkHttpTransport` — final, built by the factory `OkHttpTransport(userAgent, policy)`, usable without the opt-in {badge|Stable Core}"
+            },
+            {
+              "key": "every-number-comes-from-policy",
+              "text": "Every number comes from the policy's `TransportSettings`: no builder and nothing to override {badge|Stable Core}"
+            },
+            {
+              "key": "to-substitute-transport-implement-core",
+              "text": "To substitute the transport, implement the core's `HttpTransport` {badge|Experimental}; the client, the guard, the bridge and the mapping are internal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "test-levels",
+      "title": "Test levels",
+      "sub": "50 classes",
+      "body": [
+        {
+          "key": "bars",
+          "kind": "bars",
+          "label": "Test classes per testing level",
+          "rows": [
+            {"key": "gating", "name": "gating", "count": 1, "text": "1"},
+            {"key": "component", "name": "component", "count": 14, "text": "14"},
+            {"key": "integration", "name": "integration", "count": 20, "text": "20"},
+            {"key": "deterministic", "name": "deterministic", "count": 10, "text": "10"},
+            {"key": "non-functional", "name": "non-functional", "count": 5, "text": "5"}
+          ]
+        },
+        {
+          "key": "205-tests-in-com-spartanlabs",
+          "kind": "text",
+          "text": "205 tests in `com.spartanlabs.testing.<level>.webtools.http`: gating 1, component 76, integration 68, deterministic 51, non-functional 9. Among them real loopback servers, one child JVM and a differential holding OkHttp 5.5.0's body-required methods. The test report: `webtools-http/build/reports/tests/`. {gap|No e2e or UAT class; four IDE items of the manual UAT pass were not performed. Measured only on Windows 11 with JDK 23.0.2 over HTTP/1.1 on loopback: real networks and HTTP/2 are not exercised. Three classes set the JVM-wide proxy properties or `System.err` and run isolated.}"
+        }
+      ]
+    },
+    {
+      "key": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "ships-in-webtools-http-1",
+              "text": "Ships in `webtools-http` `1.0.0a`, the module's own version over the root's `1.0.0`, set for the foreign-cancellation fix with no public API change and none to the transport: on Maven Central since 2026-12-22."
+            },
+            {
+              "key": "checked-module-s-abi-dump",
+              "text": "Checked: the module's ABI dump `api/webtools-http.api` by `apiCheck`, and the Java 11 floor by `verifyJavaFloor`, both in `check`."
+            },
+            {
+              "key": "pinned-to-okhttp-jvm-5",
+              "text": "Pinned to `okhttp-jvm` 5.5.0: the one-exchange guard and the status hiding are measured against that version."
+            },
+            {"key": "stable-core-changes-only-in", "text": "Stable Core changes only in a major."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "okhttptransport-is-safe-to-share", "text": "`OkHttpTransport` is safe to share: its only mutable state is its closed flag."},
+            {
+              "key": "execute-may-be-called-concurrently",
+              "text": "`execute` may be called concurrently and is main-safe: every blocking step runs on the transport's own daemon dispatcher, never on the caller's thread or dispatcher; `maxConcurrentRequests` and its per-host limit bound the calls."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "close-cancels-every-call-in",
+              "text": "`close()` cancels every call in flight, shuts its dispatcher down and evicts its idle connections, and is the supported stop; it is idempotent, non-suspending and never throws."
+            },
+            {
+              "key": "skipped-nothing-keeps-jvm-alive",
+              "text": "Skipped, nothing keeps the JVM alive: its threads are daemons, gone after 60 s idle, and a pooled connection goes after `idleConnectionTtl`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "com-squareup-okhttp3-okhttp-jvm",
+              "text": "`com.squareup.okhttp3:okhttp-jvm:5.5.0` — runtime only, an implementation dependency of `webtools-http`; no OkHttp type is in the transport's public API. It lifts `kotlin-stdlib` to 2.2.21 or newer at runtime."
+            },
+            {"key": "okhttp-tls-5-5-0", "text": "`okhttp-tls` 5.5.0 is the module's own `jvmTest` dependency and reaches no consumer."},
+            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "key": "roadmap",
+      "title": "Roadmap",
+      "sub": "1 item · 2026-12-22",
+      "body": [
+        {
+          "key": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "key": "webtools-55",
+              "issue": 55,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
+              "chain": {
+                "landed": 11,
+                "total": 11,
+                "units": [
+                  {"name": "Shared build logic", "state": "done"},
+                  {"name": "Java 11 floor (#47)", "state": "done"},
+                  {"name": "webtools-http common core", "state": "done"},
+                  {"name": "Published test fixtures", "state": "done"},
+                  {"name": "Outbound-URL policy", "state": "done"},
+                  {"name": "OkHttp transport", "state": "done"},
+                  {"name": "Response cache", "state": "done"},
+                  {"name": "Call budget", "state": "done"},
+                  {"name": "Call facades", "state": "done"},
+                  {"name": "webtools-feeds", "state": "done"},
+                  {"name": "HTTP-stack documentation", "state": "done"}
+                ]
+              },
+              "badges": [{"key": "closed", "text": "closed"}],
+              "holds": [
+                {
+                  "key": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "key": "webtools-65",
+                      "issue": 65,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `OkHttpTransport` with manual redirects, the one-exchange guard, the resolver and socket guards, and the loopback test factories",
+                      "board": true,
+                      "note": "unit 6 · this board's system · landed in e8f0a88",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-68",
+                      "issue": 68,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
+                      "board": true,
+                      "note": "unit 9 · composes it with the cache and the budget · landed in 0374c8d",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-70",
+                      "issue": 70,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
+                      "board": true,
+                      "note": "unit 11 · landed in c40ff34",
+                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                    }
+                  ]
+                },
+                {
+                  "key": "8-more-its-issues-touch",
+                  "kind": "text",
+                  "text": "8 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #63 the test fixtures, #64 the URL policy, #66 the cache, #67 the call budget, #69 webtools-feeds.",
+                  "role": "more"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "1 open · 2026-12-22",
+      "body": [
+        {
+          "key": "issues",
+          "kind": "issues",
+          "rows": [
+            {
+              "key": "webtools-58",
+              "issue": 58,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Repository practices: CI, CONTRIBUTING.md, CHANGELOG.md, release tags, and the foojay resolver for Gradle 9",
+              "board": true,
+              "note": "the first CI to run the transport's tests must keep its isolated classes isolated and needs a JDK for the child-JVM test",
+              "badges": [{"key": "docs-enhancement", "text": "docs · enhancement"}, {"key": "open", "text": "open"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "key": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "key": "issue-boards-that-amended-this",
+              "text": "Issue boards that amended this system: [#65](issue:65) okhttp-transport — gap, options, verdict and as built · [#55](issue:55) the tracking board, the eleven units in landing order"
+            },
+            {
+              "key": "65-plan-as-built-every",
+              "text": "[#65 plan](file:docs/plans/55-http-client-stack/65-okhttp-transport/plan.md) · [as built](file:docs/plans/55-http-client-stack/65-okhttp-transport/final-implementation.md) — every measurement, the mutations and the deviations · [consequences](file:docs/plans/55-http-client-stack/65-okhttp-transport/consequences.md) — the sibling units' contracts, the follow-ups and the known gaps · [research](file:docs/plans/55-http-client-stack/65-okhttp-transport/research/README.md)"
+            },
+            {
+              "key": "55-architecture-6-3-2",
+              "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.3.2 the OkHttp transport, §9 extension and stability · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
+            },
+            {"key": "readme-webtools-http-row-which", "text": "[README](file:README.md) — the `webtools-http` row, which names `OkHttpTransport`"},
+            {
+              "key": "workspace-dsl-c4-model-beside",
+              "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the [webtools-http](at:docs/dashboards/webtools-http) board · the port it implements: the [common core](at:docs/dashboards/webtools-http-core) · the policy it enforces: the [URL policy](at:docs/dashboards/webtools-http-url-policy) · its loopback factories: the [test fixtures](at:docs/dashboards/webtools-http-test-fixtures)"
+            },
+            {
+              "key": "repository-work-board-every-planning",
+              "text": "[Repository work board](work-board:) — every planning and development run in the repository"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `workspace.dsl`. Code is authoritative on any conflict.",
+  "hints": {
+    "structure": "Click a component for its role, source files, where it runs and its place in the C4 model.",
+    "threads": "Click a row for where it runs and what runs there.",
+    "lifecycles": "The lifecycle facts are on the cards themselves, each read from the KDoc and the code."
+  },
+  "links": {
+    "repository": "https://github.com/SpartanLaboratories/WebTools",
+    "source": "https://github.com/SpartanLaboratories/WebTools/blob/master/webtools-http/src/",
+    "workBoard": "at:docs/plans",
+    "boards": {"55": "at:docs/plans/55-http-client-stack", "65": "at:docs/plans/55-http-client-stack/65-okhttp-transport"}
+  },
+  "record": [
+    "Divergences from the system-board template (2026-11-05, the board's first writing at master 5f221ce): None in the template parts: the board's CSS, tab set, script before MODEL and renderer are the template's. What it fills in: 1. The core tabs are named for what they show: \"Execute and redirect\" (the decision path: one execute and one redirect, two variants) and \"Request\" (the sequence: a request through the transport). 2. The Threads tab lists the caller's coroutine, the transport's own daemon dispatcher and OkHttp's fast-fallback threads. 3. The three sides are the transport with its common list, its client and exchange guard, and its hop pipeline. Nothing is removed. Refreshed at master 346a09a (2026-12-22): spliced onto the current system template; version 1.0.0a with 1.0.0 on Maven Central, the source lines counted again, the call facades that refuse the same header names, and the Context."
+  ]
+}
+</script>
 
 <!-- The board's state. A verbatim copy of state.json beside the board (scripts/embed.js state.json index.html state): its stamp, version and
      last amendment, which apply-state.js restamps on a feature branch and at the landing (system/RULES.md §10). -->
@@ -978,25 +2194,219 @@ const utcIso=s=>{ const d=new Date(String(s).replace(" ","T")); return isNaN(d)?
 const LOCAL_FMT={day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"};
 const when=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s); return u?`<time datetime="${u}" title="${u} (UTC)">${esc(new Date(u).toLocaleString(undefined,LOCAL_FMT))}</time>`:esc(s); };
 const day=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s); return u?`<time datetime="${u}" title="${u} (UTC)">${esc(new Date(u).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))}</time>`:esc(s); };
+/* ---------- The content of the board, as data (system/RULES.md §2, "The content of a board, as data") ----------
+   What draws a board from its content block, a verbatim copy of content.json: parts() gives the HTML of each place the template marks
+   <template data-content="…"></template>, the MODEL the renderers below read, and the board's links. It touches no document, so
+   system/scripts/contentlib.js runs this same text to read and check a board: the marks of a text and the look-up of a decision path stand
+   here once. A board that keeps its content as HTML has no content block and none of those places, and none of this applies to it. */
+const boardContent=(()=>{
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), q=v=>JSON.stringify(v), list=v=>v==null?[]:[].concat(v);
+const E=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"), A=s=>E(s).replace(/"/g,"&quot;");
+/* ----- A marked text ----- */
+/* the named marks, each with the element that draws it; `dot` stands alone, every other holds words */
+const MARK={gap:["span","gap"],badge:["span","badge"],tier:["span","tier-badge"],archived:["span","archtag"],small:["small",""],kind:["span","k"],plain:["span",""],swatch:["span","sw"],"check-ok":["span","chk ok"],"check-gap":["span","chk gapc"],"check-none":["span","chk none"],planned:["span","badge planned"],dot:["span","dot"]};
+const MARKS=Object.keys(MARK);
+/* where a link leads: { to: "outside" | "at" | "file" | "board" | "issue" | "work-board", target } */
+function linkTarget(t){
+  if(/^(https?:\/\/|mailto:)\S+$/.test(t)) return {to:"outside",target:t};
+  const m=/^(at|file|board|issue|work-board):(.*)$/.exec(t);
+  if(!m) throw new Error(`a link leads to ${q(t)}, which is no address outside and none of at:, file:, board:, issue:, work-board:`);
+  const [,to,target]=m;
+  if(to==="work-board"){ if(target) throw new Error(`work-board: takes nothing after it, not ${q(target)}`); }
+  else if(to==="board"||to==="issue"){ if(!/^[1-9]\d*$/.test(target)) throw new Error(`${to}: takes an issue's number, not ${q(target)}`); }
+  else {
+    const p=target.split("#")[0];
+    if(!p||p.startsWith("/")||/[\s\\]/.test(p)||p.split("/").includes("..")) throw new Error(`${to}: takes a path from the repository's root, not ${q(target)}`);
+    if(to==="at"?/\.html$|\/$/.test(p):/^docs\/(dashboards\/(.*\/)?index|plans\/(.*\/)?(index|dashboard))\.html$/.test(p)) throw new Error(`${q(t)}: a board is named by its folder, at:<folder>, never by its HTML file`);
+  }
+  return {to,target};
+}
+/* the runs of a text: { text } | { code } | { bold: runs } | { stress: runs } | { words: runs, to, target } | { mark, words?: runs, part?, system? } */
+function parseText(s){
+  let i=0;
+  const fail=m=>{ throw new Error(`${m} (character ${i+1})`); };
+  const go=end=>{
+    const out=[]; let t="";
+    const flush=()=>{ if(t) out.push({text:t}); t=""; };
+    for(;;){
+      if(i>=s.length){ if(end) fail(`a mark is not closed: ${q(end)} is missing`); flush(); return out; }
+      if(end&&s.startsWith(end,i)){ flush(); i+=end.length; return out; }
+      const c=s[i];
+      if(c==="\\"){ if(!/[\\`*{}[\]|]/.test(s[i+1]||"")) fail("a backslash stands before no mark"); t+=s[i+1]; i+=2; }
+      else if(c==="`"){ const j=s.indexOf("`",i+1); if(j<0) fail("code is not closed"); if(j===i+1) fail("code holds nothing"); flush(); out.push({code:s.slice(i+1,j)}); i=j+1; }
+      else if(c==="*"){ flush(); const m=s.startsWith("**",i)?"**":"*"; i+=m.length; const words=go(m); if(!words.length) fail("bold or stress holds nothing"); out.push(m==="**"?{bold:words}:{stress:words}); }
+      else if(c==="["){
+        flush(); i++; const words=go("]"); if(!words.length) fail("a link holds no words"); if(s[i]!=="(") fail("a link's words are not followed by its address");
+        let d=1, j=i+1; for(;j<s.length&&d;j++) d+=s[j]==="("?1:s[j]===")"?-1:0;
+        if(d) fail("a link's address is not closed");
+        let at; try{ at=linkTarget(s.slice(i+1,j-1)); }catch(e){ fail(e.message); }
+        out.push({words,...at}); i=j;
+      } else if(c==="{"){
+        flush(); const m=/^\{([a-z-]+)((?: (?:part|system)=[^\s|{}]+)*)([|}])/.exec(s.slice(i));
+        if(!m||!MARKS.includes(m[1])) fail("a brace opens no mark of the set");
+        if((m[1]==="dot")!==(m[3]==="}")) fail(m[1]==="dot"?"{dot} holds no words":`{${m[1]}|…} holds words`);
+        const r={mark:m[1]}; m[2].trim().split(" ").filter(Boolean).forEach(a=>{ const [k,v]=a.split("="); if(has(r,k)) fail(`a mark names its ${k} twice`); r[k]=v; }); i+=m[0].length;
+        if(m[3]==="|") r.words=go("}");
+        out.push(r);
+      } else if(/[\]}|]/.test(c)) fail(`${q(c)} closes nothing: write it with a backslash`);
+      else { t+=c; i++; }
+    }
+  };
+  return go(null);
+}
+const wordsOf=R=>R.map(r=>r.text||r.code||wordsOf(r.bold||r.stress||r.words||[])).join("");
+const plainText=s=>wordsOf(parseText(s));
+/* ----- A decision path ----- */
+/* the state every combination of a flow's controls gives, and the line of its paths a state takes: the first whose `when` matches, or null */
+const statesOf=controls=>controls.reduce((L,c)=>L.flatMap(s=>c.options.map(o=>({...s,[c.key]:o[0]}))),[{}]);
+const takes=(line,s)=>Object.entries(line.when).every(([k,v])=>list(v).includes(s[k]));
+const litPath=(flow,s)=>flow.paths.find(p=>takes(p,s))||null;
+/* ----- Links ----- */
+/* a path from the repository's root as an address from the folder `dir` in it, and a board, named by its folder, as its page's: an issue
+   board's is dashboard.html, any other's index.html */
+function relative(dir,to){ const a=dir.split("/").filter(Boolean), b=to.split("/"); let k=0; while(k<a.length&&k<b.length-1&&a[k]===b[k]) k++; return "../".repeat(a.length-k)+b.slice(k).join("/"); }
+const boardFile=(t,issue)=>{ const [p,...f]=t.split("#"); return `${p}/${issue||/^docs\/plans\/[^/]/.test(p)?"dashboard":"index"}.html${f.length?"#"+f.join("#"):""}`; };
+const folderOf=C=>C.kind==="repository"?"docs/dashboards":`docs/dashboards/${C.key}`;
+
+/* the parts of the board of content C, standing in the folder `dir` of its repository */
+function parts(C,dir){
+  dir=dir==null?folderOf(C):dir;
+  const one=C.kind==="system", tab=k=>C.tabs.find(t=>t.key===k)||{}, PH={start:"ph1",run:"ph2",stop:"ph3"}, SIDE={server:"srv",client:"cli",wire:"wir",consumer:"con",external:"ext"}, BAR={server:"bs",client:"bc",wire:"bw"};
+  const cls=(...L)=>{ const c=L.filter(Boolean).join(" "); return c?` class="${c}"`:""; }, tied=x=>(x.part?` data-part="${A(x.part)}"`:"");
+  const maps={};
+  /* a text's HTML; one whose marks do not read is shown as it is written (contentlib.js refuses it) */
+  const runs=R=>R.map(r=>{
+    if(r.text!=null) return E(r.text);
+    if(r.code!=null) return `<code>${E(r.code)}</code>`;
+    if(r.bold) return `<b>${runs(r.bold)}</b>`;
+    if(r.stress) return `<i>${runs(r.stress)}</i>`;
+    if(r.mark){ const [t,c]=MARK[r.mark]; return `<${t}${cls(c)}${tied(r)}${r.system?` data-sys="${A(r.system)}"`:""}>${runs(r.words||[])}</${t}>`; }
+    const w=runs(r.words);
+    if(r.to==="board"||r.to==="issue") return `<a data-${r.to}="${A(r.target)}">${w}</a>`;
+    if(r.to==="work-board") return `<a data-workboard>${w}</a>`;
+    if(r.to==="outside") return `<a href="${A(r.target)}"${/^https?:/.test(r.target)?' target="_blank" rel="noopener"':""}>${w}</a>`;
+    return `<a href="${A(relative(dir,r.to==="at"?boardFile(r.target):r.target))}">${w}</a>`; }).join("");
+  const rich=s=>{ let R; try{ R=parseText(s); }catch(e){ return E(s); } return runs(R); };
+  const swatch=x=>x.system?`<span class="sw" data-sys="${A(x.system)}"></span>`:"";
+  const head=(t,x)=>`<${t}>${swatch(x)}${rich(x.title)}${x.sub!=null?` <small>${rich(x.sub)}</small>`:""}</${t}>`;
+  const lede=x=>`<p class="lede">${rich(x.lede)}</p>`;
+
+  /* ----- Blocks (a Card's body, a Tab's) ----- */
+  const row=r=>`<tr${cls(PH[r.phase],r.planned&&"planned")}${tied(r)}${r.of?` data-sys="${A(r.of)}"`:""}>${r.cells.map((c,i)=>{ const x=typeof c==="string"?{text:c}:c, t=x.head?"th":"td";
+    return `<${t}${cls(x.number&&"n")}${x.span?` colspan="${x.span}"`:""}${x.rows?` rowspan="${x.rows}"`:""}${x.oneLine?' style="white-space:nowrap"':""}>${i===0?swatch(r):""}${rich(x.text)}</${t}>`; }).join("")}</tr>`;
+  const TABLE={facts:"tbl",matrix:"matrix",systems:"gtbl"};
+  const table=b=>{ const h=`<table class="${TABLE[b.use]}">${b.columns?`<thead><tr>${b.columns.map(c=>`<th${cls(c.number&&"n")}>${rich(c.text)}</th>`).join("")}</tr></thead>`:""}<tbody>${b.rows.map(row).join("")}</tbody></table>`; return b.wide?`<div class="scroll">${h}</div>`:h; };
+  const bars=b=>{ const max=Math.max(...b.rows.map(r=>r.count))||1; return `<div class="bars" role="table" aria-label="${A(b.label)}">${b.rows.map(r=>`<span class="lbl">${rich(r.name)}</span><span class="trk"><span class="fil" style="width:${Math.round(1000*r.count/max)/10}%"></span></span><span class="val">${rich(r.text)}</span>`).join("")}</div>`; };
+  const chain=c=>`<span class="chainprog" data-landed="${c.landed}" data-total="${c.total}">${c.units.map(u=>`<span data-unit="${u.state}">${E(u.name)}</span>`).join("")}</span>`;
+  const issue=r=>{
+    if(r.issue==null) return (r.lead!=null?`<small>${rich(r.lead)}</small>`:"")+`<span>${rich(r.text)}</span>`;
+    const said=[r.board?`<a data-board="${r.issue}">${rich(r.title)}</a>`:rich(r.title),r.chain?chain(r.chain):"",r.note!=null?`<small>${rich(r.note)}</small>`:""].filter(Boolean).join(" ");
+    return `<a href="https://github.com/${A(r.repo)}/issues/${r.issue}" target="_blank" rel="noopener">#${r.issue}</a><span>${said}</span>`
+      +(r.badges?`<span class="tags">${r.badges.map(b=>`<span class="badge${b.kind?" "+b.kind:""}"${b.system?` data-sys="${A(b.system)}"`:""}>${rich(b.text)}</span>`).join("")}</span>`:""); };
+  /* an arrow's head, named for the drawing that holds it: two drawings of one board never share it, since one in a hidden Tab draws nothing */
+  const arrow=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>`;
+  const label=(n,c)=>`<text${cls(c)} x="${n.at.x}" y="${n.at.y}"${n.align?` text-anchor="${n.align}"`:""}>${rich(n.text)}</text>`;
+  /* a state machine: its states, then the moves between them, then its notes */
+  const states=(b,at)=>{ const id="arrow-"+at, p=x=>x.x+","+x.y, end=`marker-end="url(#${id})"`;
+    return `<svg class="states" viewBox="0 0 ${b.size.width} ${b.size.height}" role="img" aria-label="${A(b.label)}">${arrow(id)}`
+      +b.states.map(s=>`<rect class="${PH[s.phase]}" x="${s.at.x}" y="${s.at.y}" width="${s.size.width}" height="${s.size.height}" rx="5"/><text x="${s.text.x}" y="${s.text.y}" text-anchor="middle">${rich(s.name)}</text>`).join("")
+      +b.moves.map(m=>{ const P=m.points; return (m.curve?`<path d="M${p(P[0])} C${P.slice(1).map(p).join(" ")}" ${end}/>`:m.path?`<path d="M${p(P[0])} L${p(P[1])}" ${end}/>`:`<line x1="${P[0].x}" y1="${P[0].y}" x2="${P[1].x}" y2="${P[1].y}" ${end}/>`)
+        +(m.text!=null?label({text:m.text,at:m.textAt,align:m.align},"lab"):""); }).join("")
+      +list(b.notes).map(n=>label(n,"lab")).join("")+`</svg>`; };
+  /* boxes and lines at their places: a box is a system's, in its colour, or a third party's, neutral; a line of scope api is thick, one of
+     scope implementation thin. bodyMaps(), below, gives a box its entry in the inspector */
+  const edge=(b,t)=>{ const cx=b.at.x+b.size.width/2, cy=b.at.y+b.size.height/2, dx=t.at.x+t.size.width/2-cx, dy=t.at.y+t.size.height/2-cy; if(!dx&&!dy) return [cx,cy]; const k=Math.min(Math.abs(b.size.width/2/(dx||1e-9)),Math.abs(b.size.height/2/(dy||1e-9))); return [cx+dx*k,cy+dy*k].map(v=>Math.round(v*100)/100); };
+  const map=(b,at)=>{ const id="arrow-"+at, box=k=>b.boxes.find(x=>x.key===k), far=l=>l.planned||box(l.from).planned||box(l.to).planned; maps[at]=b;
+    return `<div class="scroll"><svg class="body-map" data-map="${A(at)}" viewBox="0 0 ${b.size.width} ${b.size.height}" role="img" aria-label="${A(b.label)}">${arrow(id)}`
+      +b.lines.map(l=>{ const [ax,ay]=edge(box(l.from),box(l.to)), [bx,by]=edge(box(l.to),box(l.from)), mx=(ax+bx)/2, my=(ay+by)/2, w=l.label?l.label.length*5.4+10:0;
+        return `<g${cls("ddep",l.scope==="implementation"?"impl":l.scope,far(l)&&"planned")}><path d="M${ax},${ay} L${bx},${by}" marker-end="url(#${id})"/>${l.label?`<rect class="lbg" x="${mx-w/2}" y="${my-7}" width="${w}" height="13" rx="6"/><text x="${mx}" y="${my+3}" text-anchor="middle">${E(l.label)}</text>`:""}</g>`; }).join("")
+      +b.boxes.map(x=>`<g${cls("dnode",x.outside&&"lib",x.planned&&"planned")} tabindex="0" role="button" data-id="${A(x.key)}"${x.system?` data-sys="${A(x.system)}"`:""} aria-label="${A(x.name)}"><rect x="${x.at.x}" y="${x.at.y}" width="${x.size.width}" height="${x.size.height}" rx="6"/><text class="t" x="${x.at.x+8}" y="${x.at.y+19}">${E(x.name)}</text><text class="s" x="${x.at.x+8}" y="${x.at.y+34}">${E(x.sub)}</text></g>`).join("")
+      +list(b.notes).map(n=>label(n,"note")).join("")+`</svg></div>`; };
+  const BLOCK={
+    text:b=>`<p${cls({more:"more",remark:"note"}[b.role])}>${rich(b.text)}</p>`,
+    note:b=>`<div${cls("callout",PH[b.phase])}>${rich(b.text)}</div>`,
+    list:b=>`<ul>${b.items.map(x=>`<li${tied(x)}>${rich(x.text)}</li>`).join("")}</ul>`,
+    documents:b=>`<ul class="docs">${b.items.map(x=>`<li>${rich(x.text)}</li>`).join("")}</ul>`,
+    steps:b=>`<ol class="steps">${b.items.map(x=>`<li${cls(PH[x.phase],x.planned&&"planned")}${tied(x)}>${rich(x.text)}</li>`).join("")}</ol>`,
+    issues:b=>`<ul class="issues">${b.rows.map(r=>`<li>${issue(r)}</li>`).join("")}</ul>`,
+    roadmap:(b,at)=>`<ol class="roadmap">${b.rows.map(r=>`<li>${r.issue!=null||r.lead!=null?`<div class="ri">${issue(r)}</div>`:rich(r.text)}${blocks(r.holds,at+"-"+r.key)}</li>`).join("")}</ol>`,
+    table,bars,states,map};
+  const blocks=(L,at)=>list(L).map(b=>BLOCK[b.kind](b,at+"-"+b.key)).join("");
+  const card=(c,name,at)=>`<div${cls(name,PH[c.phase])}${tied(c)}>${head("h3",c)}${blocks(c.body,at+"-"+c.key)}</div>`;
+
+  /* ----- Legends ----- */
+  const mark=m=>m.start?`<span class="pill ${m.start}">${rich(m.word)}</span>`:`<i${cls(...(m.side?[m.visibility==="public"&&"pub",SIDE[m.side],m.state==="planned"&&"pln"]:[PH[m.phase]||BAR[m.thread]||{dot:"dot",standalone:"std"}[m.shape]||(m.state==="planned"?"pln":"")]))}></i>`;
+  const entries=t=>list(t.legend).map(l=>`<span>${mark(l.mark)}${rich(l.text)}</span>`).join("");
+  /* a Legend of the board's own entries; `more` marks one bodyKeys(), below, completes from what its Tab draws */
+  const legend=(t,more)=>t.legend||more?`<div class="legend"${more?` id="${t.key}-key" data-drawn="${more}"`:""}>${entries(t)}</div>`:"";
+
+  /* ----- The Tabs ----- */
+  const T=tab("threads"), byName=Object.fromEntries(list(T.threads).map(t=>[t.name,t]));
+  const thread=t=>`<div${cls("thread",!t.plainRow&&t.side,t.planned&&"planned")}${t.sys?` data-sys="${A(t.sys)}"`:""}${tied(t)} data-t="${A(t.name)}" tabindex="0" role="button"><span class="n">${t.shown!=null?rich(t.shown):E(t.name)}</span>${t.start?`<span class="pill ${t.start.kind}">${rich(t.start.word)}</span>`:""}<span class="r">${rich(t.short)}</span></div>`;
+  const group=g=>g.kind?blocks([g],"threads"):`<div class="tside">${head("h3",g)}${list(g.threads).map(n=>thread(byName[n])).join("")}${list(g.body).map(b=>b.kind==="thread"?thread(byName[b.thread]):blocks([b],"threads-"+g.key)).join("")}</div>`;
+  const under=s=>s.kind?blocks([s],"threads"):head("h2",s).replace("<h2>",'<h2 style="margin-top:16px">')+lede(s)+blocks(s.body,"threads-"+s.key);
+  const svg=(id,h,t)=>`<svg id="${id}" viewBox="0 0 ${h}" role="img" aria-label="${A(t.alt!=null?t.alt:plainOf(t.title||t.label||""))}"></svg>`;
+  const plainOf=s=>{ try{ return plainText(s); }catch(e){ return s; } };
+  const S=tab("structure"), M=S.map||{}, L=tab("lifecycles");
+  const CORE=["systems","structure","c4","threads","datagrams","reliable","lifecycles"], own=C.tabs.filter(t=>!CORE.includes(t.key));
+  const CHIP={version:'<span class="chip" id="chip-version" hidden></span>',asis:'<span class="chip" id="chip-asis" hidden></span>',written:'<span class="chip" id="chip-written" hidden></span>',model:'<span class="chip model"><span class="ck">C4 model</span> <b>workspace.dsl</b> · <span id="dsl-stats">…</span></span>',systems:'<span class="chip"><span class="ck">systems</span> <b id="sys-count">…</b></span>'};
+  const slots={
+    header:`<header><div class="crumbs">${rich(C.header.trail)}</div><h1>${rich(C.header.name)}</h1><p class="function">${rich(C.header.function)}</p><div class="chips">${C.header.chips.map(c=>c.from?CHIP[c.from]:`<span${cls("chip",c.wide&&"wide")}${c.status?` data-sys-status="${A(c.status)}"`:""}><span class="ck">${rich(c.label)}</span> ${rich(c.value)}</span>`).join("")}</div></header>`,
+    figures:C.figures?`<section class="kpis" aria-label="Key figures">${C.figures.map(f=>`<div class="kpi-tile"><div class="l">${rich(f.label)}</div><div class="v">${rich(f.value)}</div>${f.note!=null?`<div class="s">${rich(f.note)}</div>`:""}${f.bar?`<div class="seg-bar" aria-hidden="true">${f.bar.map(b=>`<i style="width:${b.share}%;background:var(--${b.tone})"></i>`).join("")}</div>`:""}</div>`).join("")}</section>`:"",
+    tabs:C.tabs.map((t,i)=>`<button${cls("tab",t.key==="c4"&&"model")} role="tab" id="t-${t.key}" aria-controls="p-${t.key}" aria-selected="${i===0}">${rich(t.label)}</button>`).join(""),
+    "structure-map":svg("svg-structure",one?`1000 ${M.h||612}`:`1000 ${M.height||330}`,S), "structure-legend":legend(S),
+    "c4-lede":tab("c4").lede!=null?lede(tab("c4")):"",
+    "threads-groups":`<div class="threads">${list(T.groups).map(group).join("")}</div>`, "threads-legend":legend(T), "threads-after":list(T.after).map(under).join(""),
+    "datagrams-path":svg("svg-flow",one?"980 580":"980 300",tab("datagrams")), "reliable-steps":svg("svg-seq",one?"1000 600":"1000 300",tab("reliable")),
+    "lifecycles-cards":`<div class="lgrid">${list(L.cards).map(c=>card(c,"card","lifecycles")).join("")}</div>`, "lifecycles-legend":legend({...L,key:"lifecycles"},!one&&"systems"),
+    "own-tabs":own.map(t=>`<section class="view" role="tabpanel" id="p-${t.key}" aria-labelledby="t-${t.key}" data-body hidden>${head("h2",{...t,title:t.title!=null?t.title:t.label})}${lede(t)}${blocks(t.body,t.key)}${legend(t,"all")}</section>`).join(""),
+    guarantees:C.guarantees.map(c=>card(c,"guarantee-card","guarantees")).join(""), context:C.context.map(c=>card(c,"card","context")).join(""), footer:rich(C.footer)};
+  ["systems","structure","threads","datagrams","reliable","lifecycles"].forEach(k=>{ const t=tab(k); slots[k+"-head"]=t.key?head("h2",{...t,title:t.title!=null?t.title:t.label})+lede(t):""; });
+
+  /* ----- What the renderers read: MODEL, the links, what the inspector says on a Tab ----- */
+  const lines=T.threads?Object.fromEntries(T.threads.map(({name,short,shown,start,plainRow,...x})=>[name,one&&!x.sends?{...x,sends:[]}:x])):{};
+  const Q=tab("reliable").sequence||{kicker:"",lifelines:[],steps:[],phases:[]}, at=(K,k)=>K.findIndex(x=>x.key===k);
+  const NONE=[{key:"none",label:"",kicker:"",runsOn:"",foot:"",controls:[{key:"none",label:"",def:"",options:[["",""]]}],nodes:{},edges:[],paths:[{when:{},path:[],outcome:"",irrelevant:[]}]}];
+  const model={sides:C.sides,
+    structure:{...M,lanes:list(M.lanes).map(l=>[l.text,l.at.x,l.at.y,...(l.align?[l.align]:[])]),notes:list(M.notes).map(n=>({x:n.at.x,y:n.at.y,lines:n.lines})),nodes:list(M.nodes),...(one?{}:{deps:list(M.deps)})},
+    c4:tab("c4").elements||{},threads:lines,
+    flows:(tab("datagrams").flows||NONE).map(f=>{ const {key,label,paths,...x}=f; return {id:key,label,...x,paths:paths.map(({key:k,...p})=>p),rules:s=>litPath(f,s)}; }),
+    sequence:{kicker:Q.kicker,lifelines:Q.lifelines.map(({key,...x})=>x),phases:Q.phases.map(p=>[p.label,at(Q.steps,p.from),at(Q.steps,p.to)]),steps:Q.steps.map(({key,from,to,label:l,...x})=>({f:at(Q.lifelines,from),t:at(Q.lifelines,to),l,...x}))},
+    ...(C.words?{words:C.words}:{})};
+  const K=C.links, target=(a,is)=>relative(dir,boardFile(a.replace(/^at:/,""),is));
+  /* the page's title, on the browser's tab: the board's name, and on a system board its repository's after it, which two boards of one name differ by */
+  const repoName=one&&K.repository?K.repository.split("/").pop():"";
+  return {title:plainOf(C.header.name)+(repoName?" · "+repoName:""),slots,model,maps,hints:Object.fromEntries(Object.entries(C.hints||{}).map(([k,h])=>[k,`<p>${rich(h)}</p>`])),
+    links:{repository:K.repository||"",source:K.source||"",boards:Object.fromEntries(Object.entries(K.boards||{}).map(([n,a])=>[n,target(a,true)])),workBoard:{committed:K.workBoard?relative(dir,K.workBoard.replace(/^at:/,"")+"/index.html"):null,live:relative(dir,"docs/plans/.live/index.js")}}};
+}
+return {MARKS,linkTarget,parseText,plainText,statesOf,litPath,relative,boardFile,folderOf,parts};
+})();
+/* The board drawn from its content block before anything below reads the page: the places filled, a Tab the content leaves out hidden with
+   its Panel. CONTENT is what the renderers take from it: MODEL, the links, the boxes of the maps, what the inspector says on a Tab. */
+const CONTENT=(()=>{ const e=document.getElementById("content"), none={slots:{},model:{},maps:{},hints:{},links:{repository:"",source:"",boards:{},workBoard:null}}; if(!e) return none;
+  const P=boardContent.parts(JSON.parse(e.textContent)); document.title=P.title;
+  document.querySelectorAll("template[data-content]").forEach(t=>{ t.outerHTML=P.slots[t.dataset.content]||""; });
+  document.querySelectorAll(".view[role=tabpanel]").forEach(v=>{ if(!document.getElementById(v.getAttribute("aria-labelledby"))) v.hidden=true; });
+  return P; })();
 function localizeTimes(root){ (root||document).querySelectorAll("time[datetime]").forEach(t=>{ const u=STAMP_RE.test(t.getAttribute("datetime"))&&utcIso(t.getAttribute("datetime")); if(!u||t.dataset.local) return;
   t.dataset.local="1"; t.title=`${u} (UTC)`; t.textContent=new Date(u).toLocaleString(undefined,LOCAL_FMT); }); }
 window.addEventListener("DOMContentLoaded",()=>localizeTimes());
-const REPO="https://github.com/SpartanLaboratories/WebTools";
-const SRC=REPO+"/blob/master/webtools-http/src/"; // fill: every d.files entry links under here
+const REPO=CONTENT.links.repository;
+const SRC=CONTENT.links.source; // fill: every d.files entry links under here
 const NS="http://www.w3.org/2000/svg";
 const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
 const txt=(p,x,y,lines,cls,anchor,dy)=>{const t=mk("text",{x,y,class:cls||"","text-anchor":anchor||"start"},p);(Array.isArray(lines)?lines:[lines]).forEach((l,i)=>{const s=mk("tspan",{x,dy:i?(dy||12):0},t);s.textContent=l;});return t;};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-const flink=f=>`<a href="${SRC}${f}" target="_blank" rel="noopener">${f}</a>`;
+const flink=f=>SRC?`<a href="${SRC}${f}" target="_blank" rel="noopener">${f}</a>`:`<code>${f}</code>`;
 /* Links to an issue and its board (GUIDANCE.md §5; system/RULES.md §6). BOARDS maps an issue's number to its issue board, relative
    to this board, for every issue the board names whose board is in the repository; it is filled from the folders on disk
-   when the board is written, on its one line, and check-board.js fails an entry whose file is not there. Where an issue's number and
+   when the board is written (content.json, links), and check-board.js fails an entry whose file is not there. Where an issue's number and
    its title appear together they are two links: the number opens the GitHub issue (pair(), or a plain href in hand-written HTML)
    and the title opens the board, written <a data-board="N">title</a> by hand, plain text while the issue has none. A lone #n opens
    the board when one exists and the GitHub issue otherwise: ilink(n), or <a data-issue="N">#N</a> by hand. linkIssues() resolves
    the hand-written ones at load. */
-const BOARDS={"55":"../../plans/55-http-client-stack/dashboard.html","65":"../../plans/55-http-client-stack/65-okhttp-transport/dashboard.html"}; // fill: issue number → its issue board relative to this board, on this one line, e.g. {"38":"../../plans/38-slug/dashboard.html"}
+const BOARDS=CONTENT.links.boards; // fill: issue number → its issue board relative to this board, on this one line, e.g. {"38":"../../plans/38-slug/dashboard.html"}
 /* the newest board of each issue on this machine (plan/RULES.md §1, "The newest board on this machine"): docs/plans/.live/boards.js, beside the
    live marker, which board.js --live writes in every checkout; opened from disk, an issue's link opens it (a run in flight in a worktree,
    a landed issue's live view copy) before BOARDS, the boards as committed; a published copy has no marker */
@@ -1007,7 +2417,7 @@ const boardOf=n=>(LIVE_BOARDS&&LIVE_BOARDS.get(String(n)))||(Object.prototype.ha
    marker, docs/plans/.live/index.js, which board.js --live writes in each checkout. A link to the repository work board opens the live view when
    its marker loads (the board on this machine), else the committed one, else stays plain text: the hand-written
    <a data-workboard>repository work board</a>, and the Plans card's line the renderer adds when the board has none. */
-const WORK_BOARD={"committed":"../../plans/index.html","live":"../../plans/.live/index.js"}; // fill: the repository work board relative to this board, on this one line: {"committed": "../../plans/index.html" or null, "live": "../../plans/.live/index.js"}
+const WORK_BOARD=CONTENT.links.workBoard; // fill: the repository work board relative to this board, on this one line: {"committed": "../../plans/index.html" or null, "live": "../../plans/.live/index.js"}
 /* A live marker (plan/RULES.md §5): a script in the git-ignored docs/plans/.live/ that sets one key of window.DASHBOARDS_LIVE; cb gets
    its value, or null when the marker is not there (a published copy, another clone, no live view on this machine). */
 function liveMark(src,key,cb){ if(!src){ cb(null); return; } const sc=document.createElement("script"); sc.src=src+(src.includes("?")?"&":"?")+"t="+Date.now();
@@ -1045,155 +2455,11 @@ window.addEventListener("DOMContentLoaded",()=>linkIssues());
 function inspect(html){ $("#insp-body").innerHTML=html; }
 function arrowDefs(svg,id,color){ const d=mk("defs",{},svg); const m=mk("marker",{id,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d); mk("path",{d:"M0,0 L10,5 L0,10 z",fill:color||"var(--ink-2)"},m); const mo=mk("marker",{id:id+"-open",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d); mk("path",{d:"M0,0 L10,5 L0,10",fill:"none",stroke:color||"var(--ink-2)","stroke-width":"1.5"},mo); const mon=mk("marker",{id:id+"-on",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d); mk("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--on)"},mon); }
 
-/* =========================================================================
-   MODEL — the as-built behaviour this board draws (threads, flows, sequence) and the
-   hand-placed component map. Structure also lives in the DSL above; `c4` maps map
-   nodes to their DSL element so the two views cross-reference.
-   ========================================================================= */
+/* ---------- MODEL ----------
+   What the renderers below draw: the map, the C4 elements its boxes are, the threads, the decision paths, the sequence and the board's own
+   words, taken from the content block (system/content.schema.json says what each field is). */
 const MODEL = {
-  // The board's colour groups: server = the public transport and its one common list (blue), wire = its client and the exchange guard (teal),
-  // client = the hop pipeline (purple); the consumer's code, and what lies outside the transport (the policy, servers).
-  sides:{server:"the transport · public",client:"the hop pipeline · jvmMain",wire:"the client · jvmMain",consumer:"the consumer's code",external:"outside the transport: the policy's guards, a server"},
-  // Map node id → DSL element id.
-  c4:{okT:"webtools.okhttp.transport",factory:"webtools.okhttp.transport",ctl:"webtools.okhttp.controlled",cliBox:"webtools.okhttp.client",tClient:"webtools.okhttp.client",pool:"webtools.okhttp.client",tGuard:"webtools.okhttp.guard",
-      hopBox:"webtools.okhttp",tBridge:"webtools.okhttp.bridge",tDeadline:"webtools.okhttp.bridge",tReq:"webtools.okhttp.hop",tResp:"webtools.okhttp.hop",tRedir:"webtools.okhttp.redirect",tBody:"webtools.okhttp.body",tFail:"webtools.okhttp.mapping",tSearch:"webtools.okhttp.mapping"},
-  structure: {
-    h:470,
-    lanes:[["THE TRANSPORT · jvmMain",40,44,"start"],["COMMON · commonMain",960,44,"end"],["THE CLIENT",40,146,"start"],["THE HOP PIPELINE",960,146,"end"]],
-    notes:[{x:40,y:424,lines:["Enforces the outbound-URL policy, on its own board: its classifier before any socket and for every redirect target; its resolver and socket guards on the client.","Implements the common core's HttpTransport; the test fixtures build it over a loopback server."]}],
-    nodes:[
-      {id:"okT",side:"server",vis:"pub",x:40,y:56,w:600,h:70,t:"OkHttpTransport",s:["final · the factory OkHttpTransport(userAgent, policy) · usable without the opt-in","execute(request) · close() · one client, one dispatcher, one pool per transport"],
-        d:{role:"Built by the factory OkHttpTransport(userAgent, policy), which throws IllegalArgumentException for a blank or non-printable userAgent or a maxResponseBytes above 2,147,483,639; usable without the opt-in. execute checks the closed flag, the controlled headers and the policy before any socket, then follows the hops under one CallDeadline, checked at the top of each hop. close() cancels every call in flight, shuts the dispatcher down and evicts the idle connections. INFO once on creation and on close; DEBUG per call, hop and failure; WARN once for a policy refusal and a refused second exchange. The internal constructor takes a guard, a resolver and a donor client for the fixtures, and a TimeSource and a Call.Factory for this module's own tests.",vis:"public · final class and factory · Stable Core",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/OkHttpTransport.kt"],threads:["the caller's coroutine"]}},
-      {id:"ctl",side:"server",vis:"int",x:660,y:56,w:300,h:70,t:"TransportControlledHeaders",s:["12 names · refused before anything is sent","JVM-free · compiled for js"],
-        d:{role:"The request headers the transport controls: User-Agent, Accept-Encoding, Host, Connection, Content-Length, Transfer-Encoding, Keep-Alive, Proxy-Connection, TE, Trailer, Upgrade and Expect. A caller-supplied value would change the exchange's framing, its decoding, the host or protocol it reaches, or the transport's identity. Range is not on the list: the transport sends Accept-Encoding: identity itself beside it. Common code, so the check module compiles it for js and the call facades refuse the same names.",vis:"internal · object · commonMain",files:["commonMain/kotlin/com/spartanlabs/webtools/http/TransportControlledHeaders.kt"],threads:["the caller's coroutine"]}},
-      {id:"cliBox",side:"wire",vis:"int",container:true,x:40,y:158,w:420,h:236,t:"Transport client",s:"internal · one per transport · OkHttp's own retries, redirects and cache off",
-        d:{role:"The OkHttpClient each transport builds and owns: redirects, retries, authentication, cookies and the cache switched off, the policy's resolver, socket factory and proxy, the settings' timeouts, and one network interceptor.",vis:"internal · jvmMain",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/TransportClient.kt","jvmMain/kotlin/com/spartanlabs/webtools/http/ExchangeGuard.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"tClient",side:"wire",vis:"int",x:56,y:198,w:388,h:52,t:"TransportClient",s:["a new Dispatcher, ConnectionPool and client per transport","the policy's resolver, socket factory and proxy; the settings' timeouts"],
-        d:{role:"Builds one transport's client: a new Dispatcher over its own ExecutorService, a new ConnectionPool, the policy's resolver, socket factory and proxy, and the settings' timeouts. A donor contributes only its TLS configuration and what is not set here; each hop's Call gets its limit from the shared deadline.",vis:"internal · class and function",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/TransportClient.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"pool",side:"wire",vis:"int",x:56,y:258,w:388,h:52,t:"webtools-http-dispatcher-<n>",s:["0 to Int.MAX_VALUE daemon threads · 60 s keep-alive","maxRequests and the per-host limit from the settings"],
-        d:{role:"The dispatcher's ThreadPoolExecutor: daemon threads named webtools-http-dispatcher-<n>, created on demand and gone after 60 s idle; maxConcurrentRequests and its per-host limit bound the calls. Each transport has its own pool; close() shuts it down in order, never with an interrupt.",vis:"internal · private class and pool",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/TransportClient.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"tGuard",side:"wire",vis:"int",x:56,y:318,w:388,h:62,t:"ExchangeGuard",s:["one exchange a hop · a second is RetryRefused","407, 408, 421 and 503 hidden from OkHttp's follow-up, delivered once"],
-        d:{role:"The one network interceptor. A per-hop counter, carried as a Request tag, fails any second exchange of a hop as RetryRefused. A 407, 408, 421 or 503 travels under the placeholder status 599 with its status in a private header, so OkHttp's follow-up logic neither re-sends nor throws; the response conversion restores it, every other header untouched. A server-sent copy of the private header is removed. Measured over HTTP/1.1 on loopback only.",vis:"internal · object",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/ExchangeGuard.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"hopBox",side:"client",vis:"int",container:true,x:480,y:158,w:480,h:236,t:"Hop pipeline",s:"internal · one Call per hop · settled inside onResponse",
-        d:{role:"What each hop runs through: one enqueued Call under the shared deadline, its response settled on the dispatcher thread, and every failure mapped to one leaf.",vis:"internal · jvmMain",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/CallBridge.kt","jvmMain/kotlin/com/spartanlabs/webtools/http/HopResponse.kt"],threads:["the caller's coroutine","OkHttpTransport's dispatcher"]}},
-      {id:"tBridge",side:"client",vis:"int",x:496,y:198,w:216,h:40,t:"CallBridge",s:"one Call · resumed exactly once",
-        d:{role:"awaitHop suspends on one enqueued Call and resumes exactly once with a value, never a throwable; cancelling the caller cancels the Call.",vis:"internal · functions",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/CallBridge.kt"],threads:["the caller's coroutine","OkHttpTransport's dispatcher"]}},
-      {id:"tDeadline",side:"client",vis:"int",x:728,y:198,w:216,h:40,t:"CallDeadline",s:"one deadline across every hop",
-        d:{role:"Holds the call timeout as one deadline across the hops; each hop's Call gets what is left, and below a millisecond the hop ends in Timeout.",vis:"internal · class",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/CallDeadline.kt"]}},
-      {id:"tReq",side:"client",vis:"int",x:496,y:244,w:216,h:40,t:"HopRequest",s:"the Url's own text · User-Agent",
-        d:{role:"hopRequest builds the OkHttp request from the Url's own text, with the caller's headers, the factory's User-Agent and Accept-Encoding: identity beside a Range.",vis:"internal · functions",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/HopRequest.kt"],threads:["the caller's coroutine"]}},
-      {id:"tResp",side:"client",vis:"int",x:728,y:244,w:216,h:40,t:"HopResponse · ReceivedResponse",s:"settleResponse · receiveHeaders",
-        d:{role:"settleResponse, on the dispatcher thread inside onResponse, decides status, redirect, headers and body, then the Response is closed. receiveHeaders drops a name that is not a token and sanitises a value.",vis:"internal · functions",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/HopResponse.kt","jvmMain/kotlin/com/spartanlabs/webtools/http/ReceivedResponse.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"tRedir",side:"client",vis:"int",x:496,y:290,w:216,h:40,t:"RedirectDecision",s:"follow, deliver or refuse",
-        d:{role:"Pure but for its resolver, first match wins: only GET and HEAD follow, only 301, 302, 303, 307 and 308, with exactly one distinct Location; then the cap; then the policy admits the resolved target. A foreign scheme or an unresolvable target is RefusedByPolicy; any other 3xx is the response. headersForHop drops every sensitive header, for good, once the scheme, host or port changes.",vis:"internal · functions",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/RedirectDecision.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"tBody",side:"client",vis:"int",x:728,y:290,w:216,h:40,t:"CappedBody",s:"decoded-byte cap · cap plus one",
-        d:{role:"Reads the decoded body when it holds at most maxResponseBytes: a declared length above the cap fails at once with no read, otherwise it asks for one byte more than the cap, so memory stays bounded by the cap plus one okio segment. No body is read for HEAD, a 1xx, 204 or 304, or a followed redirect.",vis:"internal · function",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/CappedBody.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"tFail",side:"client",vis:"int",x:496,y:336,w:216,h:40,t:"FailureMapping",s:"every outcome a leaf · report once",
-        d:{role:"Maps any throwable to one leaf, first match wins, the markers before any type test because a call timeout wraps the real failure; it keeps a cause only where its text holds no address and reads no message but OkHttp's own negative-status one. report logs each failure once: WARN for a refusal and a refused exchange, DEBUG otherwise, nothing after close.",vis:"internal · functions",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/FailureMapping.kt"],threads:["the caller's coroutine"]}},
-      {id:"tSearch",side:"client",vis:"int",x:728,y:336,w:216,h:40,t:"ThrowableSearch",s:"bounded · cycle-safe · shared",
-        d:{role:"firstInChain: the bounded, cycle-safe walk through a throwable's causes and suppressed lists, at most 100 throwables, which FailureMapping and the URL policy's policyRefusal() share.",vis:"internal · object",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/ThrowableSearch.kt"]}}
-    ]
-  },
-  threads:{
-    "the caller's coroutine":{side:"server",kind:"the caller's",daemon:false,created:"never by the transport: execute is a suspend call made where the caller makes it",runs:"the factory; execute's preflight (the closed flag, the controlled headers, the policy's check of the request); building each hop's request and Call, its enqueue and the suspension; mapping a failure; close().",sends:[],note:"The caller's thread is never blocked: contract point 8."},
-    "OkHttpTransport's dispatcher":{side:"client",kind:"daemon · on demand",daemon:true,created:"by the pool each OkHttpTransport owns: a ThreadPoolExecutor of 0 to Int.MAX_VALUE daemon threads named webtools-http-dispatcher-<n>, with a 60 s keep-alive; maxConcurrentRequests and its per-host limit bound the calls",runs:"every blocking step of execute: DNS, with the policy's GuardedDns judging every resolver answer; connect, with its GuardedSocket judging every target; TLS and the write; then, inside onResponse, the status, the redirect decision and the capped body read, so cancelling the caller stops the read at once.",sends:[],note:"Daemon threads, so a transport never closed does not keep the JVM alive. Each transport has its own pool; close() shuts it down in order, never with an interrupt."},
-    "OkHttp's fast-fallback threads":{side:"wire",kind:"OkHttp's",daemon:true,created:"by OkHttp, when fast fallback races connect attempts to several addresses; left at OkHttp's default",runs:"a raced connect attempt, judged by the policy's socket guard like every other.",sends:[],note:"A refusal on one of them lands in a suppressed list, which the refusal search reads."}
-  },
-  flows:[
-    {id:"hop",label:"OkHttpTransport.execute",kicker:"TRANSPORT",runsOn:"the caller's coroutine, then OkHttpTransport's dispatcher",foot:"one request per hop · one deadline across every hop · the status and the redirect decided before any body is read",
-     controls:[{key:"state",label:"The transport",def:"open",options:[["open","open"],["closed","closed"]]},
-               {key:"headers",label:"Request headers",def:"ok",options:[["ok","none it controls"],["ctl","Host, User-Agent, …"]]},
-               {key:"url",label:"The policy",def:"ok",options:[["ok","admits the request"],["no","refuses it"]]},
-               {key:"exch",label:"The exchange",def:"ok",options:[["ok","answers"],["fail","fails"]]},
-               {key:"resp",label:"The response",def:"ok",options:[["ok","200"],["nobody","a 304, or to HEAD"],["hidden","407, 408, 421, 503"],["big","over the body cap"],["bad","status outside 100..599"],["redir","a 3xx it follows"]]}],
-     names:{open:"an open transport",closed:"a closed transport"},
-     nodes:{
-      CL:{c:0,r:0,k:"d",t:["closed?"]},
-      CH:{c:1,r:0,k:"d",t:["a header it","controls?"]},
-      PO:{c:2,r:0,k:"d",t:["the policy","admits it?"]},
-      EX:{c:3,r:0,k:"d",t:["deadline left,","an answer?"]},
-      ST:{c:4,r:0,k:"d",t:["status in","100..599?"]},
-      RD:{c:5,r:0,k:"d",t:["a redirect","it follows?"]},
-      BC:{c:6,r:0,k:"d",t:["over the","body cap?"]},
-      OK:{c:7,r:0,k:"t",lvl:"DELIVER",t:["Result.success","(HttpResponse)"]},
-      R0:{c:0,r:1,k:"t",lvl:"REFUSE",t:["Closed","(\"transport\")"]},
-      R1:{c:1,r:1,k:"t",lvl:"REFUSE",t:["InvalidRequest"]},
-      R2:{c:2,r:1,k:"t",lvl:"REFUSE",t:["RefusedByPolicy"]},
-      F1:{c:3,r:1,k:"t",lvl:"FAIL",t:["one Transport-","Failure leaf"]},
-      R4:{c:4,r:1,k:"t",lvl:"REFUSE",t:["Protocol"]},
-      NX:{c:5,r:1,k:"p",t:["the next hop: the","redirect variant"]},
-      BT:{c:6,r:1,k:"t",lvl:"REFUSE",t:["BodyTooLarge","(cap, declared)"]}},
-     edges:[["CL","CH","no"],["CH","PO","no"],["PO","EX","yes"],["EX","ST","yes"],["ST","RD","yes"],["RD","BC","no"],["BC","OK","no"],
-            ["CL","R0","yes"],["CH","R1","yes"],["PO","R2","no"],["EX","F1","no"],["ST","R4","no"],["RD","NX","yes"],["BC","BT","yes"]],
-     rules(s){ const p=["CL"], R=(outcome,irrelevant)=>({path:p,outcome,irrelevant:irrelevant||[]});
-       if(s.state==="closed"){ p.push("R0"); return R("Result.failure(HttpFailure.Closed(\"transport\")): nothing is sent. close() ends every call in flight the same way.",["headers","url","exch","resp"]); }
-       p.push("CH");
-       if(s.headers==="ctl"){ p.push("R1"); return R("Result.failure(TransportFailure.InvalidRequest), naming the first of the twelve headers the transport controls, before anything is sent. HttpRequest itself accepts them, so such a request builds and fails only here.",["url","exch","resp"]); }
-       p.push("PO");
-       if(s.url==="no"){ p.push("R2"); return R("Result.failure(TransportFailure.RefusedByPolicy(reason)), with one WARN line, before any socket: the URL policy's board shows how the policy decides.",["exch","resp"]); }
-       p.push("EX");
-       if(s.exch==="fail"){ p.push("F1"); return R("One leaf, first match wins: a refusal from the resolver or socket guard (RefusedByPolicy), a second exchange (RetryRefused), Closed after close(), then DnsFailed, Timeout, TlsFailed, ConnectFailed, Protocol or Io. A cancelled caller cancels the Call and the cancellation is thrown, never returned.",["resp"]); }
-       p.push("ST");
-       if(s.resp==="bad"){ p.push("R4"); return R("Result.failure(TransportFailure.Protocol), decided before any body is read."); }
-       p.push("RD");
-       if(s.resp==="redir"){ p.push("NX"); return R("The redirect's body is never read: the redirect variant decides whether to follow, deliver or refuse, and a followed hop runs under what is left of the one deadline."); }
-       p.push("BC");
-       if(s.resp==="big"){ p.push("BT"); return R("BodyTooLarge(cap, declared): a declared length above maxResponseBytes fails at once, with no read; otherwise the read asks for one byte more than the cap of decoded bytes."); }
-       p.push("OK");
-       const said={ok:"Result.success: the decoded body within the cap; a received value is sanitised, and a header name that is not a token dropped.",nobody:"Result.success: no body is read for a response to HEAD, a 1xx, 204 or 304, whatever length it declares.",hidden:"Result.success: the response as it is, delivered once. The one-exchange guard hides these four statuses from OkHttp's follow-up logic behind a placeholder, so nothing is re-sent, and they are restored here with every header untouched."};
-       return R(said[s.resp]); }},
-    {id:"redirect",label:"a 3xx response",kicker:"REDIRECT",runsOn:"OkHttpTransport's dispatcher",foot:"decideRedirect, first match wins: the method, the status, the Location values, the cap, resolution, admission",
-     controls:[{key:"method",label:"Method",def:"get",options:[["get","GET or HEAD"],["post","POST, or another"]]},
-               {key:"status",label:"Status",def:"302",options:[["302","301, 302, 303, 307 or 308"],["300","300, or another 3xx"]]},
-               {key:"loc",label:"Location",def:"one",options:[["one","one distinct value"],["none","none, or empty"],["two","two different values"]]},
-               {key:"cap",label:"Redirects so far",def:"under",options:[["under","under maxRedirects"],["at","at maxRedirects"]]},
-               {key:"target",label:"The target",def:"ok",options:[["ok","admitted by the policy"],["refused","refused by the policy"],["foreign","a foreign scheme"],["bad","unresolvable"]]},
-               {key:"origin",label:"Its origin",def:"same",options:[["same","the same scheme, host and port"],["other","another origin"]]}],
-     names:{get:"a 3xx to GET",post:"a 3xx to POST"},
-     nodes:{
-      M:{c:0,r:0,k:"d",t:["GET or","HEAD?"]},
-      S:{c:1,r:0,k:"d",t:["301, 302, 303,","307 or 308?"]},
-      L:{c:2,r:0,k:"d",t:["one distinct","Location?"]},
-      C:{c:3,r:0,k:"d",t:["under the","cap?"]},
-      A:{c:4,r:0,k:"d",t:["resolved and","admitted?"]},
-      H:{c:5,r:0,k:"p",t:["headersForHop:","drop sensitive?"]},
-      FW:{c:6,r:0,k:"t",lvl:"DELIVER",t:["Follow: the","next hop"]},
-      D:{c:1,r:1,k:"t",lvl:"DELIVER",t:["the 3xx is","the response"]},
-      TM:{c:3,r:1,k:"t",lvl:"REFUSE",t:["TooManyRedirects","(maxRedirects)"]},
-      RF:{c:4,r:1,k:"t",lvl:"REFUSE",t:["RefusedByPolicy","(reason)"]}},
-     edges:[["M","S","yes"],["S","L","yes"],["L","C","yes"],["C","A","yes"],["A","H","yes"],["H","FW"],["M","D","no"],["S","D","no"],["L","D","no"],["C","TM","no"],["A","RF","no"]],
-     rules(s){ const p=["M"], R=(outcome,irrelevant)=>({path:p,outcome,irrelevant:irrelevant||[]});
-       if(s.method==="post"){ p.push("D"); return R("Delivered as the response (DeliverReason.Method): only GET and HEAD follow.",["status","loc","cap","target","origin"]); }
-       p.push("S");
-       if(s.status==="300"){ p.push("D"); return R("Delivered as the response (DeliverReason.Status): only 301, 302, 303, 307 and 308 follow.",["loc","cap","target","origin"]); }
-       p.push("L");
-       if(s.loc!=="one"){ p.push("D"); return R(s.loc==="none"?"Delivered as the response (DeliverReason.NoTarget): no Location, or only empty ones after trimming.":"Delivered as the response (DeliverReason.AmbiguousTarget): more than one distinct Location value.",["cap","target","origin"]); }
-       p.push("C");
-       if(s.cap==="at"){ p.push("TM"); return R("Result.failure(TooManyRedirects(maxRedirects)): the cap comes before the target is judged, so a cap of 0 follows none.",["target","origin"]); }
-       p.push("A");
-       if(s.target!=="ok"){ p.push("RF"); return R(s.target==="foreign"?"RefusedByPolicy(Scheme): a target with a foreign scheme cannot be resolved, and its raw scheme says so.":s.target==="bad"?"RefusedByPolicy(HostForm): a target the resolver cannot print as an absolute URL.":"RefusedByPolicy(reason), with one WARN line: the policy's classifier judged the target as a hop, the downgrade rule against the hop before it.",["origin"]); }
-       p.push("H","FW"); return R("Followed: the body is never read; the next hop keeps the method, with no body, joins HttpResponse.redirectChain and runs under what is left of the deadline. "+(s.origin==="other"?"The origin changed, so every sensitive header is dropped, for good: later hops never get it back.":"The same origin: the headers go on unchanged.")); }}
-  ],
-  sequence:{
-    kicker:"REQUEST",
-    lifelines:[{n:"consumer code",side:"consumer"},{n:"OkHttpTransport",side:"server"},{n:"CallBridge",side:"client"},{n:"dispatcher thread",side:"wire"},{n:"the policy's guards",side:"external"},{n:"a server",side:"external"}],
-    phases:[["BUILD",0,0],["SEND",1,10],["CLOSE",11,12]],
-    steps:[
-      {f:0,t:1,l:"OkHttpTransport(userAgent, policy)",n:"The factory validates both, then builds one client with its own dispatcher and pool. Every number comes from the policy's settings."},
-      {f:0,t:1,l:"execute(request)",n:"A suspend call; concurrent calls are allowed and the caller's thread never blocks."},
-      {f:1,t:1,l:"controlled headers, then the policy",self:true,n:"Before any socket: one of twelve controlled headers is InvalidRequest, and the policy's refusal RefusedByPolicy."},
-      {f:1,t:2,l:"awaitHop: one Call, enqueued",n:"One Call per hop, its limit what is left of the one deadline; below a millisecond the hop ends in Timeout. A cancelled caller cancels it."},
-      {f:2,t:3,l:"enqueue",n:"The dispatcher runs the Call on one of its daemon threads."},
-      {f:3,t:4,l:"resolve · connect",n:"For an Untrusted policy GuardedDns judges every resolver answer and GuardedSocket, with no proxy, every target, before any I/O. A Trusted policy keeps the base resolver and OkHttp's socket factory and proxy selection."},
-      {f:3,t:5,l:"the request, once",n:"The hop's URL text, the caller's headers, the factory's User-Agent; Accept-Encoding: identity beside a Range. The one-exchange guard fails any second exchange of the hop as RetryRefused."},
-      {f:5,t:3,l:"status · headers · body",ret:true,n:"A 407, 408, 421 or 503 is hidden from OkHttp's follow-up logic behind a placeholder status, so nothing is re-sent and the response arrives once."},
-      {f:3,t:3,l:"settleResponse",self:true,n:"Inside onResponse, so cancelling the caller stops the read: the status restored, Protocol outside 100..599, the redirect decision, then the headers and the capped body. A followed redirect's body is never read."},
-      {f:3,t:2,l:"Done · Redirect · Failed",ret:true,n:"A value, never a throwable, resumed exactly once. On a Redirect the loop runs another hop, with the sensitive headers gone once the origin changes."},
-      {f:1,t:0,l:"Result<HttpResponse>",ret:true,n:"Any status in 100..599 is a response, a 304 included, or Result.failure with one TransportFailure leaf. Cancellation is thrown, never wrapped."},
-      {f:0,t:1,l:"close()",n:"Idempotent, non-suspending, never throws: cancels every call in flight, shuts the dispatcher down and evicts the idle connections."},
-      {f:1,t:0,l:"later execute → Closed(\"transport\")",ret:true,n:"After close(), execute returns Result.failure(HttpFailure.Closed(\"transport\")); a call that was in flight ends the same way."}
-    ]
-  }
+  ...CONTENT.model
 };
 
 /* =========================================================================
@@ -1242,7 +2508,7 @@ function parseDsl(src){
 /* a count and its noun, "1 view", "2 views" */
 const plural=(n,one,many)=>`${n} ${Number(n)===1?one:(many||one+"s")}`;
 const C4=parseDsl(document.getElementById("dsl").textContent);
-$("#dsl-stats").textContent=`${plural(C4.order.length,"element")} · ${plural(C4.rels.length,"relationship")} · ${plural(C4.views.length,"view")}`;
+if($("#dsl-stats")) $("#dsl-stats").textContent=`${plural(C4.order.length,"element")} · ${plural(C4.rels.length,"relationship")} · ${plural(C4.views.length,"view")}`;
 
 const el=id=>C4.elements[id];
 /* Planned, from the data (system/RULES.md §2, "Planned parts"): a part tied to a DSL element — a structure node through MODEL.c4 or its
@@ -1747,6 +3013,23 @@ function sectionKeys(){
       return [st.has("done")?`<span><i class="sbk"></i>a tracking issue's unit, in landing order: landed</span>`:"",st.has("cur")?`<span><i class="sbk cur"></i>bold: a unit in progress</span>`:"",st.has("todo")?`<span><i class="sbk todo"></i>dashed: a unit to come</span>`:""]; })()]);
 }
 sectionKeys();
+/* ---------- What a Tab of the board's own draws (content.json, a Tab with a body) ----------
+   A map's boxes in the inspector, and the Legends completed from what their Panel draws: the systems, what a map's boxes and lines are, how
+   far an input is checked, a gap, planned. A board that keeps its content as HTML has none of these. */
+function bodyMaps(){ document.querySelectorAll("svg.body-map").forEach(svg=>{ const m=CONTENT.maps[svg.dataset.map], box=k=>m.boxes.find(x=>x.key===k), list=(L,f)=>L.map(f).join("<br>");
+  const SCOPE={api:"api: on the consumer's compile classpath",implementation:"implementation: at runtime only"}, line=(l,k,a)=>`${a} <b>${esc(box(l[k]).name)}</b>${l.scope?" — "+SCOPE[l.scope]:l.label?" — "+esc(l.label):""}`;
+  svg.querySelectorAll(".dnode").forEach(g=>{ const x=box(g.dataset.id), out=m.lines.filter(l=>l.from===x.key), inn=m.lines.filter(l=>l.to===x.key);
+    const go=()=>{ svg.querySelectorAll(".dnode").forEach(y=>y.classList.toggle("sel",y===g));
+      inspect(`<div class="kicker">${x.outside?"OUTSIDE THE REPOSITORY":"SYSTEM"}${x.planned?" · PLANNED":""}</div><div class="name">${esc(x.name)}</div><div class="vis">${esc(x.sub)}</div><p>${esc(x.detail)}</p><dl>${out.length?`<dt>Depends on</dt><dd>${list(out,l=>line(l,"to","→"))}</dd>`:""}${inn.length?`<dt>Used by</dt><dd>${list(inn,l=>line(l,"from","←"))}</dd>`:""}</dl>`); };
+    g.addEventListener("click",go); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }); }
+function bodyKeys(){ document.querySelectorAll(".legend[data-drawn]").forEach(k=>{ const v=k.closest(".view"), all=k.dataset.drawn==="all", has=q=>[...v.querySelectorAll(q)].some(e=>!k.contains(e)), at=(q,i,w)=>all&&has(q)?`<span>${i}${w}</span>`:"";
+  const slugs=[...new Set([...v.querySelectorAll("[data-sys]")].filter(e=>!k.contains(e)).map(e=>e.dataset.sys))];
+  k.insertAdjacentHTML("beforeend",(typeof sysKey==="function"&&slugs.length?sysKey(slugs,has("tr[data-sys]")?"sbar":"sys"):"")
+    +at(".dnode.lib",'<i class="ext"></i>',"outside the repository")+at(".ddep.api",'<i class="lnapi"></i>',"api: on the consumer's compile classpath")+at(".ddep.impl",'<i class="lnimpl"></i>',"implementation: at runtime only")
+    +at(".chk.ok",'<span class="chk ok"></span>',"checked")+at(".chk.gapc",'<span class="chk gapc"></span>',"checked, with a known gap")+at(".chk.none",'<span class="chk none"></span>',"not checked")
+    +at(".gap",'<i class="gapk">gap</i>',"italic, muted: not established, said as a gap")+(has(".planned")&&!k.querySelector(".pln")?'<span><i class="pln"></i>planned, not built</span>':""));
+  if(!k.childElementCount) k.remove(); }); }
+bodyMaps(); bodyKeys();
 
 /* labels:begin. The labels of the Tabs the displays bring (verify/slots.json "tabs"): each a decided name, or null while it is undecided (the
    Tab is then never added). In a working copy of the skill an undecided label holds a placeholder, "⟦T-n⟧", which cannot pass for a name: the
@@ -2400,7 +3683,7 @@ addDisplayPlaces();
 
 /* ---------- Tabs ---------- */
 const tabs=[...document.querySelectorAll(".tab")];
-const DEFAULT_INSPECT={structure:"<p>Click a component for its role, source files, where it runs and its place in the C4 model.</p>",threads:"<p>Click a row for where it runs and what runs there.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each read from the KDoc and the code.</p>"};
+const DEFAULT_INSPECT={structure:"<p>Click a component or a tag for its role, source files, threads and its place in the C4 model.</p>",threads:"<p>Click a thread for when it is created, what runs on it and what it sends.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each with its source.</p>",...CONTENT.hints};
 displayIdle(DEFAULT_INSPECT);
 function show(id){
   tabs.forEach(t=>{ const on=t.id===id; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute("aria-controls")).hidden=!on; });
@@ -2426,6 +3709,7 @@ function tabKeys(list,go){ list.forEach((t,i)=>{ t.tabIndex=t.getAttribute("aria
 tabKeys(tabs,id=>show(id));
 let start="t-structure";
 try{ const s=localStorage.getItem("dash-tab-"+location.pathname); if(s&&document.getElementById(s)) start=s; }catch(e){}
+if(tabs[0]&&!document.getElementById(start)) start=tabs[0].id;
 const hash=location.hash.replace("#",""); if(hash&&document.getElementById("t-"+hash)) start="t-"+hash;
 show(start);
 

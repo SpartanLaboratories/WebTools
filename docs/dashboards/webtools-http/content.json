@@ -1,0 +1,1381 @@
+{
+  "schema": "state-board/1",
+  "kind": "system",
+  "key": "webtools-http",
+  "header": {
+    "trail": "[WebTools](at:docs/dashboards) › webtools-http",
+    "name": "webtools-http",
+    "function": "A suspend HTTP stack for Kotlin, and the board that binds its parts: each has a board of its own. The common core speaks the stack's vocabulary: the request and response values, a canonical `Url`, a typed failure model returned inside `Result`, and the transport and wall-clock ports. The outbound-URL policy decides whether each hop and each resolved address may be fetched, from parameters that never admit what its built-in tables deny. The OkHttp transport delivers one request per hop under that policy. The response cache serves one load to many callers and never stores a failure. The call budget grants permits under a provider's rate windows. The call facades compose them: `UpstreamClient` calls an upstream's endpoints through the policy's pre-check, the cache and a permit taken inside the cache's loader, and `UrlFetcher` fetches the URLs an administrator supplies. The published test fixtures let a consumer test its providers with no network, or with the real transport over loopback.",
+    "chips": [
+      {"from": "version"},
+      {"key": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `jvm()` · Java 11 bytecode"},
+      {"key": "check-only-target", "label": "check-only target", "value": "**js** · `webtools-http-commoncheck`"},
+      {
+        "key": "parts",
+        "label": "parts",
+        "value": "[common core](at:docs/dashboards/webtools-http-core) · [URL policy](at:docs/dashboards/webtools-http-url-policy) · [OkHttp transport](at:docs/dashboards/webtools-http-transport) · [response cache](at:docs/dashboards/webtools-http-cache) · [call budget](at:docs/dashboards/webtools-http-budget) · [call facades](at:docs/dashboards/webtools-http-facades) · [test fixtures](at:docs/dashboards/webtools-http-test-fixtures)",
+        "wide": true
+      },
+      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"from": "asis"},
+      {"from": "written"},
+      {"from": "model"}
+    ]
+  },
+  "figures": [
+    {
+      "key": "source",
+      "label": "Source",
+      "value": "131 files",
+      "note": "10,430 lines · commonMain 79 · jvmMain 24 · jvmTestFixtures 27 · the check module's jsMain 1"
+    },
+    {
+      "key": "parts",
+      "label": "Parts",
+      "value": "7 built",
+      "note": "each on its own board: the core 27 files · the policy 14 · the transport 13 · the cache 8 · the budget 28 · the facades 16 · the fixtures 24"
+    },
+    {"key": "types", "label": "Types", "value": "71 public", "note": "top-level: 53 in the main variant · 18 in the fixtures · two flat packages"},
+    {
+      "key": "threads",
+      "label": "Threads",
+      "value": "1 daemon pool",
+      "note": "per `OkHttpTransport`, on demand; the cache, the budget and the facades own none; every other call runs on the caller's thread or coroutine"
+    },
+    {
+      "key": "tests",
+      "label": "Tests",
+      "value": "263 classes",
+      "note": "1,447 tests across 5 testing levels, on the JVM · the core 38 · the policy 34 · the transport 50 · the cache 33 · the budget 47 · the facades 36 · the fixtures 25"
+    },
+    {"key": "open-issues", "label": "Open issues", "value": "8", "note": "all unscheduled · 2 bugs · 1 enhancement · 1 docs · enhancement · 4 untyped"}
+  ],
+  "sides": {
+    "server": "common code first: the core, the policy, the cache, the budget, the facades",
+    "client": "JVM only: the transport, the test fixtures",
+    "wire": "check-only js module",
+    "consumer": "the consumer's code",
+    "external": "a server, outside the module"
+  },
+  "tabs": [
+    {
+      "key": "structure",
+      "label": "Structure",
+      "title": "Component map",
+      "lede": "One box per part; each part's own board, linked in the header, draws its components. Click a box.",
+      "alt": "Component map of webtools-http",
+      "map": {
+        "h": 470,
+        "lanes": [
+          {"key": "webtools-http-its-parts-each", "text": "WEBTOOLS-HTTP · its parts, each with its own board", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"key": "check-module-js", "text": "CHECK MODULE · js", "at": {"x": 960, "y": 396}, "align": "end"}
+        ],
+        "notes": [
+          {
+            "key": "each-part-s-components-threads",
+            "at": {"x": 40, "y": 462},
+            "lines": ["Each part's components, threads, decision paths and lifecycles are on its own board; the header's parts tag links them."]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "http",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 40,
+            "y": 56,
+            "w": 920,
+            "h": 328,
+            "t": "webtools-http",
+            "s": "package com.spartanlabs.webtools.http · explicitApi() · 1.0.0a · its fixtures in com.spartanlabs.webtools.http.testing",
+            "d": {
+              "role": "One module, one flat package where internal does the hiding. Built on webtools.kotlin-multiplatform-library with one jvm() target at the Java 11 floor; kotlinx-coroutines-core 1.10.2 is its one api dependency. The opt-in is a language setting of commonMain and jvmMain in its own build file, so the test source sets and the fixtures stay a consumer without it. It publishes webtools-http and webtools-http-jvm, and the test-fixtures variant beside them.",
+              "vis": "public · module",
+              "files": ["build.gradle.kts", "api/webtools-http.api"],
+              "threads": ["caller's thread or coroutine"]
+            }
+          },
+          {
+            "id": "core",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 96,
+            "w": 888,
+            "h": 64,
+            "t": "webtools-http-core · the common core",
+            "s": [
+              "the request and response values, Url, the failure model, the transport and wall-clock ports, the opt-in and DSL markers, the logging seam",
+              "27 files · commonMain and two jvmMain actuals · its own board: webtools-http-core"
+            ],
+            "d": {
+              "role": "The vocabulary every other part speaks: a canonical Url that parses like OkHttp's HttpUrl and is only ever stricter, immutable request and response values, HttpFailure with its TransportFailure and UpstreamFailure groups inside Result, the HttpTransport port with its eight-point contract and the WallClock port, the one opt-in marker, WebToolsDsl, and the internal Log seam and helpers. Its components, threads and decision paths are on its own board, webtools-http-core.",
+              "vis": "public · Stable Core; implementing its five gated types Experimental",
+              "files": [
+                "src/commonMain/kotlin/com/spartanlabs/webtools/http/HttpTransport.kt",
+                "src/commonMain/kotlin/com/spartanlabs/webtools/http/HttpFailure.kt",
+                "src/commonMain/kotlin/com/spartanlabs/webtools/http/Url.kt"
+              ],
+              "threads": ["caller's thread or coroutine"]
+            }
+          },
+          {
+            "id": "policy",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 176,
+            "w": 288,
+            "h": 88,
+            "t": "webtools-http-url-policy",
+            "s": ["Trusted · Untrusted · TransportSettings", "an internal JVM-free classifier", "internal resolver and socket guards", "14 files · its own board"],
+            "d": {
+              "role": "Decides, for every hop and every resolved address, whether a fetch may proceed, from data parameters that never admit what its built-in tables deny. Public configuration values; an internal classifier in common code, compiled for js; internal JVM guards that OkHttpTransport applies to its client. Its own board: webtools-http-url-policy.",
+              "vis": "public values · internal classifier and guards · Stable Core",
+              "files": [
+                "src/commonMain/kotlin/com/spartanlabs/webtools/http/OutboundUrlPolicy.kt",
+                "src/commonMain/kotlin/com/spartanlabs/webtools/http/UrlGuard.kt",
+                "src/jvmMain/kotlin/com/spartanlabs/webtools/http/PolicyEnforcement.kt"
+              ],
+              "threads": ["caller's thread or coroutine", "OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "okhttp",
+            "side": "client",
+            "vis": "pub",
+            "x": 356,
+            "y": 176,
+            "w": 288,
+            "h": 88,
+            "t": "webtools-http-transport",
+            "s": ["OkHttpTransport(userAgent, policy)", "one request per hop · manual redirects", "one deadline · a capped body", "13 files · its own board"],
+            "d": {
+              "role": "The supplied HttpTransport under an outbound-URL policy: OkHttp 5 with its retries, redirects, authentication, cookies and cache switched off, and a new client, dispatcher and connection pool per transport. One public class and its factory; every part internal. Its own board: webtools-http-transport.",
+              "vis": "public class · internal parts · Stable Core",
+              "files": ["src/jvmMain/kotlin/com/spartanlabs/webtools/http/OkHttpTransport.kt"],
+              "threads": ["caller's thread or coroutine", "OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "cache",
+            "side": "server",
+            "vis": "pub",
+            "x": 656,
+            "y": 176,
+            "w": 288,
+            "h": 88,
+            "t": "webtools-http-cache",
+            "s": ["ResponseCache · Disabled", "CaffeineResponseCache on the JVM", "one load per key · failures never stored", "8 files · its own board"],
+            "d": {
+              "role": "Serves one decoded value per key to many concurrent callers from one load, for a bounded time, and never caches a failure. The port, its values and Disabled are common code; the Caffeine default is JVM only. Nothing in the repository calls it yet. Its own board: webtools-http-cache.",
+              "vis": "public types · internal parts · Stable Core; implementing the port Experimental",
+              "files": [
+                "src/commonMain/kotlin/com/spartanlabs/webtools/http/ResponseCache.kt",
+                "src/jvmMain/kotlin/com/spartanlabs/webtools/http/CaffeineResponseCache.kt"
+              ],
+              "threads": ["caller's thread or coroutine", "the cache's load scope", "the cache's maintenanceExecutor"]
+            }
+          },
+          {
+            "id": "budget",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 280,
+            "w": 288,
+            "h": 88,
+            "t": "webtools-http-budget",
+            "s": ["CallBudget · Permit · withPermit", "WindowedCallBudget · rate signals", "the store and observer seams", "28 files · its own board"],
+            "d": {
+              "role": "Grants permits under a provider's rate windows and lane shares, pauses on the server's signals and holds a hard window across a restart, all in common code; two fixtures ride in the test-fixtures variant. Its own board: webtools-http-budget.",
+              "vis": "public · implementing a port Experimental; the supplied budgets Stable Core",
+              "files": ["src/commonMain/kotlin/com/spartanlabs/webtools/http/CallBudget.kt", "src/commonMain/kotlin/com/spartanlabs/webtools/http/WindowedCallBudget.kt"],
+              "threads": ["a call waiting on the budget"]
+            }
+          },
+          {
+            "id": "fixtures",
+            "side": "client",
+            "vis": "pub",
+            "x": 356,
+            "y": 280,
+            "w": 288,
+            "h": 88,
+            "t": "webtools-http-test-fixtures",
+            "s": ["VirtualClock · FakeHttpTransport", "fixtures · the gated recorder", "the loopback factories", "24 files of its own · its own board"],
+            "d": {
+              "role": "A JVM-only testFixtures compilation associated with main, published as the variants testFixturesApiElements and testFixturesRuntimeElements beside a -test-fixtures.jar, capability webtools-http-test-fixtures. A consumer writes testImplementation(testFixtures(\"io.github.spartanlaboratories:webtools-http:<version>\")), in Gradle only. Its own board: webtools-http-test-fixtures.",
+              "vis": "public · test-fixtures variant · Stable Core (source compatibility only)",
+              "files": ["src/jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/"],
+              "threads": ["the test's scheduler", "Dispatchers.IO"]
+            }
+          },
+          {
+            "id": "facades",
+            "side": "server",
+            "vis": "pub",
+            "x": 656,
+            "y": 280,
+            "w": 288,
+            "h": 88,
+            "t": "webtools-http-facades",
+            "s": [
+              "UpstreamClient · Endpoint · UrlFetcher",
+              "the pre-check, the cache, a permit, the transport",
+              "JVM owning factories · LoopbackFetchers",
+              "16 files · its own board"
+            ],
+            "d": {
+              "role": "Composes the policy's pre-check, the response cache, the call budget inside the cache's loader and the transport, in that order, and owns what it built. UpstreamClient calls an upstream's endpoints, each declared once as an Endpoint; UrlFetcher fetches administrator-supplied URLs. The JVM owning factories build, size and close the transport, a Caffeine cache and a windowed budget. Every type final, Stable Core, no opt-in. Its own board: webtools-http-facades.",
+              "vis": "public · final types · Stable Core",
+              "files": [
+                "src/commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClient.kt",
+                "src/commonMain/kotlin/com/spartanlabs/webtools/http/UrlFetcher.kt",
+                "src/jvmMain/kotlin/com/spartanlabs/webtools/http/UpstreamClientOwning.kt"
+              ],
+              "threads": ["caller's thread or coroutine", "the cache's load scope", "OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "check",
+            "side": "wire",
+            "vis": "int",
+            "x": 40,
+            "y": 400,
+            "w": 920,
+            "h": 40,
+            "t": "webtools-http-commoncheck",
+            "s": "unpublished · compiles commonMain for js in check, with a no-op Log and Date.now(), so a JVM API in common code is a compile error · a part of the Gradle build",
+            "d": {
+              "role": "A sibling module on webtools.kotlin-common-check: it adds ../webtools-http/src/commonMain/kotlin as a source directory, opts in on commonMain and jsMain, and compiles in check. It publishes nothing and runs no test; js() has no environment, so no Node.js.",
+              "vis": "internal · module",
+              "files": ["../webtools-http-commoncheck/build.gradle.kts"]
+            }
+          }
+        ]
+      },
+      "legend": [
+        {
+          "key": "public-common-code-first-core",
+          "mark": {"side": "server", "visibility": "public"},
+          "text": "public · common code first: the core, the policy, the cache, the budget, the facades"
+        },
+        {
+          "key": "public-jvm-only-transport-test",
+          "mark": {"side": "client", "visibility": "public"},
+          "text": "public · JVM only: the transport, the test fixtures"
+        },
+        {"key": "internal-check-only-js-module", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · check-only js module"}
+      ]
+    },
+    {
+      "key": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "http": "webtools.http",
+        "core": "webtools.http.core",
+        "policy": "webtools.http.policy",
+        "okhttp": "webtools.http.okhttp",
+        "cache": "webtools.http.cache",
+        "budget": "webtools.http.budget",
+        "fixtures": "webtools.http.fixtures",
+        "facades": "webtools.http.facades",
+        "check": "webtools.check"
+      }
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "title": "Thread inventory",
+      "lede": "Only `OkHttpTransport` starts threads; the cache, the budget and the facades run where they are told. Click a row.",
+      "groups": [
+        {"key": "common-code-on-caller", "title": "Common code · on the caller", "threads": ["caller's thread or coroutine", "a call waiting on the budget"]},
+        {"key": "test-fixtures-in-consumer-s", "title": "Test fixtures · in a consumer's tests", "threads": ["the test's scheduler", "Dispatchers.IO"]},
+        {"key": "okhttp-transport-its-own-threads", "title": "OkHttp transport · its own threads", "threads": ["OkHttpTransport's dispatcher"]},
+        {
+          "key": "response-cache-where-its-builder",
+          "title": "Response cache · where its builder says",
+          "threads": ["the cache's load scope", "the cache's maintenanceExecutor"]
+        }
+      ],
+      "threads": [
+        {
+          "name": "caller's thread or coroutine",
+          "side": "server",
+          "kind": "the caller's",
+          "daemon": false,
+          "created": "never by webtools-http: every call runs where the caller makes it",
+          "runs": "the core's parsing, factories and clock read; building a policy and the transport's check of the request; the entry into every suspend call, the transport's preflight and the suspension; a cache's claim and await; the budget's acquire and its permits' settlement; the fixtures' fake and files.",
+          "sends": [],
+          "note": "Only OkHttpTransport creates threads; the caller's thread is never blocked.",
+          "start": {"kind": "eager", "word": "the caller's"},
+          "short": "parsing, the factories, the policies, the clock read; the entry into every suspend call, a facade's call and fetch"
+        },
+        {
+          "name": "a call waiting on the budget",
+          "side": "server",
+          "kind": "the caller's coroutine",
+          "daemon": false,
+          "created": "never by the budget: it owns no thread, scope or timer",
+          "runs": "a queued call's select on the close latch and its wake signal, at most one minute a time, and the step section that grants it; the observer runs on the producing call's thread, after the lock.",
+          "sends": [],
+          "note": "The call budget's board has its threads in full.",
+          "start": {"kind": "cond", "word": "only when it waits"},
+          "short": "the caller's own coroutine, suspended on the close latch and its wake signal"
+        },
+        {
+          "name": "the test's scheduler",
+          "side": "client",
+          "kind": "the test's",
+          "daemon": false,
+          "created": "never by the fixtures: VirtualClock's dispatcher runs on the TestCoroutineScheduler it is given",
+          "runs": "VirtualClock's dispatcher and maintenanceExecutor, a FakeHttpTransport step's delay, the tasks advanceBy makes due.",
+          "sends": [],
+          "note": "The test fixtures' board has its threads in full.",
+          "start": {"kind": "eager", "word": "the test's"},
+          "short": "VirtualClock's dispatcher and maintenanceExecutor, a fake's delay, advanceBy"
+        },
+        {
+          "name": "Dispatchers.IO",
+          "side": "client",
+          "kind": "recording only",
+          "daemon": true,
+          "created": "never by the fixtures: kotlinx.coroutines' shared I/O pool",
+          "runs": "FixtureRecorder's serialisation, redaction, scrubbing and atomic write.",
+          "sends": [],
+          "note": "Only while recording is on.",
+          "start": {"kind": "cond", "word": "recording only"},
+          "short": "the recorder's serialise, scrub and write"
+        },
+        {
+          "name": "OkHttpTransport's dispatcher",
+          "side": "client",
+          "kind": "daemon · on demand",
+          "daemon": true,
+          "created": "by the pool each OkHttpTransport owns: daemon threads named webtools-http-dispatcher-<n>, with a 60 s keep-alive",
+          "runs": "every blocking step of execute: DNS with the policy's resolver guard, connect with its socket guard, TLS and the write; then the status, the redirect decision and the capped body read.",
+          "sends": [],
+          "note": "The transport's board has its threads in full.",
+          "start": {"kind": "lazy", "word": "daemon · on demand"},
+          "short": "webtools-http-dispatcher-<n>: DNS and the policy's guards, connect, TLS, the write, the capped body read"
+        },
+        {
+          "name": "the cache's load scope",
+          "side": "client",
+          "kind": "only during a load",
+          "daemon": true,
+          "created": "never by the cache: its own scope on the builder's loadDispatcher, Dispatchers.Default by default",
+          "runs": "each load's loader and the load's end.",
+          "sends": [],
+          "note": "The response cache's board has its threads in full.",
+          "start": {"kind": "cond", "word": "only during a load"},
+          "short": "on its `loadDispatcher`: each loader and the load's end"
+        },
+        {
+          "name": "the cache's maintenanceExecutor",
+          "side": "client",
+          "kind": "only for maintenance",
+          "daemon": true,
+          "created": "never by the cache: the maintenanceExecutor its builder names, ForkJoinPool.commonPool() by default",
+          "runs": "Caffeine's expiry and size eviction.",
+          "sends": [],
+          "note": "The cache never shuts it down.",
+          "start": {"kind": "cond", "word": "only for maintenance"},
+          "short": "Caffeine's expiry and size eviction"
+        }
+      ],
+      "after": [
+        {
+          "key": "who-runs-what",
+          "title": "Who runs what",
+          "lede": "One row per part; each part's board has its own table.",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "matrix",
+              "wide": true,
+              "columns": [
+                {"key": "part", "text": "Part"},
+                {"key": "caller-s-thread-or-coroutine", "text": "Caller's thread or coroutine"},
+                {"key": "test-s-scheduler-dispatchers-io", "text": "The test's scheduler · `Dispatchers.IO`"},
+                {"key": "okhttptransport-s-dispatcher", "text": "`OkHttpTransport`'s dispatcher"},
+                {"key": "cache-s-load-scope-maintenance", "text": "The cache's load scope · maintenance"}
+              ],
+              "rows": [
+                {
+                  "key": "common-core-url-parse-factories",
+                  "cells": ["Common core: `Url.parse`, the factories, the clock read, the failure model", "{dot}", "", "", ""]
+                },
+                {
+                  "key": "url-policy-building-policy-request",
+                  "cells": ["URL policy: building a policy, the request's check; its resolver and socket guards", "{dot}", "", "{dot}", ""]
+                },
+                {
+                  "key": "okhttp-transport-preflight-suspension-every",
+                  "cells": ["OkHttp transport: the preflight and the suspension; every blocking step and the body read", "{dot}", "", "{dot}", ""]
+                },
+                {
+                  "key": "response-cache-claim-await-each",
+                  "cells": ["Response cache: the claim and the await; each loader and Caffeine's maintenance", "{dot}", "", "", "{dot}"]
+                },
+                {
+                  "key": "call-budget-acquire-waiting-call",
+                  "cells": ["Call budget: `acquire`, a waiting call, a permit's settlement, the store and the observer", "{dot}", "", "", ""]
+                },
+                {
+                  "key": "call-facades-call-s-checks",
+                  "cells": [
+                    "Call facades: a call's checks, the pre-check and the cache's await, a fetch; a call's loader in the cache's load scope; an owned transport's request",
+                    "{dot}",
+                    "",
+                    "{dot}",
+                    "{dot}"
+                  ]
+                },
+                {
+                  "key": "test-fixtures-fake-files-virtual",
+                  "cells": ["Test fixtures: the fake and the files; the virtual clock; the recorder's write; a loopback call", "{dot}", "{dot}", "{dot}", ""]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "common-code", "mark": {"thread": "server"}, "text": "common code"},
+        {"key": "jvm-test-fixtures-okhttp-transport", "mark": {"thread": "client"}, "text": "JVM: the test fixtures, the OkHttp transport, the response cache"},
+        {"key": "runs-where-caller-or-test", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller or the test calls"},
+        {
+          "key": "thread-started-when-call-needs",
+          "mark": {"start": "lazy", "word": "on demand"},
+          "text": "a thread started when a call needs one, gone after 60 s idle"
+        },
+        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+      ]
+    },
+    {
+      "key": "datagrams",
+      "label": "Choose a part",
+      "title": "Which part a consumer reaches for",
+      "lede": "Pick what the code needs; the part that serves it lights up.",
+      "alt": "Decision path: which part of webtools-http a consumer reaches for",
+      "flows": [
+        {
+          "key": "choose",
+          "label": "which part",
+          "kicker": "CHOOSE A PART",
+          "runsOn": "a consumer's design, not a thread",
+          "foot": "the call facades compose the parts; each part is usable on its own too",
+          "controls": [
+            {
+              "key": "need",
+              "label": "The code needs",
+              "def": "untrusted",
+              "options": [
+                ["values", "values, URLs and failures"],
+                ["untrusted", "to fetch a URL a third party supplies"],
+                ["trusted", "to call a known upstream"],
+                ["cache", "one load for many callers"],
+                ["budget", "to keep a provider's rate windows"],
+                ["fake", "tests with no network"],
+                ["loop", "tests over loopback"],
+                ["compose", "to send requests itself"]
+              ]
+            }
+          ],
+          "names": {
+            "values": "values only",
+            "untrusted": "a third party's URL",
+            "trusted": "a known upstream",
+            "cache": "one load, many callers",
+            "budget": "rate windows",
+            "fake": "tests, no network",
+            "loop": "tests, loopback",
+            "compose": "its own composition"
+          },
+          "nodes": {
+            "Q": {"c": 0, "r": 3, "k": "d", "t": ["what does the", "code need?"]},
+            "CORE": {"c": 1, "r": 0, "k": "t", "lvl": "DELIVER", "t": ["the common core:", "Url · values · Result"]},
+            "SEND": {"c": 1, "r": 1, "k": "d", "t": ["who supplies", "the URL?"]},
+            "UNT": {"c": 2, "r": 1, "k": "t", "lvl": "DELIVER", "t": ["UrlFetcher(userAgent)", "Untrusted defaults"]},
+            "TRU": {"c": 2, "r": 2, "k": "t", "lvl": "DELIVER", "t": ["UpstreamClient", "+ its Endpoints"]},
+            "CACHE": {"c": 1, "r": 3, "k": "t", "lvl": "DELIVER", "t": ["the response cache:", "CaffeineResponseCache"]},
+            "BUD": {"c": 1, "r": 4, "k": "t", "lvl": "DELIVER", "t": ["the call budget:", "WindowedCallBudget"]},
+            "TEST": {"c": 1, "r": 5, "k": "d", "t": ["real I/O over", "loopback?"]},
+            "FAKE": {"c": 2, "r": 5, "k": "t", "lvl": "DELIVER", "t": ["FakeHttpTransport", "+ VirtualClock"]},
+            "LOOP": {"c": 2, "r": 6, "k": "t", "lvl": "DELIVER", "t": ["LoopbackTransports", "+ a local server"]},
+            "FAC": {"c": 1, "r": 6, "k": "t", "lvl": "DELIVER", "t": ["OkHttpTransport", "+ a policy"]}
+          },
+          "edges": [
+            ["Q", "CORE", "values"],
+            ["Q", "SEND", "fetch"],
+            ["SEND", "UNT", "a third party"],
+            ["SEND", "TRU", "a known upstream"],
+            ["Q", "CACHE", "cache"],
+            ["Q", "BUD", "rate"],
+            ["Q", "TEST", "tests"],
+            ["TEST", "FAKE", "no"],
+            ["TEST", "LOOP", "yes"],
+            ["Q", "FAC", "itself"]
+          ],
+          "paths": [
+            {
+              "key": "values",
+              "when": {"need": "values"},
+              "path": ["Q", "CORE"],
+              "outcome": "The common core alone: Url.parse, the request and response factories, the failure model inside Result, and the HttpTransport and WallClock ports to call, or to implement with the opt-in. Its board: webtools-http-core.",
+              "irrelevant": []
+            },
+            {
+              "key": "untrusted",
+              "when": {"need": "untrusted"},
+              "path": ["Q", "SEND", "UNT"],
+              "outcome": "UrlFetcher(userAgent) { }: the Untrusted policy's pre-check before anything is spent, an owned OkHttpTransport that refuses reserved names, special-purpose addresses and other ports on every hop and every resolved address, a budget if one is set, and every status but a throttle as the response. The boards: webtools-http-facades, webtools-http-transport and webtools-http-url-policy.",
+              "irrelevant": []
+            },
+            {
+              "key": "trusted",
+              "when": {"need": "trusted"},
+              "path": ["Q", "SEND", "TRU"],
+              "outcome": "UpstreamClient(baseUrl, userAgent) { }: each endpoint declared once with Endpoint(id, decode) { }, a Trusted policy pinned to the base URL's host, a Caffeine cache, a windowed budget from budget(windows), and Found, Missing or a typed failure from call(endpoint) { }. Its board: webtools-http-facades.",
+              "irrelevant": []
+            },
+            {
+              "key": "cache",
+              "when": {"need": "cache"},
+              "path": ["Q", "CACHE"],
+              "outcome": "CaffeineResponseCache { }: one load per key at a time, per-entry lifetimes, a weight bound and a per-call maxAge; ResponseCache.Disabled where no cache is wanted. Its board: webtools-http-cache.",
+              "irrelevant": []
+            },
+            {
+              "key": "budget",
+              "when": {"need": "budget"},
+              "path": ["Q", "BUD"],
+              "outcome": "WindowedCallBudget(windows) { }: permits under the provider's windows and lane shares, pauses on Retry-After, a hard window saved write-ahead; withPermit around each call. Its board: webtools-http-budget.",
+              "irrelevant": []
+            },
+            {
+              "key": "fake",
+              "when": {"need": "fake"},
+              "path": ["Q", "TEST", "FAKE"],
+              "outcome": "testFixtures(...): a scripted FakeHttpTransport and one VirtualClock for every clock, with .http fixtures from the consumer's own classpath. Its board: webtools-http-test-fixtures.",
+              "irrelevant": []
+            },
+            {
+              "key": "loop",
+              "when": {"need": "loop"},
+              "path": ["Q", "TEST", "LOOP"],
+              "outcome": "LoopbackTransports with a MockWebServer: the real transport with every rule of the policy live but loopback, one fixture file serving the fake and the server. Its board: webtools-http-test-fixtures.",
+              "irrelevant": []
+            },
+            {
+              "key": "compose",
+              "when": {"need": "compose"},
+              "path": ["Q", "FAC"],
+              "outcome": "OkHttpTransport(userAgent, policy) with an Untrusted or Trusted policy: one request per hop and never a retry, with the cache and the budget composed by the consumer's own code. The boards: webtools-http-transport and webtools-http-url-policy.",
+              "irrelevant": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reliable",
+      "label": "Request",
+      "title": "A request and its answer",
+      "lede": "A consumer parses a URL, builds a request and passes it to `OkHttpTransport` under a policy. Step through it, or click any message.",
+      "alt": "Request sequence diagram",
+      "sequence": {
+        "kicker": "REQUEST",
+        "lifelines": [
+          {"key": "consumer-code", "n": "consumer code", "side": "consumer"},
+          {"key": "url-values", "n": "Url · values", "side": "server"},
+          {"key": "okhttptransport", "n": "OkHttpTransport", "side": "client"},
+          {"key": "dispatcher-thread", "n": "dispatcher thread", "side": "client"},
+          {"key": "policy-s-guards", "n": "the policy's guards", "side": "server"},
+          {"key": "server", "n": "a server", "side": "external"}
+        ],
+        "steps": [
+          {
+            "key": "url-parse-text",
+            "from": "consumer-code",
+            "to": "url-values",
+            "label": "Url.parse(text)",
+            "n": "The common core: canonical as OkHttp's HttpUrl for ASCII hosts, only ever stricter; pure, on the caller's thread."
+          },
+          {
+            "key": "result-url",
+            "from": "url-values",
+            "to": "consumer-code",
+            "label": "Result<Url>",
+            "ret": true,
+            "n": "A failure is an IllegalArgumentException with a constant message that never echoes the text."
+          },
+          {
+            "key": "httprequest-httpmethod-get-url",
+            "from": "consumer-code",
+            "to": "url-values",
+            "label": "HttpRequest(HttpMethod.Get, url) { … }",
+            "n": "Refuses CONNECT, an unsendable header value, a body on GET, HEAD or TRACE, and a second content type; a broken developer-written value throws IllegalArgumentException."
+          },
+          {
+            "key": "okhttptransport-useragent-policy",
+            "from": "consumer-code",
+            "to": "okhttptransport",
+            "label": "OkHttpTransport(userAgent, policy)",
+            "n": "The transport: the factory validates both, then builds one client with its own dispatcher and pool; every number comes from the policy's settings."
+          },
+          {
+            "key": "execute-request",
+            "from": "consumer-code",
+            "to": "okhttptransport",
+            "label": "execute(request)",
+            "n": "A suspend call; concurrent calls are allowed and the caller's thread never blocks."
+          },
+          {
+            "key": "controlled-headers-then-policy",
+            "from": "okhttptransport",
+            "to": "okhttptransport",
+            "label": "controlled headers, then the policy",
+            "self": true,
+            "n": "Before any socket: one of twelve controlled headers is InvalidRequest, and the policy's refusal RefusedByPolicy."
+          },
+          {
+            "key": "one-call-enqueued",
+            "from": "okhttptransport",
+            "to": "dispatcher-thread",
+            "label": "one Call, enqueued",
+            "n": "One Call per hop, its limit what is left of the one deadline. A cancelled caller cancels it."
+          },
+          {
+            "key": "resolve-connect",
+            "from": "dispatcher-thread",
+            "to": "policy-s-guards",
+            "label": "resolve · connect",
+            "n": "The URL policy: for an Untrusted policy GuardedDns judges every resolver answer and GuardedSocket, with no proxy, every target, before any I/O."
+          },
+          {
+            "key": "request-once",
+            "from": "dispatcher-thread",
+            "to": "server",
+            "label": "the request, once",
+            "n": "The one-exchange guard fails any second exchange of the hop as RetryRefused."
+          },
+          {
+            "key": "status-headers-body",
+            "from": "server",
+            "to": "dispatcher-thread",
+            "label": "status · headers · body",
+            "ret": true,
+            "n": "A 407, 408, 421 or 503 is hidden from OkHttp's follow-up logic, so nothing is re-sent and the response arrives once."
+          },
+          {
+            "key": "settleresponse",
+            "from": "dispatcher-thread",
+            "to": "dispatcher-thread",
+            "label": "settleResponse",
+            "self": true,
+            "n": "Inside onResponse: the status, Protocol outside 100..599, the redirect decision with the policy judging the target, then the headers and the capped body."
+          },
+          {
+            "key": "done-redirect-failed",
+            "from": "dispatcher-thread",
+            "to": "okhttptransport",
+            "label": "Done · Redirect · Failed",
+            "ret": true,
+            "n": "A value, never a throwable, resumed exactly once; a Redirect runs another hop."
+          },
+          {
+            "key": "result-httpresponse",
+            "from": "okhttptransport",
+            "to": "consumer-code",
+            "label": "Result<HttpResponse>",
+            "ret": true,
+            "n": "Any status in 100..599 is a response, a 304 included, or Result.failure with one TransportFailure leaf. Cancellation is thrown, never wrapped."
+          },
+          {
+            "key": "close",
+            "from": "consumer-code",
+            "to": "okhttptransport",
+            "label": "close()",
+            "n": "Idempotent, non-suspending, never throws: cancels every call in flight, shuts the dispatcher down and evicts the idle connections."
+          },
+          {
+            "key": "later-execute-closed-transport",
+            "from": "okhttptransport",
+            "to": "consumer-code",
+            "label": "later execute → Closed(\"transport\")",
+            "ret": true,
+            "n": "After close(), execute returns Result.failure(HttpFailure.Closed(\"transport\"))."
+          }
+        ],
+        "phases": [
+          {"key": "build", "label": "BUILD", "from": "url-parse-text", "to": "okhttptransport-useragent-policy"},
+          {"key": "send", "label": "SEND", "from": "execute-request", "to": "result-httpresponse"},
+          {"key": "close", "label": "CLOSE", "from": "close", "to": "later-execute-closed-transport"}
+        ]
+      }
+    },
+    {
+      "key": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles and rules",
+      "lede": "Each part's life in short; its own board has the rest. Then the rules the module holds to.",
+      "cards": [
+        {
+          "key": "transport-s-life",
+          "title": "A transport's life",
+          "sub": "[the OkHttp transport's board](at:docs/dashboards/webtools-http-transport)",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "okhttptransport-useragent-policy-one-client",
+                  "text": "`OkHttpTransport(userAgent, policy)`: one client, one dispatcher, one pool per transport",
+                  "phase": "start"
+                },
+                {
+                  "key": "execute-request-controlled-headers-policy",
+                  "text": "`execute(request)`: the controlled headers and the policy before any socket, then one `Call` per hop under one deadline",
+                  "phase": "run"
+                },
+                {
+                  "key": "close-cancels-every-call-in",
+                  "text": "`close()`: cancels every call in flight, shuts the dispatcher down; then `Closed(\"transport\")`",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "never-retry-one-request-per",
+              "kind": "note",
+              "text": "**Never a retry:** one request per hop, under the core's eight-point `HttpTransport` contract."
+            }
+          ]
+        },
+        {
+          "key": "policy-s-life",
+          "title": "A policy's life",
+          "sub": "[the URL policy's board](at:docs/dashboards/webtools-http-url-policy)",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {"key": "untrusted-or-trusted-validated-when", "text": "`untrusted { }` or `trusted { }`, validated when the block ends", "phase": "start"},
+                {
+                  "key": "applied-by-call-facade-s",
+                  "text": "applied by a call facade's pre-check, before the cache and the budget, and by the transport to the request, every redirect target, every resolver answer and every connect",
+                  "phase": "run"
+                },
+                {
+                  "key": "refusal-reaches-caller-as-refusedbypolicy",
+                  "text": "a refusal reaches the caller as `RefusedByPolicy` with its reason",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "built-in-tables-hold-no",
+              "kind": "note",
+              "text": "**The built-in tables hold:** no parameter admits an address or name they deny; `allowedPorts` sets the port list (`null` admits any port), and `mixedAnswers` chooses between refusing a mixed answer and using its allowed addresses."
+            }
+          ]
+        },
+        {
+          "key": "cache-s-life",
+          "title": "A cache's life",
+          "sub": "[the response cache's board](at:docs/dashboards/webtools-http-cache)",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {"key": "caffeineresponsecache-or-responsecache-disabled", "text": "`CaffeineResponseCache { }`, or `ResponseCache.Disabled`", "phase": "start"},
+                {
+                  "key": "getorload-live-entry-served-load",
+                  "text": "`getOrLoad`: a live entry served, a load in flight joined, else one load in the cache's own scope; a failure never stored",
+                  "phase": "run"
+                },
+                {
+                  "key": "close-loads-cancelled-waiters-closed",
+                  "text": "`close()`: the loads cancelled, the waiters `Closed(\"cache\")`, the entries dropped",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {"key": "one-load-per-key-at", "kind": "note", "text": "**One load per key at a time,** under the port's eleven-point contract."}
+          ]
+        },
+        {
+          "key": "budget-s-life",
+          "title": "A budget's life",
+          "sub": "[the call budget's board](at:docs/dashboards/webtools-http-budget)",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "windowedcallbudget-windows-store-restored-once",
+                  "text": "`WindowedCallBudget(windows) { }`; the store restored once, lazily",
+                  "phase": "start"
+                },
+                {
+                  "key": "acquire-grants-queues-first-come",
+                  "text": "`acquire` grants, queues first come first served or refuses with `BudgetExhausted`; a permit is completed with the answer's signals or released",
+                  "phase": "run"
+                },
+                {
+                  "key": "flush-writes-exact-counts-close",
+                  "text": "`flush()` writes the exact counts; `close()` writes nothing and ends every waiting call with `Closed(\"budget\")`",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {"key": "no-thread-its-own-call", "kind": "note", "text": "**No thread of its own:** a call waits in its own coroutine."}
+          ]
+        },
+        {
+          "key": "facade-s-life",
+          "title": "A facade's life",
+          "sub": "[the call facades' board](at:docs/dashboards/webtools-http-facades)",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "upstreamclient-baseurl-useragent-builds-budget",
+                  "text": "`UpstreamClient(baseUrl, userAgent) { }` builds the budget, a transport sized to it and a Caffeine cache; `UrlFetcher(userAgent) { }` an `Untrusted` transport",
+                  "phase": "start"
+                },
+                {
+                  "key": "call-endpoint-checks-pre-check",
+                  "text": "`call(endpoint) { }`: the checks and the pre-check, then the cache, a permit inside its loader and one request; `fetch(request) { }`: the pre-check, a permit and one request",
+                  "phase": "run"
+                },
+                {
+                  "key": "close-what-facade-built-in",
+                  "text": "`close()`: what the facade built, in the order cache, budget, transport; then `Closed(\"client\")` or `Closed(\"fetcher\")`",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "nothing-facade-refuses-costs-anything",
+              "kind": "note",
+              "text": "**Nothing the facade refuses costs anything:** a granted permit is spent by any response, and given back only for the transport's `InvalidRequest`."
+            }
+          ]
+        },
+        {
+          "key": "test-with-fixtures",
+          "title": "A test with the fixtures",
+          "sub": "[the test fixtures' board](at:docs/dashboards/webtools-http-test-fixtures)",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "runtest-val-clock-virtualclock-fakehttptransport",
+                  "text": "`runTest { val clock = virtualClock() }`, a `FakeHttpTransport` with its stubs, or `LoopbackTransports` over a local server",
+                  "phase": "start"
+                },
+                {
+                  "key": "calls-answered-by-stubs-or",
+                  "text": "calls answered by the stubs, or by the real transport with the policy live but loopback",
+                  "phase": "run"
+                },
+                {"key": "close-recorded-fixtures-written-only", "text": "`close()`; recorded fixtures written only behind the gate", "phase": "stop"}
+              ]
+            },
+            {
+              "key": "test-classpath-only-nothing-in",
+              "kind": "note",
+              "text": "**Test classpath only:** nothing in the fixtures is reachable from the main artifact."
+            }
+          ]
+        },
+        {
+          "key": "rules-module-holds-to",
+          "title": "Rules the module holds to",
+          "phase": "run",
+          "body": [
+            {
+              "key": "values-are-immutable-nothing-prints",
+              "kind": "note",
+              "text": "**Values are immutable,** and nothing prints a secret: a `toString()`, a log line or a failure's message names, counts and sizes, never a header value, a body, a credential, an address or a cached value."
+            },
+            {
+              "key": "common-code-stays-common-webtools",
+              "kind": "note",
+              "text": "**Common code stays common.** `webtools-http-commoncheck` compiles `commonMain` for `js` in `check`: the core, the policy's classifier, the cache's port, the call budget and the call facades."
+            },
+            {
+              "key": "one-opt-in-marker-one",
+              "kind": "note",
+              "text": "**One opt-in marker, one DSL marker.** Implementing a gated port or subclassing a failure group needs `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; `@WebToolsDsl` marks the sixteen builders a consumer's lambda receives."
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "start-construction", "mark": {"phase": "start"}, "text": "start · construction"},
+        {"key": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
+        {"key": "stop-close", "mark": {"phase": "stop"}, "text": "stop · close"}
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "key": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "every-part-returns-core-s",
+              "text": "Every part returns the core's `HttpFailure` inside `Result`: a `TransportFailure` leaf from the transport, `RefusedByPolicy` for the policy, a loader's failure or `Closed(\"cache\")` from the cache, `BudgetExhausted` or `Closed(\"budget\")` from the budget; the facades pass these through and add `RateLimited`, `UpstreamError` and `DecodeFailure`, `Found` and `Missing` inside `Lookup`, and `Closed(\"client\")` or `Closed(\"fetcher\")`."
+            },
+            {
+              "key": "thrown-not-returned-illegalargumentexception-from",
+              "text": "Thrown, not returned: `IllegalArgumentException` from a factory given a broken developer-written value; the caller's own cancellation. A cancellation a transport throws while its caller is still active, such as an inner timeout, comes back from the facades as `TransportFailure.Io`."
+            },
+            {
+              "key": "retried-inside-nothing-transport-sends",
+              "text": "Retried inside: nothing; a transport sends one request per hop, and a facade returns a throttle as `RateLimited`."
+            },
+            {"key": "each-part-s-own-board", "text": "Each part's own board states the rest, leaf by leaf."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "twelve-gated-types-implement-or",
+              "text": "Twelve gated types — implement or subclass {badge|Experimental} behind `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`: the core's five, the cache's port and the budget's six; calling, passing and matching them are Stable Core"
+            },
+            {
+              "key": "supplied-implementations-need-no-opt",
+              "text": "The supplied implementations need no opt-in: `OkHttpTransport`, `CaffeineResponseCache` and `ResponseCache.Disabled`, `WindowedCallBudget` and `CallBudget.Unlimited`, `WallClock.System`; the facades are final and add no seam {badge|Stable Core}"
+            },
+            {"key": "policy-is-data-its-classifier", "text": "The policy is data, and its classifier and guards are internal {badge|Stable Core}"},
+            {
+              "key": "test-fixtures-are-stable-core",
+              "text": "The test fixtures are Stable Core with source compatibility only; five of them are the worked examples of the gated ports"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "test-levels",
+      "title": "Test levels",
+      "sub": "264 classes",
+      "body": [
+        {
+          "key": "bars",
+          "kind": "bars",
+          "label": "Test classes per testing level",
+          "rows": [
+            {"key": "gating", "name": "gating", "count": 14, "text": "14"},
+            {"key": "component", "name": "component", "count": 134, "text": "134"},
+            {"key": "integration", "name": "integration", "count": 30, "text": "30"},
+            {"key": "deterministic", "name": "deterministic", "count": 60, "text": "60"},
+            {"key": "non-functional", "name": "non-functional", "count": 26, "text": "26"}
+          ]
+        },
+        {
+          "key": "1-459-tests-in-com",
+          "kind": "text",
+          "text": "1,459 tests in `com.spartanlabs.testing.<level>.webtools.http`, in `commonTest` and `jvmTest`, all run on the JVM: gating 40, component 932, integration 124, deterministic 317, non-functional 46. Each part's board breaks its share down. No e2e or UAT class here: the fixtures' publication is tested in the e2e set by the Gradle build's `fixturesPublicationCheck`, in this module's `check`. The test report: `webtools-http/build/reports/tests/`. {gap|On `js` the code is compiled, never tested; items of each part's manual UAT pass were not performed; the transport, the cache and the facades are measured only on Windows 11 with JDK 23.0.2 on loopback. Four classes set JVM-wide properties or `System.err` and run isolated.}"
+        }
+      ]
+    },
+    {
+      "key": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "version-1-0-0a-module",
+              "text": "Version `1.0.0a`, the module's own, set in its build file over the root's `1.0.0` for the foreign-cancellation fix, with no public API change. On Maven Central since 2026-12-22; `1.0.0` since 2026-11-09. Gradle orders `1.0.0a` below `1.0.0`, so a consumer that also asks for `1.0.0` requests `1.0.0a` strictly. Its javadoc jar holds the Dokka reference, the test fixtures included."
+            },
+            {
+              "key": "checked-abi-dump-api-webtools",
+              "text": "Checked: the ABI dump `api/webtools-http.api` (1,031 lines, the call facades the last addition) by `apiCheck`, and the Java 11 floor by `verifyJavaFloor`, both in `check`. {gap|The dump does not record `@SubclassOptInRequired` or `sealed`.}"
+            },
+            {
+              "key": "test-fixtures-variant-rides-in",
+              "text": "The test-fixtures variant rides in the same `1.0.0a` (capability `webtools-http-test-fixtures`); no dump covers it, and `fixturesPublicationCheck` asserts its publication."
+            },
+            {"key": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "every-value-type-is-immutable", "text": "Every value type is immutable; every port may be called concurrently, as its contract states."},
+            {
+              "key": "okhttptransport-is-safe-to-share",
+              "text": "`OkHttpTransport` is safe to share and main-safe; `CaffeineResponseCache`, `WindowedCallBudget`, `UpstreamClient` and `UrlFetcher` take any number of concurrent callers; the policy's classifier and guards are stateless."
+            },
+            {"key": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "okhttptransport-caffeineresponsecache-windowedcallbudget-are-autocloseable",
+              "text": "`OkHttpTransport`, `CaffeineResponseCache` and `WindowedCallBudget` are `AutoCloseable`: each `close()` is idempotent, non-suspending and never throws; the budget's writes nothing, so `flush()` comes first."
+            },
+            {
+              "key": "skipped-nothing-keeps-jvm-alive",
+              "text": "Skipped, nothing keeps the JVM alive: the transport's threads are daemons gone after 60 s idle; the cache and the budget own no thread."
+            },
+            {
+              "key": "upstreamclient-urlfetcher-are-autocloseable-too",
+              "text": "`UpstreamClient` and `UrlFetcher` are `AutoCloseable` too: each closes only what it built, in the order cache, budget, transport, never what it was handed."
+            },
+            {"key": "no-other-type-holds-resource", "text": "No other type holds a resource, a policy included."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "org-jetbrains-kotlinx-kotlinx-coroutines", "text": "`org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2` — api: a suspend API's runtime"},
+            {"key": "kotlin-stdlib-2-2-0", "text": "`kotlin-stdlib` 2.2.0 in compile scope; `okhttp-jvm` lifts it to 2.2.21 or newer at runtime"},
+            {
+              "key": "runtime-only-okhttp-jvm-5",
+              "text": "Runtime only: `okhttp-jvm` 5.5.0 (the transport and the policy's guards), `caffeine` 3.3.1 (the cache), `slf4j-api` 2.0.13 (the core's logging seam); no slf4j backend ships"
+            },
+            {
+              "key": "test-classpath-only-through-testfixtures",
+              "text": "Test classpath only, through `testFixtures(…)`: the `-test-fixtures.jar`, `kotlinx-coroutines-test` 1.10.2 and `mockwebserver3` 5.5.0. Gradle only."
+            },
+            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "key": "roadmap",
+      "title": "Roadmap",
+      "sub": "1 item · 2026-12-22",
+      "body": [
+        {
+          "key": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "key": "webtools-55",
+              "issue": 55,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
+              "chain": {
+                "landed": 11,
+                "total": 11,
+                "units": [
+                  {"name": "Shared build logic", "state": "done"},
+                  {"name": "Java 11 floor (#47)", "state": "done"},
+                  {"name": "webtools-http common core", "state": "done"},
+                  {"name": "Published test fixtures", "state": "done"},
+                  {"name": "Outbound-URL policy", "state": "done"},
+                  {"name": "OkHttp transport", "state": "done"},
+                  {"name": "Response cache", "state": "done"},
+                  {"name": "Call budget", "state": "done"},
+                  {"name": "Call facades", "state": "done"},
+                  {"name": "webtools-feeds", "state": "done"},
+                  {"name": "HTTP-stack documentation", "state": "done"}
+                ]
+              },
+              "badges": [{"key": "closed", "text": "closed"}],
+              "holds": [
+                {
+                  "key": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "key": "webtools-62",
+                      "issue": 62,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: module skeleton, opt-in marker, failure model, request/response types, transport and wall-clock ports, logging seam and the check-only `js` compile",
+                      "board": true,
+                      "note": "unit 3 · landed in 7de8207: the [common core](at:docs/dashboards/webtools-http-core)",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-63",
+                      "issue": 63,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: published test-fixtures variant with the fake transport, virtual clock, `.http` fixtures, recorder and the publication check",
+                      "board": true,
+                      "note": "unit 4 · landed in 4fcc6e0: the [test fixtures](at:docs/dashboards/webtools-http-test-fixtures)",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-64",
+                      "issue": 64,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: outbound-URL policies `Trusted`/`Untrusted`, `TransportSettings` and the common address classifier",
+                      "board": true,
+                      "note": "unit 5 · landed in 53965c8: the [URL policy](at:docs/dashboards/webtools-http-url-policy)",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-65",
+                      "issue": 65,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `OkHttpTransport` with manual redirects, the one-exchange guard, the resolver and socket guards, and the loopback test factories",
+                      "board": true,
+                      "note": "unit 6 · landed in e8f0a88: the [OkHttp transport](at:docs/dashboards/webtools-http-transport) and the loopback fixtures",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-66",
+                      "issue": 66,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `ResponseCache` port and `CaffeineResponseCache` default",
+                      "board": true,
+                      "note": "unit 7 · landed in 8122af7: the [response cache](at:docs/dashboards/webtools-http-cache)",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-67",
+                      "issue": 67,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `CallBudget` port, `WindowedCallBudget`, rate signals, the persistence and observer seams and their fakes",
+                      "board": true,
+                      "note": "unit 8 · landed in 5f221ce: the [call budget](at:docs/dashboards/webtools-http-budget)",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-68",
+                      "issue": 68,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
+                      "board": true,
+                      "note": "unit 9 · landed in 0374c8d: the [call facades](at:docs/dashboards/webtools-http-facades)",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-70",
+                      "issue": 70,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
+                      "board": true,
+                      "note": "unit 11 · landed in c40ff34: the stack's architecture document",
+                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                    }
+                  ]
+                },
+                {
+                  "key": "3-more-its-issues-touch",
+                  "kind": "text",
+                  "text": "3 more of its issues touch other systems: #61 and #47 the build, #69 webtools-feeds.",
+                  "role": "more"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "8 open · 2026-12-22",
+      "body": [
+        {
+          "key": "issues",
+          "kind": "issues",
+          "rows": [
+            {
+              "key": "webtools-109",
+              "issue": 109,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Group imports as the Commenting page sets out",
+              "board": true,
+              "note": "every Kotlin file, this module's included",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-107",
+              "issue": 107,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Split each multiplatform library into a core module and device-family modules",
+              "board": true,
+              "note": "this module would become `webtools-http-core` and a `-desktop` module, each its own artifact",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-106",
+              "issue": 106,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Log through kotlin-logging instead of slf4j directly",
+              "board": true,
+              "note": "the common core's JVM log seam, `Log.jvm.kt`, calls slf4j directly",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-105",
+              "issue": 105,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
+              "board": true,
+              "note": "twelve of its types carry the subclass gate: five of the common core, one of the cache, six of the call budget",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-93",
+              "issue": 93,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: `Url.redacted()` shows the path, so a secret carried in a URL's path is logged",
+              "board": true,
+              "note": "the common core's redaction, which the transport's and the facades' log lines use",
+              "badges": [{"key": "enhancement", "text": "enhancement"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-91",
+              "issue": 91,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: save a hard window when a server reading or a clock step raises its count",
+              "board": true,
+              "note": "the call budget",
+              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-87",
+              "issue": 87,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: UrlParseLinearTimeNonFunctionalTest exceeds its 100x bound when the level test tasks run in parallel",
+              "board": true,
+              "note": "the common core: one failure in a forced concurrent run; it passes on its own",
+              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-58",
+              "issue": 58,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Repository practices: CI, CONTRIBUTING.md, CHANGELOG.md, release tags, and the foojay resolver for Gradle 9",
+              "board": true,
+              "note": "the CI build and test jobs that would run `apiCheck` and the differentials, which must keep the four isolated classes isolated and needs a JDK for the child-JVM test; `ci.yml` has only the `docs` job today",
+              "badges": [{"key": "docs-enhancement", "text": "docs · enhancement"}, {"key": "open", "text": "open"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "key": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "key": "parts-own-boards-webtools-http",
+              "text": "The parts' own boards: [webtools-http-core](at:docs/dashboards/webtools-http-core) · [webtools-http-url-policy](at:docs/dashboards/webtools-http-url-policy) · [webtools-http-transport](at:docs/dashboards/webtools-http-transport) · [webtools-http-cache](at:docs/dashboards/webtools-http-cache) · [webtools-http-budget](at:docs/dashboards/webtools-http-budget) · [webtools-http-facades](at:docs/dashboards/webtools-http-facades) · [webtools-http-test-fixtures](at:docs/dashboards/webtools-http-test-fixtures), each with its plan, as-built record and consequences"
+            },
+            {
+              "key": "issue-boards-that-amended-this",
+              "text": "Issue boards that amended this system: [#99](issue:99) Dokka and the 1.0.0 preparation · [#68](issue:68) call-facades · [#67](issue:67) call-budget · [#66](issue:66) response-cache · [#65](issue:65) okhttp-transport · [#64](issue:64) url-policy · [#63](issue:63) test-support · [#62](issue:62) http-core · [#55](issue:55) the tracking board, the eleven units in landing order"
+            },
+            {
+              "key": "webtools-http-architecture-stack-as",
+              "text": "[webtools-http architecture](file:docs/webtools-http-architecture.md) — the stack as built, `webtools-feeds` included: its modules and components, how they compose on a call, where each outbound-URL check runs, the failure model, the threads, closing, logging, the stability tiers, the test support and the known limitations"
+            },
+            {
+              "key": "55-architecture-6-2-to",
+              "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.2 to §6.7 the parts built, §6.8 the check-only js modules, §9 extension and stability, §11 the decomposition · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
+            },
+            {
+              "key": "readme-artifact-row-which-names",
+              "text": "[README](file:README.md) — the artifact row, which names the call facades, `OkHttpTransport`, the response cache, the call budget and the outbound-URL policies, its \"HTTP client stack\" section, and the install lines, the `testFixtures(…)` line among them, at `1.0.0a`; \"Build & test\""
+            },
+            {
+              "key": "workspace-dsl-c4-model-beside",
+              "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the build it is made with: the [Gradle build](at:docs/dashboards/gradle-build) board"
+            },
+            {
+              "key": "repository-work-board-every-planning",
+              "text": "[Repository work board](work-board:) — every planning and development run in the repository"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `workspace.dsl`. Code is authoritative on any conflict.",
+  "hints": {
+    "structure": "Click a part for its role, its files and where it runs; its own board, linked in the header, draws its components.",
+    "threads": "Click a row for where it runs and what runs there.",
+    "lifecycles": "The lifecycle facts are on the cards themselves; each part's board has the rest."
+  },
+  "links": {
+    "repository": "https://github.com/SpartanLaboratories/WebTools",
+    "source": "https://github.com/SpartanLaboratories/WebTools/blob/master/webtools-http/",
+    "workBoard": "at:docs/plans",
+    "boards": {
+      "55": "at:docs/plans/55-http-client-stack",
+      "62": "at:docs/plans/55-http-client-stack/62-http-core",
+      "63": "at:docs/plans/55-http-client-stack/63-test-support",
+      "64": "at:docs/plans/55-http-client-stack/64-url-policy",
+      "65": "at:docs/plans/55-http-client-stack/65-okhttp-transport",
+      "66": "at:docs/plans/55-http-client-stack/66-response-cache",
+      "67": "at:docs/plans/55-http-client-stack/67-call-budget",
+      "68": "at:docs/plans/55-http-client-stack/68-call-facades",
+      "69": "at:docs/plans/55-http-client-stack/69-feeds",
+      "99": "at:docs/plans/99-dokka-api-docs"
+    }
+  },
+  "record": [
+    "Divergences from the system-board template (2026-10-25, the board's first writing at 7de8207): None in the template parts: the page's CSS, tab set, script before MODEL and renderer are the template's. What it fills in: 1. The core tabs are named for what they show: \"Choose a part\" (the decision path: which part a consumer reaches for) and \"Request\" (the sequence through the core, the policy and the transport). 2. The Threads tab lists the threads of every part, one group per part that has its own. 3. The call facades, the stack's last part, were drawn as a planned (dashed) component until they were built. 4. The header carries a \"parts\" tag linking each part's own board. Nothing is removed. Earlier refreshes (#63, #64, #65, #66, #67) drew each part on this board in full as it landed. Reshaped at master 5f221ce (2026-11-05), when its six built parts got boards of their own: spliced onto the current system template (the theme and inspector switches); the board now binds them, one box, one C4 component and one Lifecycles card per part, linking each part's board, its Guarantees module-wide; the parts' components, decision paths and their details are on their own boards. Refreshed at feat/issue-68-call-facades 806b489 (2026-11-06): the call facades drawn built, one box, one C4 component and one Lifecycles card linking their own board; the decision path's third-party and known-upstream ends now name UrlFetcher and UpstreamClient; the figures, Guarantees and Context read again from the code. Refreshed at docs/issue-70-http-architecture-docs 45aa548 (2026-11-07): the policy's parameters worded as the code's KDoc states them (no parameter admits what the built-in tables deny), the facades' pre-check named in the policy's life, the source lines recounted, the Context brought to the tracker, the architecture document linked."
+  ]
+}

@@ -1,0 +1,2362 @@
+{
+  "schema": "state-board/1",
+  "kind": "repository",
+  "key": "webtools",
+  "header": {
+    "trail": "SpartanLaboratories/WebTools",
+    "name": "WebTools",
+    "function": "Kotlin internet I/O helpers, published as independent single-concern artifacts — `webtools-udp` for multi-client UDP connections and `webtools-http`, a suspend HTTP stack: its common core, outbound-URL policies, OkHttp transport, response cache and call budget, the call facades that compose them and its published test fixtures, and `webtools-feeds`, RSS and Atom behind a hardened parser with a conditional-GET fetcher over that stack, both on Maven Central, at `1.0.0a` and `1.0.0` — built, tested and published by one Gradle build. `webtools-scraping` and `webtools-browser` are archived: on Maven Central, no longer developed. A common module is planned, drawn dashed.",
+    "chips": [{"from": "systems"}, {"from": "asis"}, {"from": "written"}, {"from": "model"}]
+  },
+  "sides": {"consumer": "the maintainer", "external": "outside the repository"},
+  "tabs": [
+    {
+      "key": "systems",
+      "label": "Systems",
+      "title": "Systems",
+      "lede": "Hover or focus a card for its paths, parent and plan; a built card links to its board where it has one."
+    },
+    {
+      "key": "structure",
+      "label": "Structure",
+      "title": "How the systems compose and depend on each other",
+      "lede": "The built modules share no code and no runtime calls; the Gradle build binds them. Click a system for its role.",
+      "alt": "How the systems compose and depend on each other",
+      "map": {
+        "height": 500,
+        "lanes": [
+          {"key": "built", "text": "BUILT", "at": {"x": 40, "y": 40}, "align": "start"},
+          {"key": "webtools-http", "text": "WEBTOOLS-HTTP", "at": {"x": 640, "y": 36}, "align": "start"}
+        ],
+        "notes": [
+          {
+            "key": "each-box-is-system-in",
+            "at": {"x": 40, "y": 488},
+            "lines": [
+              "Each box is a system in its colour; a box inside another is part of it. webtools-http and its seven parts and webtools-feeds are built; webtools-common is dashed."
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "udp",
+            "sys": "webtools-udp",
+            "x": 40,
+            "y": 56,
+            "w": 175,
+            "h": 60,
+            "t": "webtools-udp",
+            "s": "UDP connections · 2.0.1a",
+            "d": {
+              "role": "Multi-client UDP connection layer. Depends on nothing else in the repository; configured by the Gradle build.",
+              "issues": [41, 48, 49, 50, 52, 53, 54, 56, 57, 104, 106, 110, 111]
+            }
+          },
+          {
+            "id": "scraping",
+            "sys": "webtools-scraping",
+            "x": 232,
+            "y": 56,
+            "w": 175,
+            "h": 60,
+            "t": "webtools-scraping",
+            "s": "Connector · 1.0.0a · archived",
+            "d": {
+              "role": "Archived: no longer developed. Reads URLs: Connector open/next, get, skrape, download. Depends on nothing else in the repository.",
+              "issues": []
+            }
+          },
+          {
+            "id": "browser",
+            "sys": "webtools-browser",
+            "x": 424,
+            "y": 56,
+            "w": 175,
+            "h": 60,
+            "t": "webtools-browser",
+            "s": "WebViewer · 1.0.0a · archived",
+            "d": {"role": "Archived: no longer developed. Headless-Chrome screenshots through Selenium. Depends on nothing else in the repository.", "issues": []}
+          },
+          {
+            "id": "build",
+            "sys": "gradle-build",
+            "container": true,
+            "x": 40,
+            "y": 352,
+            "w": 580,
+            "h": 120,
+            "t": "Gradle build",
+            "s": "Gradle 9.7.1 · Kotlin 2.2.0 · publishes nothing",
+            "d": {
+              "role": "Builds, tests and publishes every module: the wrapper, the settings, the root script and the included build-logic build with its convention plugins, which compile every module to the Java 11 floor and give each its Dokka javadoc jar, and its fixtures-publication check, which webtools-http's check runs. The root script aggregates the five published modules' references under build/dokka/html. Its check-only js modules for webtools-http and webtools-feeds are inside it.",
+              "issues": [58]
+            }
+          },
+          {
+            "id": "rootBuild",
+            "sys": "gradle-build",
+            "x": 52,
+            "y": 398,
+            "w": 130,
+            "h": 60,
+            "t": "root scripts",
+            "s": ["settings · includeBuild", "Dokka aggregate · allprojects"],
+            "d": {
+              "role": "settings.gradle.kts includes build-logic through pluginManagement, names the Kotlin and Dokka versions the root applies, applies the foojay resolver 0.8.0 and includes the seven modules; build.gradle.kts applies the Kotlin plugins with apply false and Dokka, declares the five modules the aggregated reference covers, and keeps allprojects { group; version 1.0.0 }.",
+              "issues": []
+            }
+          },
+          {
+            "id": "jsCheck",
+            "sys": "js-commoncheck",
+            "x": 488,
+            "y": 398,
+            "w": 124,
+            "h": 60,
+            "t": "js check modules",
+            "s": ["http-commoncheck", "feeds-commoncheck"],
+            "d": {
+              "role": "Built: webtools-http-commoncheck and webtools-feeds-commoncheck, on webtools.kotlin-common-check, compile their module's commonMain for js() with no environment and their own js actuals, unpublished, so a JVM API in common code fails check; the feeds one takes the http one's js output for the http types.",
+              "issues": []
+            }
+          },
+          {
+            "id": "buildLogic",
+            "sys": "gradle-build",
+            "x": 190,
+            "y": 398,
+            "w": 170,
+            "h": 60,
+            "t": "build-logic",
+            "s": ["4 convention plugins", "level tasks · fixtures check"],
+            "d": {
+              "role": "Built: an included build with webtools.published-library, webtools.kotlin-jvm-library (applied by the three JVM modules), webtools.kotlin-multiplatform-library (applied by webtools-http and webtools-feeds) and webtools.kotlin-common-check (applied by the two check-only js modules), WebToolsBuild's level tasks selected by package, and its own TestKit tests, among them fixturesPublicationCheck, which webtools-http's check depends on when WebTools is the root build.",
+              "issues": []
+            }
+          },
+          {
+            "id": "floor",
+            "sys": "gradle-build",
+            "x": 368,
+            "y": 398,
+            "w": 112,
+            "h": 60,
+            "t": "Java floor",
+            "s": ["JAVA_FLOOR = 11", "verifyJavaFloor"],
+            "d": {
+              "role": "Built: WebToolsBuild.JAVA_FLOOR = 11 sets jvmTarget, -Xjdk-release and the Java compatibility in both library plugins, so every module is Java 11 bytecode declaring org.gradle.jvm.version 11; verifyJavaFloor, in every module's check, fails on anything above the floor in its jars, metadata or runtime classpath.",
+              "issues": []
+            }
+          },
+          {
+            "id": "http",
+            "sys": "webtools-http",
+            "container": true,
+            "x": 640,
+            "y": 44,
+            "w": 335,
+            "h": 262,
+            "t": "webtools-http",
+            "s": "1.0.0a · 7 parts built",
+            "d": {
+              "role": "A suspend HTTP stack, Kotlin Multiplatform with one jvm() target at the Java 11 floor: its common core, its outbound-URL policy, its OkHttp transport, its response cache, its call budget, the call facades that compose them and its published test fixtures, all built. Its own board binds them, each part on a board of its own.",
+              "issues": [68, 87, 91, 93]
+            }
+          },
+          {
+            "id": "core",
+            "sys": "webtools-http-core",
+            "x": 652,
+            "y": 90,
+            "w": 155,
+            "h": 46,
+            "t": "common core",
+            "s": "built",
+            "d": {
+              "role": "Built: the opt-in marker, the failure model, the request and response types with Url, the HttpTransport and WallClock ports with WallClock.System, and the internal logging seam and helpers.",
+              "issues": []
+            }
+          },
+          {
+            "id": "policy",
+            "sys": "webtools-http-url-policy",
+            "x": 815,
+            "y": 90,
+            "w": 150,
+            "h": 46,
+            "t": "URL policy",
+            "s": "built",
+            "d": {
+              "role": "Built: the Trusted and Untrusted outbound-URL policies with TransportSettings, CidrBlock and MixedAnswers, an internal JVM-free address classifier and internal JVM resolver and socket guards, which the OkHttp transport applies to every hop.",
+              "issues": []
+            }
+          },
+          {
+            "id": "transport",
+            "sys": "webtools-http-transport",
+            "x": 652,
+            "y": 144,
+            "w": 155,
+            "h": 46,
+            "t": "OkHttp transport",
+            "s": "built",
+            "d": {
+              "role": "Built: OkHttpTransport(userAgent, policy), final and usable without the opt-in. One request per hop and never a retry, manual redirects judged by the policy, one deadline across every hop, a capped decoded body read where cancellation reaches it, and every outcome mapped to the failure model; its own daemon dispatcher, connection pool and one-exchange guard are internal.",
+              "issues": []
+            }
+          },
+          {
+            "id": "cache",
+            "sys": "webtools-http-cache",
+            "x": 815,
+            "y": 144,
+            "w": 150,
+            "h": 46,
+            "t": "response cache",
+            "s": "built · Caffeine default",
+            "d": {
+              "role": "Built: the ResponseCache port with its eleven-point contract, CacheKey, CachePolicy, Lookup and CacheStats, the pass-through ResponseCache.Disabled, and CaffeineResponseCache on the JVM: one load per key at a time, per-entry lifetimes, a weight bound, a per-call maxAge, failures never stored; its factory needs no opt-in.",
+              "issues": []
+            }
+          },
+          {
+            "id": "budget",
+            "sys": "webtools-http-budget",
+            "x": 652,
+            "y": 198,
+            "w": 155,
+            "h": 46,
+            "t": "call budget",
+            "s": "built · windowed default",
+            "d": {
+              "role": "Built: the CallBudget port with Permit and withPermit, CallBudget.Unlimited and WindowedCallBudget, its supplied default (epoch-aligned windows with a boundary guard, lane floors, first-come-first-served waits that fail fast or are refunded, pauses from Retry-After and reset hints, a hard window saved write-ahead to a BudgetStore), the rate-signal vocabulary with RetryAfter and RateSignalsReader.Standard, the BudgetObserver seam, and two test fixtures. All in common code; it adds no dependency. Its own board: webtools-http-budget."
+            }
+          },
+          {
+            "id": "facades",
+            "sys": "webtools-http-facades",
+            "x": 815,
+            "y": 198,
+            "w": 150,
+            "h": 46,
+            "t": "call facades",
+            "s": "built · composes the parts",
+            "d": {
+              "role": "Built: UpstreamClient, which calls an upstream's endpoints, each declared once as an Endpoint, through the policy's pre-check, the cache and a permit taken inside the cache's loader, and UrlFetcher, the front door for administrator-supplied URLs; the JVM owning factories build, size and close the transport, a Caffeine cache and a windowed budget; LoopbackFetchers in the test fixtures. Every type final and Stable Core.",
+              "issues": [68]
+            }
+          },
+          {
+            "id": "fixtures",
+            "sys": "webtools-http-test-fixtures",
+            "x": 652,
+            "y": 252,
+            "w": 155,
+            "h": 46,
+            "t": "test fixtures",
+            "s": "built · test classpath only",
+            "d": {
+              "role": "Built: the test-fixtures variant, capability webtools-http-test-fixtures: VirtualClock, the scripted FakeHttpTransport, Fixture and FixtureLoader for .http files, the gated, redacting FixtureRecorder, so a consumer tests its providers with no network, and LoopbackTransports, the real transport over a loopback server. It fakes the common core's ports; build-logic's fixturesPublicationCheck guards its publication.",
+              "issues": []
+            }
+          },
+          {
+            "id": "feeds",
+            "sys": "webtools-feeds",
+            "x": 720,
+            "y": 340,
+            "w": 250,
+            "h": 56,
+            "t": "webtools-feeds",
+            "s": "1.0.0 · RSS / Atom",
+            "d": {
+              "role": "Built: RSS and Atom behind the FeedParser port with RomeFeedParser, the hardened Rome 2.1.0 parser, as its default, and FeedFetcher, a stateless conditional GET over UrlFetcher, with webtools-http as an api dependency; configured by build-logic's multiplatform plugin, its common code compiled for js by its check module. Its own board.",
+              "issues": [69, 70, 93]
+            }
+          },
+          {
+            "id": "common",
+            "sys": "webtools-common",
+            "planned": true,
+            "x": 720,
+            "y": 404,
+            "w": 250,
+            "h": 56,
+            "t": "webtools-common",
+            "s": "planned · internal to the repository",
+            "d": {
+              "role": "Planned: common code shared by the webtools modules: what is universal to the web, such as IP addresses. Nothing is built yet.",
+              "issues": []
+            }
+          }
+        ],
+        "deps": [
+          ["udp", "buildLogic", "jvm plugin"],
+          ["scraping", "buildLogic", "jvm plugin"],
+          ["browser", "buildLogic", "jvm plugin"],
+          ["http", "buildLogic", "KMP plugin"],
+          ["jsCheck", "http", "commonMain for js"],
+          ["jsCheck", "feeds", "commonMain for js"],
+          ["feeds", "http", "api: UrlFetcher"]
+        ]
+      }
+    },
+    {
+      "key": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "udp": "webtools.udp",
+        "scraping": "webtools.scraping",
+        "browser": "webtools.browser",
+        "build": "webtools.gradleBuild",
+        "rootBuild": "webtools.gradleBuild.root",
+        "jsCheck": "webtools.gradleBuild.httpCheck",
+        "buildLogic": "webtools.gradleBuild.buildLogic",
+        "floor": "webtools.gradleBuild.floor",
+        "http": "webtools.http",
+        "core": "webtools.http.core",
+        "policy": "webtools.http.policy",
+        "transport": "webtools.http.transport",
+        "cache": "webtools.http.cache",
+        "budget": "webtools.http.budget",
+        "facades": "webtools.http.facades",
+        "fixtures": "webtools.http.fixtures",
+        "feeds": "webtools.feeds",
+        "common": "webtools.common"
+      }
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "title": "Threads and processes across systems",
+      "lede": "Everything not listed runs on the caller's thread. Click a thread or process for details.",
+      "groups": [
+        {
+          "key": "webtools-udp-server",
+          "title": "webtools-udp · server",
+          "system": "webtools-udp",
+          "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-schedulers"]
+        },
+        {
+          "key": "webtools-udp-client",
+          "title": "webtools-udp · client",
+          "system": "webtools-udp",
+          "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-schedulers"]
+        },
+        {"key": "webtools-scraping", "title": "webtools-scraping", "system": "webtools-scraping", "threads": ["unirest-monitor"]},
+        {"key": "webtools-browser", "title": "webtools-browser", "system": "webtools-browser", "threads": ["chromedriver", "chrome"]},
+        {"key": "gradle-build", "title": "Gradle build", "system": "gradle-build", "threads": ["gradle"]},
+        {
+          "key": "webtools-http",
+          "title": "webtools-http",
+          "system": "webtools-http",
+          "threads": ["http-caller", "http-dispatcher", "http-fixtures", "http-cache", "http-budget"]
+        },
+        {"key": "webtools-feeds", "title": "webtools-feeds", "system": "webtools-feeds", "threads": ["feeds-caller", "feeds-parse"]}
+      ],
+      "threads": [
+        {
+          "name": "feeds-caller",
+          "sys": "webtools-feeds",
+          "kind": "thread",
+          "created": "never by the module: FeedFetcher starts no thread",
+          "runs": "FeedFetcher.fetch on the caller's coroutine: the closed check, the GET with Accept and the stored validators, UrlFetcher.fetch up to its response, the status verdict, the wait for a parse permit and the log line; close() on any thread.",
+          "note": "Built. A caller cancelled during its parse sees the cancellation when the parse returns.",
+          "issues": [],
+          "start": {"kind": "eager", "word": "the caller's"},
+          "short": "a fetch's request, its `UrlFetcher` call, the status verdict and the wait for a parse permit; `close()` on any thread",
+          "shown": "the fetching coroutine"
+        },
+        {
+          "name": "feeds-parse",
+          "sys": "webtools-feeds",
+          "kind": "thread",
+          "created": "by the fetcher's parseDispatcher, Dispatchers.Default unless the configuration sets another, only when a 200 or 203 is parsed",
+          "runs": "one parse under one of maxConcurrentParses permits (2 by default): the prolog scan, Rome over a SAX parser of its own under the structural limits, and the conversion; RomeFeedParser.parse called directly runs on its caller's thread.",
+          "note": "Built. CPU-bound and not cancellable.",
+          "issues": [],
+          "start": {"kind": "cond", "word": "only for a 200 or 203"},
+          "short": "one parse, not cancellable, at most two per fetcher by default; `Dispatchers.Default` unless set",
+          "shown": "a `parseDispatcher` thread"
+        },
+        {
+          "name": "mcups-listener",
+          "sys": "webtools-udp",
+          "kind": "thread",
+          "created": "eagerly, in the server's constructor",
+          "runs": "receives on UDP 9998; accept() and the tag switch; the handshake including admit and onClientConnect; inline probe replies; reliable ack processing.",
+          "note": "A throwing onClientConnect kills this thread.",
+          "issues": [54, 57],
+          "start": {"kind": "eager", "word": "eager"},
+          "short": "receives on port 9998; the handshake, admit, onClientConnect; routes every datagram"
+        },
+        {
+          "name": "mcups-dispatch",
+          "sys": "webtools-udp",
+          "kind": "thread",
+          "created": "its one-thread dispatch pool at construction; the JDK starts the thread on the first handler dispatched",
+          "runs": "every message handler, unreliable and reliable, and onClientDisconnect — one thread, so per-client order holds.",
+          "note": "",
+          "start": {"kind": "lazy", "word": "lazy"},
+          "short": "every message handler and onClientDisconnect"
+        },
+        {
+          "name": "mcups-liveness",
+          "sys": "webtools-udp",
+          "kind": "thread",
+          "created": "at construction, only if idleTimeoutMillis > 0",
+          "runs": "the idle sweep; a failing sweep is logged and detection continues.",
+          "note": "",
+          "start": {"kind": "cond", "word": "if idle > 0"},
+          "short": "the idle sweep"
+        },
+        {
+          "name": "mcups-schedulers",
+          "sys": "webtools-udp",
+          "kind": "thread",
+          "created": "lazily: each PeriodicScheduler creates its one-thread scheduled pool on first use",
+          "runs": "mcups-keepalive: scheduled keepalives · mcups-probe: link-quality probes · mcups-retransmit: reliable resends and standalone acks.",
+          "note": "Three daemon threads, one per scheduler.",
+          "start": {"kind": "lazy", "word": "lazy"},
+          "short": "scheduled keepalives, probes, reliable retransmits",
+          "shown": "mcups-keepalive · -probe · -retransmit"
+        },
+        {
+          "name": "mcupc-listener",
+          "sys": "webtools-udp",
+          "kind": "thread",
+          "created": "lazily, on the first start, startBytes or channel(...).actuate*",
+          "runs": "receives the session after the handshake; inline probe replies; reliable ack processing.",
+          "note": "A datagram not from the server's address and port is dropped before its tag is read.",
+          "start": {"kind": "lazy", "word": "lazy"},
+          "short": "receives the session after the handshake"
+        },
+        {
+          "name": "mcupc-dispatch",
+          "sys": "webtools-udp",
+          "kind": "thread",
+          "created": "its one-thread dispatch pool at construction; the JDK starts the thread on the first handler dispatched",
+          "runs": "the session's handlers.",
+          "note": "",
+          "start": {"kind": "lazy", "word": "lazy"},
+          "short": "the session's handlers"
+        },
+        {
+          "name": "mcupc-schedulers",
+          "sys": "webtools-udp",
+          "kind": "thread",
+          "created": "lazily, on first use",
+          "runs": "mcupc-keepalive · mcupc-probe · mcupc-retransmit, as on the server.",
+          "note": "",
+          "start": {"kind": "lazy", "word": "lazy"},
+          "short": "scheduled keepalives, probes, reliable retransmits",
+          "shown": "mcupc-keepalive · -probe · -retransmit"
+        },
+        {
+          "name": "unirest-monitor",
+          "sys": "webtools-scraping",
+          "kind": "thread",
+          "created": "in every Connector() constructor: Unirest.setTimeouts(0, 0) re-runs Unirest's Options.refresh(), which starts a new SyncIdleConnectionMonitorThread (daemon, default Thread-N name); Unirest's own class initialisation starts one more",
+          "runs": "every 5 s, closes expired and 30 s-idle connections of the HTTP client pool built with it.",
+          "note": "The previous monitor and client are never stopped, so each Connector() leaves one more daemon thread and pool behind. Read from unirest-java 1.4.9's sources.",
+          "start": {"kind": "eager", "word": "each Connector()"},
+          "short": "Unirest's pool sweeper; every Connector() starts another and none is stopped",
+          "shown": "Unirest idle monitor"
+        },
+        {
+          "name": "chromedriver",
+          "sys": "webtools-browser",
+          "kind": "process",
+          "created": "per getPage or screenshot call, by ChromeDriverService.createDefaultService()",
+          "runs": "the WebDriver server Selenium talks to; its output goes to a webviewer-chromedriver*.log temp file.",
+          "note": "Ended by driver.quit() in a finally block. Selenium's own threads are not enumerated here.",
+          "start": {"kind": "cond", "word": "per capture"},
+          "short": "started by getPage / screenshot, quit in finally",
+          "shown": "chromedriver {kind|process}"
+        },
+        {
+          "name": "chrome",
+          "sys": "webtools-browser",
+          "kind": "process",
+          "created": "per capture, by chromedriver",
+          "runs": "headless Chrome (--headless=new, --disable-gpu, --no-sandbox, --remote-allow-origins=*): navigates, settles for pageSettleMillis, screenshots.",
+          "note": "Ends with driver.quit().",
+          "start": {"kind": "cond", "word": "per capture"},
+          "short": "renders the page; ends with driver.quit()",
+          "shown": "Chrome, headless {kind|process}"
+        },
+        {
+          "name": "gradle",
+          "sys": "gradle-build",
+          "kind": "process",
+          "created": "when ./gradlew runs",
+          "runs": "the Gradle daemon configures build-logic and the three modules; test tasks run in forked test JVMs; build-logic's nested-build tests start a TestKit Gradle daemon.",
+          "note": "webtools-udp's test, integrationTest, e2eTest and nonfunctionalTest share one build service with maxParallelUsages = 1, so two never bind UDP 9998 at once; build-logic's integrationTest, e2eTest and nonfunctionalTest share another, for the TestKit home.",
+          "start": {"kind": "cond", "word": "on ./gradlew"},
+          "short": "build-time only; two one-permit locks: the UDP port lock and build-logic's TestKit-home lock",
+          "shown": "Gradle daemon and test JVMs {kind|process}"
+        },
+        {
+          "name": "http-caller",
+          "sys": "webtools-http",
+          "kind": "thread",
+          "created": "never by this path: only OkHttpTransport starts threads",
+          "runs": "Url.parse, HttpMethod.of, the factories and their builders, the policy and settings factories and the internal guard's checks, WallClock.System and catchNonFatal, on the caller's thread or coroutine, with OkHttpTransport's preflight, each hop's Call, a cache call up to its await and a facade's call or fetch (a call's loader runs in the cache's load scope); HttpTransport's contract asks every implementation to be main-safe and to allow concurrent calls.",
+          "note": "Built.",
+          "issues": [],
+          "start": {"kind": "eager", "word": "the caller's"},
+          "short": "parsing, the factories, building a policy, the clock read, each hop's Call, a cache call's await and a facade's call or fetch run on the caller's thread or coroutine",
+          "shown": "the caller's"
+        },
+        {
+          "name": "http-dispatcher",
+          "sys": "webtools-http-transport",
+          "kind": "thread",
+          "created": "by the pool each OkHttpTransport owns, on demand: daemon threads named webtools-http-dispatcher-<n>, gone after 60 s idle",
+          "runs": "every blocking step of execute: DNS, connect, TLS, the write and, inside onResponse, the redirect decision and the capped body read, so cancelling the caller stops the read at once.",
+          "note": "Built. A transport never closed does not keep the JVM alive; close() cancels the calls in flight and shuts the pool down.",
+          "issues": [],
+          "start": {"kind": "lazy", "word": "on demand"},
+          "short": "one daemon pool per OkHttpTransport: DNS, connect, TLS, the write and the capped body read",
+          "shown": "webtools-http-dispatcher-<n>"
+        },
+        {
+          "name": "http-fixtures",
+          "sys": "webtools-http-test-fixtures",
+          "kind": "thread",
+          "created": "never: the fixtures start no thread; VirtualClock's dispatcher is a test dispatcher on the scheduler it is given",
+          "runs": "In a consumer's tests: VirtualClock's dispatcher and inline maintenanceExecutor and a FakeHttpTransport step's delay, on the test's scheduler; FixtureRecorder's serialise, scrub and write on kotlinx.coroutines' shared Dispatchers.IO, only while its gate allows recording.",
+          "note": "Built.",
+          "issues": [],
+          "start": {"kind": "eager", "word": "the test's"},
+          "short": "VirtualClock and a fake's delays; the recorder writes on Dispatchers.IO",
+          "shown": "test fixtures: the test's scheduler"
+        },
+        {
+          "name": "http-budget",
+          "sys": "webtools-http-budget",
+          "kind": "thread",
+          "created": "never by the budget: it owns no thread, scope or timer",
+          "runs": "acquire, a queued call's wait on the close latch and its wake signal, Permit.complete and release, and the store calls inside its lock, all on the caller's coroutine; BudgetObserver.onEvent after the lock, on the thread of the call that made the event; close() on any thread.",
+          "sends": [],
+          "note": "",
+          "start": {"kind": "cond", "word": "only when it waits"},
+          "short": "the caller's own coroutine, on the close latch and its wake signal; the observer after the lock, on the producing call's thread; it owns no thread",
+          "shown": "a call waiting on the budget"
+        },
+        {
+          "name": "http-cache",
+          "sys": "webtools-http-cache",
+          "kind": "thread",
+          "created": "never by the cache: a coroutine scope with its own SupervisorJob on its loadDispatcher, Dispatchers.Default by default, and Caffeine's maintenance on its maintenanceExecutor, ForkJoinPool.commonPool() by default",
+          "runs": "each load's loader, in the cache's own scope and not the caller's context; expiry and size eviction.",
+          "note": "Built. The cache owns no thread, timer or pool: close() cancels its loads and never shuts the maintenanceExecutor down.",
+          "start": {"kind": "cond", "word": "where its builder says"},
+          "short": "each loader on its loadDispatcher, Dispatchers.Default by default; Caffeine's maintenance on its maintenanceExecutor, the common pool by default; it owns no thread",
+          "shown": "the cache's load scope and maintenance"
+        }
+      ]
+    },
+    {
+      "key": "datagrams",
+      "label": "Choose a module",
+      "title": "Which artifact does a consumer depend on?",
+      "lede": "Pick what the consumer needs; the path lights up and ends at the artifact to depend on.",
+      "alt": "Cross-system decision path",
+      "flows": [
+        {
+          "key": "pick",
+          "label": "which artifact",
+          "kicker": "DECISION PATH",
+          "runsOn": "",
+          "foot": "the consumer's choice, before any code runs",
+          "controls": [
+            {
+              "key": "need",
+              "label": "Consumer needs",
+              "def": "page",
+              "options": [
+                ["udp", "UDP sessions"],
+                ["page", "a page's text"],
+                ["shot", "a screenshot"],
+                ["http", "HTTP with policy, cache, budget"],
+                ["feeds", "RSS / Atom"]
+              ]
+            },
+            {"key": "js", "label": "Page needs JavaScript", "def": "no", "options": [["no", "no"], ["yes", "yes"]]},
+            {"key": "chrome", "label": "Chrome on the host", "def": "yes", "options": [["yes", "yes"], ["no", "no"]]}
+          ],
+          "names": {
+            "udp": "UDP sessions",
+            "page": "a page's text",
+            "shot": "a screenshot of a page",
+            "http": "HTTP with policy, cache and budget",
+            "feeds": "RSS / Atom feeds"
+          },
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["the consumer", "has a need"]},
+            "Q": {"c": 1, "r": 0, "k": "d", "t": ["what does", "it need?"]},
+            "UDP": {"c": 3, "r": 0, "k": "t", "sys": "webtools-udp", "t": ["webtools-udp", "server + client"]},
+            "JS": {"c": 3, "r": 1, "k": "d", "t": ["page needs", "JavaScript?"]},
+            "SCR": {"c": 4, "r": 1, "k": "t", "sys": "webtools-scraping", "t": ["webtools-scraping", "Connector"]},
+            "NOJS": {"c": 3, "r": 2, "k": "t", "lvl": "NONE", "t": ["nothing built", "returns rendered HTML"]},
+            "CH": {"c": 3, "r": 3, "k": "d", "t": ["Chrome on", "the host?"]},
+            "BRW": {"c": 4, "r": 3, "k": "t", "sys": "webtools-browser", "t": ["webtools-browser", "WebViewer"]},
+            "NOCH": {"c": 3, "r": 4, "k": "t", "lvl": "NONE", "t": ["no built", "option"]},
+            "HTTP": {"c": 3, "r": 5, "k": "t", "sys": "webtools-http", "t": ["webtools-http", "1.0.0 on Central"]},
+            "FEEDS": {"c": 3, "r": 6, "k": "t", "sys": "webtools-feeds", "t": ["webtools-feeds", "1.0.0 on Central"]}
+          },
+          "edges": [
+            ["IN", "Q"],
+            ["Q", "UDP", "udp"],
+            ["Q", "JS", "page"],
+            ["JS", "SCR", "no"],
+            ["JS", "NOJS", "yes"],
+            ["Q", "CH", "screenshot"],
+            ["CH", "BRW", "yes"],
+            ["CH", "NOCH", "no"],
+            ["Q", "HTTP", "http"],
+            ["Q", "FEEDS", "feeds"]
+          ],
+          "paths": [
+            {
+              "key": "udp",
+              "when": {"need": "udp"},
+              "path": ["IN", "Q", "UDP"],
+              "outcome": "webtools-udp: subclass MultiConnectionUDPServer on one side, drive MultiConnectionUDPClient on the other; both ends on 2.0.0+.",
+              "irrelevant": ["js", "chrome"]
+            },
+            {
+              "key": "page-no",
+              "when": {"need": "page", "js": "no"},
+              "path": ["IN", "Q", "JS", "SCR"],
+              "outcome": "webtools-scraping, archived and no longer developed: Connector.open then next for line by line, or get for the whole body.",
+              "irrelevant": ["chrome"]
+            },
+            {
+              "key": "page-yes",
+              "when": {"need": "page", "js": "yes"},
+              "path": ["IN", "Q", "JS", "NOJS"],
+              "outcome": "No built module returns JavaScript-rendered HTML: WebViewer returns only a screenshot.",
+              "irrelevant": ["chrome"]
+            },
+            {
+              "key": "shot-yes",
+              "when": {"need": "shot", "chrome": "yes"},
+              "path": ["IN", "Q", "CH", "BRW"],
+              "outcome": "webtools-browser, archived and no longer developed: WebViewer.screenshot for an image, getPage for a PNG file; Selenium Manager resolves the driver.",
+              "irrelevant": ["js"]
+            },
+            {
+              "key": "shot-no",
+              "when": {"need": "shot", "chrome": "no"},
+              "path": ["IN", "Q", "CH", "NOCH"],
+              "outcome": "No built option: WebViewer needs a local Chrome or Chromium install.",
+              "irrelevant": ["js"]
+            },
+            {
+              "key": "http",
+              "when": {"need": "http"},
+              "path": ["IN", "Q", "HTTP"],
+              "outcome": "webtools-http: UpstreamClient and UrlFetcher over its policies, response cache, call budget and OkHttpTransport, with its test fixtures. Maven Central holds 1.0.0a, the foreign-cancellation fix, and 1.0.0.",
+              "irrelevant": ["js", "chrome"]
+            },
+            {
+              "key": "feeds",
+              "when": {"need": "feeds"},
+              "path": ["IN", "Q", "FEEDS"],
+              "outcome": "webtools-feeds 1.0.0, on Maven Central: FeedFetcher over UrlFetcher with RomeFeedParser; it brings webtools-http 1.0.0 with it.",
+              "irrelevant": ["js", "chrome"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reliable",
+      "label": "Build & publish",
+      "title": "Build and publish: the Gradle build and the three modules",
+      "lede": "The modules never call one another; the build and a release span them. Step through it.",
+      "alt": "Cross-system sequence diagram",
+      "sequence": {
+        "kicker": "SEQUENCE · BUILD & PUBLISH",
+        "lifelines": [
+          {"key": "maintainer", "n": "maintainer", "side": "consumer"},
+          {"key": "gradle-build", "n": "Gradle build", "sys": "gradle-build"},
+          {"key": "webtools-udp", "n": "webtools-udp", "sys": "webtools-udp"},
+          {"key": "webtools-scraping", "n": "webtools-scraping", "sys": "webtools-scraping"},
+          {"key": "webtools-browser", "n": "webtools-browser", "sys": "webtools-browser"},
+          {"key": "maven-central", "n": "Maven Central", "side": "external"}
+        ],
+        "steps": [
+          {
+            "key": "gradlew-build",
+            "from": "maintainer",
+            "to": "gradle-build",
+            "label": "./gradlew build",
+            "n": "The wrapper starts Gradle 9.7.1; settings.gradle.kts includes build-logic through pluginManagement, applies the foojay resolver 0.8.0 and includes the seven modules: these three, webtools-http, webtools-feeds and their check-only js modules, which are not drawn here. A maintainer runs it; CI runs only the Dokka task."
+          },
+          {
+            "key": "webtools-kotlin-jvm-library",
+            "from": "gradle-build",
+            "to": "webtools-udp",
+            "label": "webtools.kotlin-jvm-library",
+            "n": "The module applies build-logic's plugin by id: Kotlin JVM 2.2.0 at the Java 11 floor with verifyJavaFloor in check, vanniktech maven-publish 0.36.0 with the publishing skeleton, the JUnit 5 test dependencies and gatingTest … uatTest selected by package. Its own file adds api slf4j-api 2.0.13, its coordinates, version 2.0.1a and the port lock."
+          },
+          {
+            "key": "webtools-kotlin-jvm-library-2",
+            "from": "gradle-build",
+            "to": "webtools-scraping",
+            "label": "webtools.kotlin-jvm-library",
+            "n": "The same plugin; webtools-scraping's own file adds api slf4j-api, skrapeit, jsoup and unirest-java as implementation, its version 1.0.0a and its coordinates."
+          },
+          {
+            "key": "webtools-kotlin-jvm-library-3",
+            "from": "gradle-build",
+            "to": "webtools-browser",
+            "label": "webtools.kotlin-jvm-library",
+            "n": "The same plugin; webtools-browser's own file adds api slf4j-api, selenium-java as implementation, its version 1.0.0a and its coordinates."
+          },
+          {
+            "key": "2-0-1a-port-lock",
+            "from": "webtools-udp",
+            "to": "webtools-udp",
+            "label": "2.0.1a · port lock",
+            "self": true,
+            "n": "webtools-udp overrides the root version 1.0.0 with 2.0.1a and puts test, integrationTest, e2eTest and nonfunctionalTest on one build service so two never bind UDP 9998 at once."
+          },
+          {
+            "key": "compile-test",
+            "from": "gradle-build",
+            "to": "webtools-udp",
+            "label": "compile · test",
+            "n": "Each module compiles to Java 11 bytecode against the Java 11 API, on whichever JDK runs the build (WebToolsBuild.JAVA_FLOOR), and runs test, every level in one JVM per module."
+          },
+          {
+            "key": "jars-results",
+            "from": "webtools-udp",
+            "to": "gradle-build",
+            "label": "jars · results",
+            "ret": true,
+            "n": "Jars and test results come back to the build; a failing test fails the build."
+          },
+          {
+            "key": "check-verifyjavafloor",
+            "from": "gradle-build",
+            "to": "gradle-build",
+            "label": "check: verifyJavaFloor",
+            "self": true,
+            "n": "Each module's check runs verifyJavaFloor: it fails on a class above Java 11 bytecode in the module's jar or runtime classpath, or a library variant whose org.gradle.jvm.version is not 11 (98, 4 and 2 classes pass)."
+          },
+          {
+            "key": "publishtomavencentral",
+            "from": "maintainer",
+            "to": "gradle-build",
+            "label": "publishToMavenCentral",
+            "n": "The vanniktech plugin's task, configured by build-logic's webtools.published-library with signAllPublications(). Who runs it and when is not recorded in the repository."
+          },
+          {
+            "key": "signed-jars-pom-module",
+            "from": "gradle-build",
+            "to": "maven-central",
+            "label": "signed jars · POM · .module",
+            "n": "Each module goes out as io.github.spartanlaboratories:<artifact>:<version>. Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0, webtools-scraping 1.0.0 and webtools-browser 1.0.0, all Java 23 bytecode, and, with the floor, webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0; the archived two's 1.0.0a are not published yet."
+          }
+        ],
+        "phases": [
+          {"key": "configure", "label": "CONFIGURE", "from": "gradlew-build", "to": "2-0-1a-port-lock"},
+          {"key": "build-test", "label": "BUILD & TEST", "from": "compile-test", "to": "check-verifyjavafloor"},
+          {"key": "release", "label": "RELEASE", "from": "publishtomavencentral", "to": "signed-jars-pom-module"}
+        ]
+      }
+    },
+    {
+      "key": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles across systems",
+      "lede": "From source to a release on Maven Central, each module's version line, and the test levels every module is held to.",
+      "cards": [
+        {
+          "key": "source-to-release",
+          "title": "Source to release",
+          "sub": "the path every module takes",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {"key": "gradlew", "text": "./gradlew", "phase": "start"},
+                {"key": "settings-7-modules", "text": "settings: 7 modules", "phase": "start"},
+                {"key": "compile-kotlin-2-2-0", "text": "compile (Kotlin 2.2.0, Java 11 bytecode)", "phase": "start"},
+                {"key": "test-every-level", "text": "test: every level", "phase": "run"},
+                {"key": "check-verifyjavafloor", "text": "check: verifyJavaFloor", "phase": "run"},
+                {"key": "gatingtest-uattest", "text": "gatingTest … uatTest", "phase": "run"},
+                {"key": "dokkageneratepublicationhtml-javadoc-jars", "text": "dokkaGeneratePublicationHtml: the javadoc jars", "phase": "run"},
+                {"key": "signallpublications", "text": "signAllPublications", "phase": "stop"},
+                {"key": "publishtomavencentral", "text": "publishToMavenCentral", "phase": "stop"},
+                {"key": "maven-central", "text": "Maven Central", "phase": "stop"}
+              ]
+            },
+            {
+              "key": "one-ci-job-no-workflow",
+              "kind": "note",
+              "text": "**One CI job, and no workflow that releases.** `ci.yml`'s `docs` job runs the Dokka task; `pages.yml` runs it again on a push to master and deploys the project site with the reference at `/api/`. The two workflows and `website/` belong to no registered system. The publishing path is the vanniktech plugin's `publishToMavenCentral` with `signAllPublications()`, configured by build-logic's `webtools.published-library`; who runs it is not recorded. Each release since 2026-11-09 has a tag and a GitHub release.",
+              "phase": "stop"
+            }
+          ]
+        },
+        {
+          "key": "version-lines",
+          "title": "Version lines",
+          "sub": "one per module",
+          "phase": "stop",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "facts",
+              "columns": [
+                {"key": "system", "text": "System"},
+                {"key": "in-build", "text": "In the build"},
+                {"key": "on-central", "text": "On Central"},
+                {"key": "moves-by", "text": "Moves by"}
+              ],
+              "rows": [
+                {
+                  "key": "webtools-udp",
+                  "cells": [
+                    "{swatch system=webtools-udp|}webtools-udp",
+                    "`2.0.1a`",
+                    "`2.0.1a`",
+                    "a letter for a fix (2.0.1 → 2.0.1a, the client's origin screen), the third number for an addition (2.0.0a → 2.0.1, the Dokka javadoc jar), the major for a break"
+                  ]
+                },
+                {
+                  "key": "webtools-scraping",
+                  "cells": [
+                    "{swatch system=webtools-scraping|}webtools-scraping",
+                    "`1.0.0a`",
+                    "`1.0.0`",
+                    "archived: no longer developed; its last move a letter for a fix (1.0.0 → 1.0.0a, the Java floor), set in its own build file"
+                  ]
+                },
+                {
+                  "key": "webtools-browser",
+                  "cells": ["{swatch system=webtools-browser|}webtools-browser", "`1.0.0a`", "`1.0.0`", "archived, as webtools-scraping (1.0.0 → 1.0.0a)"]
+                },
+                {
+                  "key": "gradle-build",
+                  "cells": [
+                    "{swatch system=gradle-build|}Gradle build",
+                    {"text": "publishes nothing; sets `version = \"1.0.0\"` for every project, which each module overrides", "span": 2},
+                    "—"
+                  ]
+                },
+                {
+                  "key": "webtools-http",
+                  "cells": [
+                    "{swatch system=webtools-http|}webtools-http",
+                    "`1.0.0a`, a letter for a fix (the foreign-cancellation fix, no public API change) over the root's `1.0.0`, set in its own build file; its test-fixtures variant with it",
+                    "`1.0.0a`",
+                    "a letter for a fix (1.0.0 → 1.0.0a); Experimental seams may change in a minor"
+                  ]
+                },
+                {
+                  "key": "webtools-feeds",
+                  "cells": [
+                    "{swatch system=webtools-feeds|}webtools-feeds",
+                    "`1.0.0`, from the root default",
+                    "`1.0.0`",
+                    "nothing since its first release; Experimental seams may change in a minor"
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "central-lags-build-for-archived",
+              "kind": "note",
+              "text": "**Central lags the build for the archived two:** their 1.0.0a is in the build only. Maven Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0 and the archived two at 1.0.0, all Java 23 bytecode, and, on the Java 11 floor, webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0. A consumer of a lettered version requests it `strictly`, since a letter orders below the plain version.",
+              "phase": "stop"
+            }
+          ]
+        },
+        {
+          "key": "test-levels",
+          "title": "Test levels",
+          "sub": "one task per level, every module",
+          "phase": "run",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "facts",
+              "columns": [{"key": "task", "text": "Task"}, {"key": "selects", "text": "Selects"}],
+              "rows": [
+                {"key": "test", "phase": "run", "cells": ["`test`", "every level, one JVM per module; part of `build`"]},
+                {
+                  "key": "gatingtest-uattest",
+                  "phase": "run",
+                  "cells": [
+                    "`gatingTest` … `uatTest`",
+                    "one level each, by package `com.spartanlabs.testing.<level>.*`; registered by `webtools.kotlin-jvm-library` and, over the `jvm` test compilation, `webtools.kotlin-multiplatform-library` through `WebToolsBuild`, not wired into `check`; a level that matches nothing passes"
+                  ]
+                },
+                {
+                  "key": "port-lock",
+                  "phase": "run",
+                  "cells": [
+                    "{swatch system=webtools-udp|}port lock",
+                    "`test`, `integrationTest`, `e2eTest`, `nonfunctionalTest` of webtools-udp share one build service (`maxParallelUsages = 1`), so two never bind UDP 9998 at once"
+                  ]
+                },
+                {
+                  "key": "apicheck-js-fixtures",
+                  "phase": "run",
+                  "cells": [
+                    "{swatch system=webtools-http|}`apiCheck` · js · fixtures",
+                    "in webtools-http's `check`: the ABI dump `api/webtools-http.api`, its check module's `compileKotlinJs`, which fails a JVM API in common code, and build-logic's `fixturesPublicationCheck`, which publishes a signed copy and resolves its test fixtures from three build shapes, only when WebTools is the root build"
+                  ]
+                },
+                {
+                  "key": "apicheck-js-hardening",
+                  "phase": "run",
+                  "cells": [
+                    "{swatch system=webtools-feeds|}`apiCheck` · js · hardening",
+                    "in webtools-feeds' `check`: the ABI dump `api/webtools-feeds.api` and its check module's `compileKotlinJs`; its tests include 18 hardening cases that each start a child JVM at `-Xmx128m`"
+                  ]
+                },
+                {
+                  "key": "verifyjavafloor",
+                  "phase": "run",
+                  "cells": [
+                    "{swatch system=gradle-build|}`verifyJavaFloor`",
+                    "in every module's `check`: fails on a class above Java 11 bytecode in its jar or runtime classpath, or a library variant declaring another `org.gradle.jvm.version`"
+                  ]
+                },
+                {
+                  "key": "build-logic",
+                  "phase": "run",
+                  "cells": [
+                    "{swatch system=gradle-build|}build-logic",
+                    "its own tests: one task per level that has tests, each failing on an empty run; `:build-logic:test` is its gate, the three nested-build level tasks run on demand; `./gradlew build` runs only `fixturesPublicationCheck`, through webtools-http's `check`"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "build", "mark": {"phase": "start"}, "text": "build"},
+        {"key": "verify", "mark": {"phase": "run"}, "text": "verify"},
+        {"key": "release", "mark": {"phase": "stop"}, "text": "release"}
+      ]
+    },
+    {
+      "key": "deps",
+      "label": "Dependencies",
+      "title": "Dependencies: modules, artifacts and third-party libraries",
+      "lede": "From the build files, the Central POMs and webtools-http's generated POM. Click a box for its coordinates.",
+      "body": [
+        {
+          "key": "map",
+          "kind": "map",
+          "label": "Module and library dependency graph",
+          "size": {"width": 1000, "height": 400},
+          "boxes": [
+            {
+              "key": "api",
+              "name": "org.slf4j:slf4j-api:2.0.13 · org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+              "sub": "api: compile scope in every module's POM — slf4j declared by each module's build file, the stdlib from the Kotlin plugin",
+              "detail": "Both reach a consumer's compile classpath. No slf4j backend ships: logback is test-only, so a consumer brings its own.",
+              "at": {"x": 40, "y": 24},
+              "size": {"width": 700, "height": 50},
+              "outside": true
+            },
+            {
+              "key": "udp",
+              "name": "webtools-udp",
+              "sub": "2.0.1a in the build and on Central",
+              "detail": "io.github.spartanlaboratories:webtools-udp. No dependency beyond the two api ones. 2.0.1a is Java 11 bytecode, as is 2.0.1; 2.0.0 and older are Java 23.",
+              "at": {"x": 40, "y": 150},
+              "size": {"width": 200, "height": 50},
+              "system": "webtools-udp"
+            },
+            {
+              "key": "scraping",
+              "name": "webtools-scraping",
+              "sub": "1.0.0a in the build · 1.0.0 on Central",
+              "detail": "io.github.spartanlaboratories:webtools-scraping. Three implementation dependencies, runtime scope in the POM. 1.0.0a is Java 11 bytecode; Central's 1.0.0 is Java 23.",
+              "at": {"x": 290, "y": 150},
+              "size": {"width": 200, "height": 50},
+              "system": "webtools-scraping"
+            },
+            {
+              "key": "browser",
+              "name": "webtools-browser",
+              "sub": "1.0.0a in the build · 1.0.0 on Central",
+              "detail": "io.github.spartanlaboratories:webtools-browser. One implementation dependency, runtime scope in the POM. 1.0.0a is Java 11 bytecode; Central's 1.0.0 is Java 23.",
+              "at": {"x": 540, "y": 150},
+              "size": {"width": 200, "height": 50},
+              "system": "webtools-browser"
+            },
+            {
+              "key": "coro",
+              "name": "kotlinx-coroutines-core",
+              "sub": "org.jetbrains.kotlinx · 1.10.2 · api",
+              "detail": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2 — webtools-http's one api dependency (compile scope, beside kotlin-stdlib 2.2.0), the runtime of its suspend API.",
+              "at": {"x": 790, "y": 24},
+              "size": {"width": 180, "height": 50},
+              "outside": true
+            },
+            {
+              "key": "http",
+              "name": "webtools-http",
+              "sub": "1.0.0a in the build and on Central",
+              "detail": "io.github.spartanlaboratories:webtools-http and webtools-http-jvm, read from the generated POM and module metadata: coroutines and kotlin-stdlib in compile scope, the other three at runtime only; Java 11 bytecode. Its test-fixtures variant puts the fixtures jar, kotlinx-coroutines-test 1.10.2 and mockwebserver3 5.5.0 on a Gradle consumer's test classpath only; the root POM lists the two libraries as optional, and no main variant carries them. Central holds 1.0.0 and 1.0.0a.",
+              "at": {"x": 790, "y": 150},
+              "size": {"width": 180, "height": 50},
+              "system": "webtools-http"
+            },
+            {
+              "key": "http-rt",
+              "name": "3 runtime libraries",
+              "sub": "okhttp · caffeine · slf4j-api",
+              "detail": "com.squareup.okhttp3:okhttp-jvm:5.5.0, com.github.ben-manes.caffeine:caffeine:3.3.1 and org.slf4j:slf4j-api:2.0.13 — implementation in jvmMain (runtime scope). okhttp-jvm lifts kotlin-stdlib to 2.2.21 or newer.",
+              "at": {"x": 790, "y": 236},
+              "size": {"width": 180, "height": 50},
+              "outside": true
+            },
+            {
+              "key": "feeds",
+              "name": "webtools-feeds",
+              "sub": "1.0.0 in the build and on Central",
+              "detail": "io.github.spartanlaboratories:webtools-feeds and webtools-feeds-jvm, 1.0.0, from its build file: webtools-http as api in commonMain, so its types and kotlinx-coroutines-core reach a consumer's compile classpath; Rome and slf4j-api as implementation in jvmMain. Java 11 bytecode. On Central since 2026-11-09, with webtools-http 1.0.0.",
+              "at": {"x": 640, "y": 236},
+              "size": {"width": 140, "height": 50},
+              "system": "webtools-feeds"
+            },
+            {
+              "key": "feeds-rt",
+              "name": "Rome · slf4j-api",
+              "sub": "runtime · rome 2.1.0 · slf4j 2.0.13",
+              "detail": "com.rometools:rome:2.1.0, which brings rome-utils 2.1.0 and org.jdom:jdom2:2.0.6.1, and org.slf4j:slf4j-api:2.0.13 — implementation in webtools-feeds' jvmMain (runtime scope). No type of theirs is in webtools-feeds' public API.",
+              "at": {"x": 790, "y": 316},
+              "size": {"width": 180, "height": 50},
+              "outside": true
+            },
+            {
+              "key": "skrape",
+              "name": "skrapeit",
+              "sub": "it.skrape · 1.1.5",
+              "detail": "it.skrape:skrapeit:1.1.5 — implementation (runtime scope); its tree is not drawn.",
+              "at": {"x": 120, "y": 300},
+              "size": {"width": 110, "height": 50},
+              "outside": true
+            },
+            {
+              "key": "jsoup",
+              "name": "jsoup",
+              "sub": "org.jsoup · 1.15.4",
+              "detail": "org.jsoup:jsoup:1.15.4 — implementation (runtime scope).",
+              "at": {"x": 242, "y": 300},
+              "size": {"width": 100, "height": 50},
+              "outside": true
+            },
+            {
+              "key": "unirest",
+              "name": "unirest-java",
+              "sub": "com.mashape · 1.4.9",
+              "detail": "com.mashape.unirest:unirest-java:1.4.9 — implementation (runtime scope); brings Apache HttpClient.",
+              "at": {"x": 354, "y": 300},
+              "size": {"width": 116, "height": 50},
+              "outside": true
+            },
+            {
+              "key": "selenium",
+              "name": "selenium-java",
+              "sub": "org.seleniumhq · 4.48.0",
+              "detail": "org.seleniumhq.selenium:selenium-java:4.48.0 — implementation (runtime scope); bundles Selenium Manager.",
+              "at": {"x": 482, "y": 300},
+              "size": {"width": 140, "height": 50},
+              "outside": true
+            }
+          ],
+          "lines": [
+            {"key": "udp-api", "from": "udp", "to": "api", "scope": "api", "label": "api"},
+            {"key": "scraping-api", "from": "scraping", "to": "api", "scope": "api", "label": "api"},
+            {"key": "browser-api", "from": "browser", "to": "api", "scope": "api", "label": "api"},
+            {"key": "scraping-skrape", "from": "scraping", "to": "skrape", "scope": "implementation", "label": "impl"},
+            {"key": "scraping-jsoup", "from": "scraping", "to": "jsoup", "scope": "implementation", "label": "impl"},
+            {"key": "scraping-unirest", "from": "scraping", "to": "unirest", "scope": "implementation", "label": "impl"},
+            {"key": "browser-selenium", "from": "browser", "to": "selenium", "scope": "implementation", "label": "impl"},
+            {"key": "http-coro", "from": "http", "to": "coro", "scope": "api", "label": "api"},
+            {"key": "http-http-rt", "from": "http", "to": "http-rt", "scope": "implementation", "label": "impl"},
+            {"key": "feeds-http", "from": "feeds", "to": "http", "scope": "api", "label": "api"},
+            {"key": "feeds-feeds-rt", "from": "feeds", "to": "feeds-rt", "scope": "implementation", "label": "impl"}
+          ],
+          "notes": [
+            {
+              "key": "pom-scopes-api-compile-implementation",
+              "text": "POM scopes: api → compile, implementation → runtime. Transitive trees are not drawn. The three modules do not depend on one another.",
+              "at": {"x": 40, "y": 388}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "env",
+      "label": "Environment",
+      "title": "Environment: what the host must provide",
+      "lede": "Read from the code, the build and the published or generated Gradle module metadata.",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "facts",
+          "wide": true,
+          "columns": [
+            {"key": "system", "text": "System"},
+            {"key": "jdk", "text": "JDK"},
+            {"key": "host-software", "text": "Host software"},
+            {"key": "network-ports", "text": "Network & ports"}
+          ],
+          "rows": [
+            {
+              "key": "webtools-udp",
+              "of": "webtools-udp",
+              "cells": [
+                "webtools-udp",
+                "JDK 11+: 2.0.1a, like 2.0.1, is Java 11 bytecode declaring `org.gradle.jvm.version` 11; 2.0.0 and older declare 23",
+                "none",
+                "server binds UDP `9998` (`COMMON_LISTEN_PORT`, not configurable); client binds an ephemeral UDP port; peers must reach the server's 9998"
+              ]
+            },
+            {
+              "key": "webtools-scraping",
+              "of": "webtools-scraping",
+              "cells": [
+                "webtools-scraping",
+                "JDK 11+ for 1.0.0a; the published 1.0.0 declares 23",
+                "none (ImageIO decodes images in-process)",
+                "outbound HTTP(S) to whatever URL the caller passes; no timeouts set — Unirest's are set to 0, `URLConnection`'s are left at the JDK default"
+              ]
+            },
+            {
+              "key": "webtools-browser",
+              "of": "webtools-browser",
+              "cells": [
+                "webtools-browser",
+                "JDK 11+ for 1.0.0a; the published 1.0.0 declares 23",
+                "a local Chrome or Chromium install; Selenium Manager resolves chromedriver at runtime",
+                "outbound access to the page; on first run for a driver version, to the driver download"
+              ]
+            },
+            {
+              "key": "gradle-build",
+              "of": "gradle-build",
+              "cells": [
+                "Gradle build",
+                "a JDK 17 to 26 runs the build (the README's range for Gradle 9.7.1); `WebToolsBuild.JAVA_FLOOR` makes the bytecode Java 11 on any of them, and the level tests run on that JDK, not on a JDK 11",
+                "none beyond the wrapper, which fetches Gradle 9.7.1",
+                "Maven Central for dependencies and publishing; the Gradle plugin portal for plugins; build-logic's nested-build tests download into `build-logic/build/testkit/home` on their first run"
+              ]
+            },
+            {
+              "key": "webtools-http",
+              "of": "webtools-http",
+              "cells": [
+                "webtools-http",
+                "JDK 11+: Java 11 bytecode declaring `org.gradle.jvm.version` 11; `okhttp-jvm` needs `kotlin-stdlib` 2.2.21 or newer",
+                "none; the `js` target is compiled only, with no Node.js",
+                "outbound HTTP or HTTPS to whatever URL the caller passes, under its outbound-URL policy: an `Untrusted` policy allows ports 80, 443, 8080 and 8443 by default and goes direct, ignoring every JVM-wide proxy setting; a `Trusted` policy keeps OkHttp's default proxy selection. The fake needs no network; the loopback fixtures use a server bound to `127.0.0.1`"
+              ]
+            },
+            {
+              "key": "webtools-feeds",
+              "of": "webtools-feeds",
+              "cells": [
+                "webtools-feeds",
+                "JDK 11+: Java 11 bytecode declaring `org.gradle.jvm.version` 11, Rome's, JDOM's and `rome-utils`' classes held to the same floor; the JDK's XML parser with its limit properties under their URL names. About 128 MB of heap headroom for two concurrent parses",
+                "none; the `js` target is compiled only, with no Node.js",
+                "outbound HTTP or HTTPS to the feed URLs the caller passes, through `UrlFetcher` and its policy: the owning factory's `Untrusted` policy caps a document at 2 MiB, follows 3 redirects and refuses an https-to-http hop"
+              ]
+            },
+            {
+              "key": "webtools-common",
+              "of": "webtools-common",
+              "planned": true,
+              "cells": ["webtools-common", {"text": "planned: nothing built yet", "span": 3}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "trust",
+      "label": "Trust boundaries",
+      "title": "Trust boundaries: where untrusted input enters, and what checks it",
+      "lede": "Where untrusted input enters each system, how far the check goes and its known gaps.",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "facts",
+          "wide": true,
+          "columns": [{"key": "entry", "text": "Entry"}, {"key": "untrusted-input", "text": "Untrusted input"}, {"key": "what-checks-it", "text": "What checks it"}],
+          "rows": [
+            {
+              "key": "udp-9998-server",
+              "of": "webtools-udp",
+              "cells": [
+                "UDP 9998 · server",
+                "any datagram from any source address",
+                "{check-gap|checked · gaps} data, probe and reliable frames from an unregistered origin are dropped; a malformed `Iam` gets `REFUSED malformed`; `admit()` may refuse a name or credential. Gaps: no rate limit on handshake replies, tabs and CR/LF accepted in names, a registered origin naming a different client still gets `REGISTERED 2`"
+              ]
+            },
+            {
+              "key": "udp-client",
+              "of": "webtools-udp",
+              "cells": [
+                "UDP · client",
+                "datagrams arriving on the client's socket",
+                "{check-gap|checked · gaps} after the handshake, a datagram not from the server's address and port is dropped before its tag is read. Gaps: the reply `handshake()` waits for is taken from any source, and the check compares an address nothing authenticates, so a forged source passes"
+              ]
+            },
+            {
+              "key": "connector-url",
+              "of": "webtools-scraping",
+              "cells": [
+                "`Connector` URL",
+                "the URL string a caller passes to `open`, `get`, `skrape`, `download`",
+                "{check-none|not checked} parsed with `URI(..).toURL()` only: any scheme the JDK can open (including `file:` for `open`), any host or address"
+              ]
+            },
+            {
+              "key": "response-bodies",
+              "of": "webtools-scraping",
+              "cells": [
+                "response bodies",
+                "the remote server's bytes",
+                "{check-none|not checked} `open`/`next` and `get`: no timeout (`URLConnection`'s default 0 and Unirest's set to 0 are both infinite) and no cap on a line or a `get` body. `download` (jsoup, then `ImageIO`) and `skrape` run on those libraries' own defaults, not set here"
+              ]
+            },
+            {
+              "key": "webviewer-url",
+              "of": "webtools-browser",
+              "cells": [
+                "`WebViewer` URL",
+                "the URL a caller passes to `getPage` or `screenshot`",
+                "{check-none|not checked} only `isNotBlank()`; Chrome runs it with `--no-sandbox` and `--remote-allow-origins=*`"
+              ]
+            },
+            {
+              "key": "dependencies-plugins",
+              "of": "gradle-build",
+              "cells": [
+                "dependencies and plugins",
+                "artifacts resolved from Maven Central and the plugin portal",
+                "{check-none|not checked} no dependency verification metadata or lock file in the repository"
+              ]
+            },
+            {
+              "key": "url-parse-headers",
+              "of": "webtools-http",
+              "cells": [
+                "`Url.parse`, the headers",
+                "URL text and header names and values from outside the process",
+                "{check-gap|checked · gap} `Url.parse` refuses a backslash, whitespace, controls, user-info, any scheme but `http`/`https` and malformed hosts and ports, only ever stricter than OkHttp's `HttpUrl`; header names must be tokens and sent values visible ASCII; messages never echo the input"
+              ]
+            },
+            {
+              "key": "outboundurlpolicy",
+              "of": "webtools-http",
+              "cells": [
+                "`OutboundUrlPolicy`",
+                "a URL a third party supplies, every redirect target and every address its name resolves to",
+                "{check-gap|checked · gap} an `Untrusted` policy refuses the IANA special-purpose address space (mapped and NAT64 forms by their embedded IPv4), multicast, `168.63.129.16` and ISATAP identifiers, reserved and single-label names, lenient numeric hosts, ports outside its set, an https-to-http downgrade and a request carrying a sensitive header; internal resolver and socket guards judge every resolved address and every connect, ignoring a JVM-wide SOCKS setting; `OkHttpTransport` applies all of it to the request and every redirect target before any socket. Gap: measured on loopback only, with real DNS and real networks not exercised"
+              ]
+            },
+            {
+              "key": "okhttptransport-responses",
+              "of": "webtools-http-transport",
+              "cells": [
+                "`OkHttpTransport` responses",
+                "a server's status line, headers and body",
+                "{check-gap|checked · gap} a status outside 100..599 is `Protocol`; a header name that is not a token is dropped, CR, LF and NUL in a value become SP; the decoded body is capped, a declared length above the cap failing with no read; a redirect target is judged by the policy, and sensitive headers go once the origin changes; a failure's text never reaches a log with an address, a header or a query. Gap: a server that ignores `Accept-Encoding: identity` on a `Range` delivers a coded body, undecoded"
+              ]
+            },
+            {
+              "key": "urlfetcher-upstreamclient",
+              "of": "webtools-http-facades",
+              "cells": [
+                "`UrlFetcher`, `UpstreamClient`",
+                "a URL an administrator supplies; an upstream's answers",
+                "{check-gap|checked · gap} the facade's policy pre-checks every request before a permit is taken or anything is sent, then the transport judges every hop; a call's path segments and query pairs are encoded, never interpreted; only a `2xx` that is not a declared miss or a throttle reaches the endpoint's decoder; a header value, a body, a query string and a decoded value are never logged. Gap: a URL's path is printed, so a secret carried in it is logged"
+              ]
+            },
+            {
+              "key": "feedfetcher-romefeedparser",
+              "of": "webtools-feeds",
+              "cells": [
+                "`FeedFetcher`, `RomeFeedParser`",
+                "a feed URL an administrator supplies; a feed server's document and validators",
+                "{check-gap|checked · gap} the URL goes through `UrlFetcher`'s pre-check and the transport's policy; a DOCTYPE, an unreadable prolog, an encoding outside the set the parser reads and a prolog over 64 KiB are refused before any parser runs; external entities are never resolved; depth, attributes, elements, namespace URIs and entries are bounded; validators are kept only within their length and character rules; a URL is logged as its origin. Gaps: JDOM's process-wide namespace cache grows by at most 64 URIs per document, and the composed `UrlFetcher` logs a feed URL's path"
+              ]
+            },
+            {
+              "key": "webtools-common",
+              "of": "webtools-common",
+              "planned": true,
+              "cells": ["webtools-common", {"text": "planned: nothing built yet", "span": 2}]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "key": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "key": "udp",
+              "system": "webtools-udp",
+              "cells": [
+                {"text": "udp", "head": true},
+                "`kotlin.Result`; typed: `HandshakeRefusedException`, `IncompatibleProtocolException`, `ReliableWindowFullException`, `ReliableMessageTooLargeException`. Retries a reliable message until acked; `handshake()` times out (4 s by default) and the caller retries. A throwing `onClientConnect` kills `mcups-listener`."
+              ]
+            },
+            {
+              "key": "scraping-archived",
+              "system": "webtools-scraping",
+              "part": "sys:webtools-scraping",
+              "cells": [
+                {"text": "scraping {archived|⊟ archived}", "head": true},
+                "`kotlin.Result` from every call but `hasNext()` (a `Boolean`, `false` on failure): `MalformedURLException`, `IOException`, `EOFException`, `IllegalArgumentException` (nothing open), `InterruptedException`. Nothing retried."
+              ]
+            },
+            {
+              "key": "browser-archived",
+              "system": "webtools-browser",
+              "part": "sys:webtools-browser",
+              "cells": [
+                {"text": "browser {archived|⊟ archived}", "head": true},
+                "`kotlin.Result`: a blank URL, a driver launch, a navigation or a decode failure all come back as a failure. Nothing retried."
+              ]
+            },
+            {
+              "key": "build",
+              "system": "gradle-build",
+              "cells": [
+                {"text": "build", "head": true},
+                "A failing compile or test fails `./gradlew build`. The seven level tasks are not wired into `check` and pass on an empty selection; build-logic's own test tasks fail on one. `verifyJavaFloor`, in every module's `check`, fails on a class above Java 11 bytecode or a variant declaring another JVM version; `fixturesPublicationCheck`, in webtools-http's, on a change to its published test fixtures."
+              ]
+            },
+            {
+              "key": "http",
+              "system": "webtools-http",
+              "cells": [
+                {"text": "http", "head": true},
+                "`kotlin.Result`: `Url.parse` and `HttpMethod.of` fail with an `IllegalArgumentException` of constant text; a port returns an `HttpFailure` (`TransportFailure`, `UpstreamFailure`, `Closed`). A broken developer-written value throws at construction; the caller's own cancellation is thrown, and a cancellation a transport throws while its caller is still active comes back from the facades as `TransportFailure.Io`. Nothing retried: one request per hop. `OkHttpTransport` maps every outcome to one leaf, a controlled header to `InvalidRequest` before anything is sent and a refusal to `RefusedByPolicy`, and delivers a `407`, `408`, `421` or `503` once, as the response. Its test fixtures: the fake returns its scripted `Result` and throws `UnmatchedRequestError` for an unmatched request; a malformed fixture throws `FixtureError`; the recorder never fails a call. Its URL policy: a broken policy or settings value throws `IllegalArgumentException` when its block ends; `CidrBlock.parse` returns a failure. Its response cache: a loader's failure is the call's, the same instance for every waiter, and never stored; `Closed(\"cache\")` after `close()`; a loader's `Error` is rethrown to every waiter. Its call budget: `acquire` returns `BudgetExhausted` when the wait would pass `maxWait`, the lane is full or the cost can never fit, and `Closed(\"budget\")` after `close()`, as values; a store's failure never fails a grant. Its call facades: `call` returns `Found`, `Missing` or a failure, never stored, a throttle as `RateLimited` and never retried, a rejected status as `UpstreamError`, a decoder's rejection as `DecodeFailure`; `fetch` returns every status but a throttle as the response; what the facade refuses itself costs nothing."
+              ]
+            },
+            {
+              "key": "feeds",
+              "system": "webtools-feeds",
+              "cells": [
+                {"text": "feeds", "head": true},
+                "`kotlin.Result`: `FeedFetcher.fetch` returns `Fetched` or `NotModified`, every failure of the `UrlFetcher` unchanged, `UpstreamError` for any status that is not a feed, a `FeedFailure` leaf (`NotAFeed`, `Malformed`, `Refused`, `LimitExceeded`) or `DecodeFailure` for a parser that throws; `Closed(\"feed fetcher\")` after `close()`. `RomeFeedParser.parse` never throws for a bad document. A factory or builder throws `IllegalArgumentException` with constant text. Nothing retried."
+              ]
+            },
+            {
+              "key": "common",
+              "system": "webtools-common",
+              "planned": true,
+              "part": "sys:webtools-common",
+              "cells": [{"text": "common", "head": true}, "planned — nothing built yet"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "key": "udp",
+              "system": "webtools-udp",
+              "cells": [
+                {"text": "udp", "head": true},
+                "`MultiConnectionUDPServer` (abstract: `onClientConnect`, `admit`, `onClientDisconnect`); `Connection`, `UdpChannel` interfaces; open `ReliableSendFailure`; enums that may grow — keep an `else`. {badge|Stable Core}"
+              ]
+            },
+            {
+              "key": "scraping-archived",
+              "system": "webtools-scraping",
+              "part": "sys:webtools-scraping",
+              "cells": [{"text": "scraping {archived|⊟ archived}", "head": true}, "none: `Connector` is final with no parameters"]
+            },
+            {
+              "key": "browser-archived",
+              "system": "webtools-browser",
+              "part": "sys:webtools-browser",
+              "cells": [{"text": "browser {archived|⊟ archived}", "head": true}, "none: `WebViewer` is final; one knob, `pageSettleMillis` (default 2 000 ms)"]
+            },
+            {
+              "key": "build",
+              "system": "gradle-build",
+              "cells": [
+                {"text": "build", "head": true},
+                "none for consumers: publishes no plugin. Inside the repository a module applies `webtools.kotlin-jvm-library`, `webtools.kotlin-multiplatform-library` or, for a check-only js module, `webtools.kotlin-common-check` by id, and its script may read `WebToolsBuild`, `JAVA_FLOOR` included."
+              ]
+            },
+            {
+              "key": "http",
+              "system": "webtools-http",
+              "cells": [
+                {"text": "http", "head": true},
+                "`HttpTransport`, `WallClock`, `ResponseCache` and the budget's `CallBudget`, `Permit`, `RateSignalsReader`, `BudgetStore` and `BudgetObserver` (implement) and the failure groups and `BudgetEvent` (subclass) are {badge|Experimental} behind `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; the reason classes may gain constants (keep an `else`); the rest is final, `OkHttpTransport`, `CaffeineResponseCache` and `WindowedCallBudget` with their factories, the outbound-URL policies, their settings and `CidrBlock` and the test fixtures included, as are the call facades `UpstreamClient`, `UrlFetcher` and `Endpoint`, which add no seam; `WebToolsDsl` marks every builder (source compatibility only), whose fake and recorder are the worked examples of implementing `HttpTransport` {badge|Stable Core}"
+              ]
+            },
+            {
+              "key": "feeds",
+              "system": "webtools-feeds",
+              "cells": [
+                {"text": "feeds", "head": true},
+                "`FeedParser` (implement) and `FeedFailure` (subclass) are {badge|Experimental} behind the same `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; the failure leaves have public constructors, the reason classes may gain constants (keep an `else`); `RomeFeedParser`, `FeedFetcher`, its configuration, the model and `FeedLimits` are final, every builder marked `WebToolsDsl` {badge|Stable Core}"
+              ]
+            },
+            {
+              "key": "common",
+              "system": "webtools-common",
+              "planned": true,
+              "part": "sys:webtools-common",
+              "cells": [{"text": "common", "head": true}, "planned — nothing built yet"]
+            }
+          ]
+        },
+        {
+          "key": "no-module-carries-supportedextension-webtools",
+          "kind": "text",
+          "text": "No module carries `@SupportedExtension`; webtools-http's `ExperimentalForInheritanceWebToolsApi` is the repository's one `@RequiresOptIn` marker."
+        }
+      ]
+    },
+    {
+      "key": "test-levels",
+      "title": "Test levels",
+      "sub": "434 classes",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "systems",
+          "wide": true,
+          "columns": [
+            {"key": "system", "text": "System"},
+            {"key": "gating", "text": "gating", "number": true},
+            {"key": "component", "text": "component", "number": true},
+            {"key": "integration", "text": "integration", "number": true},
+            {"key": "deterministic", "text": "deterministic", "number": true},
+            {"key": "e2e", "text": "e2e", "number": true},
+            {"key": "non-functional", "text": "non-functional", "number": true},
+            {"key": "uat", "text": "UAT", "number": true}
+          ],
+          "rows": [
+            {
+              "key": "udp",
+              "system": "webtools-udp",
+              "cells": [
+                {"text": "udp", "head": true},
+                {"text": "19", "number": true},
+                {"text": "21", "number": true},
+                {"text": "20", "number": true},
+                {"text": "9", "number": true},
+                {"text": "11", "number": true},
+                {"text": "11", "number": true},
+                {"text": "1", "number": true}
+              ]
+            },
+            {
+              "key": "scraping-archived",
+              "system": "webtools-scraping",
+              "part": "sys:webtools-scraping",
+              "cells": [
+                {"text": "scraping {archived|⊟ archived}", "head": true},
+                {"text": "0", "number": true},
+                {"text": "1", "number": true},
+                {"text": "0", "number": true},
+                {"text": "0", "number": true},
+                {"text": "0", "number": true},
+                {"text": "0", "number": true},
+                {"text": "0", "number": true}
+              ]
+            },
+            {
+              "key": "browser-archived",
+              "system": "webtools-browser",
+              "part": "sys:webtools-browser",
+              "cells": [
+                {"text": "browser {archived|⊟ archived}", "head": true},
+                {"text": "1", "number": true},
+                {"text": "0", "number": true},
+                {"text": "0", "number": true},
+                {"text": "0", "number": true},
+                {"text": "0", "number": true},
+                {"text": "0", "number": true},
+                {"text": "1", "number": true}
+              ]
+            },
+            {
+              "key": "build",
+              "system": "gradle-build",
+              "cells": [
+                {"text": "build", "head": true},
+                {"text": "2", "number": true},
+                {"text": "4", "number": true},
+                {"text": "10", "number": true},
+                {"text": "2", "number": true},
+                {"text": "4", "number": true},
+                {"text": "4", "number": true},
+                {"text": "0", "number": true}
+              ]
+            },
+            {
+              "key": "http",
+              "system": "webtools-http",
+              "cells": [
+                {"text": "http", "head": true},
+                {"text": "14", "number": true},
+                {"text": "133", "number": true},
+                {"text": "30", "number": true},
+                {"text": "60", "number": true},
+                {"text": "0", "number": true},
+                {"text": "26", "number": true},
+                {"text": "0", "number": true}
+              ]
+            },
+            {
+              "key": "feeds",
+              "system": "webtools-feeds",
+              "cells": [
+                {"text": "feeds", "head": true},
+                {"text": "2", "number": true},
+                {"text": "25", "number": true},
+                {"text": "2", "number": true},
+                {"text": "15", "number": true},
+                {"text": "0", "number": true},
+                {"text": "6", "number": true},
+                {"text": "0", "number": true}
+              ]
+            },
+            {
+              "key": "common",
+              "system": "webtools-common",
+              "planned": true,
+              "part": "sys:webtools-common",
+              "cells": [{"text": "common", "head": true}, {"text": "planned — no tests yet", "span": 7}]
+            }
+          ]
+        },
+        {
+          "key": "counted-from-testing-level-packages",
+          "kind": "text",
+          "text": "Counted from the `testing.<level>` packages; webtools-udp also has 4 untagged `testing/support` helpers, build-logic 11 harness classes and webtools-http 32 (its URL corpus and generator, the policy's bypass vectors, literal generator, registry rows and test support, a stub resolver, the transport's child JVM, fake call, manual clock, TLS and log helpers, the cache's five, the budget's six and the facades' four) and webtools-feeds 21 (its prolog and link vectors, model fixtures, the fetcher's fakes and dispatchers, and the hostile documents with their child-JVM launcher) there, beside two abstract contracts, conformance and hardening, that its Rome classes run; webtools-http's and webtools-feeds' run on the JVM only, 50 of its classes on its OkHttp transport, 47 on its call budget, 36 on its call facades, 36 on its URL policy and DSL marker, 33 on its response cache and 25 on its test fixtures. webtools-browser's UAT class is `@Disabled` (needs Chrome). {gap|No test report is committed.}"
+        }
+      ]
+    },
+    {
+      "key": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "key": "udp",
+              "system": "webtools-udp",
+              "cells": [
+                {"text": "udp", "head": true},
+                "`2.0.1a`, on Central too, Java 11 bytecode, wire protocol 2. A letter for a fix, the third number for an addition. Deprecate, don't break: eight members deprecated in 2.0.0 go at 3.0.0."
+              ]
+            },
+            {
+              "key": "scraping-archived",
+              "system": "webtools-scraping",
+              "part": "sys:webtools-scraping",
+              "cells": [
+                {"text": "scraping {archived|⊟ archived}", "head": true},
+                "`1.0.0a` (Central `1.0.0`), Java 11 bytecode. Legacy: may break its API where a repository-wide change forces it (the HTTP stack's architecture, requirement 8); the floor broke none."
+              ]
+            },
+            {
+              "key": "browser-archived",
+              "system": "webtools-browser",
+              "part": "sys:webtools-browser",
+              "cells": [{"text": "browser {archived|⊟ archived}", "head": true}, "`1.0.0a` (Central `1.0.0`), Java 11 bytecode. Legacy, as scraping."]
+            },
+            {
+              "key": "build",
+              "system": "gradle-build",
+              "cells": [
+                {"text": "build", "head": true},
+                "Gradle 9.7.1 · Kotlin 2.2.0 · Dokka 2.3.0 · vanniktech 0.36.0 · binary-compatibility-validator 0.18.2 · foojay 0.8.0, the plugins' versions in `build-logic`, Kotlin's and Dokka's repeated in the root settings and held equal by a gating test. Every published module's javadoc jar is its Dokka output; a KDoc defect fails it. One constant, `JAVA_FLOOR = 11`, makes every module Java 11 bytecode declaring `org.gradle.jvm.version` 11, and `verifyJavaFloor` guards it in `check`. A lettered version orders below the plain one, so a consumer requests it `strictly`."
+              ]
+            },
+            {
+              "key": "http",
+              "system": "webtools-http",
+              "cells": [
+                {"text": "http", "head": true},
+                "`1.0.0a`, its own version over the root's `1.0.0`, a letter for the foreign-cancellation fix with no public API change; on Maven Central since 2026-12-22, its test-fixtures variant with it. The ABI dump `api/webtools-http.api` (1,031 lines, the URL policy's types, `WebToolsDsl`, `OkHttpTransport`, the response cache and the call budget and the call facades included) is checked by `apiCheck`, and the fixtures' publication by `fixturesPublicationCheck`; the dump does not cover the fixtures. Experimental seams may change in a minor."
+              ]
+            },
+            {
+              "key": "feeds",
+              "system": "webtools-feeds",
+              "cells": [
+                {"text": "feeds", "head": true},
+                "`1.0.0`, on Maven Central since 2026-11-09. The ABI dump `api/webtools-feeds.api` (321 lines, no Rome, JDOM, SAX or slf4j type) is checked by `apiCheck`; `verifyJavaFloor` also reads Rome's, JDOM's and `rome-utils`' classes. An entry's id rule is frozen; a new algorithm would carry a new prefix. Experimental seams may change in a minor."
+              ]
+            },
+            {
+              "key": "common",
+              "system": "webtools-common",
+              "planned": true,
+              "part": "sys:webtools-common",
+              "cells": [{"text": "common", "head": true}, "planned — nothing built yet"]
+            }
+          ]
+        },
+        {
+          "key": "only-webtools-http-webtools-feeds",
+          "kind": "text",
+          "text": "{gap|Only webtools-http and webtools-feeds keep an ABI dump; the three JVM modules' APIs are not checked by the build.}"
+        }
+      ]
+    },
+    {
+      "key": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "key": "udp",
+              "system": "webtools-udp",
+              "cells": [
+                {"text": "udp", "head": true},
+                "Any thread: the server's sends; the client's `send`, keepalive and probe start/stop, and `stop()`. `handshake()` once, before `start`. `admit` and `onClientConnect` run on `mcups-listener`, handlers on the dispatch thread."
+              ]
+            },
+            {
+              "key": "scraping-archived",
+              "system": "webtools-scraping",
+              "part": "sys:webtools-scraping",
+              "cells": [
+                {"text": "scraping {archived|⊟ archived}", "head": true},
+                "KDoc: shareable, but serialises callers. `open()` is `@Synchronized` and waits while another connection is open; `next()` and `close()` are not synchronised."
+              ]
+            },
+            {
+              "key": "browser-archived",
+              "system": "webtools-browser",
+              "part": "sys:webtools-browser",
+              "cells": [
+                {"text": "browser {archived|⊟ archived}", "head": true},
+                "Holds one immutable setting; each call launches its own driver and Chrome. {gap|The KDoc states no thread contract.}"
+              ]
+            },
+            {
+              "key": "build",
+              "system": "gradle-build",
+              "cells": [
+                {"text": "build", "head": true},
+                "webtools-udp's four socket-binding test tasks share one build service (`maxParallelUsages = 1`); build-logic's three nested-build tasks share another, for the TestKit home."
+              ]
+            },
+            {
+              "key": "http",
+              "system": "webtools-http",
+              "cells": [
+                {"text": "http", "head": true},
+                "Values, policies and settings are immutable and safe to share; `HttpTransport.execute` may be called concurrently and must be main-safe, as `OkHttpTransport`'s is: every blocking step on its own daemon threads; every member of a `ResponseCache`, a `CallBudget`, an `UpstreamClient` or a `UrlFetcher` may be called concurrently from any thread; a builder lives inside its factory's lambda. The fake and the recorder are safe to share; `VirtualClock.advanceBy` is for the test's thread."
+              ]
+            },
+            {
+              "key": "feeds",
+              "system": "webtools-feeds",
+              "cells": [
+                {"text": "feeds", "head": true},
+                "`FeedFetcher`'s members may be called concurrently from any thread and coroutine; `RomeFeedParser` is immutable and thread-safe, a SAX parser of its own per parse; the model, `FeedLimits` and `FeedValidators` are immutable; a builder lives inside its lambda. A parse runs on `parseDispatcher` and cannot be cancelled."
+              ]
+            },
+            {
+              "key": "common",
+              "system": "webtools-common",
+              "planned": true,
+              "part": "sys:webtools-common",
+              "cells": [{"text": "common", "head": true}, "planned — nothing built yet"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "key": "udp",
+              "system": "webtools-udp",
+              "cells": [
+                {"text": "udp", "head": true},
+                "Server `stop()` frees UDP 9998 and the `mcups-*` threads (single-use; skipped, the next server in the JVM cannot bind). Client `stop()`, idempotent. `Connection.terminate()` for a timed-out peer. All threads are daemons."
+              ]
+            },
+            {
+              "key": "scraping-archived",
+              "system": "webtools-scraping",
+              "part": "sys:webtools-scraping",
+              "cells": [
+                {"text": "scraping {archived|⊟ archived}", "head": true},
+                "`Connector.close()`: skipped, the next `open()` waits forever. Not `AutoCloseable`. Each `Connector()` leaves a Unirest client and its daemon monitor thread behind; nothing closes them."
+              ]
+            },
+            {
+              "key": "browser-archived",
+              "system": "webtools-browser",
+              "part": "sys:webtools-browser",
+              "cells": [
+                {"text": "browser {archived|⊟ archived}", "head": true},
+                "Nothing to close: each capture quits its driver in `finally`. The screenshot PNG is deleted at JVM exit; each capture's `webviewer-chromedriver*.log` temp file is never deleted."
+              ]
+            },
+            {
+              "key": "build",
+              "system": "gradle-build",
+              "cells": [{"text": "build", "head": true}, "nothing a consumer holds; the TestKit home (about 910 MB) stays between runs until `clean`"]
+            },
+            {
+              "key": "http",
+              "system": "webtools-http",
+              "cells": [
+                {"text": "http", "head": true},
+                "`HttpTransport` is `AutoCloseable`: `close()` is idempotent and never throws, the fixtures' fake and the recorder's wrapper included. `OkHttpTransport.close()` cancels the calls in flight, shuts its dispatcher down and evicts its idle connections; skipped, its daemon threads keep nothing alive. `ResponseCache` is `AutoCloseable` too: `CaffeineResponseCache.close()` cancels the loads in flight, ends every waiting call with `Closed(\"cache\")` and drops every entry; it owns no thread, timer or pool. `CallBudget` is `AutoCloseable`: `WindowedCallBudget.close()` ends every waiting call with `Closed(\"budget\")` and writes nothing, so `flush()` comes first; it owns no thread and never closes its store or observer. `UpstreamClient` and `UrlFetcher` are `AutoCloseable`: each closes only what it built, in the order cache, budget, transport, never what it was handed. No other type holds a resource."
+              ]
+            },
+            {
+              "key": "feeds",
+              "system": "webtools-feeds",
+              "cells": [
+                {"text": "feeds", "head": true},
+                "`FeedFetcher` is `AutoCloseable`: `close()` is idempotent, non-suspending and never throws, and closes the `UrlFetcher` only when `FeedFetcher.untrusted` built it; a parse already running finishes. `RomeFeedParser` holds nothing to close."
+              ]
+            },
+            {
+              "key": "common",
+              "system": "webtools-common",
+              "planned": true,
+              "part": "sys:webtools-common",
+              "cells": [{"text": "common", "head": true}, "planned — nothing built yet"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "on-your-classpath",
+      "title": "On your classpath",
+      "sub": "from the Central POMs",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "key": "udp",
+              "system": "webtools-udp",
+              "cells": [{"text": "udp", "head": true}, "compile: `slf4j-api:2.0.13`, `kotlin-stdlib:2.2.0`. Nothing else; bring an slf4j backend."]
+            },
+            {
+              "key": "scraping-archived",
+              "system": "webtools-scraping",
+              "part": "sys:webtools-scraping",
+              "cells": [
+                {"text": "scraping {archived|⊟ archived}", "head": true},
+                "compile: the same two; runtime: `skrapeit:1.1.5`, `jsoup:1.15.4`, `unirest-java:1.4.9` and their trees"
+              ]
+            },
+            {
+              "key": "browser-archived",
+              "system": "webtools-browser",
+              "part": "sys:webtools-browser",
+              "cells": [{"text": "browser {archived|⊟ archived}", "head": true}, "compile: the same two; runtime: `selenium-java:4.48.0` and its tree"]
+            },
+            {
+              "key": "build",
+              "system": "gradle-build",
+              "cells": [
+                {"text": "build", "head": true},
+                "nothing of its own: build-logic is never published; the Kotlin plugin it applies brings `kotlin-stdlib`, and each module declares its own `api(slf4j-api)`; `verifyJavaFloor` fails a module whose runtime classpath holds a class above Java 11"
+              ]
+            },
+            {
+              "key": "http",
+              "system": "webtools-http",
+              "cells": [
+                {"text": "http", "head": true},
+                "compile: `kotlinx-coroutines-core:1.10.2` (api), `kotlin-stdlib:2.2.0`; runtime: `okhttp-jvm:5.5.0` (it lifts the stdlib to 2.2.21), `caffeine:3.3.1`, `slf4j-api:2.0.13` — from the generated POM. Test classpath only, through `testFixtures(…)` in Gradle: the fixtures jar, `kotlinx-coroutines-test:1.10.2`, `mockwebserver3:5.5.0`"
+              ]
+            },
+            {
+              "key": "feeds",
+              "system": "webtools-feeds",
+              "cells": [
+                {"text": "feeds", "head": true},
+                "compile: `webtools-http` (api; 1.0.0 in Central's POM, 1.0.0a in the build) and through it `kotlinx-coroutines-core:1.10.2`; runtime: `rome:2.1.0` with `rome-utils:2.1.0` and `jdom2:2.0.6.1`, `slf4j-api:2.0.13` — from the build file. No Rome, JDOM, SAX or slf4j type in a public signature."
+              ]
+            },
+            {
+              "key": "common",
+              "system": "webtools-common",
+              "planned": true,
+              "part": "sys:webtools-common",
+              "cells": [{"text": "common", "head": true}, "planned — nothing built yet"]
+            }
+          ]
+        },
+        {
+          "key": "what-build-makes-at-346a09a",
+          "kind": "text",
+          "text": "What the build makes at 346a09a (webtools-udp 2.0.1a, the archived two's 1.0.0a, webtools-http 1.0.0a and webtools-feeds 1.0.0) is Java 11 bytecode whose variants declare `org.gradle.jvm.version` 11; so are webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0 on Central, and the releases on Central before them are Java 23 bytecode declaring 23."
+        }
+      ]
+    },
+    {
+      "key": "process-wide-effects",
+      "title": "Process-wide effects",
+      "body": [
+        {
+          "key": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "key": "udp",
+              "system": "webtools-udp",
+              "cells": [{"text": "udp", "head": true}, "A server binds the fixed UDP port 9998: one server per host at a time."]
+            },
+            {
+              "key": "scraping-archived",
+              "system": "webtools-scraping",
+              "part": "sys:webtools-scraping",
+              "cells": [
+                {"text": "scraping {archived|⊟ archived}", "head": true},
+                "`Connector()` sets Unirest's process-wide timeouts to 0 (infinite) and rebuilds its clients; `open()` sets the JVM-wide `http.agent` property to a browser string."
+              ]
+            },
+            {
+              "key": "browser-archived",
+              "system": "webtools-browser",
+              "part": "sys:webtools-browser",
+              "cells": [
+                {"text": "browser {archived|⊟ archived}", "head": true},
+                "Each capture starts chromedriver and Chrome, writes two temp files, and blocks the caller for `pageSettleMillis`."
+              ]
+            },
+            {"key": "build", "system": "gradle-build", "cells": [{"text": "build", "head": true}, "none at runtime"]},
+            {
+              "key": "http",
+              "system": "webtools-http",
+              "cells": [
+                {"text": "http", "head": true},
+                "`OkHttpTransport` starts one daemon thread pool and one connection pool per transport and sets no process-wide setting; an `Untrusted` policy ignores the JVM's proxy settings, a `Trusted` one honours them. `CaffeineResponseCache` starts no thread and sets no process-wide setting; by default its loads run on `Dispatchers.Default` and its maintenance on `ForkJoinPool.commonPool()`, neither of which it shuts down. `WindowedCallBudget` and the call facades start no thread and set no process-wide setting; an owning factory's transport and cache are those above. The test fixtures' recorder writes files only behind its gate, never when a CI variable is set"
+              ]
+            },
+            {
+              "key": "feeds",
+              "system": "webtools-feeds",
+              "cells": [
+                {"text": "feeds", "head": true},
+                "starts no thread; a parse runs on `parseDispatcher`, `Dispatchers.Default` by default, which it never shuts down. Each parse builds its own SAX parser and sets no process-wide XML setting; it adds at most `maxNamespaceUris` (64) new URIs per document to JDOM's process-wide namespace cache, which never evicts."
+              ]
+            },
+            {
+              "key": "common",
+              "system": "webtools-common",
+              "planned": true,
+              "part": "sys:webtools-common",
+              "cells": [{"text": "common", "head": true}, "planned — nothing built yet"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "key": "roadmap",
+      "title": "Roadmap",
+      "sub": "1 item · 11 issues · 2026-12-22",
+      "body": [
+        {
+          "key": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "key": "webtools-55",
+              "issue": 55,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes",
+              "board": true,
+              "note": "tracking issue · sub-issues in landing order · 11 of 11 landed",
+              "badges": [{"key": "closed", "text": "closed"}],
+              "holds": [
+                {
+                  "key": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "key": "webtools-61",
+                      "issue": 61,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Build: move shared configuration into an included `build-logic` build with convention plugins and package-selected level tasks",
+                      "board": true,
+                      "note": "landed in 1e27071",
+                      "badges": [{"key": "build", "text": "build", "system": "gradle-build"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-47",
+                      "issue": 47,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-udp 2.0.0 ships Java 23 bytecode but README claims JDK 11+",
+                      "board": true,
+                      "note": "java-floor; all three artifacts · landed in 3949b52",
+                      "badges": [
+                        {"key": "build", "text": "build", "system": "gradle-build"},
+                        {"key": "bug", "text": "▲ bug", "kind": "bug"},
+                        {"key": "closed", "text": "closed"}
+                      ]
+                    },
+                    {
+                      "key": "webtools-62",
+                      "issue": 62,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: module skeleton, opt-in marker, failure model, request/response types, transport and wall-clock ports, logging seam and the check-only `js` compile",
+                      "board": true,
+                      "note": "http-core · landed in 7de8207",
+                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-63",
+                      "issue": 63,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: published test-fixtures variant with the fake transport, virtual clock, `.http` fixtures, recorder and the publication check",
+                      "board": true,
+                      "note": "test-support · landed in 4fcc6e0",
+                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-64",
+                      "issue": 64,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: outbound-URL policies `Trusted`/`Untrusted`, `TransportSettings` and the common address classifier",
+                      "board": true,
+                      "note": "url-policy · landed in 53965c8",
+                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-65",
+                      "issue": 65,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `OkHttpTransport` with manual redirects, the one-exchange guard, the resolver and socket guards, and the loopback test factories",
+                      "board": true,
+                      "note": "okhttp-transport · landed in e8f0a88",
+                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-66",
+                      "issue": 66,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `ResponseCache` port and `CaffeineResponseCache` default",
+                      "board": true,
+                      "note": "response-cache · landed in 8122af7",
+                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-67",
+                      "issue": 67,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `CallBudget` port, `WindowedCallBudget`, rate signals, the persistence and observer seams and their fakes",
+                      "board": true,
+                      "note": "call-budget · landed in 5f221ce",
+                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-68",
+                      "issue": 68,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
+                      "board": true,
+                      "note": "call-facades · landed in 0374c8d",
+                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-69",
+                      "issue": 69,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-feeds: RSS/Atom parser port with the Rome default, hardening suite, and a conditional-GET fetcher over `UrlFetcher`",
+                      "board": true,
+                      "note": "feeds · landed in 20d4546",
+                      "badges": [{"key": "feeds", "text": "feeds", "system": "webtools-feeds"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-70",
+                      "issue": 70,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
+                      "board": true,
+                      "note": "the architecture document and the README · landed in c40ff34",
+                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                    }
+                  ]
+                },
+                {
+                  "key": "landing-order-61-47-62",
+                  "kind": "text",
+                  "text": "Landing order 61 → 47 → 62 → 63 → \\{64 → 65, 66, 67\\} → 68 → 69 → 70 (architecture §11); all have landed.",
+                  "role": "more"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "26 open · 2026-12-22",
+      "body": [
+        {
+          "key": "issues",
+          "kind": "issues",
+          "rows": [
+            {
+              "key": "webtools-116",
+              "issue": 116,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Record the system type and adoption state of each system",
+              "badges": [{"key": "no-system", "text": "no system"}, {"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-113",
+              "issue": 113,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "A 19.8 MB chromedriver.exe is tracked in the repository and nothing uses it",
+              "badges": [{"key": "no-system", "text": "no system"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-111",
+              "issue": 111,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-udp tests: captureLogsOf exposes logback's unsynchronised event list while listener threads append to it",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-110",
+              "issue": 110,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Client handshake() accepts the first datagram that arrives, whatever its source",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-109",
+              "issue": 109,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Group imports as the Commenting page sets out",
+              "badges": [{"key": "every-module", "text": "every module"}, {"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-108",
+              "issue": 108,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Keep dependency and plugin versions in a version catalog",
+              "badges": [{"key": "build", "text": "build", "system": "gradle-build"}, {"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-107",
+              "issue": 107,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Split each multiplatform library into a core module and device-family modules",
+              "badges": [
+                {"key": "http", "text": "http", "system": "webtools-http"},
+                {"key": "feeds", "text": "feeds", "system": "webtools-feeds"},
+                {"key": "untyped", "text": "untyped"}
+              ]
+            },
+            {
+              "key": "webtools-106",
+              "issue": 106,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Log through kotlin-logging instead of slf4j directly",
+              "badges": [{"key": "every-module", "text": "every module"}, {"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-105",
+              "issue": 105,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
+              "badges": [
+                {"key": "http", "text": "http", "system": "webtools-http"},
+                {"key": "feeds", "text": "feeds", "system": "webtools-feeds"},
+                {"key": "untyped", "text": "untyped"}
+              ]
+            },
+            {
+              "key": "webtools-104",
+              "issue": 104,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-udp: add an ABI dump and explicit-API mode, as webtools-http and webtools-feeds have",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-101",
+              "issue": 101,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "pages.yml grants pages: write and id-token: write to the build job that runs Gradle",
+              "badges": [{"key": "no-system", "text": "no system"}, {"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-93",
+              "issue": 93,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: `Url.redacted()` shows the path, so a secret carried in a URL's path is logged",
+              "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "enhancement", "text": "enhancement"}]
+            },
+            {
+              "key": "webtools-91",
+              "issue": 91,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: save a hard window when a server reading or a clock step raises its count",
+              "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-87",
+              "issue": 87,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: UrlParseLinearTimeNonFunctionalTest exceeds its 100x bound when the level test tasks run in parallel",
+              "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-81",
+              "issue": 81,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-localhook: local authenticated callback server",
+              "badges": [{"key": "no-system-yet", "text": "no system yet"}, {"key": "feature", "text": "feature"}]
+            },
+            {
+              "key": "webtools-80",
+              "issue": 80,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "docs: generalise the machine-local JAVA_HOME path in #47's final-implementation.md",
+              "badges": [{"key": "no-system", "text": "no system"}, {"key": "docs", "text": "docs"}]
+            },
+            {
+              "key": "webtools-58",
+              "issue": 58,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Repository practices: CI, CONTRIBUTING.md, CHANGELOG.md, release tags, and the foojay resolver for Gradle 9",
+              "badges": [{"key": "build", "text": "build", "system": "gradle-build"}, {"key": "docs-enhancement", "text": "docs · enhancement"}]
+            },
+            {
+              "key": "webtools-57",
+              "issue": 57,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Server answers handshakes from unverified source addresses with no rate limit (reflection)",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-56",
+              "issue": 56,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Handshake from a registered origin gets REGISTERED 2 even when it names a different client",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-54",
+              "issue": 54,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "A throwing onClientConnect kills the server's listener thread",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-53",
+              "issue": 53,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Server accepts handshake names and credentials containing tabs, CR/LF or other non-space whitespace",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-52",
+              "issue": 52,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Client sends malformed or misparsed handshakes for an empty or whitespace-containing name or credential",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-50",
+              "issue": 50,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-udp: multiplatform protocol core and a datagram-transport seam for a future web client",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "feature", "text": "feature"}]
+            },
+            {
+              "key": "webtools-49",
+              "issue": 49,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Handshake registration orphaned when the REGISTERED send fails",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-48",
+              "issue": 48,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "MultiConnectionUDPServer.stop() blocks ~1 s joining the listener before closing the socket",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+            },
+            {
+              "key": "webtools-41",
+              "issue": 41,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
+              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "untyped", "text": "untyped"}]
+            }
+          ]
+        },
+        {
+          "key": "archived-webtools-scraping-webtools-browser",
+          "kind": "text",
+          "text": "Of the archived webtools-scraping and webtools-browser, only the issues on every module touch them ([#106](issue:106), [#109](issue:109)).",
+          "role": "more"
+        }
+      ]
+    },
+    {
+      "key": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "key": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "key": "55-architecture-consequences-planned-systems",
+              "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) · [consequences](file:docs/plans/55-http-client-stack/consequences.md) — the planned systems drawn dashed here, and the decomposition into #61, #47, #62–#70"
+            },
+            {
+              "key": "webtools-http-architecture-http-stack",
+              "text": "[webtools-http architecture](file:docs/webtools-http-architecture.md) — the HTTP stack as built, `webtools-http` and `webtools-feeds`: modules, components, the call path, where each outbound-URL check runs, the failure model, threads, closing, logging, stability tiers, test support, known limitations"
+            },
+            {
+              "key": "webtools-udp-architecture-components-threads",
+              "text": "[webtools-udp architecture](file:docs/webtools-udp-architecture.md) — components, threads, locks, lifecycles · [protocol](file:docs/webtools-udp-protocol.md) — the wire reference"
+            },
+            {
+              "key": "15-split-into-three-modules",
+              "text": "[#15 split into three modules](file:docs/plans/15-split-into-three-modules/) — the plan that made the three artifacts and the Gradle build as it stands"
+            },
+            {
+              "key": "system-boards-webtools-udp-webtools",
+              "text": "System boards: [webtools-udp](at:docs/dashboards/webtools-udp) · [webtools-http](at:docs/dashboards/webtools-http), which binds its parts: [webtools-http-core](at:docs/dashboards/webtools-http-core), the common core · [webtools-http-url-policy](at:docs/dashboards/webtools-http-url-policy), the outbound-URL policy · [webtools-http-transport](at:docs/dashboards/webtools-http-transport), the OkHttp transport · [webtools-http-cache](at:docs/dashboards/webtools-http-cache), the response cache · [webtools-http-budget](at:docs/dashboards/webtools-http-budget), the call budget · [webtools-http-facades](at:docs/dashboards/webtools-http-facades), the call facades · [webtools-http-test-fixtures](at:docs/dashboards/webtools-http-test-fixtures), the published test fixtures · [webtools-feeds](at:docs/dashboards/webtools-feeds) · [Gradle build](at:docs/dashboards/gradle-build), with its part on a board of its own: [check-only js modules](at:docs/dashboards/js-commoncheck)"
+            },
+            {
+              "key": "repository-work-board-every-planning",
+              "text": "[Repository work board](work-board:) — every planning and development run, grouped by tracking issue · issue boards: [#39](issue:39) issue board — client origin screening, gap to as built · [#99](issue:99) issue board — Dokka and the 1.0.0 preparation, gap to as built · [#55](issue:55) tracking board — the eleven units of the HTTP client stack, in landing order · [#69](issue:69) issue board — feeds, gap to as built · [#68](issue:68) issue board — call-facades, gap to as built · [#67](issue:67) issue board — call-budget, gap to as built · [#66](issue:66) issue board — response-cache, gap to as built · [#65](issue:65) issue board — okhttp-transport, gap to as built · [#64](issue:64) issue board — url-policy, gap to as built · [#63](issue:63) issue board — test-support, gap to as built · [#62](issue:62) issue board — http-core, gap to as built · [#61](issue:61) issue board — build-logic, gap to as built · [#47 issue board](at:docs/plans/55-http-client-stack/47-java-23-bytecode) — the Java 11 floor, gap to as built · [#38 issue board](at:docs/plans/38-handshake-empty-name) — the malformed `Iam` refusal, gap to as built; how to read them in [`docs/plans/README.md`](file:docs/plans/README.md)"
+            },
+            {"key": "webtools-udp-plans-1-3", "text": "webtools-udp plans: #1, #3, #5, #8–#14, #34, #38, #39, #40 under [`docs/plans/`](file:docs/plans/)"},
+            {"key": "readme-artifacts-install-components-build", "text": "[README](file:README.md) — artifacts, install, components, build and test"},
+            {
+              "key": "systems-json-registry-this-board",
+              "text": "[`systems.json`](file:docs/dashboards/systems.json) — the registry this board is built from · [`workspace.dsl`](file:docs/dashboards/workspace.dsl) — the C4 model in the C4 tab"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `docs/dashboards/systems.json` and `workspace.dsl`. Code is authoritative on any conflict.",
+  "hints": {
+    "deps": "Click a module or a library for its coordinates and scope.",
+    "env": "One row per system; the facts are in the table.",
+    "trust": "One row per entry point; open issues are linked where they name the gap."
+  },
+  "links": {
+    "workBoard": "at:docs/plans",
+    "boards": {
+      "38": "at:docs/plans/38-handshake-empty-name",
+      "39": "at:docs/plans/39-client-origin-screening",
+      "47": "at:docs/plans/55-http-client-stack/47-java-23-bytecode",
+      "55": "at:docs/plans/55-http-client-stack",
+      "61": "at:docs/plans/55-http-client-stack/61-build-logic",
+      "62": "at:docs/plans/55-http-client-stack/62-http-core",
+      "63": "at:docs/plans/55-http-client-stack/63-test-support",
+      "64": "at:docs/plans/55-http-client-stack/64-url-policy",
+      "65": "at:docs/plans/55-http-client-stack/65-okhttp-transport",
+      "66": "at:docs/plans/55-http-client-stack/66-response-cache",
+      "67": "at:docs/plans/55-http-client-stack/67-call-budget",
+      "68": "at:docs/plans/55-http-client-stack/68-call-facades",
+      "69": "at:docs/plans/55-http-client-stack/69-feeds",
+      "99": "at:docs/plans/99-dokka-api-docs"
+    }
+  },
+  "divergences": [
+    {
+      "key": "guarantees-one-row-per-top",
+      "text": "Guarantees: one row per top-level system; a part of a system is covered by its parent's row. Removal argued: a built part's guarantees are what its parent's row states, and a planned part's row would only repeat nothing built yet (footer item 4)."
+    },
+    {
+      "key": "optional-tab-dependencies-what-each",
+      "text": "Optional tab Dependencies: what each published artifact puts on a consumer's classpath, api vs implementation, from the build files and the Central POMs (footer item 5)."
+    },
+    {
+      "key": "optional-tab-environment-what-host",
+      "text": "Optional tab Environment: what the host must provide, one row per system, with its legend (footer item 5)."
+    },
+    {
+      "key": "optional-tab-trust-boundaries-where",
+      "text": "Optional tab Trust boundaries: where untrusted input enters each system and what checks it, with its legend; the Lifecycles legend also names the systems its rows carry (footer item 5)."
+    }
+  ],
+  "record": [
+    "One row per top-level system, its swatch first; a part of a system (webtools-http's parts, the build's check-only js module) is covered by its parent's row. Planned rows are dashed and say only that nothing is built yet; an archived system's rows are faded and tagged, and state what its last release still guarantees.",
+    "Divergences from the supersystem board template: 4. Guarantees rows: one row per top-level system. A part of a system (webtools-http's seven parts, from its common core to its call facades; the check-only js module, a part of the build) is covered by its parent's row rather than a row of its own. Argument for removing those rows: the parts are what their parent's row states, and a planned one would only repeat \"nothing built yet\". 5. An eighth Guarantees guarantee card, \"Process-wide effects\", and three optional tabs (Dependencies, Environment, Trust boundaries) add content; nothing is removed. Declared in the head (meta template-divergence), one each: item 4 and the three optional tabs of item 5. The eighth guarantee card is a hand-written panel, so it is not a template divergence. Dropped because the template now carries them: items 1 and 3, the Systems tab's grouping and its planned cards' units, placement and versions (the Systems renderer promoted to the template), and earlier the solid \"Internal\" style, the stack() column-start fix, the non-link card for a built system without a board, the C4 tab's inspector, the times helpers, the footer form, solid lifelines, returns and frames, the header halves with labelled tags, the BOARDS links and one-line ledes. Spliced onto the current supersystem template on feat/issue-65-okhttp-transport at db82470 (2026-11-02): the splice left the script before MODEL as it was (one conflict in the Systems renderer), so it was taken whole from the template, its board-filled lines kept. The OkHttp transport is drawn built (#65); the registry's visibility recorded, webtools-scraping and webtools-browser archived, their Guarantees rows faded and tagged. Spliced onto the current supersystem template on feat/issue-66-response-cache at 38483ea (2026-11-03), its divergences kept: an archived system holds no colour. The response cache is drawn built on every tab; webtools-common, a planned system with no plan yet, joins the registry last and takes the first freed colour, with a dashed box, a dashed C4 container and a planned row in each guarantee card, Environment and Trust boundaries. Refreshed at master 5f221ce (2026-11-05): spliced onto the current supersystem template, its divergences kept (the theme and inspector switches); the six built parts of webtools-http open their own boards from the registry; #67 landed, #91 unscheduled, in the Context. Refreshed at feat/issue-68-call-facades 806b489 (2026-11-06): the call facades drawn built on every tab, with a board of their own and a Trust boundaries row; webtools-http whole; the decision path's webtools-http end solid; #68 linked to its board and #93 unscheduled, in the Context. Refreshed at feat/issue-69-feeds 25678cf (2026-11-07): spliced onto the current supersystem template, its divergences kept; webtools-feeds drawn built on every tab, with a board of its own, a thread column, rows in every guarantee card, Environment and Trust boundaries, and its two edges on Dependencies (the scraping and browser libraries moved left to make room); the Dependencies and Lifecycles legends name \"planned\" only while a planned item is drawn; #68 landed and #69 linked to its board, in the Context. Refreshed at docs/issue-70-http-architecture-docs 45aa548 (2026-11-07): the URL policy's registry function worded as the code's KDoc states its parameters (no parameter admits what the built-in tables deny); #69 landed and #70 lands with this board, in the Context; the webtools-http architecture document linked. Refreshed at master 98b7749 (2026-11-29): spliced onto the current supersystem template, its divergences kept (the three-way merge of its renderer and its second style block); the registry's referenceSite recorded on the repository's entry from the README; the stamp writes the public surface, the reach and the figures; #39 landed, the unscheduled issues read again, in the Context."
+  ]
+}

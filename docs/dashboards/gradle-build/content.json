@@ -1,0 +1,1731 @@
+{
+  "schema": "state-board/1",
+  "kind": "system",
+  "key": "gradle-build",
+  "header": {
+    "trail": "[WebTools](at:docs/dashboards) › gradle-build",
+    "name": "Gradle build",
+    "function": "Builds, tests and publishes every WebTools module from one place: the wrapper and the settings, and the included `build-logic` build whose four convention plugins give each module its Kotlin setup at the Java 11 floor with the `verifyJavaFloor` guard in `check`, its seven package-selected level test tasks and the Maven Central publishing skeleton with its Dokka API reference as each module's javadoc jar, compile the multiplatform modules' common code for `js` in check-only modules, and check the publication of `webtools-http`'s test fixtures in nested builds. The root project aggregates the five published modules' references into one, under `build/dokka/html`.",
+    "chips": [
+      {"key": "gradle", "label": "Gradle", "value": "**9.7.1**"},
+      {"key": "kotlin-gradle-plugin", "label": "Kotlin Gradle plugin", "value": "**2.2.0**"},
+      {"key": "dokka", "label": "Dokka", "value": "**2.3.0**"},
+      {"key": "visibility", "label": "visibility", "value": "**internal · repo**"},
+      {"key": "java-floor", "label": "Java floor", "value": "**11** · class-file major 55"},
+      {"key": "publishes", "label": "publishes", "value": "**nothing** of its own"},
+      {"from": "asis"},
+      {"from": "written"},
+      {"from": "model"}
+    ]
+  },
+  "figures": [
+    {
+      "key": "source",
+      "label": "Source",
+      "value": "12 files",
+      "note": "981 lines · the build scripts, gradle.properties and build-logic's main sources; wrapper excluded"
+    },
+    {"key": "plugins", "label": "Plugins", "value": "4 ids", "note": "webtools.\\* · applied by id, with no version in any script"},
+    {"key": "processes", "label": "Processes", "value": "3 kinds", "note": "Gradle daemon · test JVMs · TestKit daemon · 2 one-at-a-time locks"},
+    {
+      "key": "tasks-per-module",
+      "label": "Tasks per module",
+      "value": "7 + 1",
+      "note": "gatingTest … uatTest, by package, not in check · verifyJavaFloor, in check · webtools-http's check adds the fixtures check"
+    },
+    {"key": "tests", "label": "Tests", "value": "26 classes", "note": "132 tests · 6 of 7 levels · build-logic's own"},
+    {"key": "open-issues", "label": "Open issues", "value": "5", "note": "1 docs · enhancement · 4 untyped"}
+  ],
+  "sides": {
+    "server": "build-logic",
+    "client": "repository build scripts",
+    "wire": "shared · build-logic's tests",
+    "consumer": "the maintainer",
+    "external": "outside the build: the modules, Maven Central"
+  },
+  "tabs": [
+    {
+      "key": "structure",
+      "label": "Structure",
+      "title": "Component map",
+      "lede": "Nesting is ownership; the module build files on the left apply the plugins. Click a box for its role and files.",
+      "alt": "Component map of the Gradle build",
+      "map": {
+        "lanes": [
+          {"key": "repository-build-scripts", "text": "REPOSITORY BUILD SCRIPTS", "at": {"x": 40, "y": 40}, "align": "start"},
+          {"key": "shared", "text": "SHARED", "at": {"x": 500, "y": 40}, "align": "middle"},
+          {"key": "included-build", "text": "INCLUDED BUILD", "at": {"x": 960, "y": 40}, "align": "end"},
+          {"key": "build-logic-s-own-tests", "text": "BUILD-LOGIC'S OWN TESTS", "at": {"x": 40, "y": 466}, "align": "start"}
+        ],
+        "notes": [],
+        "nodes": [
+          {
+            "id": "wrapper",
+            "side": "client",
+            "vis": "int",
+            "x": 40,
+            "y": 56,
+            "w": 180,
+            "h": 56,
+            "t": "Gradle wrapper",
+            "s": ["Gradle 9.7.1", "gradlew · gradle.properties"],
+            "d": {
+              "role": "gradlew, gradlew.bat and gradle/wrapper pin Gradle 9.7.1. gradle.properties sets only kotlin.code.style=official. A maintainer runs the wrapper; CI runs only the docs job's Dokka task.",
+              "vis": "internal · build script",
+              "files": ["gradle/wrapper/gradle-wrapper.properties", "gradle.properties"],
+              "threads": ["Gradle daemon"],
+              "issues": [58]
+            }
+          },
+          {
+            "id": "settings",
+            "side": "client",
+            "vis": "int",
+            "x": 236,
+            "y": 56,
+            "w": 180,
+            "h": 56,
+            "t": "settings.gradle.kts",
+            "s": ["includeBuild(build-logic) first", "foojay 0.8.0 · 7 modules"],
+            "d": {
+              "role": "Its first statement is pluginManagement { includeBuild(\"build-logic\") }, so the convention plugins resolve by id, and that block names the Kotlin 2.2.0 and Dokka 2.3.0 versions the root script applies, which must equal build-logic's markers. It applies foojay-resolver-convention 0.8.0, names the root project WebTools and includes :webtools-udp, :webtools-scraping, :webtools-browser, :webtools-http, :webtools-http-commoncheck, :webtools-feeds and :webtools-feeds-commoncheck.",
+              "vis": "internal · build script",
+              "files": ["settings.gradle.kts"],
+              "threads": ["Gradle daemon"],
+              "issues": [58]
+            }
+          },
+          {
+            "id": "root",
+            "side": "client",
+            "vis": "int",
+            "x": 40,
+            "y": 128,
+            "w": 376,
+            "h": 50,
+            "t": "build.gradle.kts (root)",
+            "s": ["Kotlin plugins apply false · Dokka · aggregates 5 modules", "allprojects { group; version 1.0.0 } · no subprojects"],
+            "d": {
+              "role": "Applies the two Kotlin plugins with apply false, only so they share one plugin classloader with Dokka, and Dokka; declares mavenCentral() and dokka(project(...)) for the five published modules; themes the aggregate, named WebTools with no version of its own, and sets failOnWarning on it. It also keeps allprojects { group = \"io.github.spartanlaboratories\"; version = \"1.0.0\" }. It has no build, check or test task of its own; ./gradlew build runs each module's, and dokkaGeneratePublicationHtml writes the reference to build/dokka/html.",
+              "vis": "internal · build script",
+              "files": ["build.gradle.kts"],
+              "threads": ["Gradle daemon"],
+              "issues": []
+            }
+          },
+          {
+            "id": "modules",
+            "side": "client",
+            "vis": "int",
+            "container": true,
+            "x": 40,
+            "y": 196,
+            "w": 376,
+            "h": 186,
+            "t": "Module build files",
+            "s": "each module's own · applies a plugin by id",
+            "d": {
+              "role": "Each of the three JVM modules applies id(\"webtools.kotlin-jvm-library\") and declares its own api(\"org.slf4j:slf4j-api:2.0.13\"), its coordinates and its POM name and description. These files belong to the modules; they are drawn here because they are where the plugins are applied.",
+              "vis": "owned by each module",
+              "files": ["webtools-udp/build.gradle.kts", "webtools-scraping/build.gradle.kts", "webtools-browser/build.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "udpB",
+            "side": "client",
+            "vis": "int",
+            "x": 56,
+            "y": 240,
+            "w": 344,
+            "h": 40,
+            "t": "webtools-udp/build.gradle.kts",
+            "s": "jvm plugin · api slf4j · version 2.0.1a · UDP-port lock",
+            "d": {
+              "role": "Overrides the root version with 2.0.1a and puts test, integrationTest, e2eTest and nonfunctionalTest on the commonUdpPortLock build service (one permit). It carries the Java floor and the Dokka javadoc jar, as 2.0.1 does; both are on Maven Central.",
+              "vis": "owned by webtools-udp",
+              "files": ["webtools-udp/build.gradle.kts"],
+              "threads": ["Gradle daemon", "commonUdpPortLock"]
+            }
+          },
+          {
+            "id": "scrB",
+            "side": "client",
+            "vis": "int",
+            "x": 56,
+            "y": 288,
+            "w": 344,
+            "h": 40,
+            "t": "webtools-scraping/build.gradle.kts",
+            "s": "jvm plugin · api slf4j · 1.0.0a · skrapeit, jsoup, unirest-java",
+            "d": {
+              "role": "Adds skrapeit 1.1.5, jsoup 1.15.4 and unirest-java 1.4.9 as implementation, and version = \"1.0.0a\" over the root's 1.0.0, with a note: the bug fix after 1.0.0 that carries the Java floor. Gradle orders 1.0.0a below 1.0.0, so a consumer that also asks for 1.0.0 requests 1.0.0a strictly.",
+              "vis": "owned by webtools-scraping",
+              "files": ["webtools-scraping/build.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "brB",
+            "side": "client",
+            "vis": "int",
+            "x": 56,
+            "y": 336,
+            "w": 344,
+            "h": 40,
+            "t": "webtools-browser/build.gradle.kts",
+            "s": "jvm plugin · api slf4j · 1.0.0a · selenium-java",
+            "d": {
+              "role": "Adds selenium-java 4.48.0 as implementation, and version = \"1.0.0a\" over the root's 1.0.0, with the same note as webtools-scraping: the bug fix after 1.0.0 that carries the Java floor.",
+              "vis": "owned by webtools-browser",
+              "files": ["webtools-browser/build.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "jsCheck",
+            "side": "client",
+            "vis": "int",
+            "x": 40,
+            "y": 396,
+            "w": 376,
+            "h": 44,
+            "t": "webtools-http · webtools-feeds · their check modules",
+            "s": "multiplatform libraries · their check-only js compiles",
+            "d": {
+              "role": "webtools-http applies id(\"webtools.kotlin-multiplatform-library\") with explicitApi(), coroutines as api and OkHttp, Caffeine and slf4j as jvmMain implementation, and its opt-in as a language setting of commonMain and jvmMain. Its own file declares the test-fixtures variant (a testFixtures compilation associated with main, its jar and two published variants), adds the jar and the fixtures' existing runtime entries to verifyJavaFloor, and makes check depend on :build-logic:fixturesPublicationCheck when WebTools is the root build and includes build-logic. webtools-http-commoncheck applies id(\"webtools.kotlin-common-check\"), adds ../webtools-http/src/commonMain/kotlin as a srcDir, opts in on commonMain and jsMain and holds the js actuals: an unpublished module that makes a JVM API in common code a compile error. webtools-feeds applies the same plugin with explicitApi(), webtools-http as api in commonMain, Rome 2.1.0 and slf4j-api as jvmMain implementation, the opt-in as a language setting of commonMain and jvmMain, and webtools-http's test fixtures for its jvm tests. webtools-http's dokka block unsuppresses jvmTestFixtures, so the reference and its javadoc jar hold the fixtures package. webtools-feeds-commoncheck applies id(\"webtools.kotlin-common-check\"), adds ../webtools-feeds/src/commonMain/kotlin as a srcDir, takes webtools-http-commoncheck and kotlinx-coroutines-core 1.10.2 as implementation and holds its own js actuals.",
+              "vis": "owned by each module",
+              "files": [
+                "webtools-http/build.gradle.kts",
+                "webtools-http-commoncheck/build.gradle.kts",
+                "webtools-feeds/build.gradle.kts",
+                "webtools-feeds-commoncheck/build.gradle.kts"
+              ],
+              "threads": ["Gradle daemon"],
+              "issues": []
+            }
+          },
+          {
+            "id": "levels",
+            "side": "wire",
+            "vis": "pub",
+            "x": 440,
+            "y": 76,
+            "w": 120,
+            "h": 132,
+            "t": "WebToolsBuild",
+            "s": ["LEVELS · 7 TestLevels", "registerLevelTasks", "JAVA_FLOOR = 11", "classFileMajor", "registerVerifyJavaFloor"],
+            "d": {
+              "role": "A public object in the default package, read by both library plugins and readable from any module script. LEVELS holds the seven levels in order; registerLevelTasks registers gatingTest … uatTest as plain Test tasks in the verification group, each on the JUnit Platform, selecting com.spartanlabs.testing.<level>.* and passing when nothing matches; they are registered lazily and never added to check. JAVA_FLOOR = 11 is the Java release every published artifact targets; classFileMajor maps a release to its class-file major (11 → 55); registerVerifyJavaFloor registers the verifyJavaFloor task, which the plugins wire into check.",
+              "vis": "public · object · default package",
+              "files": ["build-logic/src/main/kotlin/WebToolsBuild.kt"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "floor",
+            "side": "wire",
+            "vis": "pub",
+            "x": 440,
+            "y": 224,
+            "w": 120,
+            "h": 120,
+            "t": "Java floor",
+            "s": ["VerifyJavaFloor", "JavaFloorScan", "major ≤ 55 · jvm 11", "verifyJavaFloor", "in check"],
+            "d": {
+              "role": "The VerifyJavaFloor task type (verifyJavaFloor, in check of every module) reads what a consumer receives: each class in the module's jars outside META-INF/versions/, each library variant of the Gradle Module Metadata it generates, and each class on its resolved runtime classpath. It fails on a class above major 55, a variant whose org.gradle.jvm.version is not 11, an unreadable file, or nothing to check, listing up to 20 violations; on success it writes build/reports/java-floor/verifyJavaFloor.txt. JavaFloorScan holds the pure scans, returning kotlin.Result. Configuration-cache compatible and up to date when its inputs are unchanged.",
+              "vis": "public · task type · default package",
+              "files": ["build-logic/src/main/kotlin/VerifyJavaFloor.kt", "build-logic/src/main/kotlin/JavaFloorScan.kt", "build-logic/src/main/kotlin/WebToolsBuild.kt"],
+              "threads": ["Gradle daemon"],
+              "issues": []
+            }
+          },
+          {
+            "id": "apiDocs",
+            "side": "wire",
+            "vis": "pub",
+            "x": 440,
+            "y": 356,
+            "w": 120,
+            "h": 96,
+            "t": "API reference",
+            "s": ["Dokka 2.3.0", "each module's", "javadoc jar", "root aggregates", "build/dokka/html"],
+            "d": {
+              "role": "Dokka 2.3.0, in V2 mode, runs on the five published modules, applied by webtools.published-library with failOnWarning and reportUndocumented; a broken KDoc link or an undocumented public declaration fails dokkaGenerateModuleHtml and dokkaGeneratePublicationHtml. Each module's publication output is its javadoc jar. The root project declares the five with dokka(project(...)) and aggregates them, named WebTools with no version, under build/dokka/html, themed with docs/dokka/styles/dokka-styles.css and docs/brand/spartan-laboratories-logo.png; pages.yml serves it at /api/. The two check-only modules have no Dokka task.",
+              "vis": "shared · build output",
+              "files": ["build-logic/src/main/kotlin/webtools.published-library.gradle.kts", "build.gradle.kts", "docs/dokka/styles/dokka-styles.css"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "logic",
+            "side": "server",
+            "vis": "int",
+            "container": true,
+            "x": 584,
+            "y": 56,
+            "w": 376,
+            "h": 340,
+            "t": "build-logic",
+            "s": "included build · kotlin-dsl · never published",
+            "d": {
+              "role": "An included build reached through the settings' pluginManagement. Its precompiled script plugins and WebToolsBuild sit in the default package; it compiles when a module first requests a plugin and is cached afterwards. It is never published and never on a module's runtime classpath.",
+              "vis": "internal · included build",
+              "files": ["build-logic/settings.gradle.kts", "build-logic/build.gradle.kts"],
+              "threads": ["Gradle daemon"],
+              "issues": [62]
+            }
+          },
+          {
+            "id": "published",
+            "side": "server",
+            "vis": "pub",
+            "x": 600,
+            "y": 100,
+            "w": 344,
+            "h": 44,
+            "t": "webtools.published-library",
+            "s": "Dokka 2.3.0 · vanniktech 0.36.0 · mavenCentral() · signing · shared POM",
+            "d": {
+              "role": "Applies Dokka and com.vanniktech.maven.publish, declares mavenCentral(), and calls publishToMavenCentral(), signAllPublications() and the shared pom {} (inception year, URL, Apache 2.0 licence, developer, SCM). Its dokka block themes the reference and sets failOnWarning and reportUndocumented, with source links to GitHub. It never calls configure(...): each library plugin sets the platform with JavadocJar.Dokka(WebToolsBuild.DOKKA_PUBLICATION_TASK).",
+              "vis": "public · plugin id",
+              "files": ["build-logic/src/main/kotlin/webtools.published-library.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "jvmLib",
+            "side": "server",
+            "vis": "pub",
+            "x": 600,
+            "y": 152,
+            "w": 344,
+            "h": 56,
+            "t": "webtools.kotlin-jvm-library",
+            "s": ["Kotlin/JVM 2.2.0 at the Java floor · verifyJavaFloor in check", "tests · level tasks · 3 modules apply it"],
+            "d": {
+              "role": "Applies the Kotlin/JVM plugin and webtools.published-library, and sets KotlinJvm(JavadocJar.Dokka(DOKKA_PUBLICATION_TASK), SourcesJar.Sources()). Its java floor region sets jvmTarget 11 and -Xjdk-release=11 from WebToolsBuild.JAVA_FLOOR, and source and target compatibility 11, which write org.gradle.jvm.version 11; registers verifyJavaFloor over the jar and runtimeClasspath and makes check depend on it. Adds kotlin(\"test\"), kotlin(\"test-junit5\") and logback-classic 1.5.6 as test dependencies; puts every Test task on the JUnit Platform; registers the level tasks over the test source set. Sets no toolchain.",
+              "vis": "public · plugin id",
+              "files": ["build-logic/src/main/kotlin/webtools.kotlin-jvm-library.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "kmpLib",
+            "side": "server",
+            "vis": "pub",
+            "x": 600,
+            "y": 216,
+            "w": 344,
+            "h": 56,
+            "t": "webtools.kotlin-multiplatform-library",
+            "s": ["jvm() at the floor · TargetJvmVersion 11 · validator 0.18.2", "verifyJavaFloor · level tasks · lifecycle test · webtools-http"],
+            "d": {
+              "role": "Applies Kotlin Multiplatform with one jvm() target compiled with jvmTarget 11 and -Xjdk-release=11, and the TargetJvmVersion attribute set to WebToolsBuild.JAVA_FLOOR, which KGP also copies onto the jvm compilations' classpaths; webtools.published-library and vanniktech with KotlinMultiplatform(JavadocJar.Dokka(DOKKA_PUBLICATION_TASK), SourcesJar.Sources()); binary-compatibility-validator on its defaults, with no ASM pin since the floor removed the need; verifyJavaFloor over the jvm jar and the jvm main runtime classpath, in check; the level tasks over the jvm test compilation and a lifecycle test task depending on jvmTest. A second JVM-based target would move the ABI dump.",
+              "vis": "public · plugin id",
+              "files": ["build-logic/src/main/kotlin/webtools.kotlin-multiplatform-library.gradle.kts"],
+              "threads": ["Gradle daemon"],
+              "issues": [62, 69]
+            }
+          },
+          {
+            "id": "logicBuild",
+            "side": "server",
+            "vis": "int",
+            "x": 600,
+            "y": 280,
+            "w": 344,
+            "h": 44,
+            "t": "build-logic/build.gradle.kts",
+            "s": "5 plugin markers · level tasks · fixturesPublicationCheck · lock",
+            "d": {
+              "role": "A kotlin-dsl build: the plugin markers for Kotlin JVM and Multiplatform 2.2.0, Dokka 2.3.0, vanniktech 0.36.0 and binary-compatibility-validator 0.18.2 at literal versions; JUnit 5.11.4 and bcpg-jdk18on 1.86 for its tests; one test task per level that has tests, each failing on an empty run; test as the fast aggregate; fixturesPublicationCheck, the Level 4b task webtools-http's check depends on; the single-permit testKitHomeLock for the four nested-build tasks, which configureNestedBuilds() gives them with the TestKit properties and a 30-minute timeout; copiesWebToolsHttp(), which declares the files the fixtures check copies as inputs of it and of e2eTest.",
+              "vis": "internal · build script",
+              "files": ["build-logic/build.gradle.kts", "build-logic/settings.gradle.kts"],
+              "threads": ["Gradle daemon", "testKitHomeLock"]
+            }
+          },
+          {
+            "id": "commonCheck",
+            "side": "server",
+            "vis": "pub",
+            "x": 600,
+            "y": 336,
+            "w": 344,
+            "h": 44,
+            "t": "webtools.kotlin-common-check",
+            "s": "js() with no environment · check → compileKotlinJs",
+            "d": {
+              "role": "Applies the multiplatform plugin and declares mavenCentral() itself, since it does not apply webtools.published-library: no publishing, signing, ABI dump, Java floor or verifyJavaFloor. It calls js() with no environment, so the target compiles to a klib with no test task and no Node.js, Yarn or kotlin-js-store/, and the root project gains no task; check depends on compileKotlinJs. Its header names the cost (one \"JS Environment Not Selected\" warning per configuration-cache miss) and the fallback. Covered at Level 3 by CommonCheckPluginIntegrationTest and at Level 4c by CommonCheckConfigurationCacheReuseNonFunctionalTest; not part of the end-to-end composite.",
+              "vis": "public · plugin id",
+              "files": ["build-logic/src/main/kotlin/webtools.kotlin-common-check.gradle.kts"],
+              "threads": ["Gradle daemon"],
+              "issues": [69]
+            }
+          },
+          {
+            "id": "harness",
+            "side": "wire",
+            "vis": "int",
+            "container": true,
+            "x": 40,
+            "y": 476,
+            "w": 600,
+            "h": 126,
+            "t": "TestKit harness",
+            "s": "testing.support · nested builds of generated projects",
+            "d": {
+              "role": "Generates small projects that apply one plugin each (or a composite that includes a copy of build-logic), runs nested Gradle builds on them through Gradle TestKit with one shared TestKit home, and reads the results from the files they write: test reports by <testcase classname>, module.json, POMs.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/NestedBuild.kt"],
+              "threads": ["build-logic test JVM", "TestKit daemon", "testKitHomeLock"]
+            }
+          },
+          {
+            "id": "hSample",
+            "side": "wire",
+            "vis": "int",
+            "x": 56,
+            "y": 516,
+            "w": 135,
+            "h": 24,
+            "t": "SampleProject",
+            "s": "",
+            "d": {
+              "role": "The generated projects: a Kotlin/JVM sample, a multiplatform sample and an included-build composite, with their gradle.properties (configuration cache on, in-process Kotlin compiler, -Xmx2g); and for the fixtures check a producer, a file-repository consumer, a composite consumer and the two workspaces of the wiring test.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/SampleProject.kt"]
+            }
+          },
+          {
+            "id": "hWorkspace",
+            "side": "wire",
+            "vis": "int",
+            "x": 199,
+            "y": 516,
+            "w": 135,
+            "h": 24,
+            "t": "ProjectWorkspace",
+            "s": "",
+            "d": {
+              "role": "A harness-owned project directory under build-logic/build/testkit/projects, deleted best effort; AutoCloseable.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/ProjectWorkspace.kt"]
+            }
+          },
+          {
+            "id": "hNested",
+            "side": "wire",
+            "vis": "int",
+            "x": 342,
+            "y": 516,
+            "w": 135,
+            "h": 24,
+            "t": "NestedBuild",
+            "s": "",
+            "d": {
+              "role": "Runs a nested build with GradleRunner in a given project directory: the shared TestKit home, the plugin classpath injected unless the workspace includes its own copy of build-logic, and ORG_GRADLE_PROJECT_* removed from the nested build's environment, so a key exported for the outer build never reaches it.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/NestedBuild.kt"],
+              "threads": ["TestKit daemon"]
+            }
+          },
+          {
+            "id": "hReports",
+            "side": "wire",
+            "vis": "int",
+            "x": 485,
+            "y": 516,
+            "w": 140,
+            "h": 24,
+            "t": "TestReports",
+            "s": "",
+            "d": {
+              "role": "Which classes a nested task ran, read from each report's <testcase classname>, which names the class for a plain Test task and for KGP's jvmTest alike.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/TestReports.kt"]
+            }
+          },
+          {
+            "id": "hMeta",
+            "side": "wire",
+            "vis": "int",
+            "x": 56,
+            "y": 544,
+            "w": 135,
+            "h": 24,
+            "t": "ModuleMetadata",
+            "s": "",
+            "d": {
+              "role": "Reads a published module.json: a variant's org.gradle.jvm.version, its capabilities, its dependencies and its files.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/ModuleMetadata.kt"]
+            }
+          },
+          {
+            "id": "hPom",
+            "side": "wire",
+            "vis": "int",
+            "x": 199,
+            "y": 544,
+            "w": 135,
+            "h": 24,
+            "t": "PomFile",
+            "s": "",
+            "d": {
+              "role": "Parses a published POM and its dependencies, with DOCTYPE declarations refused.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/PomFile.kt"]
+            }
+          },
+          {
+            "id": "hSource",
+            "side": "wire",
+            "vis": "int",
+            "x": 342,
+            "y": 544,
+            "w": 135,
+            "h": 24,
+            "t": "BuildLogicSource",
+            "s": "",
+            "d": {
+              "role": "Copies build-logic's settings, build script and src/main into the end-to-end composite, which reaches the plugins through a real includeBuild.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/BuildLogicSource.kt"]
+            }
+          },
+          {
+            "id": "hJar",
+            "side": "wire",
+            "vis": "int",
+            "x": 485,
+            "y": 544,
+            "w": 140,
+            "h": 24,
+            "t": "JarClasses",
+            "s": "",
+            "d": {
+              "role": "Reads the class-file major version of every class in a built jar, for the Java-floor integration tests, and lists a jar's entries, for the fixtures jar.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/JarClasses.kt"]
+            }
+          },
+          {
+            "id": "hModule",
+            "side": "wire",
+            "vis": "int",
+            "x": 56,
+            "y": 572,
+            "w": 135,
+            "h": 24,
+            "t": "ModuleSource",
+            "s": "",
+            "d": {
+              "role": "Copies webtools-http's build file and its commonMain, jvmMain and jvmTestFixtures trees into the fixtures check's producer build, and reads named blocks of the root settings and build files into the generated builds (rootBlock), from the directory build-logic's build passes it.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/ModuleSource.kt"]
+            }
+          },
+          {
+            "id": "hResolution",
+            "side": "wire",
+            "vis": "int",
+            "x": 199,
+            "y": 572,
+            "w": 135,
+            "h": 24,
+            "t": "ResolutionReport",
+            "s": "",
+            "d": {
+              "role": "Reads what a consumer build resolved for testFixtures(...) on each classpath, for the fixtures check's resolution assertions.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/ResolutionReport.kt"]
+            }
+          },
+          {
+            "id": "hKey",
+            "side": "wire",
+            "vis": "int",
+            "x": 342,
+            "y": 572,
+            "w": 135,
+            "h": 24,
+            "t": "ThrowawayPgpKey",
+            "s": "",
+            "d": {
+              "role": "Generates an OpenPGP key for one run with BouncyCastle, written only into the producer's gradle.properties inside the check's workspace, which is deleted when the class ends.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/support/webtools/buildlogic/ThrowawayPgpKey.kt"]
+            }
+          },
+          {
+            "id": "tests",
+            "side": "wire",
+            "vis": "int",
+            "x": 660,
+            "y": 476,
+            "w": 300,
+            "h": 72,
+            "t": "26 test classes · 132 tests",
+            "s": [
+              "gating 2 · component 4 · integration 10",
+              "deterministic 2 · e2e 4 · non-functional 4",
+              "test = gating, component, deterministic: 51",
+              "nested-build level tasks: 81 tests, on demand"
+            ],
+            "d": {
+              "role": "build-logic's own tests, one class per file under com.spartanlabs.testing.<level>.webtools.buildlogic. :build-logic:test is the pre-commit gate; the nested-build tasks run on demand and their first run needs the network. Of them ./gradlew build runs only fixturesPublicationCheck, through webtools-http's check.",
+              "vis": "internal · test sources",
+              "files": ["build-logic/src/test/kotlin/com/spartanlabs/testing/"],
+              "threads": ["build-logic test JVM", "TestKit daemon"]
+            }
+          },
+          {
+            "id": "fixturesCheck",
+            "side": "wire",
+            "vis": "int",
+            "x": 660,
+            "y": 556,
+            "w": 300,
+            "h": 44,
+            "t": "fixturesPublicationCheck",
+            "s": ["Level 4b · webtools-http's check depends on it"],
+            "d": {
+              "role": "A Test task selecting FixturesPublicationEndToEndTest only. Its @BeforeAll publishes a copy of webtools-http, signed with a throwaway key, to a file repository inside its workspace (never a remote), then runs three consumer builds: a Kotlin/JVM and a Kotlin Multiplatform consumer of that repository, a composite that includes the producer, and an in-build multiplatform module. Its eleven tests assert the variants, their capability, attributes, dependencies and files, the optional POM entries, a signature beside every file, the javadoc jar, and that the test libraries reach only test classpaths. 52 to 60 s on a warm run whose inputs changed, UP-TO-DATE when its inputs are unchanged. FixturesCheckWiringEndToEndTest, in e2eTest only, proves the edge: the root build schedules it, an including build never does.",
+              "vis": "internal · build-logic Test task",
+              "files": [
+                "build-logic/build.gradle.kts",
+                "build-logic/src/test/kotlin/com/spartanlabs/testing/e2e/webtools/buildlogic/FixturesPublicationEndToEndTest.kt",
+                "build-logic/src/test/kotlin/com/spartanlabs/testing/e2e/webtools/buildlogic/FixturesCheckWiringEndToEndTest.kt"
+              ],
+              "threads": ["build-logic test JVM", "TestKit daemon", "testKitHomeLock"]
+            }
+          }
+        ]
+      },
+      "legend": [
+        {"key": "used-by-module-repository-build", "mark": {"side": "client", "visibility": "public"}, "text": "used by a module · repository build scripts"},
+        {"key": "internal-repository-build-scripts", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · repository build scripts"},
+        {"key": "used-by-module-build-logic", "mark": {"side": "server", "visibility": "public"}, "text": "used by a module · build-logic"},
+        {"key": "internal-build-logic", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · build-logic"},
+        {"key": "used-by-module-shared", "mark": {"side": "wire", "visibility": "public"}, "text": "used by a module · shared"},
+        {"key": "internal-build-logic-s-tests", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · build-logic's tests"}
+      ]
+    },
+    {
+      "key": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "wrapper": "webtools.gradleBuild.wrapper",
+        "settings": "webtools.gradleBuild.settings",
+        "root": "webtools.gradleBuild.root",
+        "udpB": "webtools.udp",
+        "scrB": "webtools.scraping",
+        "brB": "webtools.browser",
+        "jsCheck": "webtools.gradleBuild.jsCheck",
+        "levels": "webtools.gradleBuild.levels",
+        "floor": "webtools.gradleBuild.floor",
+        "logic": "webtools.gradleBuild.logicBuild",
+        "published": "webtools.gradleBuild.published",
+        "jvmLib": "webtools.gradleBuild.jvmLib",
+        "kmpLib": "webtools.gradleBuild.kmpLib",
+        "logicBuild": "webtools.gradleBuild.logicBuild",
+        "commonCheck": "webtools.gradleBuild.commonCheck",
+        "apiDocs": "webtools.gradleBuild.apiDocs",
+        "harness": "webtools.gradleBuild.harness",
+        "tests": "webtools.gradleBuild.harness",
+        "fixturesCheck": "webtools.gradleBuild.fixturesCheck",
+        "hModule": "webtools.gradleBuild.harness",
+        "hResolution": "webtools.gradleBuild.harness",
+        "hKey": "webtools.gradleBuild.harness"
+      }
+    },
+    {
+      "key": "threads",
+      "label": "Processes",
+      "title": "Processes and locks",
+      "lede": "The build starts no thread at a consumer's runtime: these are a build run's processes and its two locks. Click one for details.",
+      "groups": [
+        {"key": "repository-build-gradlew", "title": "Repository build · ./gradlew", "threads": ["Gradle daemon", "module test JVM", "commonUdpPortLock"]},
+        {
+          "key": "build-logic-s-tests-nested",
+          "title": "build-logic's tests · nested builds",
+          "threads": ["build-logic test JVM", "TestKit daemon", "testKitHomeLock"]
+        }
+      ],
+      "threads": [
+        {
+          "name": "Gradle daemon",
+          "side": "client",
+          "kind": "process",
+          "daemon": false,
+          "created": "when ./gradlew runs: the wrapper starts Gradle 9.7.1, or reuses a running daemon",
+          "runs": "configures the settings, build-logic (compiling it on first use) and the seven modules; runs the task graph, publishing included.",
+          "sends": [],
+          "note": "",
+          "issues": [],
+          "start": {"kind": "eager", "word": "./gradlew"},
+          "short": "configures the settings, build-logic and every module; runs the task graph"
+        },
+        {
+          "name": "module test JVM",
+          "side": "client",
+          "kind": "process",
+          "daemon": false,
+          "created": "when a module's test or level task runs: Gradle forks the test worker",
+          "runs": "the selected classes of that module on the JUnit Platform.",
+          "sends": [],
+          "note": "webtools-udp's test, integrationTest, e2eTest and nonfunctionalTest take commonUdpPortLock.",
+          "issues": [],
+          "start": {"kind": "lazy", "word": "per Test task"},
+          "short": "a module's test or level task: JUnit Platform, the selected classes"
+        },
+        {
+          "name": "commonUdpPortLock",
+          "side": "client",
+          "kind": "build service",
+          "daemon": false,
+          "created": "at configuration, by webtools-udp/build.gradle.kts",
+          "runs": "nothing itself: a BuildService with maxParallelUsages = 1 that webtools-udp's test, integrationTest, e2eTest and nonfunctionalTest use, so Gradle never runs two of them at once and none hits a BindException on UDP 9998.",
+          "sends": [],
+          "note": "It lives in the module because only that module binds the port.",
+          "issues": [],
+          "start": {"kind": "cond", "word": "webtools-udp only"},
+          "short": "build service, one permit: four socket-binding test tasks, one at a time"
+        },
+        {
+          "name": "build-logic test JVM",
+          "side": "wire",
+          "kind": "process",
+          "daemon": false,
+          "created": "when one of build-logic's test tasks runs (./gradlew :build-logic:<task>)",
+          "runs": "build-logic's own classes on the JUnit Platform: gating, component and deterministic in seconds; the TestKit classes, which start nested builds.",
+          "sends": [],
+          "note": "No logback: gradleApi() already carries Gradle's slf4j binding.",
+          "issues": [],
+          "start": {"kind": "lazy", "word": "per :build-logic task"},
+          "short": "build-logic's own level tasks and test, on the JUnit Platform"
+        },
+        {
+          "name": "TestKit daemon",
+          "side": "wire",
+          "kind": "process",
+          "daemon": false,
+          "created": "by GradleRunner, on the first nested build of a TestKit class",
+          "runs": "the nested Gradle builds of generated projects, with -Xmx2g -XX:MaxMetaspaceSize=1g and the Kotlin compiler in-process; its Gradle user home is build-logic/build/testkit/home.",
+          "sends": [],
+          "note": "It outlives each nested build and is reused until the test JVM exits. A nested build has no timeout of its own; the calling task's 30-minute timeout bounds it.",
+          "issues": [],
+          "start": {"kind": "cond", "word": "nested-build tasks"},
+          "short": "the nested Gradle builds of generated projects; Kotlin compiles in-process"
+        },
+        {
+          "name": "testKitHomeLock",
+          "side": "wire",
+          "kind": "build service",
+          "daemon": false,
+          "created": "at configuration, by build-logic/build.gradle.kts",
+          "runs": "nothing itself: a BuildService with maxParallelUsages = 1 that integrationTest, e2eTest, nonfunctionalTest and fixturesPublicationCheck use, through configureNestedBuilds(), so they run one after another on the shared TestKit home.",
+          "sends": [],
+          "note": "Measured warm: 96 s one after another, against 48 s when they overlapped before the lock.",
+          "issues": [],
+          "start": {"kind": "cond", "word": "nested-build tasks"},
+          "short": "build service, one permit: integrationTest, e2eTest, nonfunctionalTest, fixturesPublicationCheck, one at a time"
+        }
+      ],
+      "after": [
+        {
+          "key": "which-process-runs-what",
+          "title": "Which process runs what",
+          "lede": "Read from the build scripts, `NestedBuild` and the samples' `gradle.properties`.",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "matrix",
+              "wide": true,
+              "columns": [
+                {"key": "work", "text": "Work"},
+                {"key": "gradle-daemon", "text": "Gradle daemon"},
+                {"key": "module-test-jvm", "text": "Module test JVM"},
+                {"key": "build-logic-test-jvm", "text": "build-logic test JVM"},
+                {"key": "testkit-daemon", "text": "TestKit daemon"}
+              ],
+              "rows": [
+                {"key": "configuring-settings-build-logic-seven", "cells": ["Configuring the settings, build-logic and the seven modules", "{dot}", "", "", ""]},
+                {"key": "module-s-test-or-level", "cells": ["A module's `test` or level task (its test bodies)", "", "{dot}", "", ""]},
+                {
+                  "key": "build-logic-test-gatingtest-componenttest",
+                  "cells": ["`:build-logic:test`, `gatingTest`, `componentTest`, `deterministicTest`", "", "", "{dot}", ""]
+                },
+                {
+                  "key": "testkit-test-classes-integrationtest-e2etest",
+                  "cells": ["The TestKit test classes of `integrationTest`, `e2eTest`, `nonfunctionalTest` and `fixturesPublicationCheck`", "", "", "{dot}", ""]
+                },
+                {
+                  "key": "nested-builds-those-classes-start",
+                  "cells": ["The nested builds those classes start, their Kotlin compilation included (`in-process`)", "", "", "", "{dot}"]
+                },
+                {
+                  "key": "module-s-verifyjavafloor-in-check",
+                  "cells": ["A module's `verifyJavaFloor`, in `check`: its jars, metadata and runtime classpath, read in the task", "{dot}", "", "", ""]
+                },
+                {
+                  "key": "publishtomavencentral-sign-publication-tasks",
+                  "cells": ["`publishToMavenCentral` and the `sign…Publication` tasks", "{dot}", "", "", ""]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "repository-build-gradlew", "mark": {"thread": "client"}, "text": "repository build · ./gradlew"},
+        {"key": "build-logic-s-tests-nested", "mark": {"thread": "wire"}, "text": "build-logic's tests · nested builds"},
+        {"key": "started-by-every-run", "mark": {"start": "eager", "word": "./gradlew"}, "text": "started by every run"},
+        {"key": "started-when-task-needs-it", "mark": {"start": "lazy", "word": "per …"}, "text": "started when a task needs it"},
+        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"key": "runs-that-work-table-below", "mark": {"shape": "dot"}, "text": "runs that work (table below)"}
+      ]
+    },
+    {
+      "key": "datagrams",
+      "label": "Test selection",
+      "title": "Which tests a task runs",
+      "lede": "Pick a test class and a task; the path Gradle takes lights up. Two variants: a module's tasks, and build-logic's own.",
+      "alt": "Test selection decision path",
+      "flows": [
+        {
+          "key": "module",
+          "label": "a module's tasks",
+          "kicker": "TEST SELECTION",
+          "runsOn": "Gradle daemon, then the module test JVM",
+          "foot": "no level task is part of check; ./gradlew build runs test, which runs every class",
+          "controls": [
+            {
+              "key": "pkg",
+              "label": "Test class package",
+              "def": "level",
+              "options": [["level", "com.spartanlabs.testing.<level>"], ["other", "outside the level packages"]]
+            },
+            {"key": "plugin", "label": "Module applies", "def": "jvm", "options": [["jvm", "kotlin-jvm-library"], ["kmp", "kotlin-multiplatform-library"]]},
+            {"key": "task", "label": "Task run", "def": "same", "options": [["same", "its level's task"], ["other", "another level's task"], ["test", "test"]]}
+          ],
+          "names": {"level": "a class in its level package", "other": "a class outside every level package"},
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["a test class", "in a module"]},
+            "P": {"c": 1, "r": 0, "k": "d", "t": ["which", "plugin?"]},
+            "JVM": {"c": 2, "r": 0, "k": "p", "t": ["test source", "set"]},
+            "KMP": {"c": 2, "r": 1, "k": "p", "t": ["jvm test", "compilation"]},
+            "T": {"c": 3, "r": 0, "k": "d", "t": ["which", "task?"]},
+            "M": {"c": 4, "r": 0, "k": "d", "t": ["package is the", "task's level?"]},
+            "RUN": {"c": 5, "r": 0, "k": "t", "lvl": "RUNS", "status": "good", "t": ["runs in the", "level task"]},
+            "SKIP": {"c": 5, "r": 1, "k": "t", "lvl": "NOT RUN", "t": ["not selected;", "the task passes"]},
+            "TEST": {"c": 4, "r": 2, "k": "t", "lvl": "RUNS", "status": "good", "t": ["test runs", "every class"]}
+          },
+          "edges": [
+            ["IN", "P"],
+            ["P", "JVM", "jvm"],
+            ["P", "KMP", "kmp"],
+            ["JVM", "T"],
+            ["KMP", "T"],
+            ["T", "M", "lvl"],
+            ["M", "RUN", "yes"],
+            ["M", "SKIP", "no"],
+            ["T", "TEST", "test"]
+          ],
+          "paths": [
+            {
+              "key": "level-jvm-same",
+              "when": {"pkg": "level", "plugin": "jvm", "task": "same"},
+              "path": ["IN", "P", "JVM", "T", "M", "RUN"],
+              "outcome": "The level task selects com.spartanlabs.testing.<level>.* over the test source set: this class runs.",
+              "irrelevant": []
+            },
+            {
+              "key": "level-jvm-other",
+              "when": {"pkg": "level", "plugin": "jvm", "task": "other"},
+              "path": ["IN", "P", "JVM", "T", "M", "SKIP"],
+              "outcome": "Each level task selects only its own package, so another level's task does not run this class; it passes even when it selects nothing.",
+              "irrelevant": []
+            },
+            {
+              "key": "jvm-test",
+              "when": {"plugin": "jvm", "task": "test"},
+              "path": ["IN", "P", "JVM", "T", "TEST"],
+              "outcome": "test runs every class of the test source set, this one included.",
+              "irrelevant": ["pkg"]
+            },
+            {
+              "key": "level-kmp-same",
+              "when": {"pkg": "level", "plugin": "kmp", "task": "same"},
+              "path": ["IN", "P", "KMP", "T", "M", "RUN"],
+              "outcome": "The level task selects com.spartanlabs.testing.<level>.* over the jvm test compilation (commonTest and jvmTest): this class runs.",
+              "irrelevant": []
+            },
+            {
+              "key": "level-kmp-other",
+              "when": {"pkg": "level", "plugin": "kmp", "task": "other"},
+              "path": ["IN", "P", "KMP", "T", "M", "SKIP"],
+              "outcome": "Each level task selects only its own package, so another level's task does not run this class; it passes even when it selects nothing.",
+              "irrelevant": []
+            },
+            {
+              "key": "kmp-test",
+              "when": {"plugin": "kmp", "task": "test"},
+              "path": ["IN", "P", "KMP", "T", "TEST"],
+              "outcome": "test is a lifecycle task that depends on jvmTest, which runs every class of the jvm test compilation (commonTest and jvmTest), this one included.",
+              "irrelevant": ["pkg"]
+            },
+            {
+              "key": "other-jvm-same-other",
+              "when": {"pkg": "other", "plugin": "jvm", "task": ["same", "other"]},
+              "path": ["IN", "P", "JVM", "T", "M", "SKIP"],
+              "outcome": "A class outside every level package runs under test only: no level task selects it, and the level task still passes (isFailOnNoMatchingTests = false).",
+              "irrelevant": []
+            },
+            {
+              "key": "other-kmp-same-other",
+              "when": {"pkg": "other", "plugin": "kmp", "task": ["same", "other"]},
+              "path": ["IN", "P", "KMP", "T", "M", "SKIP"],
+              "outcome": "A class outside every level package runs under test only: no level task selects it, and the level task still passes (isFailOnNoMatchingTests = false).",
+              "irrelevant": []
+            }
+          ]
+        },
+        {
+          "key": "buildlogic",
+          "label": "build-logic's own tasks",
+          "kicker": "TEST SELECTION",
+          "runsOn": "the build-logic test JVM; nested builds on the TestKit daemon",
+          "foot": "./gradlew build runs only fixturesPublicationCheck, through webtools-http's check: an included build's tasks run only when asked for",
+          "controls": [
+            {
+              "key": "task",
+              "label": "Task run",
+              "def": "test",
+              "options": [
+                ["test", ":build-logic:test"],
+                ["fast", "gating · component · deterministic"],
+                ["nested", "integration · e2e · nonfunctional · fixturesPublicationCheck"],
+                ["build", "./gradlew build"]
+              ]
+            },
+            {"key": "match", "label": "Filter matches a test", "def": "yes", "options": [["yes", "yes"], ["no", "no (e.g. --tests NoSuchClass)"]]},
+            {"key": "home", "label": "TestKit home", "def": "warm", "options": [["warm", "already filled"], ["cold", "absent: first run"]]}
+          ],
+          "names": {"test": ":build-logic:test", "fast": "a fast level task", "nested": "a nested-build task", "build": "./gradlew build from the root"},
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["./gradlew", "a task"]},
+            "Q": {"c": 1, "r": 0, "k": "d", "t": ["which", "task?"]},
+            "CHK": {"c": 3, "r": 3, "k": "p", "t": ["webtools-http's check", "→ the fixtures check"]},
+            "MQ": {"c": 2, "r": 0, "k": "d", "t": ["filter matches", "a test?"]},
+            "FAIL": {"c": 3, "r": 1, "k": "t", "lvl": "FAILS", "status": "critical", "t": ["no tests found:", "the task fails"]},
+            "KIND": {"c": 3, "r": 0, "k": "d", "t": ["starts nested", "builds?"]},
+            "FAST": {"c": 4, "r": 0, "k": "t", "lvl": "RUNS", "status": "good", "t": ["runs in", "seconds"]},
+            "LOCK": {"c": 4, "r": 1, "k": "p", "t": ["takes", "testKitHomeLock"]},
+            "H": {"c": 4, "r": 2, "k": "d", "t": ["TestKit home", "filled?"]},
+            "DL": {"c": 4, "r": 3, "k": "p", "t": ["downloads into", "the home: network"]},
+            "NEST": {"c": 5, "r": 2, "k": "t", "lvl": "RUNS", "status": "good", "t": ["nested builds", "run, one task at a time"]}
+          },
+          "edges": [
+            ["IN", "Q"],
+            ["Q", "CHK", "build"],
+            ["CHK", "LOCK"],
+            ["Q", "MQ", "test"],
+            ["MQ", "FAIL", "no"],
+            ["MQ", "KIND", "yes"],
+            ["KIND", "FAST", "no"],
+            ["KIND", "LOCK", "yes"],
+            ["LOCK", "H"],
+            ["H", "NEST", "yes"],
+            ["H", "DL", "no"],
+            ["DL", "NEST"]
+          ],
+          "paths": [
+            {
+              "key": "test-yes",
+              "when": {"task": "test", "match": "yes"},
+              "path": ["IN", "Q", "MQ", "KIND", "FAST"],
+              "outcome": "test runs the gating, component and deterministic levels, 51 tests, in seconds: the pre-commit gate.",
+              "irrelevant": ["home"]
+            },
+            {
+              "key": "test-fast-nested-no",
+              "when": {"task": ["test", "fast", "nested"], "match": "no"},
+              "path": ["IN", "Q", "MQ", "FAIL"],
+              "outcome": "Every one of build-logic's test tasks fails on an empty run (isFailOnNoMatchingTests = true): an empty run means a broken filter or a lost test class.",
+              "irrelevant": ["home"]
+            },
+            {
+              "key": "fast-yes",
+              "when": {"task": "fast", "match": "yes"},
+              "path": ["IN", "Q", "MQ", "KIND", "FAST"],
+              "outcome": "Each fast level task runs its one level; none starts a nested build.",
+              "irrelevant": ["home"]
+            },
+            {
+              "key": "nested-yes-warm",
+              "when": {"task": "nested", "match": "yes", "home": "warm"},
+              "path": ["IN", "Q", "MQ", "KIND", "LOCK", "H", "NEST"],
+              "outcome": "The nested builds reuse the TestKit home; the four nested-build tasks take testKitHomeLock and run one after another (the three level tasks about 96 s together, warm, measured before the fixtures check joined them).",
+              "irrelevant": []
+            },
+            {
+              "key": "nested-yes-cold",
+              "when": {"task": "nested", "match": "yes", "home": "cold"},
+              "path": ["IN", "Q", "MQ", "KIND", "LOCK", "H", "DL", "NEST"],
+              "outcome": "The first run downloads the Kotlin compiler, the test dependencies and the plugin markers into build-logic/build/testkit/home (about 910 MB), so it needs the network; then the nested builds run. The four nested-build tasks take testKitHomeLock and run one after another.",
+              "irrelevant": []
+            },
+            {
+              "key": "build-warm",
+              "when": {"task": "build", "home": "warm"},
+              "path": ["IN", "Q", "CHK", "LOCK", "H", "NEST"],
+              "outcome": "./gradlew build reaches one of build-logic's tasks: webtools-http's check depends on fixturesPublicationCheck when WebTools is the root build. Its eleven tests publish a copy of webtools-http and resolve its test fixtures in nested builds, 52 to 60 s when an input changed, UP-TO-DATE otherwise. Every other build-logic test runs only when asked for: the root has no build task, and an included build's tasks run only when something asks for them.",
+              "irrelevant": ["match"]
+            },
+            {
+              "key": "build-cold",
+              "when": {"task": "build", "home": "cold"},
+              "path": ["IN", "Q", "CHK", "LOCK", "H", "DL", "NEST"],
+              "outcome": "./gradlew build reaches one of build-logic's tasks: webtools-http's check depends on fixturesPublicationCheck when WebTools is the root build. On a cold home it first downloads into build-logic/build/testkit/home, so it needs the network; then its eleven tests publish a copy of webtools-http and resolve its test fixtures in nested builds. Every other build-logic test runs only when asked for: the root has no build task, and an included build's tasks run only when something asks for them.",
+              "irrelevant": ["match"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reliable",
+      "label": "Module configuration",
+      "title": "How a module is configured when `./gradlew` runs",
+      "lede": "From the wrapper to a module's level task, through the included build. Step through it, or click any message.",
+      "alt": "Module configuration sequence diagram",
+      "sequence": {
+        "kicker": "SEQUENCE · MODULE CONFIGURATION",
+        "lifelines": [
+          {"key": "maintainer", "n": "maintainer", "side": "consumer"},
+          {"key": "gradle", "n": "Gradle", "side": "client"},
+          {"key": "settings", "n": "settings", "side": "client"},
+          {"key": "root-script", "n": "root script", "side": "client"},
+          {"key": "build-logic", "n": "build-logic", "side": "server"},
+          {"key": "webtools-udp", "n": "webtools-udp", "side": "external"},
+          {"key": "maven-central", "n": "Maven Central", "side": "external"}
+        ],
+        "steps": [
+          {
+            "key": "gradlew-build",
+            "from": "maintainer",
+            "to": "gradle",
+            "label": "./gradlew build",
+            "n": "The wrapper starts Gradle 9.7.1. A maintainer runs it; CI runs only the Dokka task."
+          },
+          {
+            "key": "evaluate-settings",
+            "from": "gradle",
+            "to": "settings",
+            "label": "evaluate settings",
+            "n": "settings.gradle.kts: pluginManagement { includeBuild(\"build-logic\") } first, with the versions of the plugins the root script applies, then the foojay-resolver-convention 0.8.0 plugin, the root project name and the seven modules."
+          },
+          {
+            "key": "includebuild",
+            "from": "settings",
+            "to": "build-logic",
+            "label": "includeBuild",
+            "n": "build-logic is included for plugin resolution; it compiles when a module first requests one of its plugins and is cached afterwards."
+          },
+          {
+            "key": "allprojects",
+            "from": "gradle",
+            "to": "root-script",
+            "label": "allprojects",
+            "n": "The root script sets group io.github.spartanlaboratories and the default version 1.0.0 on every project. Its other lines put the Kotlin plugins on the root classpath with apply false, apply Dokka and declare the five modules the aggregated reference covers."
+          },
+          {
+            "key": "id-webtools-kotlin-jvm-library",
+            "from": "webtools-udp",
+            "to": "build-logic",
+            "label": "id(webtools.kotlin-jvm-library)",
+            "n": "The module's plugins block applies the convention plugin by id, with no version."
+          },
+          {
+            "key": "kotlin-jvm-at-floor-publishing",
+            "from": "build-logic",
+            "to": "webtools-udp",
+            "label": "Kotlin/JVM at the floor · publishing · tests",
+            "n": "The plugin applies Kotlin/JVM 2.2.0 with jvmTarget 11, -Xjdk-release=11 and Java compatibility 11 from WebToolsBuild.JAVA_FLOOR, and webtools.published-library (Dokka, vanniktech, mavenCentral(), publishToMavenCentral(), signAllPublications(), the shared POM), and sets the Dokka javadoc jar; registers verifyJavaFloor and makes check depend on it; adds the test dependencies and puts every Test task on the JUnit Platform."
+          },
+          {
+            "key": "registerleveltasks",
+            "from": "build-logic",
+            "to": "webtools-udp",
+            "label": "registerLevelTasks",
+            "n": "WebToolsBuild registers gatingTest … uatTest over the test source set, each selecting com.spartanlabs.testing.<level>.*; none is added to check."
+          },
+          {
+            "key": "version-2-0-1a-port",
+            "from": "webtools-udp",
+            "to": "webtools-udp",
+            "label": "version 2.0.1a · port lock",
+            "self": true,
+            "n": "webtools-udp's own lines: api(slf4j-api 2.0.13), version 2.0.1a over the root's 1.0.0, the commonUdpPortLock on its four socket-binding test tasks, and its coordinates and POM name."
+          },
+          {
+            "key": "compile-test",
+            "from": "gradle",
+            "to": "webtools-udp",
+            "label": "compile · test",
+            "n": "The module compiles to Java 11 bytecode against the Java 11 API on whichever JDK runs the build, and test runs every class; a failing test fails the build. Level tasks run only when named."
+          },
+          {
+            "key": "jars-results",
+            "from": "webtools-udp",
+            "to": "gradle",
+            "label": "jars · results",
+            "ret": true,
+            "n": "Jars and test results come back to the build."
+          },
+          {
+            "key": "check-verifyjavafloor",
+            "from": "gradle",
+            "to": "webtools-udp",
+            "label": "check: verifyJavaFloor",
+            "n": "check runs verifyJavaFloor: it reads the module's jar, the generated .module files and the runtime classpath, and fails on a class above major 55, a library variant not declaring org.gradle.jvm.version 11, or nothing to check. On success it writes build/reports/java-floor/verifyJavaFloor.txt (webtools-udp: 98 classes, 2 variants)."
+          },
+          {
+            "key": "publishtomavencentral",
+            "from": "maintainer",
+            "to": "gradle",
+            "label": "publishToMavenCentral",
+            "n": "The vanniktech task the publishing plugin configures; every publication is signed. Who runs it and when is not recorded in the repository."
+          },
+          {
+            "key": "signed-jars-pom-module",
+            "from": "gradle",
+            "to": "maven-central",
+            "label": "signed jars · POM · .module",
+            "n": "io.github.spartanlaboratories:webtools-udp:<version>, and likewise for the other two modules: Java 11 bytecode with org.gradle.jvm.version 11 and a javadoc jar of the Dokka reference. webtools-udp 2.0.1a is published; the two 1.0.0a versions, which carry the floor, are not yet."
+          }
+        ],
+        "phases": [
+          {"key": "configure", "label": "CONFIGURE", "from": "gradlew-build", "to": "version-2-0-1a-port"},
+          {"key": "build-test", "label": "BUILD & TEST", "from": "compile-test", "to": "check-verifyjavafloor"},
+          {"key": "release", "label": "RELEASE", "from": "publishtomavencentral", "to": "signed-jars-pom-module"}
+        ]
+      }
+    },
+    {
+      "key": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles and rules",
+      "lede": "The order a build configures in, the path from source to a release, the TestKit home's life, and the rules the scripts hold to.",
+      "cards": [
+        {
+          "key": "configuration-order",
+          "title": "Configuration order",
+          "sub": "every `./gradlew` run",
+          "phase": "start",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {"key": "wrapper-starts-gradle-9-7", "text": "wrapper starts Gradle 9.7.1"},
+                {
+                  "key": "settings-includebuild-build-logic-first",
+                  "text": "settings: `includeBuild(\"build-logic\")`, first, and the plugin versions the root applies"
+                },
+                {"key": "foojay-0-8-0-include", "text": "foojay 0.8.0 · include 7 modules"},
+                {
+                  "key": "root-kotlin-plugins-apply-false",
+                  "text": "root: the Kotlin plugins `apply false`, Dokka and its five modules; `allprojects` group, version 1.0.0"
+                },
+                {"key": "module-requests-its-plugin-build", "text": "a module requests its plugin: build-logic compiles, then is cached"},
+                {"key": "plugin-applies-kotlin-at-java", "text": "the plugin applies Kotlin at `JAVA_FLOOR` 11, Dokka, publishing, test dependencies"},
+                {"key": "registerverifyjavafloor-into-check", "text": "`registerVerifyJavaFloor`, into `check`"},
+                {"key": "registerleveltasks-7-tasks-lazily", "text": "`registerLevelTasks`: 7 tasks, lazily"},
+                {"key": "module-s-own-lines-dependencies", "text": "the module's own lines: dependencies, coordinates, POM"}
+              ]
+            },
+            {
+              "key": "versions-live-in-two-files",
+              "kind": "note",
+              "text": "**Versions live in two files that must agree.** Kotlin 2.2.0, Dokka 2.3.0, vanniktech 0.36.0 and binary-compatibility-validator 0.18.2 are plugin markers at literal versions in `build-logic/build.gradle.kts`; `settings.gradle.kts` repeats Kotlin's and Dokka's for the root script, and `RootScriptsAgreementGatingTest` fails when the two differ. The other scripts apply plugins by id, and Gradle forbids versions there."
+            }
+          ]
+        },
+        {
+          "key": "source-to-release",
+          "title": "Source to release",
+          "sub": "the path every module takes",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {"key": "compile-to-java-11-bytecode", "text": "compile to Java 11 bytecode on the build JDK", "phase": "run"},
+                {"key": "test-every-class", "text": "test: every class", "phase": "run"},
+                {
+                  "key": "check-verifyjavafloor-webtools-http-s",
+                  "text": "check: verifyJavaFloor; webtools-http's adds fixturesPublicationCheck",
+                  "phase": "run"
+                },
+                {"key": "gatingtest-uattest-on-demand", "text": "gatingTest … uatTest, on demand", "phase": "run"},
+                {"key": "dokkageneratepublicationhtml-javadoc-jar", "text": "dokkaGeneratePublicationHtml: the javadoc jar", "phase": "run"},
+                {"key": "signallpublications", "text": "signAllPublications", "phase": "stop"},
+                {"key": "publishtomavencentral", "text": "publishToMavenCentral", "phase": "stop"}
+              ]
+            },
+            {
+              "key": "one-ci-job-no-workflow",
+              "kind": "note",
+              "text": "**One CI job, and no workflow that releases.** `ci.yml`'s `docs` job runs the Dokka task on a push or pull request to master, and `pages.yml` runs it again on a push to master to deploy the site; no workflow builds or tests a module. Who runs `publishToMavenCentral`, and when, is not recorded in the repository; each release since 2026-11-09 has a tag and a GitHub release. A release needs the Central credentials and a signing key as Gradle properties, never committed."
+            }
+          ]
+        },
+        {
+          "key": "testkit-home-generated-projects",
+          "title": "The TestKit home and generated projects",
+          "sub": "build-logic's nested-build tasks",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "facts",
+              "columns": [{"key": "item", "text": ""}, {"key": "what-happens", "text": "What happens"}],
+              "rows": [
+                {
+                  "key": "created",
+                  "phase": "start",
+                  "cells": [
+                    {"text": "Created", "oneLine": true},
+                    "on the first nested-build run: `build-logic/build/testkit/home`, the TestKit directory and the nested builds' Gradle user home; it downloads the Kotlin compiler, the test dependencies, the plugin markers and Dokka's generator, so that run needs the network (about 910 MB measured before Dokka joined it)"
+                  ]
+                },
+                {
+                  "key": "shared",
+                  "phase": "run",
+                  "cells": [
+                    {"text": "Shared", "oneLine": true},
+                    "by every nested build of `integrationTest`, `e2eTest`, `nonfunctionalTest` and `fixturesPublicationCheck`, one task at a time (`testKitHomeLock`), and kept between runs; the fixtures check adds 38 files (6.2 MB) to a filled home, as the research measured"
+                  ]
+                },
+                {
+                  "key": "per-test-class",
+                  "phase": "run",
+                  "cells": [
+                    {"text": "Per test class", "oneLine": true},
+                    "a generated project under `build-logic/build/testkit/projects/p-<label>-<base36>`, built in `@BeforeAll`"
+                  ]
+                },
+                {
+                  "key": "removed",
+                  "phase": "stop",
+                  "cells": [
+                    {"text": "Removed", "oneLine": true},
+                    "each project, best effort in `@AfterAll` (a held file is logged as a WARN), the fixtures check's file repository and throwaway key with it; `clean` resets both directories"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "rules-scripts-hold-to",
+          "title": "Rules the scripts hold to",
+          "phase": "run",
+          "body": [
+            {
+              "key": "level-tasks-select-by-package",
+              "kind": "note",
+              "text": "**Level tasks select by package** `com.spartanlabs.testing.<level>.*`; none is part of `check`. A module's level task passes when nothing matches; every one of build-logic's own fails on an empty run. A test class outside the level packages runs under `test` only."
+            },
+            {
+              "key": "one-java-floor-read-from",
+              "kind": "note",
+              "text": "**One Java floor, read from one constant:** `WebToolsBuild.JAVA_FLOOR = 11` sets `jvmTarget`, `-Xjdk-release` and the Java compatibility in the JVM plugin, and the `jvm()` options and `TargetJvmVersion` in the multiplatform plugin; no module sets its own, and `verifyJavaFloor` fails one that does. No plugin sets a toolchain or `explicitApi()`."
+            },
+            {
+              "key": "binary-compatibility-validator-only-on",
+              "kind": "note",
+              "text": "**binary-compatibility-validator only on a multiplatform module,** never at the root or on an ancestor; such a module commits `api/<project>.api`, because `apiCheck` fails until the dump exists (`webtools-http/api/webtools-http.api`, 1,031 lines). No module script may assign `runtimeDependencyFiles`."
+            },
+            {
+              "key": "check-only-js-compile-has",
+              "kind": "note",
+              "text": "**The check-only `js` compile has no environment.** `webtools.kotlin-common-check` calls `js()` with no `nodejs()` or `browser()`, so the target has no test task, nothing downloads Node.js or Yarn, no `kotlin-js-store/` is written and the root project gains no task; the cost is one \"JS Environment Not Selected\" warning per configuration-cache miss. `check` depends on `compileKotlinJs`."
+            },
+            {
+              "key": "fixtures-check-runs-only-in",
+              "kind": "note",
+              "text": "**The fixtures check runs only in WebTools' own build.** `webtools-http`'s `check` depends on `:build-logic:fixturesPublicationCheck` only when `gradle.parent == null` and `build-logic` is included, so `./gradlew build`, `check` and `:webtools-http:check` run it and a build that includes WebTools never does. Its inputs are the module's build file, its `commonMain`, `jvmMain` and `jvmTestFixtures` trees and the root settings and build files: 52 to 60 s when one changed, `UP-TO-DATE` otherwise."
+            },
+            {
+              "key": "kdoc-defect-fails-dokka-tasks",
+              "kind": "note",
+              "text": "**A KDoc defect fails the Dokka tasks.** `failOnWarning` and `reportUndocumented`, in `webtools.published-library` and on the root aggregate, make a broken KDoc link or an undocumented public declaration fail `dokkaGenerateModuleHtml` and `dokkaGeneratePublicationHtml`, so also the javadoc jar, any publish and `fixturesPublicationCheck`. A missing `docs/dokka/styles/dokka-styles.css` or `docs/brand/spartan-laboratories-logo.png` fails them too. `assemble` and the module test tasks run no Dokka task; the check-only modules have none."
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "configure-creation", "mark": {"phase": "start"}, "text": "configure · creation"},
+        {"key": "build-verify-rules-that-hold", "mark": {"phase": "run"}, "text": "build and verify · the rules that hold"},
+        {"key": "release-teardown", "mark": {"phase": "stop"}, "text": "release · teardown"}
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "key": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "failing-compile-or-test-fails", "text": "A failing compile or test fails `./gradlew build`; nothing is retried."},
+            {
+              "key": "configuration-errors-fail-build-at",
+              "text": "Configuration errors fail the build at configuration: a second level-task registration on one project throws `InvalidUserDataException`."
+            },
+            {
+              "key": "fixturespublicationcheck-in-webtools-http-s",
+              "text": "`fixturesPublicationCheck`, in `webtools-http`'s `check`, fails the build when the published test-fixtures variants, their dependencies, a file's signature or `testFixtures(…)` resolution from its three build shapes change."
+            },
+            {
+              "key": "each-dokka-task-fails-on",
+              "text": "Each Dokka task fails on a broken KDoc link, an undocumented public declaration or a missing theme file; `ci.yml`'s `docs` job fails with it."
+            },
+            {
+              "key": "module-s-level-task-passes",
+              "text": "A module's level task passes on an empty selection; build-logic's own test tasks fail on one. A multiplatform module's `apiCheck` fails until its dump is committed. A JVM API in `webtools-http`'s common code fails the check module's `compileKotlinJs`, in `check`."
+            },
+            {
+              "key": "verifyjavafloor-in-check-fails-on",
+              "text": "`verifyJavaFloor`, in `check`, fails on a class above major 55 in a module's jars or runtime classpath, a library variant declaring another `org.gradle.jvm.version`, an unreadable input, or nothing to check; it lists up to 20 violations."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "for-module-s-build-file",
+              "text": "For a module's build file: the plugin ids `webtools.kotlin-jvm-library` (three modules), `webtools.kotlin-multiplatform-library` (`webtools-http`, `webtools-feeds`), `webtools.kotlin-common-check` (`webtools-http-commoncheck`, `webtools-feeds-commoncheck`), `webtools.published-library`."
+            },
+            {
+              "key": "webtoolsbuild-public-object-in-default",
+              "text": "`WebToolsBuild`, a public object in the default package: `LEVELS`, `LEVEL_PACKAGE_ROOT`, `registerLevelTasks`, `JAVA_FLOOR`, `classFileMajor`, `registerVerifyJavaFloor`, `DOKKA_PUBLICATION_TASK`, readable from any module script."
+            },
+            {
+              "key": "module-that-publishes-another-jar",
+              "text": "A module that publishes another jar adds it to its `verifyJavaFloor` task's `jars` (the `VerifyJavaFloor` task type is public)."
+            },
+            {
+              "key": "module-adds-its-own-dependencies",
+              "text": "A module adds its own dependencies, coordinates, POM name and description, and anything that is its alone (webtools-udp's version and port lock; a multiplatform module's opt-in as a language setting of its main source sets). A check module adds the sibling's `commonMain` as a relative `srcDir` and its `js` actuals."
+            },
+            {"key": "unpublished-used-only-inside-this", "text": "Unpublished, used only inside this repository: no stability tier or opt-in marker applies."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "test-levels",
+      "title": "Test levels",
+      "sub": "26 classes · build-logic",
+      "body": [
+        {
+          "key": "bars",
+          "kind": "bars",
+          "label": "Test classes per testing level",
+          "rows": [
+            {"key": "gating", "name": "gating", "count": 2, "text": "2"},
+            {"key": "component", "name": "component", "count": 4, "text": "4"},
+            {"key": "integration", "name": "integration", "count": 10, "text": "10"},
+            {"key": "deterministic", "name": "deterministic", "count": 2, "text": "2"},
+            {"key": "e2e", "name": "e2e", "count": 4, "text": "4"},
+            {"key": "non-functional", "name": "non-functional", "count": 4, "text": "4"},
+            {"key": "uat", "name": "UAT", "count": 0, "text": "0"}
+          ]
+        },
+        {
+          "key": "132-tests-in-com-spartanlabs",
+          "kind": "text",
+          "text": "132 tests in `com.spartanlabs.testing.<level>.webtools.buildlogic`, plus 11 harness classes in `testing.support`. `./gradlew :build-logic:test` (gating, component, deterministic: 51 tests) is the pre-commit gate; the three nested-build level tasks (81 tests: integration 52, e2e 25, non-functional 4) run on demand; `./gradlew build` runs one task of build-logic's: `fixturesPublicationCheck`, the 11 tests of `FixturesPublicationEndToEndTest`, through `webtools-http`'s `check`. {gap|No test report is committed, and no module test runs on a JDK 11: the level tests run on the build JDK, with no JDK 11 launcher yet.}"
+        }
+      ]
+    },
+    {
+      "key": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "build-has-no-version-it",
+              "text": "The build has no version; it publishes nothing. Every module's class files are Java 11 bytecode (major 55) compiled against the Java 11 API, and its API and runtime variants declare `org.gradle.jvm.version` 11, whichever JDK 17 to 26 runs the build."
+            },
+            {
+              "key": "floor-rides-in-versions-set",
+              "text": "The floor rides in versions set in the modules' own build files: `webtools-scraping` and `webtools-browser` `1.0.0a`, not published, and `webtools-udp` `2.0.1a`, on Maven Central as `2.0.1` is; there `webtools-udp` 2.0.0 and older and the archived two's 1.0.0 are Java 23 bytecode. A lettered version orders below the plain one, so a consumer requests it `strictly`."
+            },
+            {
+              "key": "gradle-9-7-1-kotlin",
+              "text": "Gradle 9.7.1 · Kotlin Gradle plugin 2.2.0 · Dokka 2.3.0 · vanniktech 0.36.0 · binary-compatibility-validator 0.18.2 on its own ASM (the pin went with the floor) · foojay 0.8.0; build-logic's tests add `bcpg-jdk18on` 1.86 for the throwaway signing key."
+            },
+            {
+              "key": "kotlin-2-2-0-prints",
+              "text": "Kotlin 2.2.0 prints a Gradle-10 deprecation at `jvm()` and at `js()` (KT-78620), and \"JS Environment Not Selected\" at the check module, so no build runs with `--warning-mode=fail`. Configuration-cache compatible: a second identical run reuses the entry. `-Xjdk-release` is an experimental Kotlin flag; `verifyJavaFloor` is its backstop."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "no-runtime-threads-build-logic", "text": "No runtime threads: build-logic is never on a module's runtime classpath."},
+            {
+              "key": "commonudpportlock-one-permit-runs-webtools",
+              "text": "`commonUdpPortLock` (one permit) runs webtools-udp's `test`, `integrationTest`, `e2eTest` and `nonfunctionalTest` one at a time, so two never bind UDP 9998 at once."
+            },
+            {
+              "key": "testkithomelock-one-permit-runs-build",
+              "text": "`testKitHomeLock` (one permit) runs build-logic's four nested-build tasks one at a time on the shared TestKit home."
+            },
+            {
+              "key": "every-nested-build-runs-with",
+              "text": "Every nested build runs with `ORG_GRADLE_PROJECT_*` removed from its environment, so a release key exported for the outer build never reaches one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "nothing-module-or-consumer-holds", "text": "Nothing a module or a consumer holds."},
+            {
+              "key": "testkit-home-about-910-mb",
+              "text": "The TestKit home (about 910 MB) stays between runs; `clean` resets it and any generated project a held file left behind. The fixtures check's workspace, with its file repository and the throwaway key, is deleted when its test class ends."
+            },
+            {"key": "testkit-daemon-outlives-each-nested", "text": "A TestKit daemon outlives each nested build and is reused until its test JVM exits."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "who-consumes-it-this-repository", "text": "Who consumes it: this repository only (visibility internal · repo)."},
+            {
+              "key": "nothing-from-build-itself-build",
+              "text": "Nothing from the build itself: `build-logic` is never published and never on a module's runtime."
+            },
+            {
+              "key": "through-kotlin-plugin-it-applies",
+              "text": "Through the Kotlin plugin it applies, each module's POM carries `kotlin-stdlib:2.2.0`; each module declares its own `api(slf4j-api:2.0.13)`."
+            },
+            {
+              "key": "what-module-ships-is-java",
+              "text": "What a module ships is Java 11 bytecode whose metadata declares `org.gradle.jvm.version` 11, and `verifyJavaFloor` fails it when a runtime dependency holds a class above Java 11, so nothing it brings needs a newer JVM."
+            },
+            {"key": "test-only-from-plugins-kotlin", "text": "Test-only, from the plugins: `kotlin-test`, `kotlin-test-junit5`, `logback-classic:1.5.6`."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "releasing",
+      "title": "Releasing",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "publishtomavencentral-with-signallpublications-every-publication",
+              "text": "`publishToMavenCentral` with `signAllPublications()`: every publication is signed."
+            },
+            {
+              "key": "needs-as-gradle-properties-never",
+              "text": "Needs, as Gradle properties and never committed: `mavenCentralUsername`, `mavenCentralPassword`, and a signing key (`signing.keyId`, `signing.password`, `signing.secretKeyRingFile`, or the `signingInMemoryKey` trio)."
+            },
+            {
+              "key": "every-published-module-ships-sources",
+              "text": "Every published module ships sources jars and a javadoc jar holding its Dokka output (`JavadocJar.Dokka`). `webtools-http` and `webtools-feeds` 1.0.0 are on Central since 2026-11-09. A check module publishes nothing."
+            },
+            {
+              "key": "webtools-http-s-check-also",
+              "text": "`webtools-http`'s `check` also signs a copy of its publication, adhoc test-fixtures variant included, with a throwaway key on every run of `fixturesPublicationCheck`; the variant itself is on Maven Central with `webtools-http` 1.0.0."
+            },
+            {
+              "key": "check-runs-verifyjavafloor-before-release",
+              "text": "`check` runs `verifyJavaFloor` before a release. `webtools-udp` carries the floor on Central since 2.0.1; the two archived modules' 1.0.0a carry it and are not published yet."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "key": "roadmap",
+      "title": "Roadmap",
+      "sub": "1 item · 2026-11-29",
+      "body": [
+        {
+          "key": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "key": "webtools-55",
+              "issue": 55,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
+              "chain": {
+                "landed": 11,
+                "total": 11,
+                "units": [
+                  {"name": "Shared build logic", "state": "done"},
+                  {"name": "Java 11 floor (#47)", "state": "done"},
+                  {"name": "webtools-http common core", "state": "done"},
+                  {"name": "Published test fixtures", "state": "done"},
+                  {"name": "Outbound-URL policy", "state": "done"},
+                  {"name": "OkHttp transport", "state": "done"},
+                  {"name": "Response cache", "state": "done"},
+                  {"name": "Call budget", "state": "done"},
+                  {"name": "Call facades", "state": "done"},
+                  {"name": "webtools-feeds", "state": "done"},
+                  {"name": "HTTP-stack documentation", "state": "done"}
+                ]
+              },
+              "badges": [{"key": "closed", "text": "closed"}],
+              "holds": [
+                {
+                  "key": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "key": "webtools-61",
+                      "issue": 61,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Build: move shared configuration into an included `build-logic` build with convention plugins and package-selected level tasks",
+                      "board": true,
+                      "note": "unit 1 · landed in 1e27071",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-47",
+                      "issue": 47,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-udp 2.0.0 ships Java 23 bytecode but README claims JDK 11+",
+                      "board": true,
+                      "note": "unit 2 · landed in 3949b52: the Java floor and `verifyJavaFloor`",
+                      "badges": [{"key": "bug-docs", "text": "bug · docs", "kind": "bug"}, {"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-62",
+                      "issue": 62,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: module skeleton, opt-in marker, failure model, request/response types, transport and wall-clock ports, logging seam and the check-only `js` compile",
+                      "board": true,
+                      "note": "unit 3 · landed in 7de8207: `webtools.kotlin-common-check` and the first multiplatform module",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-63",
+                      "issue": 63,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: published test-fixtures variant with the fake transport, virtual clock, `.http` fixtures, recorder and the publication check",
+                      "board": true,
+                      "note": "unit 4 · landed in 4fcc6e0: `fixturesPublicationCheck` on this harness; the fixtures jar in `verifyJavaFloor`",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-69",
+                      "issue": 69,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-feeds: RSS/Atom parser port with the Rome default, hardening suite, and a conditional-GET fetcher over `UrlFetcher`",
+                      "board": true,
+                      "note": "unit 10 · landed in 20d4546: webtools-feeds applies the multiplatform plugin, its check module the common-check plugin",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    }
+                  ]
+                },
+                {
+                  "key": "6-more-its-issues-touch",
+                  "kind": "text",
+                  "text": "6 more of its issues touch other systems: #64 to #68 webtools-http, #70 the documentation.",
+                  "role": "more"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "5 open · 2026-11-29",
+      "body": [
+        {
+          "key": "issues",
+          "kind": "issues",
+          "rows": [
+            {
+              "key": "webtools-109",
+              "issue": 109,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Group imports as the Commenting page sets out",
+              "board": true,
+              "note": "every Kotlin file, the build logic's included",
+              "badges": [{"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-108",
+              "issue": 108,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Keep dependency and plugin versions in a version catalog",
+              "board": true,
+              "note": "every version is written in its build file; `gradle/` holds only the wrapper",
+              "badges": [{"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-107",
+              "issue": 107,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Split each multiplatform library into a core module and device-family modules",
+              "board": true,
+              "note": "the modules `settings.gradle.kts` includes, and the check-only modules that would check the new core modules",
+              "badges": [{"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-106",
+              "issue": 106,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Log through kotlin-logging instead of slf4j directly",
+              "board": true,
+              "note": "the build logic's tests call slf4j too",
+              "badges": [{"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-58",
+              "issue": 58,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Repository practices: CI, CONTRIBUTING.md, CHANGELOG.md, release tags, and the foojay resolver for Gradle 9",
+              "badges": [{"key": "docs-enhancement", "text": "docs · enhancement"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "key": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "key": "issue-boards-that-amended-this",
+              "text": "Issue boards that amended this system: [#99](issue:99) Dokka, the javadoc jars and the aggregated reference · [#69](issue:69) the feeds modules in the settings · [#63](issue:63) the fixtures-publication check · [#62](issue:62) the common-check plugin · [#47](issue:47) the Java 11 floor · [#61](issue:61) build-logic — gap, options, verdict and as built · [#55](issue:55) the tracking board, the eleven units in landing order · all runs on the [repository work board](work-board:)"
+            },
+            {
+              "key": "99-plan-as-built-what",
+              "text": "[#99 plan](file:docs/plans/99-dokka-api-docs/plan.md) · [as built](file:docs/plans/99-dokka-api-docs/final-implementation.md) — what the Dokka tasks produce, the measurements · [consequences](file:docs/plans/99-dokka-api-docs/consequences.md) — every future change gated on KDoc, the two workflows"
+            },
+            {
+              "key": "69-plan-as-built-js",
+              "text": "[#69 plan](file:docs/plans/55-http-client-stack/69-feeds/plan.md) · [as built](file:docs/plans/55-http-client-stack/69-feeds/final-implementation.md) — the `js` compile of the feeds common code, the hardening gate's child JVMs · [consequences](file:docs/plans/55-http-client-stack/69-feeds/consequences.md) — what `build` does more"
+            },
+            {
+              "key": "63-plan-as-built-check",
+              "text": "[#63 plan](file:docs/plans/55-http-client-stack/63-test-support/plan.md) · [as built](file:docs/plans/55-http-client-stack/63-test-support/final-implementation.md) — the check's runs, its mutations, the harness changed underneath · [impact](file:docs/plans/55-http-client-stack/63-test-support/impact.md) — what `build` does more · [research](file:docs/plans/55-http-client-stack/63-test-support/research/publication-check-wiring.md) — where the check attaches, and [how it publishes and signs](file:docs/plans/55-http-client-stack/63-test-support/research/publication-check-mechanics.md)"
+            },
+            {
+              "key": "62-plan-as-built-compile",
+              "text": "[#62 plan](file:docs/plans/55-http-client-stack/62-http-core/plan.md) · [as built](file:docs/plans/55-http-client-stack/62-http-core/final-implementation.md) — the compile proof, the plugin's TestKit runs · [impact](file:docs/plans/55-http-client-stack/62-http-core/impact.md) — what the build does more · [research](file:docs/plans/55-http-client-stack/62-http-core/research/common-check-plugin.md) — the `js` target's form"
+            },
+            {
+              "key": "47-plan-as-built-regression",
+              "text": "[#47 plan](file:docs/plans/55-http-client-stack/47-java-23-bytecode/plan.md) · [as built](file:docs/plans/55-http-client-stack/47-java-23-bytecode/final-implementation.md) — the regression test before and after, the guard's reports and fixes · [research](file:docs/plans/55-http-client-stack/47-java-23-bytecode/research/README.md) — the Java 11 floor"
+            },
+            {
+              "key": "61-plan-as-built-every",
+              "text": "[#61 plan](file:docs/plans/55-http-client-stack/61-build-logic/plan.md) · [as built](file:docs/plans/55-http-client-stack/61-build-logic/final-implementation.md) — every measurement · [impact](file:docs/plans/55-http-client-stack/61-build-logic/impact.md) — what units 2, 3, 4 and 10 build on · [research](file:docs/plans/55-http-client-stack/61-build-logic/research/README.md)"
+            },
+            {
+              "key": "55-architecture-6-1-shared",
+              "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.1 shared build logic, §6.8 the check-only js modules, §11 the decomposition"
+            },
+            {
+              "key": "readme-build-test-java-floor",
+              "text": "[README](file:README.md) — \"Build & test\", \"Java floor\" and \"Shared build logic\": the commands, the floor and its guard, the package rule, the plugin ids"
+            },
+            {
+              "key": "15-split-into-three-modules",
+              "text": "[#15 split into three modules](file:docs/plans/15-split-into-three-modules/plan.md) — the plan that made the three artifacts and the build as it stood before #61"
+            },
+            {
+              "key": "workspace-dsl-c4-model-beside",
+              "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the modules built with it: [webtools-udp](at:docs/dashboards/webtools-udp), [webtools-http](at:docs/dashboards/webtools-http), [webtools-feeds](at:docs/dashboards/webtools-feeds), and on the [repository state board](at:docs/dashboards) webtools-scraping and webtools-browser · its part on a board of its own: the [check-only js modules](at:docs/dashboards/js-commoncheck), `webtools.kotlin-common-check` and the two modules that apply it"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `workspace.dsl`. Code is authoritative on any conflict.",
+  "hints": {
+    "structure": "Click a component for its role, source files, the processes it runs in, open issues and its place in the C4 model.",
+    "threads": "Click a process or a lock for when it starts and what runs on it."
+  },
+  "links": {
+    "repository": "https://github.com/SpartanLaboratories/WebTools",
+    "source": "https://github.com/SpartanLaboratories/WebTools/blob/master/",
+    "workBoard": "at:docs/plans",
+    "boards": {
+      "47": "at:docs/plans/55-http-client-stack/47-java-23-bytecode",
+      "55": "at:docs/plans/55-http-client-stack",
+      "61": "at:docs/plans/55-http-client-stack/61-build-logic",
+      "62": "at:docs/plans/55-http-client-stack/62-http-core",
+      "63": "at:docs/plans/55-http-client-stack/63-test-support",
+      "69": "at:docs/plans/55-http-client-stack/69-feeds",
+      "99": "at:docs/plans/99-dokka-api-docs"
+    }
+  },
+  "record": [
+    "Divergences from the system-dashboard template (2026-10-25 refresh after #62): 1. The core tabs are adapted to a build system and named for what they show: \"Processes\" (the Threads tab: the build starts no runtime threads, so it lists the processes a build run starts and its two build-service locks, with a \"which process runs what\" matrix), \"Test selection\" (the decision path, two variants: a module's tasks and build-logic's own) and \"Module configuration\" (the sequence). 2. The KPI row names a build's facts: plugins, processes, level tasks, in place of types, threads and contracts. 3. An eighth Guarantees guarantee card, \"Releasing\": what a publish needs, by property key only. 4. The decision path's end levels are RUNS (status good), FAILS (status critical) and NOT RUN (neutral), which the template draws from each end's status. 5. The structure map draws the module build files, which belong to the modules, because they are where the plugins are applied; the band in the middle holds what both plugins and module scripts share. Refreshed at the landing of #63 (master 4fcc6e0, 2026-10-25): fixturesPublicationCheck, its harness classes and its wiring into webtools-http's check, on every tab and in the Guarantees; the build-logic decision path's ./gradlew build now runs it. Nothing is removed. Every item lives in what a board fills in (MODEL, hand-written panels, header), so its CSS, tab set and renderer are the template's. Spliced onto the verified system template on feat/issue-63-test-support at 5d98102 (2026-10-25): the state block and its header chips, the work-board link; item 4 merged three ways; issue numbers taken out of the part above Context. Brought to the template at 3949b52 (the times helpers, the template marker, test levels labelled) and at 7de8207: the footer form, solid lifelines, returns and frames, the header halves with labelled tags, the BOARDS links, one-line ledes. Refreshed at master 98b7749 (2026-11-29): spliced onto the current system template, item 4 merged three ways; the stamp writes the reach and the figures; #99 landed, the unscheduled issues read again, in the Context. At the same refresh the check-only js modules got a board of their own, so this board draws no figures (its systems hold no Kotlin the figures read: an included build is left out) and keeps its hand-written Tiles: Source counted again, 12 files and 981 lines; Tests counted again and standing, 26 classes and 132 tests, one class of them annotating its tests through an import alias of JUnit's Test. Brought to the current system template on 2026-12-22, its stamp left at 98b7749: item 4's renderer change is no longer needed and is gone, and what is on Maven Central is said as it is there."
+  ]
+}

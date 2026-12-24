@@ -1,0 +1,1986 @@
+{
+  "schema": "state-board/1",
+  "kind": "system",
+  "key": "webtools-http-facades",
+  "header": {
+    "trail": "[WebTools](at:docs/dashboards) › [webtools-http](at:docs/dashboards/webtools-http) › webtools-http-facades",
+    "name": "webtools-http-facades",
+    "function": "The call facades of the suspend HTTP stack: they compose the outbound-URL policy, the response cache, the call budget and the transport in one fixed order and own what they built. `UpstreamClient` calls the endpoints of one upstream API from a base URL: a consumer declares each `Endpoint` once, with its decoder, lifetimes, cost, lane and miss statuses, and calls it with `call(endpoint) { }`. The call is checked and pre-checked against the policy before anything is spent, a `GET` is served from the cache, and only a load takes a budget permit and sends one request, so a hit costs nothing and many callers of one key share one permit. The answer comes back as `Found`, `Missing` or a typed failure, a throttle as `RateLimited`, never retried. `UrlFetcher` is the front door for URLs an administrator supplies: the pre-check, the budget and the transport, and every status but a throttle returned as the response. On the JVM the owning factories build the transport, a Caffeine cache and a windowed budget, size the transport to the budget's burst and close them in the order cache, budget, transport; `LoopbackFetchers` runs a fetcher over a loopback server in a consumer's tests.",
+    "chips": [
+      {"from": "version"},
+      {
+        "key": "platform",
+        "label": "platform",
+        "value": "**Kotlin Multiplatform** · `commonMain`, compiled for `js` by the check module · three `jvmMain` files"
+      },
+      {"key": "ships-in", "label": "ships in", "value": "**webtools-http** · its artifact and its test-fixtures variant"},
+      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"from": "asis"},
+      {"from": "written"},
+      {"from": "model"}
+    ]
+  },
+  "figures": [
+    {
+      "key": "source",
+      "label": "Source",
+      "value": "16 files",
+      "note": "1,081 lines · `commonMain` 12 (935) · `jvmMain` 3 (87) · `jvmTestFixtures` 1 (59) · package `com.spartanlabs.webtools.http`"
+    },
+    {
+      "key": "types",
+      "label": "Types",
+      "value": "8 public",
+      "note": "top-level: 7 in `commonMain`, 1 fixture; 6 factory functions; 3 public nested (`Endpoint.Builder`, two companions) · 16 internal"
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "value": "0 of its own",
+      "note": "a call runs on its caller's coroutine, a load in the cache's load scope; the owned transport's daemon pool is the transport's; `close()` from any thread"
+    },
+    {
+      "key": "public-api",
+      "label": "Public API",
+      "value": "139 dump lines",
+      "note": "15 classes added to the ABI dump, none removed (892 → 1,031) · every type final, Stable Core, no opt-in · no seam added"
+    },
+    {
+      "key": "tests",
+      "label": "Tests",
+      "value": "36 classes",
+      "note": "232 tests across 5 testing levels · 9 classes in `commonTest`, 27 in `jvmTest`, all run on the JVM"
+    },
+    {"key": "open-issues", "label": "Open issues", "value": "1", "note": "unscheduled · 1 enhancement"}
+  ],
+  "sides": {
+    "server": "UpstreamClient · an upstream's endpoints",
+    "client": "UrlFetcher · administrator-supplied URLs",
+    "wire": "shared by both · internal",
+    "consumer": "the consumer's code",
+    "external": "the parts it composes: the policy, the cache, the budget, the transport"
+  },
+  "tabs": [
+    {
+      "key": "structure",
+      "label": "Structure",
+      "title": "Component map",
+      "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
+      "alt": "Component map of webtools-http-facades",
+      "map": {
+        "h": 660,
+        "lanes": [
+          {"key": "upstreamclient-upstream-s-endpoints", "text": "UPSTREAMCLIENT · an upstream's endpoints", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"key": "urlfetcher-administrator-supplied-urls", "text": "URLFETCHER · administrator-supplied URLs", "at": {"x": 960, "y": 44}, "align": "end"},
+          {"key": "shared-by-both-internal", "text": "SHARED BY BOTH · internal", "at": {"x": 960, "y": 444}, "align": "end"}
+        ],
+        "notes": [
+          {
+            "key": "composed-each-on-its-own",
+            "at": {"x": 40, "y": 640},
+            "lines": [
+              "Composed, each on its own board: the outbound-URL policy's UrlGuard, a ResponseCache, a CallBudget and an HttpTransport, over the common core's Url, requests, responses and failures."
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "clientBox",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 40,
+            "y": 56,
+            "w": 560,
+            "h": 376,
+            "t": "UpstreamClient and what it is built from",
+            "s": "commonMain · one jvmMain factory · Stable Core · no opt-in",
+            "d": {
+              "role": "Calls the endpoints of one upstream API from a base URL, composing the policy's pre-check, the response cache, the call budget inside the cache's loader and the transport, in that order. Everything public here is final and built by a factory over an internal constructor, so the ABI dump records no constructor for any of it.",
+              "vis": "public · part of webtools-http",
+              "files": []
+            }
+          },
+          {
+            "id": "endpoint",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 96,
+            "w": 170,
+            "h": 52,
+            "t": "Endpoint<T>",
+            "s": ["id · decoder · ttl · missTtl", "cost · lane · misses"],
+            "d": {
+              "role": "One call an upstream offers: a stable id (the cache key's first part and the name in logs), the decoder, how long a value and a miss are stored, the budget units one call charges, its default lane and the statuses that mean nothing there. Immutable; equality is identity; toString() never prints the decoder. T is invariant and inferred from the decoder.",
+              "vis": "public · final class over an internal constructor · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/Endpoint.kt"]
+            }
+          },
+          {
+            "id": "builder",
+            "side": "server",
+            "vis": "pub",
+            "x": 234,
+            "y": 96,
+            "w": 170,
+            "h": 52,
+            "t": "Endpoint(id, decode) { }",
+            "s": ["the factory and its Builder", "name · ttl · missTtl · cost · misses"],
+            "d": {
+              "role": "The only way a consumer builds an endpoint: the decoder is the second argument, never the trailing lambda, which configures the Builder. Defaults: ttl zero (loads in flight still coalesce, nothing is stored), missTtl the smaller of ttl and 60 s, cost 1, Lane.Interactive, no miss status. A blank id or name, a negative duration, a cost below 1 or a miss status outside 100..599 or 429 throws IllegalArgumentException naming the property, never a value.",
+              "vis": "public · factory function · nested final Builder with @WebToolsDsl · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/Endpoint.kt"]
+            }
+          },
+          {
+            "id": "callSpec",
+            "side": "server",
+            "vis": "pub",
+            "x": 412,
+            "y": 96,
+            "w": 172,
+            "h": 52,
+            "t": "CallSpec",
+            "s": ["path · query · headers · method", "body · lane · maxWait · maxAge"],
+            "d": {
+              "role": "The receiver of call's lambda, seeded from the endpoint's lane, the client's defaultMaxWait and its default headers, so reading a property gives its effective value. Raw path segments and query pairs, each encoded when the request is built; per-call headers are not part of the cache key. Not thread-safe: use it only inside the lambda.",
+              "vis": "public · final class · @WebToolsDsl · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/CallSpec.kt"],
+              "threads": ["the calling coroutine"]
+            }
+          },
+          {
+            "id": "clientConfig",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 160,
+            "w": 260,
+            "h": 52,
+            "t": "UpstreamClientConfig",
+            "s": ["policy · clocks · dispatcher · rateSignals", "defaultMaxWait 5 s · headers · cache() · budget()"],
+            "d": {
+              "role": "The receiver of the factories' lambda. The default policy is Trusted, pinned to the base URL's host, https only. cache(...) and budget(budget) supply a component the client never closes; budget(windows) builds a WindowedCallBudget on the client's clocks, which the client owns. Checked when the factory runs, in this order: defaultMaxWait not negative, a base URL with no query that the policy allows, no default header the transport controls, and under Untrusted no sensitive default header.",
+              "vis": "public · final class · @WebToolsDsl · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClientConfig.kt"]
+            }
+          },
+          {
+            "id": "clientCommon",
+            "side": "server",
+            "vis": "pub",
+            "x": 324,
+            "y": 160,
+            "w": 260,
+            "h": 52,
+            "t": "UpstreamClient(transport, baseUrl) { }",
+            "s": ["common · the caller owns the transport", "Disabled cache · Unlimited budget by default"],
+            "d": {
+              "role": "The common factory over a transport the caller owns: the client never closes it, and owns only a budget it built from budget(windows). The configuration's policy is the pre-check's only; the transport enforces its own, so both are built from the same policy.",
+              "vis": "public · factory function · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClient.kt"]
+            }
+          },
+          {
+            "id": "clientOwning",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 224,
+            "w": 260,
+            "h": 52,
+            "t": "UpstreamClient(baseUrl, userAgent) { }",
+            "s": ["JVM · builds and owns the budget,", "the transport and a Caffeine cache"],
+            "d": {
+              "role": "The owning factory: the budget first (the transport's sizing needs its maxBurst), then OkHttpTransport(userAgent, policy) sized to it, then a CaffeineResponseCache on the configuration's clock and dispatcher unless cache(...) was called. A refused step closes what was already built and rethrows its IllegalArgumentException; an Error is not caught.",
+              "vis": "public · factory function · jvmMain · Stable Core",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/UpstreamClientOwning.kt"]
+            }
+          },
+          {
+            "id": "sizing",
+            "side": "server",
+            "vis": "int",
+            "x": 324,
+            "y": 224,
+            "w": 260,
+            "h": 52,
+            "t": "sizedFor(budget)",
+            "s": ["both OkHttp limits raised to the", "budget's maxBurst · never lowered"],
+            "d": {
+              "role": "When the client's budget is a WindowedCallBudget, built or supplied, both maxConcurrentRequests and maxConcurrentRequestsPerHost are raised to at least its maxBurst, so a granted permit never queues in OkHttp outside the call timeout and the wait cap. There is no ceiling; only the client's owning factory sizes.",
+              "vis": "internal · extension function · jvmMain",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/TransportSizing.kt"]
+            }
+          },
+          {
+            "id": "clientClass",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 56,
+            "y": 288,
+            "w": 528,
+            "h": 132,
+            "t": "UpstreamClient",
+            "s": "final · AutoCloseable · every member concurrent",
+            "d": {
+              "role": "The client: baseUrl, call, utilisation, cacheStats, flush and close. Its closed flag is a completed Job; its INFO line on creation names the redacted base URL, the policy's kind, the cache's and the budget's kinds, what it owns and the default wait.",
+              "vis": "public · final class over an internal constructor · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClient.kt"],
+              "threads": ["the calling coroutine", "the cache's load coroutine", "the closing thread"]
+            }
+          },
+          {
+            "id": "call",
+            "side": "server",
+            "vis": "pub",
+            "x": 72,
+            "y": 326,
+            "w": 160,
+            "h": 40,
+            "t": "call(endpoint) { }",
+            "s": "Result<Lookup<T>>",
+            "d": {
+              "role": "Calls an endpoint: Found, Missing or a failure, never stored. Concurrent callers of one key share one load and receive the first caller's result. A caller's cancellation cancels only that caller; a shared load continues for the others.",
+              "vis": "public · suspend · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClient.kt"],
+              "threads": ["the calling coroutine"]
+            }
+          },
+          {
+            "id": "readers",
+            "side": "server",
+            "vis": "pub",
+            "x": 240,
+            "y": 326,
+            "w": 160,
+            "h": 40,
+            "t": "utilisation · cacheStats · flush",
+            "s": "read through to the parts",
+            "d": {
+              "role": "utilisation() reads the budget, cacheStats() the cache's four counts, flush() writes a persistent budget's exact counts; all three keep working after close().",
+              "vis": "public · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClient.kt"],
+              "threads": ["the calling coroutine"]
+            }
+          },
+          {
+            "id": "clientClose",
+            "side": "server",
+            "vis": "pub",
+            "x": 408,
+            "y": 326,
+            "w": 160,
+            "h": 40,
+            "t": "close()",
+            "s": "cache, budget, transport",
+            "d": {
+              "role": "Closes what the client built, in the order cache, budget, transport, never what it was handed; idempotent, non-suspending, never throws, safe from any thread. Later calls return Closed(\"client\").",
+              "vis": "public · AutoCloseable · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClient.kt", "commonMain/kotlin/com/spartanlabs/webtools/http/FacadeLifecycle.kt"],
+              "threads": ["the closing thread"]
+            }
+          },
+          {
+            "id": "prepare",
+            "side": "server",
+            "vis": "int",
+            "x": 72,
+            "y": 372,
+            "w": 160,
+            "h": 40,
+            "t": "prepare · refusalOf",
+            "s": "nothing spent",
+            "d": {
+              "role": "The call's settings, maxWait and maxAge, the assembled URL, the controlled headers and the request, each refusal an InvalidRequest logged once at DEBUG with its rule; then the policy's pre-check, a refusal RefusedByPolicy logged once at WARN with the redacted URL. Nothing is spent on either.",
+              "vis": "internal",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClient.kt"],
+              "threads": ["the calling coroutine"]
+            }
+          },
+          {
+            "id": "load",
+            "side": "server",
+            "vis": "int",
+            "x": 240,
+            "y": 372,
+            "w": 160,
+            "h": 40,
+            "t": "load · loadOnce",
+            "s": "a GET through the cache",
+            "d": {
+              "role": "A GET goes through getOrLoad, keyed by the endpoint id, the request path and the encoded query pairs, with the endpoint's ttl and missTtl and the call's maxAge; any other method runs the loader on the caller's coroutine. The loader sends through the shared dispatch and hands its trace to the call's one DEBUG line.",
+              "vis": "internal",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClient.kt"],
+              "threads": ["the calling coroutine", "the cache's load coroutine"]
+            }
+          },
+          {
+            "id": "classify",
+            "side": "server",
+            "vis": "int",
+            "x": 408,
+            "y": 372,
+            "w": 160,
+            "h": 40,
+            "t": "classify · decoded",
+            "s": "throttle · miss · 2xx · else",
+            "d": {
+              "role": "A throttle is RateLimited; a declared miss status is Missing; a 2xx is decoded, a decoder's HttpFailure passing through and any other exception, returned or thrown, a DecodeFailure logged once at DEBUG with the cause's class name; any other status is UpstreamError with its status, headers and body.",
+              "vis": "internal",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamClient.kt"],
+              "threads": ["the cache's load coroutine"]
+            }
+          },
+          {
+            "id": "fetcherBox",
+            "side": "client",
+            "vis": "pub",
+            "container": true,
+            "x": 620,
+            "y": 56,
+            "w": 340,
+            "h": 376,
+            "t": "UrlFetcher and what it is built from",
+            "s": "commonMain · two jvmMain factories · a fixture",
+            "d": {
+              "role": "The front door for URLs an administrator supplies: the policy's pre-check, then the budget and the transport, and every status but a throttle returned as the response. No endpoint, no decode and no cache.",
+              "vis": "public · part of webtools-http",
+              "files": []
+            }
+          },
+          {
+            "id": "fetchSpec",
+            "side": "client",
+            "vis": "pub",
+            "x": 636,
+            "y": 96,
+            "w": 150,
+            "h": 52,
+            "t": "FetchSpec",
+            "s": ["cost · lane", "maxWait"],
+            "d": {
+              "role": "The receiver of fetch's lambda: cost 1, Lane.Interactive and the fetcher's defaultMaxWait by default. Not thread-safe: use it only inside the lambda.",
+              "vis": "public · final class · @WebToolsDsl · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/FetchSpec.kt"],
+              "threads": ["the fetching coroutine"]
+            }
+          },
+          {
+            "id": "fetcherConfig",
+            "side": "client",
+            "vis": "pub",
+            "x": 794,
+            "y": 96,
+            "w": 150,
+            "h": 52,
+            "t": "UrlFetcherConfig",
+            "s": ["budget · rateSignals · clocks", "defaultMaxWait 5 s"],
+            "d": {
+              "role": "The receiver of the fetcher factories' lambda: the budget fetches are charged to (CallBudget.Unlimited by default, never closed by the fetcher), the signal reader, the wall clock, the time source and the default wait, the client's five seconds. A negative defaultMaxWait is refused before any transport is built.",
+              "vis": "public · final class · @WebToolsDsl · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UrlFetcherConfig.kt"]
+            }
+          },
+          {
+            "id": "fetcherCommon",
+            "side": "client",
+            "vis": "pub",
+            "x": 636,
+            "y": 160,
+            "w": 308,
+            "h": 44,
+            "t": "UrlFetcher(transport, policy) { }",
+            "s": "common · the caller owns the transport",
+            "d": {
+              "role": "The common factory over a transport the caller owns: the fetcher never closes it. The policy is the pre-check's; the transport enforces its own, so both are given the same policy.",
+              "vis": "public · factory function · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UrlFetcher.kt"]
+            }
+          },
+          {
+            "id": "fetcherOwning",
+            "side": "client",
+            "vis": "pub",
+            "x": 636,
+            "y": 212,
+            "w": 308,
+            "h": 52,
+            "t": "UrlFetcher(userAgent) · (userAgent, policy)",
+            "s": ["JVM · builds and owns the transport", "the Untrusted defaults, or the caller's policy"],
+            "d": {
+              "role": "The owning factories: the configuration's check first, so a refusal builds nothing, then OkHttpTransport(userAgent, policy) with the policy's settings as they are, which the fetcher owns and closes. The second overload takes any policy, such as untrusted { extraDeniedRanges += … }.",
+              "vis": "public · factory functions · jvmMain · Stable Core",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/UrlFetcherOwning.kt"]
+            }
+          },
+          {
+            "id": "fetcher",
+            "side": "client",
+            "vis": "pub",
+            "container": true,
+            "x": 636,
+            "y": 276,
+            "w": 308,
+            "h": 100,
+            "t": "UrlFetcher",
+            "s": "final · AutoCloseable · every member concurrent",
+            "d": {
+              "role": "The fetcher: fetch and close. Its closed flag is a completed Job; its INFO line on creation names the policy's kind, the budget's kind, whether it owns its transport and the default wait.",
+              "vis": "public · final class over an internal constructor · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UrlFetcher.kt"],
+              "threads": ["the fetching coroutine", "the closing thread"]
+            }
+          },
+          {
+            "id": "fetch",
+            "side": "client",
+            "vis": "pub",
+            "x": 652,
+            "y": 312,
+            "w": 134,
+            "h": 52,
+            "t": "fetch(request) { }",
+            "s": ["Result<HttpResponse>", "any status but a throttle"],
+            "d": {
+              "role": "In this order: Closed(\"fetcher\") after close(); InvalidRequest for an exception in the lambda, a cost below 1, a negative maxWait or a header the transport controls; the policy's pre-check; then one permit and one request. A 429, or what the reader reports as throttled, is RateLimited; every other status, a 304 and a returned 3xx included, is the response unchanged. One DEBUG line per fetch with the redacted URL.",
+              "vis": "public · suspend · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UrlFetcher.kt"],
+              "threads": ["the fetching coroutine"]
+            }
+          },
+          {
+            "id": "fetcherClose",
+            "side": "client",
+            "vis": "pub",
+            "x": 794,
+            "y": 312,
+            "w": 134,
+            "h": 52,
+            "t": "close()",
+            "s": ["the transport,", "if it was built for it"],
+            "d": {
+              "role": "Closes the transport only when an owning factory or LoopbackFetchers built it, and never a budget; idempotent, non-suspending, never throws, safe from any thread.",
+              "vis": "public · AutoCloseable · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UrlFetcher.kt"],
+              "threads": ["the closing thread"]
+            }
+          },
+          {
+            "id": "loopback",
+            "side": "client",
+            "vis": "pub",
+            "x": 636,
+            "y": 386,
+            "w": 308,
+            "h": 40,
+            "t": "LoopbackFetchers",
+            "s": "untrusted · trusted · jvmTestFixtures",
+            "d": {
+              "role": "A UrlFetcher over a loopback test server for a consumer's integration tests: untrusted relaxes the pre-check for loopback exactly as its transport is relaxed, so every other Untrusted rule stays live in both; trusted forces cleartext on and keeps every other property of the policy, pinned hosts included. The fetcher owns its transport; a budget set in its lambda stays the caller's.",
+              "vis": "public · object · test-fixtures variant · Stable Core, source compatibility only",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/LoopbackFetchers.kt"]
+            }
+          },
+          {
+            "id": "shared",
+            "side": "wire",
+            "vis": "int",
+            "container": true,
+            "x": 40,
+            "y": 452,
+            "w": 920,
+            "h": 160,
+            "t": "Shared by both facades",
+            "s": "internal · commonMain · compiled for js by the check module",
+            "d": {
+              "role": "The parts of a call both facades run: the permit's one place, the request's assembly, the classification and the lifecycle, with the constant texts they print.",
+              "vis": "internal",
+              "files": []
+            }
+          },
+          {
+            "id": "dispatch",
+            "side": "wire",
+            "vis": "int",
+            "x": 56,
+            "y": 490,
+            "w": 290,
+            "h": 52,
+            "t": "CallDispatch",
+            "s": ["the one place that takes and settles a permit", "send · throttleOf"],
+            "d": {
+              "role": "send: withPermit, then execute, the rate signals read and complete(signals) on a response; release() only for the transport's InvalidRequest, the one failure that proves nothing was sent; any other failure, a cancellation and an Error leave the permit spent. A transport or reader that throws a non-fatal exception is turned into a value, a CancellationException the transport throws while its caller is still active included. throttleOf reads the budget's utilisation once, after complete (one that throws, such a cancellation included, reads as no pause), and builds the one RateLimited every caller of a shared load receives, logged once at WARN.",
+              "vis": "internal class",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/CallDispatch.kt"],
+              "threads": ["the cache's load coroutine", "the fetching coroutine"]
+            }
+          },
+          {
+            "id": "assembly",
+            "side": "wire",
+            "vis": "int",
+            "x": 354,
+            "y": 490,
+            "w": 290,
+            "h": 52,
+            "t": "RequestAssembly",
+            "s": ["the settings, the limits, the URL as text,", "parsed again · the cache-key parameters"],
+            "d": {
+              "role": "Pure functions that return a Result and never throw or log: the settings applied, maxWait, maxAge and cost checked, the URL assembled as text from the base and the encoded segments and pairs and parsed again by Url.parse, so one parser decides; an empty, dot or invalid segment, an invalid query part, an unparsable URL or an unbuildable request is an InvalidRequest with its rule. The key parameters: the request path under a reserved name, then the encoded pairs.",
+              "vis": "internal functions",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/RequestAssembly.kt"],
+              "threads": ["the calling coroutine", "the fetching coroutine"]
+            }
+          },
+          {
+            "id": "verdict",
+            "side": "wire",
+            "vis": "int",
+            "x": 652,
+            "y": 490,
+            "w": 292,
+            "h": 52,
+            "t": "ResponseVerdict",
+            "s": ["verdictOf · fetchVerdictOf", "retryAfterOf"],
+            "d": {
+              "role": "Pure and total. The client's: a throttle (or 429) first, then a declared miss status, then a 2xx to decode, else rejected. The fetcher's: only a throttle is not the response. retryAfter is the longer of the server's Retry-After and the budget's pause in force, zero when neither named a wait.",
+              "vis": "internal functions",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/ResponseVerdict.kt"]
+            }
+          },
+          {
+            "id": "lifecycle",
+            "side": "wire",
+            "vis": "int",
+            "x": 56,
+            "y": 552,
+            "w": 440,
+            "h": 48,
+            "t": "FacadeLifecycle",
+            "s": ["Owned · closeInOrder · the per-call trace from the loader", "the parts' kind names for a log line"],
+            "d": {
+              "role": "Owned records which of the cache, the budget and the transport a facade built. closeInOrder closes each present one in order, a failure logged at DEBUG with the step and the exception's class name and the next still closed. TraceSlot, a conflated channel, carries the loader's wait, status and size to the call's DEBUG line, from whichever coroutine the loader ran on.",
+              "vis": "internal",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/FacadeLifecycle.kt"],
+              "threads": ["the closing thread"]
+            }
+          },
+          {
+            "id": "messages",
+            "side": "wire",
+            "vis": "int",
+            "x": 504,
+            "y": 552,
+            "w": 440,
+            "h": 48,
+            "t": "FacadeMessages",
+            "s": ["two component names · two logger names", "ten InvalidRequest rules · eleven construction messages"],
+            "d": {
+              "role": "The constant texts the facades share: Closed's component names client and fetcher, the loggers com.spartanlabs.webtools.http.UpstreamClient and …UrlFetcher, the ten rules of an InvalidRequest the facades create and the eleven messages of a construction refusal, a prefix followed only by a reason's name or a rule, never a value.",
+              "vis": "internal constants",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/FacadeMessages.kt"]
+            }
+          }
+        ]
+      },
+      "legend": [
+        {"key": "public-upstreamclient", "mark": {"side": "server", "visibility": "public"}, "text": "public · UpstreamClient"},
+        {"key": "internal-upstreamclient", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · UpstreamClient"},
+        {"key": "public-urlfetcher-its-fixture", "mark": {"side": "client", "visibility": "public"}, "text": "public · UrlFetcher and its fixture"},
+        {"key": "internal-shared-by-both", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · shared by both"}
+      ]
+    },
+    {
+      "key": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "clientBox": "webtools.facades.client",
+        "endpoint": "webtools.facades.endpoint",
+        "builder": "webtools.facades.endpoint",
+        "callSpec": "webtools.facades.callSpec",
+        "clientConfig": "webtools.facades.clientConfig",
+        "clientCommon": "webtools.facades.client",
+        "clientOwning": "webtools.facades.clientOwning",
+        "sizing": "webtools.facades.sizing",
+        "clientClass": "webtools.facades.client",
+        "call": "webtools.facades.client",
+        "readers": "webtools.facades.client",
+        "clientClose": "webtools.facades.client",
+        "prepare": "webtools.facades.client",
+        "load": "webtools.facades.client",
+        "classify": "webtools.facades.client",
+        "fetcherBox": "webtools.facades.fetcher",
+        "fetchSpec": "webtools.facades.fetchSpec",
+        "fetcherConfig": "webtools.facades.fetcherConfig",
+        "fetcherCommon": "webtools.facades.fetcher",
+        "fetcherOwning": "webtools.facades.fetcherOwning",
+        "fetcher": "webtools.facades.fetcher",
+        "fetch": "webtools.facades.fetcher",
+        "fetcherClose": "webtools.facades.fetcher",
+        "loopback": "webtools.facades.loopback",
+        "shared": "webtools.facades",
+        "dispatch": "webtools.facades.dispatch",
+        "assembly": "webtools.facades.assembly",
+        "verdict": "webtools.facades.verdict",
+        "lifecycle": "webtools.facades.lifecycle",
+        "messages": "webtools.facades.messages"
+      }
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "title": "Thread inventory",
+      "lede": "The facades start no thread: every row is a caller's or a composed part's. Click one for what runs there.",
+      "groups": [
+        {"key": "upstreamclient-on-its-callers", "title": "UpstreamClient · on its callers", "threads": ["the calling coroutine", "the cache's load coroutine"]},
+        {"key": "urlfetcher-on-its-callers", "title": "UrlFetcher · on its callers", "threads": ["the fetching coroutine"]},
+        {"key": "shared-where-parts-run", "title": "Shared · where the parts run", "threads": ["the closing thread", "the owned transport's dispatcher"]}
+      ],
+      "threads": [
+        {
+          "name": "the calling coroutine",
+          "side": "server",
+          "kind": "the caller's coroutine",
+          "daemon": false,
+          "created": "by the caller: the facades start nothing",
+          "runs": "call: the closed check, the settings, the limits, the URL, the headers and the request, the policy's pre-check, then the cache's getOrLoad up to its await; for any method but GET, the whole load.",
+          "sends": [],
+          "note": "A cancelled caller gets its CancellationException; a load it shares continues for the others.",
+          "start": {"kind": "eager", "word": "the caller's"},
+          "short": "the closed check, the call's checks, the pre-check, the cache's claim and await; a non-`GET`'s whole load"
+        },
+        {
+          "name": "the cache's load coroutine",
+          "side": "server",
+          "kind": "the cache's load scope",
+          "daemon": false,
+          "created": "by the cache, only when this call's key has no live entry and no load in flight: an owned CaffeineResponseCache runs it on the configuration's dispatcher, Dispatchers.Default by default",
+          "runs": "the loader: withPermit, execute, the rate signals, complete(signals), the classification and the decoder, then its trace handed to the call.",
+          "sends": [],
+          "note": "With ResponseCache.Disabled, and for a non-GET, the loader runs on the caller's coroutine instead. The decoder must not block.",
+          "start": {"kind": "cond", "word": "only when it loads"},
+          "short": "the loader: the permit, the request, the signals, the classification and the decoder, in the cache's own scope"
+        },
+        {
+          "name": "the fetching coroutine",
+          "side": "client",
+          "kind": "the caller's coroutine",
+          "daemon": false,
+          "created": "by the caller",
+          "runs": "fetch: the closed check, the settings, cost and maxWait, the controlled headers, the pre-check, then withPermit, execute, the rate signals and the throttle check.",
+          "sends": [],
+          "note": "Nothing is retried.",
+          "start": {"kind": "eager", "word": "the caller's"},
+          "short": "every step of `fetch`: the checks, the pre-check, the permit, the request and the signals"
+        },
+        {
+          "name": "the closing thread",
+          "side": "wire",
+          "kind": "any thread",
+          "daemon": false,
+          "created": "by the caller",
+          "runs": "close() of either facade: the closed flag's one winner, then closeInOrder over the parts it built (cache, budget, transport for the client; the transport for the fetcher), and one INFO line.",
+          "sends": [],
+          "note": "Non-suspending and never throws; a failed step is logged at DEBUG and the next part still closes.",
+          "start": {"kind": "eager", "word": "any thread"},
+          "short": "`close()` of either facade: the closed flag, then the owned parts in order"
+        },
+        {
+          "name": "the owned transport's dispatcher",
+          "side": "wire",
+          "kind": "daemon · on demand",
+          "daemon": true,
+          "created": "by the pool of the OkHttpTransport an owning factory built: daemon threads named webtools-http-dispatcher-<n>, gone after 60 s idle",
+          "runs": "every blocking step of a request: DNS and connect under the policy's guards, the write, the redirect decision and the capped body read.",
+          "sends": [],
+          "note": "The client's owning factory raises both of the transport's concurrency limits to its budget's maxBurst. The transport's board has these threads in full.",
+          "start": {"kind": "lazy", "word": "daemon · on demand"},
+          "short": "the `OkHttpTransport` an owning factory built: DNS, connect, the write and the body read"
+        }
+      ],
+      "after": [
+        {
+          "key": "who-runs-what",
+          "title": "Who runs what",
+          "lede": "Every member of both facades may be called concurrently from any thread and coroutine.",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "matrix",
+              "wide": true,
+              "columns": [
+                {"key": "work", "text": "Work"},
+                {"key": "calling-coroutine", "text": "The calling coroutine"},
+                {"key": "cache-s-load-coroutine", "text": "The cache's load coroutine"},
+                {"key": "fetching-coroutine", "text": "The fetching coroutine"},
+                {"key": "any-thread", "text": "Any thread"},
+                {"key": "owned-transport-s-dispatcher", "text": "The owned transport's dispatcher"}
+              ],
+              "rows": [
+                {
+                  "key": "call-s-settings-limits-url",
+                  "cells": [
+                    "A call's settings, limits, URL, headers and request; the policy's pre-check; the cache's `getOrLoad` up to its await",
+                    "{dot}",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                },
+                {
+                  "key": "get-s-load-withpermit-execute",
+                  "cells": [
+                    "A `GET`'s load: `withPermit`, `execute`, the reader, `complete`, the classification and the decoder (on the caller's coroutine with `ResponseCache.Disabled`)",
+                    "",
+                    "{dot}",
+                    "",
+                    "",
+                    ""
+                  ]
+                },
+                {"key": "any-other-method-s-load", "cells": ["Any other method's load, which bypasses the cache", "{dot}", "", "", "", ""]},
+                {
+                  "key": "fetch-its-checks-pre-check",
+                  "cells": ["A fetch: its checks, the pre-check, the permit, the request, the signals and the throttle check", "", "", "{dot}", "", ""]
+                },
+                {
+                  "key": "close-either-facade-closeinorder-over",
+                  "cells": ["`close()` of either facade: `closeInOrder` over the parts it built; the factories and the configurations' checks", "", "", "", "{dot}", ""]
+                },
+                {
+                  "key": "every-blocking-step-request-through",
+                  "cells": ["Every blocking step of a request through an owned `OkHttpTransport`", "", "", "", "", "{dot}"]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "upstreamclient", "mark": {"thread": "server"}, "text": "UpstreamClient"},
+        {"key": "urlfetcher", "mark": {"thread": "client"}, "text": "UrlFetcher"},
+        {"key": "shared-by-both", "mark": {"thread": "wire"}, "text": "shared by both"},
+        {"key": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
+        {
+          "key": "thread-started-when-call-needs",
+          "mark": {"start": "lazy", "word": "on demand"},
+          "text": "a thread started when a call needs one, gone after 60 s idle"
+        },
+        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+      ]
+    },
+    {
+      "key": "datagrams",
+      "label": "Call path",
+      "title": "How a call or a fetch is decided, and what it spends",
+      "lede": "Pick a variant and its inputs; the steps that settle it light up.",
+      "alt": "Decision paths of UpstreamClient.call, UrlFetcher.fetch and a permit's settlement",
+      "flows": [
+        {
+          "key": "call",
+          "label": "a call",
+          "kicker": "CALL PATH",
+          "runsOn": "the calling coroutine, the loader in the cache's load coroutine",
+          "foot": "UpstreamClient.call, as built: the checks before the cache, then the cache, then one permit and one request inside the loader",
+          "controls": [
+            {"key": "closed", "label": "Client", "def": "open", "options": [["open", "open"], ["closed", "closed"]]},
+            {"key": "req", "label": "The call", "def": "ok", "options": [["ok", "valid"], ["bad", "breaks a rule"]]},
+            {"key": "policy", "label": "Policy", "def": "allows", "options": [["allows", "allows the URL"], ["refuses", "refuses it"]]},
+            {"key": "method", "label": "Method", "def": "get", "options": [["get", "GET"], ["other", "another method"]]},
+            {"key": "cache", "label": "Cache", "def": "none", "options": [["none", "no live entry"], ["hit", "a live entry"], ["join", "a load in flight"]]},
+            {"key": "budget", "label": "Budget", "def": "grants", "options": [["grants", "grants a permit"], ["refuses", "refuses or is closed"]]},
+            {
+              "key": "transport",
+              "label": "Transport",
+              "def": "response",
+              "options": [["response", "returns a response"], ["invalid", "InvalidRequest"], ["fails", "another failure"]]
+            },
+            {
+              "key": "answer",
+              "label": "Answer",
+              "def": "ok",
+              "options": [
+                ["ok", "2xx, decoded"],
+                ["bad", "2xx, the decoder rejects it"],
+                ["miss", "a declared miss status"],
+                ["throttle", "429 or throttled"],
+                ["other", "another status"]
+              ]
+            }
+          ],
+          "names": {"open": "call(endpoint) { }", "closed": "call after close()"},
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["call(endpoint)", "{ … }"]},
+            "CLS": {"c": 1, "r": 0, "k": "d", "t": ["client", "closed?"]},
+            "CLOSED": {"c": 1, "r": 1, "k": "t", "lvl": "CLOSED", "t": ["Closed(\"client\")", "nothing spent"]},
+            "PREP": {"c": 2, "r": 0, "k": "d", "t": ["settings, limits,", "URL, request ok?"]},
+            "INV": {"c": 2, "r": 1, "k": "t", "lvl": "DEBUG", "t": ["InvalidRequest ·", "nothing spent"]},
+            "PRE": {"c": 3, "r": 0, "k": "d", "t": ["the policy", "allows it?"]},
+            "REF": {"c": 3, "r": 1, "k": "t", "lvl": "WARN", "t": ["RefusedByPolicy ·", "nothing spent"]},
+            "GET": {"c": 4, "r": 0, "k": "d", "t": ["a GET?"]},
+            "CACHE": {"c": 5, "r": 0, "k": "d", "t": ["live entry or", "load in flight?"]},
+            "HIT": {"c": 6, "r": 0, "k": "t", "lvl": "DELIVER", "t": ["the stored or", "shared answer"]},
+            "LOAD": {"c": 5, "r": 1, "k": "p", "t": ["this call's", "loader runs"]},
+            "PERMIT": {"c": 5, "r": 2, "k": "d", "t": ["permit", "granted?"]},
+            "BEX": {"c": 6, "r": 2, "k": "t", "lvl": "FAILS", "t": ["BudgetExhausted ·", "nothing sent"]},
+            "SEND": {"c": 5, "r": 3, "k": "d", "t": ["a response?"]},
+            "TF": {"c": 6, "r": 3, "k": "t", "lvl": "FAILS", "t": ["the transport's", "failure"]},
+            "READ": {"c": 4, "r": 3, "k": "p", "t": ["signals read ·", "permit completed"]},
+            "THR": {"c": 4, "r": 4, "k": "d", "t": ["429 or", "throttled?"]},
+            "RL": {"c": 5, "r": 4, "k": "t", "lvl": "WARN", "t": ["RateLimited ·", "retryAfter"]},
+            "MISS": {"c": 3, "r": 4, "k": "d", "t": ["a declared", "miss status?"]},
+            "MISSING": {"c": 3, "r": 5, "k": "t", "lvl": "DELIVER", "t": ["Missing · stored", "for missTtl"]},
+            "OK2": {"c": 2, "r": 4, "k": "d", "t": ["a 2xx?"]},
+            "UE": {"c": 2, "r": 5, "k": "t", "lvl": "FAILS", "t": ["UpstreamError ·", "never stored"]},
+            "DEC": {"c": 1, "r": 4, "k": "d", "t": ["the decoder", "succeeds?"]},
+            "FOUND": {"c": 1, "r": 5, "k": "t", "lvl": "DELIVER", "t": ["Found(value) ·", "stored for ttl"]},
+            "DF": {"c": 0, "r": 4, "k": "t", "lvl": "DEBUG", "t": ["DecodeFailure ·", "never stored"]}
+          },
+          "edges": [
+            ["IN", "CLS"],
+            ["CLS", "CLOSED", "yes"],
+            ["CLS", "PREP", "no"],
+            ["PREP", "INV", "no"],
+            ["PREP", "PRE", "yes"],
+            ["PRE", "REF", "no"],
+            ["PRE", "GET", "yes"],
+            ["GET", "CACHE", "yes"],
+            ["GET", "LOAD", "no"],
+            ["CACHE", "HIT", "yes"],
+            ["CACHE", "LOAD", "no"],
+            ["LOAD", "PERMIT"],
+            ["PERMIT", "BEX", "no"],
+            ["PERMIT", "SEND", "yes"],
+            ["SEND", "TF", "no"],
+            ["SEND", "READ", "yes"],
+            ["READ", "THR"],
+            ["THR", "RL", "yes"],
+            ["THR", "MISS", "no"],
+            ["MISS", "MISSING", "yes"],
+            ["MISS", "OK2", "no"],
+            ["OK2", "UE", "no"],
+            ["OK2", "DEC", "yes"],
+            ["DEC", "FOUND", "yes"],
+            ["DEC", "DF", "no"]
+          ],
+          "paths": [
+            {
+              "key": "open-ok-allows-get-none",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "get", "cache": "none", "budget": "grants", "transport": "response", "answer": "ok"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "LOAD", "PERMIT", "SEND", "READ", "THR", "MISS", "OK2", "DEC", "FOUND"],
+              "outcome": "Decoded: Lookup.Found(value), stored for the endpoint's ttl; every caller who joined the load receives it.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-allows-get-none-2",
+              "when": {
+                "closed": "open",
+                "req": "ok",
+                "policy": "allows",
+                "method": "get",
+                "cache": "none",
+                "budget": "grants",
+                "transport": "response",
+                "answer": "bad"
+              },
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "LOAD", "PERMIT", "SEND", "READ", "THR", "MISS", "OK2", "DEC", "DF"],
+              "outcome": "The decoder returned or threw an exception that is not an HttpFailure: DecodeFailure, one DEBUG line with the cause's class name, never stored. A decoder's own HttpFailure passes through as it is; an Error propagates.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-allows-get-none-3",
+              "when": {
+                "closed": "open",
+                "req": "ok",
+                "policy": "allows",
+                "method": "get",
+                "cache": "none",
+                "budget": "grants",
+                "transport": "response",
+                "answer": "miss"
+              },
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "LOAD", "PERMIT", "SEND", "READ", "THR", "MISS", "MISSING"],
+              "outcome": "A status the endpoint declared a miss, checked before a 2xx is decoded: Lookup.Missing, stored for missTtl.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-allows-get-none-4",
+              "when": {
+                "closed": "open",
+                "req": "ok",
+                "policy": "allows",
+                "method": "get",
+                "cache": "none",
+                "budget": "grants",
+                "transport": "response",
+                "answer": "throttle"
+              },
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "LOAD", "PERMIT", "SEND", "READ", "THR", "RL"],
+              "outcome": "A 429, or what the reader reports as throttled: the permit was completed with the signals, so a windowed budget has paused; RateLimited carries the longer of Retry-After and that pause, logged once at WARN and never retried or stored.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-allows-get-none-5",
+              "when": {
+                "closed": "open",
+                "req": "ok",
+                "policy": "allows",
+                "method": "get",
+                "cache": "none",
+                "budget": "grants",
+                "transport": "response",
+                "answer": "other"
+              },
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "LOAD", "PERMIT", "SEND", "READ", "THR", "MISS", "OK2", "UE"],
+              "outcome": "Any other status: UpstreamError with the status, the headers and the body; it has no line of its own and shows as the outcome of the call's DEBUG line.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-allows-get-none-6",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "get", "cache": "none", "budget": "grants", "transport": "invalid"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "LOAD", "PERMIT", "SEND", "TF"],
+              "outcome": "The transport's InvalidRequest proves nothing was sent: the permit is released and its units refunded; the failure passes through, never stored.",
+              "irrelevant": ["answer"]
+            },
+            {
+              "key": "open-ok-allows-get-none-7",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "get", "cache": "none", "budget": "grants", "transport": "fails"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "LOAD", "PERMIT", "SEND", "TF"],
+              "outcome": "Any other transport failure (a timeout, a refused redirect target or resolved address, Closed(\"transport\"), an I/O failure) may follow a request that was written, so the permit stays spent; the failure passes through, never stored.",
+              "irrelevant": ["answer"]
+            },
+            {
+              "key": "open-ok-allows-get-none-8",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "get", "cache": "none", "budget": "refuses"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "LOAD", "PERMIT", "BEX"],
+              "outcome": "The budget refuses the permit within the call's maxWait (BudgetExhausted with the wait it would have needed) or has been closed (Closed(\"budget\")): nothing is sent, and the failure is never stored.",
+              "irrelevant": ["transport", "answer"]
+            },
+            {
+              "key": "open-ok-allows-get-hit",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "get", "cache": "hit"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "HIT"],
+              "outcome": "A live entry no older than maxAge: the stored Found or Missing, with no permit and no request.",
+              "irrelevant": ["budget", "transport", "answer"]
+            },
+            {
+              "key": "open-ok-allows-get-join",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "get", "cache": "join"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "CACHE", "HIT"],
+              "outcome": "A load of this key is in flight: the call joins it and receives the first caller's result, the same instance, with no permit and no request of its own.",
+              "irrelevant": ["budget", "transport", "answer"]
+            },
+            {
+              "key": "open-ok-allows-other-grants",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "other", "budget": "grants", "transport": "response", "answer": "ok"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "LOAD", "PERMIT", "SEND", "READ", "THR", "MISS", "OK2", "DEC", "FOUND"],
+              "outcome": "Decoded: Lookup.Found(value). A method other than GET bypasses the cache, so nothing is stored.",
+              "irrelevant": ["cache"]
+            },
+            {
+              "key": "open-ok-allows-other-grants-2",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "other", "budget": "grants", "transport": "response", "answer": "bad"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "LOAD", "PERMIT", "SEND", "READ", "THR", "MISS", "OK2", "DEC", "DF"],
+              "outcome": "The decoder returned or threw an exception that is not an HttpFailure: DecodeFailure, one DEBUG line with the cause's class name, never stored. A decoder's own HttpFailure passes through as it is; an Error propagates.",
+              "irrelevant": ["cache"]
+            },
+            {
+              "key": "open-ok-allows-other-grants-3",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "other", "budget": "grants", "transport": "response", "answer": "miss"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "LOAD", "PERMIT", "SEND", "READ", "THR", "MISS", "MISSING"],
+              "outcome": "A status the endpoint declared a miss, checked before a 2xx is decoded: Lookup.Missing, stored for missTtl.",
+              "irrelevant": ["cache"]
+            },
+            {
+              "key": "open-ok-allows-other-grants-4",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "other", "budget": "grants", "transport": "response", "answer": "throttle"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "LOAD", "PERMIT", "SEND", "READ", "THR", "RL"],
+              "outcome": "A 429, or what the reader reports as throttled: the permit was completed with the signals, so a windowed budget has paused; RateLimited carries the longer of Retry-After and that pause, logged once at WARN and never retried or stored.",
+              "irrelevant": ["cache"]
+            },
+            {
+              "key": "open-ok-allows-other-grants-5",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "other", "budget": "grants", "transport": "response", "answer": "other"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "LOAD", "PERMIT", "SEND", "READ", "THR", "MISS", "OK2", "UE"],
+              "outcome": "Any other status: UpstreamError with the status, the headers and the body; it has no line of its own and shows as the outcome of the call's DEBUG line.",
+              "irrelevant": ["cache"]
+            },
+            {
+              "key": "open-ok-allows-other-grants-6",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "other", "budget": "grants", "transport": "invalid"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "LOAD", "PERMIT", "SEND", "TF"],
+              "outcome": "The transport's InvalidRequest proves nothing was sent: the permit is released and its units refunded; the failure passes through, never stored.",
+              "irrelevant": ["cache", "answer"]
+            },
+            {
+              "key": "open-ok-allows-other-grants-7",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "other", "budget": "grants", "transport": "fails"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "LOAD", "PERMIT", "SEND", "TF"],
+              "outcome": "Any other transport failure (a timeout, a refused redirect target or resolved address, Closed(\"transport\"), an I/O failure) may follow a request that was written, so the permit stays spent; the failure passes through, never stored.",
+              "irrelevant": ["cache", "answer"]
+            },
+            {
+              "key": "open-ok-allows-other-refuses",
+              "when": {"closed": "open", "req": "ok", "policy": "allows", "method": "other", "budget": "refuses"},
+              "path": ["IN", "CLS", "PREP", "PRE", "GET", "LOAD", "PERMIT", "BEX"],
+              "outcome": "The budget refuses the permit within the call's maxWait (BudgetExhausted with the wait it would have needed) or has been closed (Closed(\"budget\")): nothing is sent, and the failure is never stored.",
+              "irrelevant": ["cache", "transport", "answer"]
+            },
+            {
+              "key": "open-ok-refuses",
+              "when": {"closed": "open", "req": "ok", "policy": "refuses"},
+              "path": ["IN", "CLS", "PREP", "PRE", "REF"],
+              "outcome": "The client's own policy refuses the request before the cache: RefusedByPolicy with its reason, one WARN line with the redacted URL, and nothing spent.",
+              "irrelevant": ["method", "cache", "budget", "transport", "answer"]
+            },
+            {
+              "key": "open-bad",
+              "when": {"closed": "open", "req": "bad"},
+              "path": ["IN", "CLS", "PREP", "INV"],
+              "outcome": "The call's settings, maxWait and maxAge, its URL (an empty or dot segment, invalid Unicode, an unparsable result), a header the transport controls or an unbuildable request: an InvalidRequest with its constant rule, logged once at DEBUG, and nothing spent.",
+              "irrelevant": ["policy", "method", "cache", "budget", "transport", "answer"]
+            },
+            {
+              "key": "closed",
+              "when": {"closed": "closed"},
+              "path": ["IN", "CLS", "CLOSED"],
+              "outcome": "After close(), a call returns Result.failure(HttpFailure.Closed(\"client\")) before anything else: no permit, no request, nothing cached, and no line logged.",
+              "irrelevant": ["req", "policy", "method", "cache", "budget", "transport", "answer"]
+            }
+          ]
+        },
+        {
+          "key": "fetch",
+          "label": "a fetch",
+          "kicker": "CALL PATH",
+          "runsOn": "the fetching coroutine",
+          "foot": "UrlFetcher.fetch, as built: the checks and the pre-check, then one permit and one request",
+          "controls": [
+            {"key": "closed", "label": "Fetcher", "def": "open", "options": [["open", "open"], ["closed", "closed"]]},
+            {"key": "spec", "label": "The fetch", "def": "ok", "options": [["ok", "valid"], ["bad", "breaks a rule"]]},
+            {"key": "policy", "label": "Policy", "def": "allows", "options": [["allows", "allows the URL"], ["refuses", "refuses it"]]},
+            {"key": "budget", "label": "Budget", "def": "grants", "options": [["grants", "grants a permit"], ["refuses", "refuses or is closed"]]},
+            {
+              "key": "transport",
+              "label": "Transport",
+              "def": "response",
+              "options": [["response", "returns a response"], ["invalid", "InvalidRequest"], ["fails", "another failure"]]
+            },
+            {"key": "answer", "label": "Answer", "def": "any", "options": [["any", "any status, a 304 included"], ["throttle", "429 or throttled"]]}
+          ],
+          "names": {"open": "fetch(request) { }", "closed": "fetch after close()"},
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["fetch(request)", "{ … }"]},
+            "CLS": {"c": 1, "r": 0, "k": "d", "t": ["fetcher", "closed?"]},
+            "CLOSED": {"c": 1, "r": 1, "k": "t", "lvl": "CLOSED", "t": ["Closed(\"fetcher\")", "nothing spent"]},
+            "SPEC": {"c": 2, "r": 0, "k": "d", "t": ["cost, maxWait,", "headers ok?"]},
+            "INV": {"c": 2, "r": 1, "k": "t", "lvl": "DEBUG", "t": ["InvalidRequest ·", "nothing spent"]},
+            "PRE": {"c": 3, "r": 0, "k": "d", "t": ["the policy", "allows it?"]},
+            "REF": {"c": 3, "r": 1, "k": "t", "lvl": "WARN", "t": ["RefusedByPolicy ·", "nothing spent"]},
+            "PERMIT": {"c": 4, "r": 0, "k": "d", "t": ["permit", "granted?"]},
+            "BEX": {"c": 4, "r": 1, "k": "t", "lvl": "FAILS", "t": ["BudgetExhausted ·", "nothing sent"]},
+            "SEND": {"c": 5, "r": 0, "k": "d", "t": ["a response?"]},
+            "TF": {"c": 5, "r": 1, "k": "t", "lvl": "FAILS", "t": ["the transport's", "failure"]},
+            "READ": {"c": 6, "r": 0, "k": "p", "t": ["signals read ·", "permit completed"]},
+            "THR": {"c": 6, "r": 1, "k": "d", "t": ["429 or", "throttled?"]},
+            "RL": {"c": 5, "r": 2, "k": "t", "lvl": "WARN", "t": ["RateLimited ·", "retryAfter"]},
+            "RESP": {"c": 6, "r": 2, "k": "t", "lvl": "DELIVER", "t": ["the response,", "any status"]}
+          },
+          "edges": [
+            ["IN", "CLS"],
+            ["CLS", "CLOSED", "yes"],
+            ["CLS", "SPEC", "no"],
+            ["SPEC", "INV", "no"],
+            ["SPEC", "PRE", "yes"],
+            ["PRE", "REF", "no"],
+            ["PRE", "PERMIT", "yes"],
+            ["PERMIT", "BEX", "no"],
+            ["PERMIT", "SEND", "yes"],
+            ["SEND", "TF", "no"],
+            ["SEND", "READ", "yes"],
+            ["READ", "THR"],
+            ["THR", "RL", "yes"],
+            ["THR", "RESP", "no"]
+          ],
+          "paths": [
+            {
+              "key": "open-ok-allows-grants-response",
+              "when": {"closed": "open", "spec": "ok", "policy": "allows", "budget": "grants", "transport": "response", "answer": "any"},
+              "path": ["IN", "CLS", "SPEC", "PRE", "PERMIT", "SEND", "READ", "THR", "RESP"],
+              "outcome": "Every other status is the transport's HttpResponse, unchanged: a 304 for a conditional GET, a returned 3xx and an error status included, with its redirect chain.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-allows-grants-response-2",
+              "when": {"closed": "open", "spec": "ok", "policy": "allows", "budget": "grants", "transport": "response", "answer": "throttle"},
+              "path": ["IN", "CLS", "SPEC", "PRE", "PERMIT", "SEND", "READ", "THR", "RL"],
+              "outcome": "A 429, or what the reader reports as throttled: RateLimited, its retryAfter the longer of Retry-After and the budget's pause, one WARN line with the redacted URL.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-ok-allows-grants-invalid",
+              "when": {"closed": "open", "spec": "ok", "policy": "allows", "budget": "grants", "transport": "invalid"},
+              "path": ["IN", "CLS", "SPEC", "PRE", "PERMIT", "SEND", "TF"],
+              "outcome": "The transport's InvalidRequest: the permit is released, as nothing was sent.",
+              "irrelevant": ["answer"]
+            },
+            {
+              "key": "open-ok-allows-grants-fails",
+              "when": {"closed": "open", "spec": "ok", "policy": "allows", "budget": "grants", "transport": "fails"},
+              "path": ["IN", "CLS", "SPEC", "PRE", "PERMIT", "SEND", "TF"],
+              "outcome": "Any other transport failure leaves the permit spent and is returned as it is; nothing is retried.",
+              "irrelevant": ["answer"]
+            },
+            {
+              "key": "open-ok-allows-refuses",
+              "when": {"closed": "open", "spec": "ok", "policy": "allows", "budget": "refuses"},
+              "path": ["IN", "CLS", "SPEC", "PRE", "PERMIT", "BEX"],
+              "outcome": "BudgetExhausted within maxWait, or Closed(\"budget\") from a budget closed by its owner: nothing is sent.",
+              "irrelevant": ["transport", "answer"]
+            },
+            {
+              "key": "open-ok-refuses",
+              "when": {"closed": "open", "spec": "ok", "policy": "refuses"},
+              "path": ["IN", "CLS", "SPEC", "PRE", "REF"],
+              "outcome": "The fetcher's policy refuses the URL: RefusedByPolicy with its reason, one WARN line with the redacted URL, no permit and no request.",
+              "irrelevant": ["budget", "transport", "answer"]
+            },
+            {
+              "key": "open-bad",
+              "when": {"closed": "open", "spec": "bad"},
+              "path": ["IN", "CLS", "SPEC", "INV"],
+              "outcome": "An exception in the lambda, a cost below 1, a negative maxWait or a header the transport controls: InvalidRequest with its constant rule, one DEBUG line, nothing spent. If-None-Match and If-Modified-Since are not controlled, so a conditional GET passes.",
+              "irrelevant": ["policy", "budget", "transport", "answer"]
+            },
+            {
+              "key": "closed",
+              "when": {"closed": "closed"},
+              "path": ["IN", "CLS", "CLOSED"],
+              "outcome": "After close(), a fetch returns Result.failure(HttpFailure.Closed(\"fetcher\")): no permit and no request.",
+              "irrelevant": ["spec", "policy", "budget", "transport", "answer"]
+            }
+          ]
+        },
+        {
+          "key": "spend",
+          "label": "what it spends",
+          "kicker": "CALL PATH",
+          "runsOn": "CallDispatch, for both facades",
+          "foot": "what a call or a fetch spends, as built: the permit rule both facades share",
+          "controls": [
+            {
+              "key": "end",
+              "label": "It ended at",
+              "def": "response",
+              "options": [
+                ["closed", "a closed facade"],
+                ["invalid", "the facade's InvalidRequest"],
+                ["refused", "the pre-check's refusal"],
+                ["hit", "a cache hit or a joined load"],
+                ["budget", "the budget's refusal"],
+                ["response", "a response, any status"],
+                ["tinvalid", "the transport's InvalidRequest"],
+                ["tfail", "another transport failure"],
+                ["cancel", "the caller's cancellation or an Error"]
+              ]
+            }
+          ],
+          "names": {
+            "closed": "a closed facade",
+            "invalid": "the facade's InvalidRequest",
+            "refused": "a pre-check refusal",
+            "hit": "a cache hit or join",
+            "budget": "a budget refusal",
+            "response": "a response",
+            "tinvalid": "the transport's InvalidRequest",
+            "tfail": "another transport failure",
+            "cancel": "the caller's cancellation or an Error"
+          },
+          "nodes": {
+            "S": {"c": 0, "r": 0, "k": "p", "t": ["a call or", "a fetch"]},
+            "BEFORE": {"c": 1, "r": 0, "k": "d", "t": ["ended before", "the budget?"]},
+            "FREE": {"c": 1, "r": 1, "k": "t", "lvl": "FREE", "t": ["nothing spent:", "no permit, no request"]},
+            "GR": {"c": 2, "r": 0, "k": "d", "t": ["permit", "granted?"]},
+            "NOSEND": {"c": 2, "r": 1, "k": "t", "lvl": "FREE", "t": ["nothing sent", "no units charged"]},
+            "RES": {"c": 3, "r": 0, "k": "d", "t": ["a response?"]},
+            "COMP": {"c": 4, "r": 0, "k": "p", "t": ["complete", "(signals)"]},
+            "SPENT": {"c": 5, "r": 0, "k": "t", "lvl": "SPENT", "t": ["spent · its signals", "applied"]},
+            "INVR": {"c": 3, "r": 1, "k": "d", "t": ["the transport's", "InvalidRequest?"]},
+            "REL": {"c": 4, "r": 1, "k": "t", "lvl": "RELEASED", "t": ["released ·", "units refunded"]},
+            "KEPT": {"c": 3, "r": 2, "k": "t", "lvl": "SPENT", "t": ["spent ·", "no signals"]}
+          },
+          "edges": [
+            ["S", "BEFORE"],
+            ["BEFORE", "FREE", "yes"],
+            ["BEFORE", "GR", "no"],
+            ["GR", "NOSEND", "no"],
+            ["GR", "RES", "yes"],
+            ["RES", "COMP", "yes"],
+            ["COMP", "SPENT"],
+            ["RES", "INVR", "no"],
+            ["INVR", "REL", "yes"],
+            ["INVR", "KEPT", "no"]
+          ],
+          "paths": [
+            {
+              "key": "closed-invalid-refused",
+              "when": {"end": ["closed", "invalid", "refused"]},
+              "path": ["S", "BEFORE", "FREE"],
+              "outcome": "Decided before the cache and the budget: no permit is taken, no request is sent and nothing is cached.",
+              "irrelevant": []
+            },
+            {
+              "key": "hit",
+              "when": {"end": "hit"},
+              "path": ["S", "BEFORE", "FREE"],
+              "outcome": "A live entry or a load in flight: the call takes no permit and sends nothing; the load's own caller paid one permit for everyone.",
+              "irrelevant": []
+            },
+            {
+              "key": "budget",
+              "when": {"end": "budget"},
+              "path": ["S", "BEFORE", "GR", "NOSEND"],
+              "outcome": "BudgetExhausted or Closed(\"budget\"): the budget charged nothing and the request is never sent.",
+              "irrelevant": []
+            },
+            {
+              "key": "response",
+              "when": {"end": "response"},
+              "path": ["S", "BEFORE", "GR", "RES", "COMP", "SPENT"],
+              "outcome": "A response of any status spends the permit: the reader's signals complete it, so a throttle pauses a windowed budget and a server reading raises its count.",
+              "irrelevant": []
+            },
+            {
+              "key": "tinvalid",
+              "when": {"end": "tinvalid"},
+              "path": ["S", "BEFORE", "GR", "RES", "INVR", "REL"],
+              "outcome": "Only the transport's InvalidRequest proves nothing was sent: release() refunds the units and re-plans the budget's waiters.",
+              "irrelevant": []
+            },
+            {
+              "key": "tfail",
+              "when": {"end": "tfail"},
+              "path": ["S", "BEFORE", "GR", "RES", "INVR", "KEPT"],
+              "outcome": "Any other failure carries no hop number and may follow a request the server received, so the permit stays spent and a window that guards a bill is never under-counted.",
+              "irrelevant": []
+            },
+            {
+              "key": "cancel",
+              "when": {"end": "cancel"},
+              "path": ["S", "BEFORE", "GR", "RES", "INVR", "KEPT"],
+              "outcome": "The caller's cancellation or an Error leaves the permit spent, completed with no signals by withPermit's finally.",
+              "irrelevant": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reliable",
+      "label": "Call",
+      "title": "One call that loads",
+      "lede": "The cache misses, so this call's loader takes the permit. Step through it, or click any message.",
+      "alt": "One call that loads, sequence diagram",
+      "sequence": {
+        "kicker": "CALL",
+        "lifelines": [
+          {"key": "caller", "n": "caller", "side": "consumer"},
+          {"key": "upstreamclient", "n": "UpstreamClient", "side": "server"},
+          {"key": "urlguard", "n": "UrlGuard", "side": "external"},
+          {"key": "responsecache", "n": "ResponseCache", "side": "external"},
+          {"key": "calldispatch", "n": "CallDispatch", "side": "wire"},
+          {"key": "callbudget", "n": "CallBudget", "side": "external"},
+          {"key": "httptransport", "n": "HttpTransport", "side": "external"}
+        ],
+        "steps": [
+          {
+            "key": "call-hero-path-id",
+            "from": "caller",
+            "to": "upstreamclient",
+            "label": "call(hero) { path(id) }",
+            "n": "The consumer calls an endpoint declared once with Endpoint(\"hero\", ::decodeHero) { ttl = 10.minutes; misses(404) }."
+          },
+          {
+            "key": "prepare-settings-url-request",
+            "from": "upstreamclient",
+            "to": "upstreamclient",
+            "label": "prepare: settings · URL · request",
+            "self": true,
+            "n": "The CallSpec is seeded and applied, maxWait and maxAge checked, the URL assembled as text and parsed again, the controlled headers checked and the request built: any refusal is an InvalidRequest, and nothing is spent."
+          },
+          {
+            "key": "checkrequest-request",
+            "from": "upstreamclient",
+            "to": "urlguard",
+            "label": "checkRequest(request)",
+            "n": "The client's own policy, Trusted and pinned to the base URL's host by default, judges the request before the cache."
+          },
+          {
+            "key": "allowed",
+            "from": "urlguard",
+            "to": "upstreamclient",
+            "label": "allowed",
+            "ret": true,
+            "n": "A refusal would be RefusedByPolicy, logged once at WARN with the redacted URL, with nothing spent."
+          },
+          {
+            "key": "getorload-key-policy-maxage-loader",
+            "from": "upstreamclient",
+            "to": "responsecache",
+            "label": "getOrLoad(key, policy, maxAge, loader)",
+            "n": "A GET: the key is the endpoint id, the request path and the encoded query pairs; the lifetimes are the endpoint's ttl and missTtl."
+          },
+          {
+            "key": "loader-send-request-cost-lane",
+            "from": "responsecache",
+            "to": "calldispatch",
+            "label": "loader() → send(request, cost, lane, maxWait)",
+            "n": "No live entry and no load in flight, so this call's loader runs, in the cache's own load scope; a caller arriving now joins it."
+          },
+          {
+            "key": "withpermit-cost-lane-maxwait",
+            "from": "calldispatch",
+            "to": "callbudget",
+            "label": "withPermit(cost, lane, maxWait)",
+            "n": "The one place a permit is taken; a refusal within maxWait would be BudgetExhausted, with nothing sent."
+          },
+          {"key": "permit", "from": "callbudget", "to": "calldispatch", "label": "permit", "ret": true, "n": "Charged at the grant."},
+          {
+            "key": "execute-request",
+            "from": "calldispatch",
+            "to": "httptransport",
+            "label": "execute(request)",
+            "n": "One request; the transport sends one request per hop and never retries."
+          },
+          {
+            "key": "200-headers-body",
+            "from": "httptransport",
+            "to": "calldispatch",
+            "label": "200 · headers · body",
+            "ret": true,
+            "n": "A response of any status spends the permit."
+          },
+          {
+            "key": "read-response-permit-complete-signals",
+            "from": "calldispatch",
+            "to": "callbudget",
+            "label": "read(response) · permit.complete(signals)",
+            "n": "The reader's signals settle the permit: a throttle would pause a windowed budget before RateLimited is built."
+          },
+          {
+            "key": "found-hero-classified-then-decoded",
+            "from": "calldispatch",
+            "to": "responsecache",
+            "label": "Found(hero): classified, then decoded",
+            "ret": true,
+            "n": "Not a throttle, not a declared miss, a 2xx: the decoder runs, and a value is Found; the loader's trace goes to the call."
+          },
+          {
+            "key": "result-lookup-hero-stored-for",
+            "from": "responsecache",
+            "to": "upstreamclient",
+            "label": "Result<Lookup<Hero>> · stored for ttl",
+            "ret": true,
+            "n": "The cache stores Found for the endpoint's ttl and hands the same result to every caller of the load."
+          },
+          {
+            "key": "found-hero",
+            "from": "upstreamclient",
+            "to": "caller",
+            "label": "Found(hero)",
+            "ret": true,
+            "n": "One DEBUG line: the endpoint id, the method, loaded=true, the lane, the cost, the wait, the status, the byte count, the time and the outcome; never a header value, a body or a query."
+          },
+          {"key": "close", "from": "caller", "to": "upstreamclient", "label": "close()", "n": "Idempotent, non-suspending, never throws."},
+          {
+            "key": "close-cache-then-budget-then",
+            "from": "upstreamclient",
+            "to": "responsecache",
+            "label": "close(): cache, then budget, then transport",
+            "n": "An owning client closes what it built, in that order, each step's failure logged and the next still closed; a part it was handed stays open."
+          }
+        ],
+        "phases": [
+          {"key": "check", "label": "CHECK", "from": "call-hero-path-id", "to": "allowed"},
+          {"key": "load", "label": "LOAD", "from": "getorload-key-policy-maxage-loader", "to": "found-hero-classified-then-decoded"},
+          {"key": "return", "label": "RETURN", "from": "result-lookup-hero-stored-for", "to": "found-hero"},
+          {"key": "close", "label": "CLOSE", "from": "close", "to": "close-cache-then-budget-then"}
+        ]
+      }
+    },
+    {
+      "key": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles and rules",
+      "lede": "A client's, a fetcher's and an endpoint's life, the order of one call, and the rules both facades hold to.",
+      "cards": [
+        {
+          "key": "upstreamclient-s-life",
+          "title": "An `UpstreamClient`'s life",
+          "sub": "the owning factory on the JVM",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "configuration-is-checked-in-order",
+                  "text": "the configuration is checked in order: `defaultMaxWait` not negative, a base URL with no query that the policy allows, no default header the transport controls, and under `Untrusted` none sensitive; a refusal throws `IllegalArgumentException` with a constant message",
+                  "phase": "start"
+                },
+                {
+                  "key": "owning-factory-builds-budget-from",
+                  "text": "the owning factory builds the budget from `budget(windows)`, then an `OkHttpTransport` sized to its `maxBurst`, then a `CaffeineResponseCache` unless one was passed; a refused step closes what was built first; one `INFO` line",
+                  "phase": "start"
+                },
+                {"key": "call-from-any-number-coroutines", "text": "`call` from any number of coroutines; `utilisation()`, `cacheStats()`", "phase": "run"},
+                {
+                  "key": "flush-for-persistent-budget-s",
+                  "text": "`flush()` for a persistent budget's exact final write, then `close()`: the cache, the budget and the transport it built, in that order",
+                  "phase": "stop"
+                },
+                {
+                  "key": "after-close-call-returns-closed",
+                  "text": "after `close()` a call returns `Closed(\"client\")`; `utilisation`, `cacheStats` and `flush` keep working",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "never-what-it-was-handed",
+              "kind": "note",
+              "text": "**Never what it was handed:** a cache, a budget or a transport the consumer passed in stays the consumer's to close."
+            }
+          ]
+        },
+        {
+          "key": "urlfetcher-s-life",
+          "title": "A `UrlFetcher`'s life",
+          "sub": "administrator-supplied URLs",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "urlfetcher-useragent-untrusted-defaults-urlfetcher",
+                  "text": "`UrlFetcher(userAgent) { }`: the `Untrusted` defaults; `UrlFetcher(userAgent, policy) { }`: a policy of the caller's own; the configuration's check runs first, so a refusal builds no transport",
+                  "phase": "start"
+                },
+                {
+                  "key": "fetch-request-response-for-every",
+                  "text": "`fetch(request) { }`: the response for every status but a throttle, a `304` and a returned `3xx` included",
+                  "phase": "run"
+                },
+                {
+                  "key": "close-closes-transport-only-when",
+                  "text": "`close()` closes the transport only when an owning factory or `LoopbackFetchers` built it, never the budget",
+                  "phase": "stop"
+                },
+                {"key": "fetch-after-close-returns-closed", "text": "a fetch after `close()` returns `Closed(\"fetcher\")`", "phase": "stop"}
+              ]
+            },
+            {
+              "key": "no-endpoint-no-decode-no",
+              "kind": "note",
+              "text": "**No endpoint, no decode, no cache:** an administrator's URLs are an unbounded key space, and a conditional `GET` is their cache."
+            }
+          ]
+        },
+        {
+          "key": "one-call-in-order",
+          "title": "One call, in order",
+          "sub": "`UpstreamClient.call`",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "closed-then-settings-maxwait-maxage",
+                  "text": "closed? then the settings, `maxWait` and `maxAge`, the URL, the controlled headers and the request: each refusal an `InvalidRequest`, logged once at `DEBUG`",
+                  "phase": "start"
+                },
+                {"key": "policy-s-pre-check-refusal", "text": "the policy's pre-check: a refusal is `RefusedByPolicy`, logged once at `WARN`", "phase": "start"},
+                {
+                  "key": "get-through-cache-keyed-by",
+                  "text": "a `GET` through the cache, keyed by the endpoint id, the request path and the query pairs; any other method straight to the loader",
+                  "phase": "run"
+                },
+                {
+                  "key": "loader-one-permit-one-request",
+                  "text": "the loader: one permit, one request, the rate signals read, the permit completed",
+                  "phase": "run"
+                },
+                {
+                  "key": "throttle-then-declared-miss-then",
+                  "text": "a throttle, then a declared miss, then a `2xx` decoded, else `UpstreamError`; one `DEBUG` line per call",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "shared-load-runs-first-caller",
+              "kind": "note",
+              "text": "**A shared load runs the first caller's request,** with its lane and wait cap: per-call headers must not change the answer of a cached endpoint."
+            }
+          ]
+        },
+        {
+          "key": "endpoint-s-life",
+          "title": "An `Endpoint`'s life",
+          "sub": "declared once, reused",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "endpoint-id-decode-ttl-missttl",
+                  "text": "`Endpoint(id, decode) { ttl; missTtl; cost; lane; misses(…) }`: the decoder is the second argument, the lambda the configuration",
+                  "phase": "start"
+                },
+                {
+                  "key": "checked-at-construction-blank-id",
+                  "text": "checked at construction: a blank id or name, a negative duration, a cost below 1, or a miss status outside 100..599 or `429` throws `IllegalArgumentException` naming the property",
+                  "phase": "start"
+                },
+                {
+                  "key": "defaults-ttl-zero-loads-in",
+                  "text": "defaults: `ttl` zero (loads in flight still coalesce, nothing is stored), `missTtl` the smaller of `ttl` and 60 s, cost 1, `Lane.Interactive`",
+                  "phase": "run"
+                },
+                {
+                  "key": "immutable-equality-is-identity-its",
+                  "text": "immutable; equality is identity; its `toString()` never prints the decoder",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {"key": "one-id-one-value-type", "kind": "note", "text": "**One id, one value type:** two endpoints sharing a cache must not share an id."}
+          ]
+        },
+        {
+          "key": "rules-both-facades-hold-to",
+          "title": "Rules both facades hold to",
+          "phase": "run",
+          "body": [
+            {
+              "key": "nothing-facade-refuses-costs-anything",
+              "kind": "note",
+              "text": "**Nothing the facade refuses costs anything.** A closed facade, an `InvalidRequest` it raises and the pre-check's refusal take no permit and send nothing; a cache hit and a joined load spend nothing."
+            },
+            {
+              "key": "granted-permit-stays-spent-response",
+              "kind": "note",
+              "text": "**A granted permit stays spent.** A response of any status spends it, only the transport's `InvalidRequest` gives it back, and every other failure, a cancellation and an `Error` leave it spent, so a window that guards a bill is never under-counted."
+            },
+            {
+              "key": "never-retry-throttle-pauses-windowed",
+              "kind": "note",
+              "text": "**Never a retry.** A throttle pauses a windowed budget and returns `RateLimited`, its `retryAfter` the longer of the server's `Retry-After` and the budget's pause."
+            },
+            {
+              "key": "nothing-prints-header-value-body",
+              "kind": "note",
+              "text": "**Nothing prints a header value, a body or a query string,** nor a decoded value; a URL is printed through `Url.redacted()`, path shown and query hidden."
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "start-construction-checks", "mark": {"phase": "start"}, "text": "start · construction, the checks"},
+        {"key": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
+        {"key": "stop-close-call-s-end", "mark": {"phase": "stop"}, "text": "stop · close, a call's end"}
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "key": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "call-returns-result-lookup-t",
+              "text": "`call` returns `Result<Lookup<T>>`: `Found`, `Missing` (a declared miss status), or a failure, never stored: `Closed(\"client\")`, `InvalidRequest`, `RefusedByPolicy`, `BudgetExhausted`, the transport's and the cache's failures, `RateLimited`, `UpstreamError` with the status, headers and body, or `DecodeFailure`; a decoder's own `HttpFailure` passes through."
+            },
+            {
+              "key": "fetch-returns-httpresponse-for-every",
+              "text": "`fetch` returns the `HttpResponse` for every status but a throttle, or one of the same failures, `Closed(\"fetcher\")` after `close()`."
+            },
+            {
+              "key": "thrown-not-returned-illegalargumentexception-from",
+              "text": "Thrown, not returned: `IllegalArgumentException` from a factory, with a constant message; the caller's `CancellationException`; an `Error`. Retried inside: nothing."
+            },
+            {
+              "key": "cancellationexception-transport-throws-while-caller",
+              "text": "A `CancellationException` the transport throws while the caller is still active, such as an inner timeout, is returned as `TransportFailure.Io` by `call` and `fetch`, the permit left spent; one from the budget's `utilisation()`, read for a throttle, is logged once at `WARN` and the throttle falls back to the response's own `Retry-After`, or to zero."
+            },
+            {
+              "key": "cancellation-that-is-not-caller",
+              "text": "{gap|A cancellation that is not the caller's, thrown inside any other part the consumer supplies, reaches `call` as an `IllegalStateException` (the cache's loader rule) and is thrown out of `fetch`; a budget that throws, against its port's contract, makes `fetch` throw.}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "no-seam-its-own-every", "text": "No seam of its own: every type is final and Stable Core, usable without the opt-in {badge|Stable Core}"},
+            {
+              "key": "common-factories-take-any-httptransport",
+              "text": "The common factories take any `HttpTransport`; `cache(…)` and `budget(…)` take any `ResponseCache` or `CallBudget`, and `rateSignals` any `RateSignalsReader`: implementing those ports is {badge|Experimental} behind `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`, on their own boards"
+            },
+            {
+              "key": "builders-carry-webtoolsdsl-so-outer",
+              "text": "The builders carry `@WebToolsDsl`, so an outer receiver's member is out of reach inside a lambda {badge|Stable Core}"
+            },
+            {"key": "loopbackfetchers-is-stable-core-with", "text": "`LoopbackFetchers` is Stable Core with source compatibility only"}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "test-levels",
+      "title": "Test levels",
+      "sub": "36 classes",
+      "body": [
+        {
+          "key": "bars",
+          "kind": "bars",
+          "label": "Test classes per testing level",
+          "rows": [
+            {"key": "gating", "name": "gating", "count": 3, "text": "3"},
+            {"key": "component", "name": "component", "count": 21, "text": "21"},
+            {"key": "integration", "name": "integration", "count": 4, "text": "4"},
+            {"key": "deterministic", "name": "deterministic", "count": 4, "text": "4"},
+            {"key": "non-functional", "name": "non-functional", "count": 4, "text": "4"}
+          ]
+        },
+        {
+          "key": "238-tests-in-com-spartanlabs",
+          "kind": "text",
+          "text": "238 tests in `com.spartanlabs.testing.<level>.webtools.http`: gating 8, component 178, integration 20, deterministic 24, non-functional 8. The component classes run on the fake transport and virtual time; the integration classes call over loopback, one of them with eight calls in flight past the per-host default; the non-functional ones race `close()` against calls and fetches and scan every log line and text for five secrets. The test report: `webtools-http/build/reports/tests/`. {gap|No e2e or UAT class. Measured on Windows 11 with JDK 23.0.2 only; real upstreams, the IDE's view and a consumer's miscall of the `Endpoint` factory are not exercised, and a failure's `cause` is outside the secrecy scan.}"
+        }
+      ]
+    },
+    {
+      "key": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "ships-in-webtools-http-1",
+              "text": "Ships in `webtools-http` `1.0.0a`, the module's own version over the root's `1.0.0`, set for the foreign-cancellation fix with no public API change: on Maven Central since 2026-12-22."
+            },
+            {
+              "key": "checked-abi-dump-api-webtools",
+              "text": "Checked: the ABI dump `api/webtools-http.api`, 892 to 1,031 lines with the facades and no `<init>` for any of their classes, by `apiCheck` in `check`; the common code compiles for `js`. {gap|The dump does not pin `Endpoint`'s `T : Any` bound or its variance.}"
+            },
+            {
+              "key": "fixtures-variant-s-loopbackfetchers-is",
+              "text": "The fixtures variant's `LoopbackFetchers` is outside the dump; `fixturesPublicationCheck` asserts the variant's publication."
+            },
+            {"key": "stable-core-changes-only-in", "text": "Stable Core changes only in a major."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "every-member-upstreamclient-urlfetcher-may",
+              "text": "Every member of `UpstreamClient` and `UrlFetcher` may be called concurrently from any thread and coroutine."
+            },
+            {"key": "closed-flag-is-completed-job", "text": "The closed flag is a completed `Job`: one caller wins `close()`, and the closing step runs once."},
+            {"key": "endpoint-is-immutable-its-misses", "text": "`Endpoint` is immutable, its misses a read-only copy; the factories are safe from any thread."},
+            {
+              "key": "confined-callspec-fetchspec-two-configurations",
+              "text": "Confined: `CallSpec`, `FetchSpec`, the two configurations and `Endpoint.Builder`, each reachable only inside its lambda."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "both-facades-are-autocloseable-close",
+              "text": "Both facades are `AutoCloseable`: `close()` is idempotent, non-suspending, never throws and safe from any thread."
+            },
+            {
+              "key": "client-closes-what-it-built",
+              "text": "The client closes what it built, cache, budget, transport, each step's failure logged and the next still closed; the fetcher its transport when it was built for it; neither closes what it was handed."
+            },
+            {
+              "key": "skipped-owned-transport-s-daemon",
+              "text": "Skipped: an owned transport's daemon threads end after 60 s idle and keep nothing alive; an owned budget's waiting calls stay waiting. Call `flush()` before `close()` for a persistent budget's exact final write."
+            },
+            {
+              "key": "part-s-close-that-throws",
+              "text": "{gap|A part's `close()` that throws a `CancellationException` ends the closing order there; no part the facades build throws one.}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "nothing-its-own-facades-are",
+              "text": "Nothing of its own: the facades are part of `io.github.spartanlaboratories:webtools-http` and added no dependency."
+            },
+            {
+              "key": "org-jetbrains-kotlinx-kotlinx-coroutines",
+              "text": "`org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2` — api, already the module's; the owning factories reach `okhttp-jvm` 5.5.0 and `caffeine` 3.3.1 at runtime, as the transport and the cache do."
+            },
+            {
+              "key": "test-classpath-only-through-testfixtures",
+              "text": "Test classpath only, through `testFixtures(…)`: `LoopbackFetchers`, over `mockwebserver3` 5.5.0. Gradle only."
+            },
+            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "logging-secrets",
+      "title": "Logging and secrets",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "two-loggers-http-upstreamclient-http",
+              "text": "Two loggers, `…http.UpstreamClient` and `…http.UrlFetcher`: `INFO` on creation and close, one `DEBUG` line per call or fetch that passed the pre-check, `WARN` for a pre-check refusal and a throttle."
+            },
+            {
+              "key": "never-header-value-body-query",
+              "text": "Never a header value, a body, a query string or a decoded value, so never a credential sent in a header or a query pair; credentials added with `addSensitive` are never printed, and an `Untrusted` client refuses them as default headers."
+            },
+            {
+              "key": "url-is-printed-with-url",
+              "text": "{gap|A URL is printed with `Url.redacted()`, which shows the path: a secret carried in a path segment, the base URL's path or an administrator's URL is logged, and the client prints an endpoint id as given.}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "composition-limits",
+      "title": "Composition limits",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "cache-key-holds-endpoint-id",
+              "text": "The cache key holds the endpoint id, the request path and the query pairs, never a host: clients sharing one cache need distinct endpoint ids."
+            },
+            {
+              "key": "shared-load-carries-first-caller",
+              "text": "A shared load carries the first caller's lane and wait cap; a caller with a tighter deadline wraps its own call in `withTimeoutOrNull`."
+            },
+            {
+              "key": "refusal-transport-makes-once-permit",
+              "text": "{gap|A refusal the transport makes once the permit is granted, or `Closed` from a transport the consumer closed, costs one permit. The owning client raises both transport limits to the budget's burst with no ceiling. A default header that is valid but not sendable passes construction and fails every call.}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "key": "roadmap",
+      "title": "Roadmap",
+      "sub": "1 item · 2026-12-22",
+      "body": [
+        {
+          "key": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "key": "webtools-55",
+              "issue": 55,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
+              "chain": {
+                "landed": 11,
+                "total": 11,
+                "units": [
+                  {"name": "Shared build logic", "state": "done"},
+                  {"name": "Java 11 floor (#47)", "state": "done"},
+                  {"name": "webtools-http common core", "state": "done"},
+                  {"name": "Published test fixtures", "state": "done"},
+                  {"name": "Outbound-URL policy", "state": "done"},
+                  {"name": "OkHttp transport", "state": "done"},
+                  {"name": "Response cache", "state": "done"},
+                  {"name": "Call budget", "state": "done"},
+                  {"name": "Call facades", "state": "done"},
+                  {"name": "webtools-feeds", "state": "done"},
+                  {"name": "HTTP-stack documentation", "state": "done"}
+                ]
+              },
+              "badges": [{"key": "closed", "text": "closed"}],
+              "holds": [
+                {
+                  "key": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "key": "webtools-68",
+                      "issue": 68,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
+                      "board": true,
+                      "note": "unit 9 · this board's system · landed in 0374c8d",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-69",
+                      "issue": 69,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-feeds: RSS/Atom parser port with the Rome default, hardening suite, and a conditional-GET fetcher over `UrlFetcher`",
+                      "board": true,
+                      "note": "unit 10 · fetches feeds over `UrlFetcher` · landed in 20d4546",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-70",
+                      "issue": 70,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
+                      "board": true,
+                      "note": "unit 11 · documents the facades' rules · landed in c40ff34",
+                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                    }
+                  ]
+                },
+                {
+                  "key": "8-more-its-issues-touch",
+                  "kind": "text",
+                  "text": "8 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #63 the test fixtures, #64 the URL policy, #65 the transport, #66 the cache, #67 the call budget.",
+                  "role": "more"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "1 open · 2026-12-22",
+      "body": [
+        {
+          "key": "issues",
+          "kind": "issues",
+          "rows": [
+            {
+              "key": "webtools-93",
+              "issue": 93,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: `Url.redacted()` shows the path, so a secret carried in a URL's path is logged",
+              "board": true,
+              "note": "the gap the Logging and secrets card states",
+              "badges": [{"key": "enhancement", "text": "enhancement"}, {"key": "open", "text": "open"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "key": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "key": "issue-boards-that-amended-this",
+              "text": "Issue boards that amended this system: [#68](issue:68) call-facades — gap, options, verdict and as built · [#55](issue:55) the tracking board, the eleven units in landing order"
+            },
+            {
+              "key": "68-plan-as-built-what",
+              "text": "[#68 plan](file:docs/plans/55-http-client-stack/68-call-facades/plan.md) · [as built](file:docs/plans/55-http-client-stack/68-call-facades/final-implementation.md) — what was built, the deviations, the measurements · [consequences](file:docs/plans/55-http-client-stack/68-call-facades/consequences.md) — the sibling units' contracts, the follow-ups and the known gaps · [research](file:docs/plans/55-http-client-stack/68-call-facades/research/README.md)"
+            },
+            {
+              "key": "55-architecture-6-6-call",
+              "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.6 the call facades, §7.2 and §7.4 their contracts with the parts, §9 extension and stability, §11 the decomposition · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
+            },
+            {
+              "key": "readme-webtools-http-row-which",
+              "text": "[README](file:README.md) — the `webtools-http` row, which names the facades, the \"HTTP client stack\" section and the fixtures paragraph, which names `LoopbackFetchers`"
+            },
+            {
+              "key": "workspace-dsl-c4-model-beside",
+              "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the [webtools-http](at:docs/dashboards/webtools-http) board · the parts it composes: the [URL policy](at:docs/dashboards/webtools-http-url-policy), the [response cache](at:docs/dashboards/webtools-http-cache), the [call budget](at:docs/dashboards/webtools-http-budget) and the [OkHttp transport](at:docs/dashboards/webtools-http-transport), over the [common core](at:docs/dashboards/webtools-http-core) · its fixture rides in the [test fixtures](at:docs/dashboards/webtools-http-test-fixtures) variant"
+            },
+            {
+              "key": "repository-work-board-every-planning",
+              "text": "[Repository work board](work-board:) — every planning and development run in the repository"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `workspace.dsl`. Code is authoritative on any conflict.",
+  "hints": {
+    "structure": "Click a component for its role, source files, where it runs and its place in the C4 model.",
+    "threads": "Click a row for where it runs and what runs there.",
+    "lifecycles": "The lifecycle facts are on the cards themselves, each read from the KDoc and the code."
+  },
+  "links": {
+    "repository": "https://github.com/SpartanLaboratories/WebTools",
+    "source": "https://github.com/SpartanLaboratories/WebTools/blob/master/webtools-http/src/",
+    "workBoard": "at:docs/plans",
+    "boards": {"55": "at:docs/plans/55-http-client-stack", "68": "at:docs/plans/55-http-client-stack/68-call-facades"}
+  },
+  "record": [
+    "Divergences from the system-board template (2026-11-06, the board's first writing at feat/issue-68-call-facades 806b489): None in the template parts: the board's CSS, tab set, script before MODEL and renderer are the template's. What it fills in: 1. The core tabs are named for what they show: \"Call path\" (the decision path: a call, a fetch and a permit's settlement, three variants) and \"Call\" (the sequence: one call that loads). 2. The Threads tab says the facades start no thread and lists their callers' coroutines, the cache's load coroutine, the closing thread and an owned transport's dispatcher. 3. The three sides are UpstreamClient with its endpoint, configuration and owning factory, UrlFetcher with its configuration, owning factories and fixture, and the internals both share. 4. Two more guarantee cards: \"Logging and secrets\" states the loggers and what is never printed, with the path gap; \"Composition limits\" states the cache key, the shared load and the permit and sizing gaps. Nothing is removed."
+  ]
+}

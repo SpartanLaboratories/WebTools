@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="template" content="system/template/system.html">
-<title>webtools-http-test-fixtures · WebTools</title>
+<meta name="template" content="templates/state/system.html">
+<title>State board</title>
 <script>/* the theme switch's choice (GUIDANCE.md §1, Themes) and the inspector switch's (§6, "The inspector switch"), applied before the first paint; none chosen: the system setting, the inspector shown */try{var t=localStorage.getItem("dashboards-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("dashboards-inspector")==="hidden")document.documentElement.dataset.inspector="hidden"}catch(e){}</script>
 <style>
 /* Layout: header band → KPI strip → tabbed stage with a sticky side inspector → guarantee cards → Context cards → provenance footer.
@@ -360,6 +360,32 @@ pre.dsl .c{color:var(--muted)} pre.dsl .k{color:var(--server);font-weight:600} p
 .st-rows th,.st-rows td{text-align:left;font-weight:400;padding:3px 8px 3px 0;border-top:1px solid var(--line);vertical-align:top}
 .st-rows thead th{font:11px/1.4 var(--mono);color:var(--muted);border-top:0}
 .st-typechip{font:600 11px/1 var(--mono);color:var(--ink-2)}
+
+/* A Tab of the board's own (content.json, a Tab with a body): a map's boxes in their system's colour, what is outside the repository
+   neutral, a line's weight its scope; a table row about a system ruled in its colour; how far an input is checked, a status glyph before its word */
+.body-map{min-width:640px}
+.body-map .note{font-size:10.5px;fill:var(--ink-2)}
+.dnode{cursor:pointer}
+.dnode rect{fill:color-mix(in srgb,var(--c,var(--ink-2)) 12%,var(--surface));stroke:var(--c,var(--ink-2));stroke-width:1.5}
+.dnode.lib rect{fill:var(--surface-2);stroke:var(--muted)}
+.dnode.sel rect,.dnode:focus-visible rect{stroke-width:3}
+.dnode.planned{opacity:.6}.dnode.planned rect{stroke-dasharray:6 4}
+.dnode text{fill:var(--ink);font-family:var(--sans)}
+.dnode .t{font:700 11px var(--mono)}
+.dnode .s{font-size:9.5px;fill:var(--ink-2)}
+.ddep path{stroke:var(--ink-2);stroke-width:1.8;fill:none}
+.ddep.api path{stroke-width:2.6}.ddep.impl path{stroke-width:1.2}
+.ddep.planned{opacity:.6}.ddep.planned path{stroke-dasharray:6 4}
+.ddep text{font-size:9px;fill:var(--ink-2);font-family:var(--mono)}
+.ddep .lbg{fill:var(--surface);stroke:none}
+.legend i.lnapi,.legend i.lnimpl{width:18px;height:0;border:0;border-top:2.6px solid var(--ink-2);border-radius:0;background:none}
+.legend i.lnimpl{border-top-width:1.2px}
+.view[data-body] .tbl tr[data-sys]>:first-child{border-left:4px solid var(--c)}
+.view[data-body] .tbl tr.planned{opacity:.6}.view[data-body] .tbl tr.planned>*{border-top-style:dashed}
+.chk{font:10px/1 var(--mono);padding:3px 6px;border-radius:3px;border:1px solid var(--line);white-space:nowrap;display:inline-block;margin:1px 0}
+.chk.ok{border-left:3px solid var(--good)}.chk.gapc{border-left:3px solid var(--serious)}.chk.none{border-left:3px solid var(--critical)}
+.chk.ok::before{content:"✓"}.chk.gapc::before{content:"!!"}.chk.none::before{content:"✕"}
+.chk:not(:empty)::before{margin-right:4px}
 /* guarantees — always visible under the tab stage, whatever tab is open; one compact titled guarantee card per guarantee */
 .guarantees{margin-top:20px}
 .guarantees>h2{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
@@ -663,52 +689,22 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 </head>
 <body>
 <div class="page">
-<header>
-  <div class="crumbs"><a href="../index.html">WebTools</a> › <a href="../webtools-http/index.html">webtools-http</a> › webtools-http-test-fixtures</div>
-  <h1>webtools-http-test-fixtures</h1>
-  <p class="function">The published test fixtures of the suspend HTTP stack, so a consumer tests its providers. With no network: a scripted <code>FakeHttpTransport</code> with a call log, one <code>VirtualClock</code> that moves every clock of the stack at once, <code>.http</code> fixtures loaded from the consumer's own classpath, and a gated, redacting <code>FixtureRecorder</code> that writes them from a live transport. Over loopback: <code>LoopbackTransports</code>, the real <code>OkHttpTransport</code> against a local server with every rule of its policy live but loopback, one fixture file serving both. The call budget's two fixtures ride here too, and the call facades' <code>LoopbackFetchers</code>, a <code>UrlFetcher</code> over the loopback transports. Published as <code>webtools-http</code>'s test-fixtures variant, reached with <code>testFixtures(…)</code> in Gradle, on a test classpath only.</p>
-  <div class="chips">
-    <span class="chip" id="chip-version" hidden></span>
-    <span class="chip"><span class="ck">platform</span> <b>JVM</b> · <code>jvmTestFixtures</code>, associated with main · Java 11 bytecode</span>
-    <span class="chip"><span class="ck">capability</span> <b>webtools-http-test-fixtures</b> · <code>testFixtures(…)</code> · Gradle only</span>
-    <span class="chip"><span class="ck">ships in</span> <b>webtools-http</b> · its test-fixtures variant</span>
-    <span class="chip"><span class="ck">visibility</span> <b>internal · org</b></span>
-    <span class="chip" id="chip-asis" hidden></span>
-    <span class="chip" id="chip-written" hidden></span>
-    <span class="chip model"><span class="ck">C4 model</span> <b>workspace.dsl</b> · <span id="dsl-stats">…</span></span>
-  </div>
-</header>
+<template data-content="header"></template>
+<template data-content="figures"></template>
 
-<section class="kpis" aria-label="Key figures">
-  <div class="kpi-tile"><div class="l">Source</div><div class="v">27 files</div><div class="s">2,138 lines · 24 of its own (1,889), the call budget's 2 (180) and the call facades' 1 (69) · package <code>com.spartanlabs.webtools.http.testing</code></div></div>
-  <div class="kpi-tile"><div class="l">Types</div><div class="v">22 public</div><div class="s">15 top-level of its own · 4 nested: the gate's two states, <code>Unmatched</code>'s two · the budget's 2 · the facades' 1 · 7 internal · 4 public extension functions</div></div>
-  <div class="kpi-tile"><div class="l">Threads</div><div class="v">0 of its own</div><div class="s">the test's scheduler drives the clock and the fake; the recorder writes on <code>Dispatchers.IO</code>; over loopback the transport's own pool</div></div>
-  <div class="kpi-tile"><div class="l">Contracts</div><div class="v">5 implementers</div><div class="s">of gated ports, each with its own opt-in: the fake, the recorder's decorator, the virtual wall clock, the budget's store and observer · 2 published variants</div></div>
-  <div class="kpi-tile"><div class="l">Tests</div><div class="v">29 classes</div><div class="s">197 tests across 5 testing levels, in <code>jvmTest</code> · 2 of them, 19 tests, the budget's fixtures · 2, 8 tests, the facades' · the publication checked in the e2e set by the build</div></div>
-  <div class="kpi-tile"><div class="l">Open issues</div><div class="v">0</div><div class="s">none open</div></div>
-</section>
-
-<div class="tabs" role="tablist" aria-label="Views">
-  <button class="tab" role="tab" id="t-structure" aria-controls="p-structure" aria-selected="true">Structure</button>
-  <button class="tab model" role="tab" id="t-c4" aria-controls="p-c4" aria-selected="false">C4 model</button>
-  <button class="tab" role="tab" id="t-threads" aria-controls="p-threads" aria-selected="false">Threads</button>
-  <button class="tab" role="tab" id="t-datagrams" aria-controls="p-datagrams" aria-selected="false">Fake and gate</button>
-  <button class="tab" role="tab" id="t-reliable" aria-controls="p-reliable" aria-selected="false">A test</button>
-  <button class="tab" role="tab" id="t-lifecycles" aria-controls="p-lifecycles" aria-selected="false">Lifecycles</button>
-</div>
+<div class="tabs" role="tablist" aria-label="Views"><template data-content="tabs"></template></div>
 
 <div class="stage">
 <div>
   <section class="view" role="tabpanel" id="p-structure" aria-labelledby="t-structure">
-    <h2>Component map</h2>
-    <p class="lede">Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.</p>
-    <svg id="svg-structure" viewBox="0 0 1000 470" role="img" aria-label="Component map of webtools-http-test-fixtures"></svg>
-    <div class="legend"><span><i class="pub cli"></i>public · no network: the clock, the fake, the files, the recorder</span><span><i class="cli"></i>internal · their codec and helpers</span><span><i class="pub wir"></i>public · over loopback: the transport and a fetcher</span><span><i class="wir"></i>internal · its resolver</span><span><i class="pub srv"></i>public · the call budget's fixtures</span></div>
+    <template data-content="structure-head"></template>
+    <template data-content="structure-map"></template>
+    <template data-content="structure-legend"></template>
   </section>
 
   <section class="view" role="tabpanel" id="p-c4" aria-labelledby="t-c4" hidden>
     <h2>C4 model <small style="font:11px var(--mono);color:var(--muted);font-weight:400">rendered from workspace.dsl at load</small></h2>
-    <p class="lede">Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.</p>
+    <template data-content="c4-lede"></template>
     <div class="c4wrap">
       <nav class="ladder" id="c4-ladder" aria-label="C4 levels"></nav>
       <div class="c4main">
@@ -721,153 +717,1451 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   </section>
 
   <section class="view" role="tabpanel" id="p-threads" aria-labelledby="t-threads" hidden>
-    <h2>Thread inventory</h2>
-    <p class="lede">The fixtures start no thread: they run on the test's. Click a row.</p>
-    <div class="threads">
-      <div class="tside"><h3>No network · in a consumer's tests</h3>
-        <div class="thread client" data-t="the test's scheduler" tabindex="0" role="button"><span class="n">the test's scheduler</span><span class="pill eager">the test's</span><span class="r"><code>VirtualClock</code>'s dispatcher and <code>maintenanceExecutor</code>, a fake's delay, <code>advanceBy</code></span></div>
-        <div class="thread client" data-t="the caller's thread or coroutine" tabindex="0" role="button"><span class="n">the caller's thread or coroutine</span><span class="pill eager">the caller's</span><span class="r">the fake's lookup and log, loading and parsing a fixture, the gate</span></div>
-        <div class="thread client" data-t="Dispatchers.IO" tabindex="0" role="button"><span class="n">Dispatchers.IO</span><span class="pill cond">recording only</span><span class="r">the recorder's serialise, scrub and write, off the caller's thread</span></div>
-      </div>
-      <div class="tside"><h3>Over loopback · the real transport's</h3>
-        <div class="thread wire" data-t="OkHttpTransport's dispatcher" tabindex="0" role="button"><span class="n">OkHttpTransport's dispatcher</span><span class="pill lazy">daemon · on demand</span><span class="r">the loopback transport's own pool: every blocking step of a call to the local server</span></div>
-      </div>
-    </div>
-    <div class="legend"><span><i class="bc"></i>no network</span><span><i class="bw"></i>over loopback</span><span><span class="pill eager">the test's</span>runs where the test calls</span><span><span class="pill lazy">on demand</span>a thread started when a call needs one, gone after 60 s idle</span><span><span class="pill cond">only …</span>only under a condition</span><span><i class="dot"></i>does the work (table below)</span></div>
-    <h2 style="margin-top:16px">Who runs what</h2>
-    <p class="lede"><code>VirtualClock</code> is for tests with no real I/O: under <code>runTest</code> a pending real call turns <code>withTimeout</code> into a spurious timeout.</p>
-    <div class="scroll"><table class="matrix">
-      <thead><tr><th>Work</th><th>The caller's thread or coroutine</th><th>The test's scheduler</th><th><code>Dispatchers.IO</code></th><th>The transport's dispatcher</th></tr></thead>
-      <tbody>
-        <tr><td><code>FakeHttpTransport.execute</code>: the stub lookup and the call log under its lock</td><td><span class="dot"></span></td><td></td><td></td><td></td></tr>
-        <tr><td>A step's <code>delay</code>, virtual when the caller runs on the test's scheduler</td><td></td><td><span class="dot"></span></td><td></td><td></td></tr>
-        <tr><td><code>VirtualClock.advanceBy</code> and the tasks it runs; its <code>maintenanceExecutor</code> runs a task inline</td><td></td><td><span class="dot"></span></td><td></td><td></td></tr>
-        <tr><td><code>FixtureLoader.load</code>, <code>Fixture.parse</code>, <code>RecordingGate.evaluate()</code></td><td><span class="dot"></span></td><td></td><td></td><td></td></tr>
-        <tr><td>The recorder's serialisation, redaction, scrubbing and atomic write</td><td></td><td></td><td><span class="dot"></span></td><td></td></tr>
-        <tr><td>A loopback call's DNS, connect and exchange with the local server</td><td></td><td></td><td></td><td><span class="dot"></span></td></tr>
-      </tbody>
-    </table></div>
+    <template data-content="threads-head"></template>
+    <template data-content="threads-groups"></template>
+    <template data-content="threads-legend"></template>
+    <template data-content="threads-after"></template>
   </section>
 
   <section class="view" role="tabpanel" id="p-datagrams" aria-labelledby="t-datagrams" hidden>
-    <h2>How the fake answers and the gate decides</h2>
-    <p class="lede">Pick a variant and its inputs; the steps that settle it light up.</p>
+    <template data-content="datagrams-head"></template>
     <div class="ctl" id="flow-ctl"></div>
     <p class="outcome" id="outcome"></p>
-    <svg id="svg-flow" viewBox="0 0 980 580" role="img" aria-label="Decision paths of FakeHttpTransport.execute and RecordingGate.evaluate"></svg>
-    <!-- generated from the flow on screen: its shapes, the outcome levels its ends use (status colours, each with its label), lit and faded, planned -->
+    <template data-content="datagrams-path"></template>
+    <!-- generated from the flow on screen: its shapes, the status its ends take (each status colour with its glyph and its level's word), lit and faded, planned -->
     <div class="legend" id="flow-key"></div>
   </section>
 
   <section class="view" role="tabpanel" id="p-reliable" aria-labelledby="t-reliable" hidden>
-    <h2>A test with no network</h2>
-    <p class="lede">A consumer's test scripts the fake, replays a fixture and advances the virtual clock. Step through it, or click any message.</p>
+    <template data-content="reliable-head"></template>
     <div class="ctl">
       <button class="btn" id="seq-prev">‹ prev</button>
       <button class="btn" id="seq-next">next ›</button>
       <button class="btn" id="seq-play" aria-pressed="false">play</button>
       <span id="seq-pos" style="font:12px var(--mono);color:var(--muted)"></span>
     </div>
-    <svg id="svg-seq" viewBox="0 0 1000 600" role="img" aria-label="A test with the fixtures, sequence diagram"></svg>
+    <template data-content="reliable-steps"></template>
     <!-- generated: the lifeline owners present (their side's hue, as on Structure and Threads), the line encodings, planned -->
     <div class="legend" id="seq-key"></div>
   </section>
 
   <section class="view" role="tabpanel" id="p-lifecycles" aria-labelledby="t-lifecycles" hidden>
-    <h2>Lifecycles and rules</h2>
-    <p class="lede">A test with the fixtures, a recording, a loopback test, and the rules the fixtures hold to.</p>
-    <div class="lgrid">
-      <div class="card"><h3>A test with the fixtures <small>no network</small></h3>
-        <ol class="steps"><li class="ph1"><code>runTest { val clock = virtualClock() }</code>: one scheduler drives the time source, the wall clock, the dispatcher and the <code>maintenanceExecutor</code></li><li class="ph1"><code>FakeHttpTransport(clock.timeSource).on(match, steps…)</code>: the latest stub that matches wins; its steps run in order and the last repeats</li><li class="ph2"><code>execute(request)</code>: recorded with a virtual stamp, then the step's delay; an unmatched request throws <code>UnmatchedRequestError</code></li><li class="ph2"><code>clock.advanceBy(d)</code>: moves every clock at once and runs what fell due</li><li class="ph3"><code>close()</code>: idempotent; every later call returns <code>Closed("transport")</code></li></ol>
-        <div class="callout"><b>Never with real I/O:</b> under <code>runTest</code> a pending real call turns <code>withTimeout</code> into a spurious timeout, as the clock's KDoc says.</div></div>
-      <div class="card"><h3>Recording a fixture <small>behind the gate</small></h3>
-        <ol class="steps"><li class="ph1"><code>RecordingGate.evaluate()</code>: off unless <code>WEBTOOLS_HTTP_RECORD</code> allows it; refused when any of twelve CI variables is set</li><li class="ph1"><code>FixtureRecorder(directory, gate)</code> takes only <code>RecordingGate.Enabled</code></li><li class="ph2"><code>wrap(live, group)</code>: each successful response is redacted, scrubbed of the supplied secrets and written; no request header is written</li><li class="ph2">a file in which a secret's form survives is refused, listed in <code>refused</code>, never written</li><li class="ph3">the wrapper's <code>close()</code> closes the live transport</li></ol>
-        <div class="callout"><b>Replay:</b> <code>Step.fixture(FixtureLoader().load("group/name.http"))</code> reads it back from the consumer's own classpath; a consumer marks <code>**/fixtures/**/*.http</code> <code>-text</code> in its <code>.gitattributes</code>.</div></div>
-      <div class="card"><h3>A loopback test <small>the real transport, no outside network</small></h3>
-        <ol class="steps"><li class="ph1"><code>MockWebServer</code> started on <code>127.0.0.1</code>; <code>LoopbackTransports.untrusted(userAgent, policy, resolve)</code> or <code>trusted(…)</code> builds the real transport</li><li class="ph1"><code>server.enqueue(fixture, method)</code> serves the same <code>.http</code> file the fake replays, written by <code>toMockResponse</code></li><li class="ph2"><code>execute(HttpRequest(HttpMethod.Get, server.webtoolsUrl("/x")))</code>: every rule of the policy stays live but the loopback host, addresses and their port rule</li><li class="ph2">or <code>LoopbackFetchers.untrusted(userAgent)</code> or <code>trusted(…)</code>: a <code>UrlFetcher</code> over the same transports, its pre-check relaxed for loopback exactly as the transport is</li><li class="ph3">the test closes the transport, or the fetcher that owns it, and the server</li></ol>
-        <div class="callout"><b>Not a production switch:</b> the relaxation is reached only from the fixtures, on a consumer's test classpath; nothing here is reachable from the main artifact.</div></div>
-      <div class="card ph2"><h3>Rules the fixtures hold to</h3>
-        <div class="callout"><b>A fake mirrors the contract, not the network.</b> The fake keeps the transport's body cap and no-body rule and its <code>close()</code>; URL policy, DNS, TLS, redirects, controlled headers and timeouts are the real transport's, which the loopback factories exercise.</div>
-        <div class="callout"><b>Nothing records a secret.</b> No request header is written; sensitive query values and headers are redacted, five connection headers dropped, every supplied secret replaced in the whole file, and a file in which a form of one survives is refused.</div>
-        <div class="callout"><b>Each implementer opts in for itself.</b> The fixtures compilation has no source-set opt-in: each fixture that implements a gated port carries its own <code>@OptIn</code>, as a consumer's implementation would, so the fixtures double as worked examples of the seams.</div></div>
-    </div>
-    <div class="legend"><span><i class="ph1"></i>start · the clock, the stubs, the server</span><span><i class="ph2"></i>run · calls, steps and their rules</span><span><i class="ph3"></i>stop · close</span></div>
+    <template data-content="lifecycles-head"></template>
+    <template data-content="lifecycles-cards"></template>
+    <template data-content="lifecycles-legend"></template>
   </section>
+
+<template data-content="own-tabs"></template>
 </div>
 
 <aside class="inspector" id="inspector" aria-live="polite">
-  <h2>Inspector</h2>
-  <div id="insp-body"><p>Select a component, C4 element, thread, decision or sequence step to see its details here.</p></div>
+  <div class="insp-head"><h2>Inspector</h2><button class="hide-button" id="inspector-hide" type="button" aria-controls="inspector" aria-label="Hide the inspector"><svg class="hide-eye" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M1.5 8s2.4-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.4 4.5-6.5 4.5S1.5 8 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 2.5l11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="hide-word">Hide</span></button></div>
+  <div id="insp-body"><p>Select a component, a C4 element, a thread, a decision or a sequence step to see its details here.</p></div>
 </aside>
 </div>
 
 <section class="guarantees" aria-label="Guarantees">
   <h2>Guarantees</h2>
-  <div class="guarantee-cards">
-    <div class="guarantee-card"><h3>Failure model</h3>
-      <ul><li>The fake returns its scripted <code>Result</code>, <code>BodyTooLarge</code> over its cap and <code>Closed</code> after <code>close()</code>, and throws <code>UnmatchedRequestError</code>, an <code>Error</code>, for a request no stub matches, unless <code>Unmatched.Respond</code> is set.</li><li><code>FixtureLoader.load</code> throws <code>FixtureError</code> naming the resource and line, never a value.</li><li>The recorder never fails a call: an I/O failure or a surviving secret lands in <code>refused</code>; recording off is a <code>RecordingGate.Disabled</code> that says why.</li><li>The loopback factories refuse an unstarted or non-loopback server; <code>LoopbackFetchers</code> refuses a <code>userAgent</code> the public factory refuses or a negative <code>defaultMaxWait</code> with <code>IllegalArgumentException</code>, nothing left open.</li></ul></div>
-    <div class="guarantee-card"><h3>Extension points</h3>
-      <ul><li>Every class final; <code>RecordingGate</code> and <code>Unmatched</code> sealed; <code>RequestMatch</code> a frozen single-method predicate, a <code>fun interface</code> a test writes as a lambda, not a seam <span class="badge">Stable Core</span></li><li><code>FakeHttpTransport</code> and the recorder's decorator are the worked examples of implementing <code>HttpTransport</code> with the opt-in, <code>VirtualClock</code>'s wall clock of <code>WallClock</code>, and the budget's two fixtures of <code>BudgetStore</code> and <code>BudgetObserver</code></li><li><code>LoopbackTransports</code>, <code>webtoolsUrl</code>, <code>toMockResponse</code> and <code>enqueue(fixture)</code> are the way to the real transport over loopback, and <code>LoopbackFetchers</code> to a <code>UrlFetcher</code> over it <span class="badge">Stable Core</span></li><li>Source compatibility only: no ABI dump covers the variant</li></ul></div>
-    <div class="guarantee-card"><h3>Test levels <small>29 classes</small></h3>
-      <div class="bars" role="table" aria-label="Test classes per testing level">
-        <span class="lbl">gating</span><span class="trk"><span class="fil" style="width:19%"></span></span><span class="val">3</span>
-        <span class="lbl">component</span><span class="trk"><span class="fil" style="width:100%"></span></span><span class="val">16</span>
-        <span class="lbl">integration</span><span class="trk"><span class="fil" style="width:6%"></span></span><span class="val">1</span>
-        <span class="lbl">deterministic</span><span class="trk"><span class="fil" style="width:38%"></span></span><span class="val">6</span>
-        <span class="lbl">non-functional</span><span class="trk"><span class="fil" style="width:19%"></span></span><span class="val">3</span>
-      </div>
-      <p>197 tests in <code>com.spartanlabs.testing.&lt;level&gt;.webtools.http.testing</code>, in <code>jvmTest</code>, which reaches the fixtures through its association: gating 9, component 130, integration 16, deterministic 36, non-functional 6; two component classes, 19 tests, are the budget's fixtures', and a gating and a component class, 8 tests, the facades' <code>LoopbackFetchers</code>', which their boards count too. The publication is tested in the e2e set by the Gradle build's <code>fixturesPublicationCheck</code>, in this module's <code>check</code>. The test report: <code>webtools-http/build/reports/tests/</code>. <span class="gap">No UAT class; four IDE items of the manual UAT pass were not performed.</span></p></div>
-    <div class="guarantee-card"><h3>Compatibility &amp; versioning</h3>
-      <ul><li>Rides in <code>webtools-http</code> <code>1.0.0a</code> as capability <code>webtools-http-test-fixtures</code>, released and versioned with the module: <code>1.0.0a</code>, set for the foreign-cancellation fix, which changes no fixture, is on Maven Central since 2026-12-22, with this variant.</li><li>No dump covers it; <code>fixturesPublicationCheck</code> asserts its two variants, their dependencies, a signature beside every published file and its resolution from three build shapes. Its jar and runtime classpath join <code>verifyJavaFloor</code>.</li><li>Stable Core with source compatibility only: a change that breaks a consumer's source waits for a major.</li></ul></div>
-    <div class="guarantee-card"><h3>Thread safety</h3>
-      <ul><li><code>FakeHttpTransport</code> and <code>FixtureRecorder</code> are safe to share, each behind one lock never held across a suspension, their lists snapshots.</li><li><code>FixtureLoader</code> and <code>LoopbackFetchers</code> are stateless; a fetcher <code>LoopbackFetchers</code> returns is safe to share.</li><li><code>VirtualClock</code>'s readings are safe from any thread; <code>advanceBy</code> is for the test's thread only.</li></ul></div>
-    <div class="guarantee-card"><h3>Resources to close</h3>
-      <ul><li><code>FakeHttpTransport.close()</code> is idempotent, and every later call returns <code>Closed</code>; the recorder's wrapper closes its delegate.</li><li><code>FixtureRecorder</code> holds no open file: each write goes to a temporary file moved into place.</li><li>Over loopback the test closes the transport the factory built, or the fetcher <code>LoopbackFetchers</code> built, which owns its transport and closes it, never a budget set in its lambda; and its server.</li></ul></div>
-    <div class="guarantee-card"><h3>On your classpath</h3>
-      <ul><li>Test classpath only, through <code>testImplementation(testFixtures("io.github.spartanlaboratories:webtools-http:&lt;version&gt;"))</code>: the <code>-test-fixtures.jar</code>, <code>webtools-http</code> itself at the same version, <code>kotlinx-coroutines-test</code> 1.10.2 and <code>mockwebserver3</code> 5.5.0, all api of the variant.</li><li>Optional in the root POM and on neither main variant. Gradle only: a Maven build cannot select the variant.</li><li>Who consumes it: other repositories of this organization only (visibility internal · org).</li></ul></div>
-  </div>
+  <div class="guarantee-cards"><template data-content="guarantees"></template></div>
 </section>
 
 <section class="context">
   <h2>Context</h2>
-  <div class="cards">
-    <div class="card"><h3>Roadmap <small>1 item · 2026-12-22</small></h3>
-      <ol class="roadmap">
-        <li><div class="ri"><a href="https://github.com/SpartanLaboratories/WebTools/issues/55" target="_blank" rel="noopener">#55</a><span><a data-board="55">HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes</a> <small>tracking issue</small> <span class="chainprog" data-landed="11" data-total="11"><span data-unit="done">Shared build logic</span><span data-unit="done">Java 11 floor (#47)</span><span data-unit="done">webtools-http common core</span><span data-unit="done">Published test fixtures</span><span data-unit="done">Outbound-URL policy</span><span data-unit="done">OkHttp transport</span><span data-unit="done">Response cache</span><span data-unit="done">Call budget</span><span data-unit="done">Call facades</span><span data-unit="done">webtools-feeds</span><span data-unit="done">HTTP-stack documentation</span></span></span><span class="tags"><span class="badge">closed</span></span></div>
-          <ul class="issues">
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/63" target="_blank" rel="noopener">#63</a><span><a data-board="63">webtools-http: published test-fixtures variant with the fake transport, virtual clock, <code>.http</code> fixtures, recorder and the publication check</a> <small>unit 4 · this board's system · landed in 4fcc6e0</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/65" target="_blank" rel="noopener">#65</a><span><a data-board="65">webtools-http: <code>OkHttpTransport</code> with manual redirects, the one-exchange guard, the resolver and socket guards, and the loopback test factories</a> <small>unit 6 · added the loopback factories and the fake's no-body rule · landed in e8f0a88</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/67" target="_blank" rel="noopener">#67</a><span><a data-board="67">webtools-http: <code>CallBudget</code> port, <code>WindowedCallBudget</code>, rate signals, the persistence and observer seams and their fakes</a> <small>unit 8 · added the budget's two fixtures · landed in 5f221ce</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/68" target="_blank" rel="noopener">#68</a><span><a data-board="68">webtools-http: <code>UpstreamClient</code> and <code>UrlFetcher</code> composing cache, budget and transport</a> <small>unit 9 · added <code>LoopbackFetchers</code> · landed in 0374c8d</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/70" target="_blank" rel="noopener">#70</a><span><a data-board="70">Docs: evergreen <code>docs/webtools-http-architecture.md</code> and the README's HTTP-stack and feeds sections</a> <small>unit 11 · landed in c40ff34</small></span><span class="tags"><span class="badge">docs</span><span class="badge">closed</span></span></li>
-          </ul>
-          <p class="more">6 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #64 the URL policy, #66 the cache, #69 webtools-feeds.</p></li>
-      </ol></div>
-    <div class="card"><h3>Unscheduled issues <small>0 open · 2026-12-22</small></h3>
-      <ul class="issues">
-        <li><span>No open issue outside the roadmap touches the test fixtures.</span></li>
-      </ul></div>
-    <div class="card"><h3>Plans and documents</h3>
-      <ul class="docs">
-        <li>Issue boards that amended this system: <a data-issue="63">#63</a> test-support — gap, options, verdict and as built · <a data-issue="65">#65</a> okhttp-transport — the loopback factories · <a data-issue="67">#67</a> call-budget — the budget's two fixtures · <a data-issue="68">#68</a> call-facades — <code>LoopbackFetchers</code> · <a data-issue="55">#55</a> the tracking board, the eleven units in landing order</li>
-        <li><a href="../../plans/55-http-client-stack/63-test-support/plan.md">#63 plan</a> · <a href="../../plans/55-http-client-stack/63-test-support/final-implementation.md">as built</a> — every measurement, the manual pass and the known gaps · <a href="../../plans/55-http-client-stack/63-test-support/impact.md">impact</a> — the published variant, what the later units add to it · <a href="../../plans/55-http-client-stack/63-test-support/research/README.md">research</a></li>
-        <li><a href="../../plans/55-http-client-stack/architecture.md">#55 architecture</a> — §6.7 the published test support, §9 extension and stability · <a href="../../plans/55-http-client-stack/consequences.md">#55 consequences</a></li>
-        <li><a href="../../../README.md">README</a> — the <code>testFixtures(…)</code> install line, the fixtures paragraph with the loopback fixtures, and its <code>.gitattributes</code> line</li>
-        <li><code>workspace.dsl</code> — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the <a href="../webtools-http/index.html">webtools-http</a> board · what it fakes and builds: the <a href="../webtools-http-core/index.html">common core</a>, the <a href="../webtools-http-transport/index.html">OkHttp transport</a>, the <a href="../webtools-http-budget/index.html">call budget</a>, the <a href="../webtools-http-facades/index.html">call facades</a> · its publication check: the <a href="../gradle-build/index.html">Gradle build</a> board</li>
-        <li><a data-workboard>Repository work board</a> — every planning and development run in the repository</li>
-      </ul></div>
-  </div>
+  <div class="cards"><template data-content="context"></template></div>
 </section>
 
-<footer>Corresponds to <code>workspace.dsl</code>. Code is authoritative on any conflict.<!-- Divergences from the system-board template (2026-11-05, the board's first writing at master 5f221ce):
-     None in the template parts: the board's CSS, tab set, script before MODEL and renderer are the template's. What it fills in:
-     1. The core tabs are named for what they show: "Fake and gate" (the decision path: FakeHttpTransport.execute and RecordingGate.evaluate, two variants) and "A test" (the sequence: a test with no network).
-     2. The Threads tab says the fixtures start no thread and lists the test's scheduler, the caller's thread, Dispatchers.IO and, over loopback, the transport's own pool.
-     3. The three sides are the no-network fixtures, the loopback factories with the call facades' LoopbackFetchers, and the call budget's two fixtures.
-     Nothing is removed. Refreshed at feat/issue-68-call-facades 806b489 (2026-11-06): the call facades' LoopbackFetchers drawn in the variant, the figures, tests, Guarantees and Context read again.
-     Refreshed at master 346a09a (2026-12-22): spliced onto the current system template; version 1.0.0a with 1.0.0 on Maven Central, the source lines counted again, the Context. -->
-</footer>
+<footer><template data-content="footer"></template></footer>
 </div>
+
+<!-- The board's content: a verbatim copy of content.json beside the board (scripts/embed.js content.json index.html content), from which
+     everything the page says that its other blocks do not hold is drawn (system/RULES.md §2, "The content of a board, as data"). -->
+<script type="application/json" id="content">
+{
+  "schema": "state-board/1",
+  "kind": "system",
+  "key": "webtools-http-test-fixtures",
+  "header": {
+    "trail": "[WebTools](at:docs/dashboards) › [webtools-http](at:docs/dashboards/webtools-http) › webtools-http-test-fixtures",
+    "name": "webtools-http-test-fixtures",
+    "function": "The published test fixtures of the suspend HTTP stack, so a consumer tests its providers. With no network: a scripted `FakeHttpTransport` with a call log, one `VirtualClock` that moves every clock of the stack at once, `.http` fixtures loaded from the consumer's own classpath, and a gated, redacting `FixtureRecorder` that writes them from a live transport. Over loopback: `LoopbackTransports`, the real `OkHttpTransport` against a local server with every rule of its policy live but loopback, one fixture file serving both. The call budget's two fixtures ride here too, and the call facades' `LoopbackFetchers`, a `UrlFetcher` over the loopback transports. Published as `webtools-http`'s test-fixtures variant, reached with `testFixtures(…)` in Gradle, on a test classpath only.",
+    "chips": [
+      {"from": "version"},
+      {"key": "platform", "label": "platform", "value": "**JVM** · `jvmTestFixtures`, associated with main · Java 11 bytecode"},
+      {"key": "capability", "label": "capability", "value": "**webtools-http-test-fixtures** · `testFixtures(…)` · Gradle only"},
+      {"key": "ships-in", "label": "ships in", "value": "**webtools-http** · its test-fixtures variant"},
+      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"from": "asis"},
+      {"from": "written"},
+      {"from": "model"}
+    ]
+  },
+  "figures": [
+    {
+      "key": "source",
+      "label": "Source",
+      "value": "27 files",
+      "note": "2,138 lines · 24 of its own (1,889), the call budget's 2 (180) and the call facades' 1 (69) · package `com.spartanlabs.webtools.http.testing`"
+    },
+    {
+      "key": "types",
+      "label": "Types",
+      "value": "22 public",
+      "note": "15 top-level of its own · 4 nested: the gate's two states, `Unmatched`'s two · the budget's 2 · the facades' 1 · 7 internal · 4 public extension functions"
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "value": "0 of its own",
+      "note": "the test's scheduler drives the clock and the fake; the recorder writes on `Dispatchers.IO`; over loopback the transport's own pool"
+    },
+    {
+      "key": "contracts",
+      "label": "Contracts",
+      "value": "5 implementers",
+      "note": "of gated ports, each with its own opt-in: the fake, the recorder's decorator, the virtual wall clock, the budget's store and observer · 2 published variants"
+    },
+    {
+      "key": "tests",
+      "label": "Tests",
+      "value": "29 classes",
+      "note": "197 tests across 5 testing levels, in `jvmTest` · 2 of them, 19 tests, the budget's fixtures · 2, 8 tests, the facades' · the publication checked in the e2e set by the build"
+    },
+    {"key": "open-issues", "label": "Open issues", "value": "0", "note": "none open"}
+  ],
+  "sides": {
+    "server": "the call budget's fixtures",
+    "client": "no network · the clock, the fake, the files, the recorder",
+    "wire": "over loopback · the real transport and a fetcher",
+    "consumer": "the consumer's tests",
+    "external": "outside the fixtures: the stack they fake or build, a loopback server"
+  },
+  "tabs": [
+    {
+      "key": "structure",
+      "label": "Structure",
+      "title": "Component map",
+      "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
+      "alt": "Component map of webtools-http-test-fixtures",
+      "map": {
+        "h": 460,
+        "lanes": [
+          {"key": "no-network-jvmtestfixtures", "text": "NO NETWORK · jvmTestFixtures", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"key": "over-loopback", "text": "OVER LOOPBACK", "at": {"x": 960, "y": 44}, "align": "end"},
+          {"key": "call-budget-s-fixtures", "text": "THE CALL BUDGET'S FIXTURES", "at": {"x": 40, "y": 290}, "align": "start"},
+          {"key": "call-facades-fixture", "text": "THE CALL FACADES' FIXTURE", "at": {"x": 960, "y": 290}, "align": "end"}
+        ],
+        "notes": [
+          {
+            "key": "published-as-webtools-http-s",
+            "at": {"x": 40, "y": 414},
+            "lines": [
+              "Published as webtools-http's test-fixtures variant (capability webtools-http-test-fixtures): a JVM-only compilation associated with main, so it reaches main's internals;",
+              "the module's own jvmTest is associated with it. The Gradle build's fixturesPublicationCheck checks the publication, in the module's check."
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "noNet",
+            "side": "client",
+            "vis": "pub",
+            "container": true,
+            "x": 40,
+            "y": 56,
+            "w": 620,
+            "h": 218,
+            "t": "No network",
+            "s": "package com.spartanlabs.webtools.http.testing · -Xexplicit-api=strict",
+            "d": {
+              "role": "A consumer's providers tested with no network: a scripted fake, one virtual clock, .http fixtures from the consumer's own classpath, and a gated, redacting recorder that writes them from a live transport. The compilation has no source-set opt-in: each fixture that implements a gated port carries its own @OptIn.",
+              "vis": "public · test-fixtures variant · Stable Core (source compatibility only)",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/"],
+              "threads": ["the test's scheduler", "the caller's thread or coroutine"]
+            }
+          },
+          {
+            "id": "fClock",
+            "side": "client",
+            "vis": "pub",
+            "x": 56,
+            "y": 96,
+            "w": 190,
+            "h": 52,
+            "t": "VirtualClock",
+            "s": ["one scheduler, four clocks", "advanceBy(d)"],
+            "d": {
+              "role": "One virtual clock for a test: a monotonic timeSource, a wallClock, a coroutine dispatcher and a maintenanceExecutor, all driven by one kotlinx-coroutines-test TestCoroutineScheduler, so a cache's ticker, a delay and a wall-clock index move together when advanceBy is called; TestScope.virtualClock() builds one on the test's scheduler. advanceBy runs the tasks due exactly at the target too and refuses a negative duration. Never for real I/O: under runTest a pending real call turns withTimeout into a spurious timeout.",
+              "vis": "public · final class · Stable Core",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/VirtualClock.kt"],
+              "threads": ["the test's scheduler"]
+            }
+          },
+          {
+            "id": "fFake",
+            "side": "client",
+            "vis": "pub",
+            "x": 254,
+            "y": 96,
+            "w": 190,
+            "h": 52,
+            "t": "FakeHttpTransport",
+            "s": ["stubs · a call log", "the body cap · close()"],
+            "d": {
+              "role": "A scripted HttpTransport, the worked example of the seam: on(match, steps…) adds a stub, the latest matching stub wins and its steps run in order with the last repeating, each with a virtual-time delay. Every call is recorded with a virtual stamp before its delay; an unmatched request throws UnmatchedRequestError with the redacted URL, unless Unmatched.Respond is set. It mirrors a body cap (BodyTooLarge), with the transport's no-body rule (none for a response to HEAD, a 1xx, 204 or 304), and close() (Closed); URL policy, DNS, TLS, redirects, controlled headers and timeouts are the real transport's.",
+              "vis": "public · final class · Stable Core",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FakeHttpTransport.kt"],
+              "threads": ["the caller's thread or coroutine", "the test's scheduler"]
+            }
+          },
+          {
+            "id": "fMatch",
+            "side": "client",
+            "vis": "pub",
+            "x": 452,
+            "y": 96,
+            "w": 192,
+            "h": 52,
+            "t": "RequestMatch · Step",
+            "s": ["Unmatched · RecordedCall", "UnmatchedRequestError"],
+            "d": {
+              "role": "RequestMatch selects the requests a stub answers: a fun interface, so a consumer writes its own lambda, with Any, get, request, path and header in its companion; query pairs are decoded as OkHttp 5.5.0's HttpUrl does. Step answers with a response, a fixture, a lambda or a failure, each with a delay. Unmatched says what an unmatched request gets (Fail, the default, or Respond), and RecordedCall what the call log records.",
+              "vis": "public · a fun interface, final classes and a sealed interface · Stable Core",
+              "files": [
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RequestMatch.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/Step.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/Unmatched.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordedCall.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/UnmatchedRequestError.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/QueryPairs.kt"
+              ]
+            }
+          },
+          {
+            "id": "fFiles",
+            "side": "client",
+            "vis": "pub",
+            "x": 56,
+            "y": 158,
+            "w": 190,
+            "h": 52,
+            "t": "Fixture · FixtureLoader",
+            "s": [".http · body-only files", "the consumer's classpath"],
+            "d": {
+              "role": "Fixture holds a status, headers and a body, parsed from a .http file and written back with the RFC 9110 reason phrase. FixtureLoader reads <root>/<name> from the consumer's own classpath, fixtures by default: a .http name is parsed, any other is a body-only 200 with a Content-Type by its extension. The fixtures jar ships no fixture file.",
+              "vis": "public · final classes · Stable Core",
+              "files": [
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/Fixture.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureLoader.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureError.kt"
+              ],
+              "threads": ["the caller's thread or coroutine"]
+            }
+          },
+          {
+            "id": "fCodec",
+            "side": "client",
+            "vis": "int",
+            "x": 254,
+            "y": 158,
+            "w": 190,
+            "h": 52,
+            "t": "HttpMessageCodec",
+            "s": ["strict UTF-8 head", "FixtureFileNames"],
+            "d": {
+              "role": "The .http codec: a strict UTF-8 head, the body verbatim, each fault a FixtureError naming the origin and line, never a value; it reuses the common core's HttpSyntax through the association. FixtureFileNames turns a request into a fixture's file name.",
+              "vis": "internal · objects",
+              "files": [
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/HttpMessageCodec.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureFileNames.kt"
+              ]
+            }
+          },
+          {
+            "id": "fRec",
+            "side": "client",
+            "vis": "pub",
+            "x": 452,
+            "y": 158,
+            "w": 192,
+            "h": 52,
+            "t": "FixtureRecorder",
+            "s": ["RecordingGate · RecordMode", "wrap(live, group)"],
+            "d": {
+              "role": "Records a live transport's successful responses as .http files: wrap(delegate, group) returns an internal decorator that hands back the delegate's result untouched. It takes only a RecordingGate.Enabled, which RecordingGate.evaluate() gives when WEBTOOLS_HTTP_RECORD allows it and none of twelve CI variables is set. New keeps an existing file, Overwrite rewrites it; writes go through a temporary file and an atomic move.",
+              "vis": "public · final class · Stable Core",
+              "files": [
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureRecorder.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordingGate.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordMode.kt"
+              ],
+              "threads": ["Dispatchers.IO"]
+            }
+          },
+          {
+            "id": "fRed",
+            "side": "client",
+            "vis": "pub",
+            "x": 56,
+            "y": 220,
+            "w": 290,
+            "h": 42,
+            "t": "Redaction",
+            "s": "query values and headers redacted",
+            "d": {
+              "role": "What the recorder redacts: sensitive query values and headers; no request header is written, and five connection headers are dropped.",
+              "vis": "public · Stable Core",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/Redaction.kt"],
+              "threads": ["Dispatchers.IO"]
+            }
+          },
+          {
+            "id": "fScrub",
+            "side": "client",
+            "vis": "int",
+            "x": 354,
+            "y": 220,
+            "w": 290,
+            "h": 42,
+            "t": "SecretScrubber · SensitiveNames",
+            "s": "the recording decorator · a surviving secret refuses",
+            "d": {
+              "role": "Every supplied secret replaced in the whole file, and a file in which a form of one survives is refused, never written; the sensitive names; RecordingHttpTransport, the decorator wrap returns.",
+              "vis": "internal · classes and objects",
+              "files": [
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/SecretScrubber.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/SensitiveNames.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordingHttpTransport.kt"
+              ],
+              "threads": ["Dispatchers.IO"]
+            }
+          },
+          {
+            "id": "loop",
+            "side": "wire",
+            "vis": "pub",
+            "container": true,
+            "x": 680,
+            "y": 56,
+            "w": 280,
+            "h": 218,
+            "t": "Over loopback",
+            "s": "the real transport · mockwebserver3 5.5.0",
+            "d": {
+              "role": "The real OkHttpTransport over a loopback mockwebserver3 server, for a consumer's Level 3 tests, with every rule of the policy live but loopback.",
+              "vis": "public · object and extension functions · Stable Core (source compatibility only)",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/LoopbackTransports.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "fLoop",
+            "side": "wire",
+            "vis": "pub",
+            "x": 694,
+            "y": 96,
+            "w": 252,
+            "h": 52,
+            "t": "LoopbackTransports",
+            "s": ["untrusted(userAgent, policy, resolve)", "trusted(…): cleartext forced on"],
+            "d": {
+              "role": "untrusted(userAgent, policy, resolve) keeps every rule of the policy live but the host localhost, the addresses 127.0.0.0/8 and ::1 and the port rule for those hosts; trusted(…) forces cleartext on. It builds the real transport through its internal constructor; the caller closes the result.",
+              "vis": "public · object · Stable Core",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/LoopbackTransports.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "fUrls",
+            "side": "wire",
+            "vis": "pub",
+            "x": 694,
+            "y": 156,
+            "w": 252,
+            "h": 52,
+            "t": "webtoolsUrl · toMockResponse",
+            "s": ["MockWebServer.enqueue(fixture, method)", "one file for the fake and the server"],
+            "d": {
+              "role": "MockWebServer.webtoolsUrl(path) writes the server's address as an IP literal, refusing an unstarted or non-loopback server; Fixture.toMockResponse(method) and MockWebServer.enqueue(fixture, method) serve the same .http file the fake replays, the framing decided by the status and the method.",
+              "vis": "public · extension functions · Stable Core",
+              "files": [
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/MockWebServerUrls.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureMockResponses.kt"
+              ]
+            }
+          },
+          {
+            "id": "fDns",
+            "side": "wire",
+            "vis": "int",
+            "x": 694,
+            "y": 216,
+            "w": 252,
+            "h": 44,
+            "t": "FunctionDns",
+            "s": "answers a name from a function",
+            "d": {
+              "role": "An okhttp3.Dns that answers a name from a function: the resolve argument of the loopback factories.",
+              "vis": "internal · class",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FunctionDns.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          },
+          {
+            "id": "budgetBox",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 40,
+            "y": 302,
+            "w": 600,
+            "h": 86,
+            "t": "The call budget's fixtures",
+            "s": "in this variant · on the call budget's board too",
+            "d": {
+              "role": "Two fixtures for the call budget's seams, added with the budget: each opts in for the seam it implements and adds no dependency. The call budget's board draws them with its parts.",
+              "vis": "public · Stable Core",
+              "files": [
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordingBudgetObserver.kt",
+                "jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FakeBudgetStore.kt"
+              ]
+            }
+          },
+          {
+            "id": "recObs",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 340,
+            "w": 280,
+            "h": 36,
+            "t": "RecordingBudgetObserver",
+            "s": "the events in arrival order",
+            "d": {
+              "role": "A BudgetObserver that records every event it receives, in arrival order, for a test to read.",
+              "vis": "public · final class",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordingBudgetObserver.kt"]
+            }
+          },
+          {
+            "id": "fakeStore",
+            "side": "server",
+            "vis": "pub",
+            "x": 344,
+            "y": 340,
+            "w": 280,
+            "h": 36,
+            "t": "FakeBudgetStore",
+            "s": "scripted failures · delays in virtual time",
+            "d": {
+              "role": "A scripted BudgetStore: failLoads and failSaves, returned or thrown, for a set number of calls, loadDelay and saveDelay in virtual time, a preloaded initial snapshot and the recorded saves.",
+              "vis": "public · final class",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FakeBudgetStore.kt"]
+            }
+          },
+          {
+            "id": "facadesBox",
+            "side": "wire",
+            "vis": "pub",
+            "container": true,
+            "x": 660,
+            "y": 302,
+            "w": 300,
+            "h": 86,
+            "t": "The call facades' fixture",
+            "s": "in this variant · on the call facades' board too",
+            "d": {
+              "role": "A fixture for the call facades, added with them: a UrlFetcher over the loopback transports, for a consumer's integration tests. The call facades' board draws it with their parts.",
+              "vis": "public · Stable Core (source compatibility only)",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/LoopbackFetchers.kt"]
+            }
+          },
+          {
+            "id": "loopFetch",
+            "side": "wire",
+            "vis": "pub",
+            "x": 676,
+            "y": 340,
+            "w": 268,
+            "h": 36,
+            "t": "LoopbackFetchers",
+            "s": "untrusted · trusted: a UrlFetcher over loopback",
+            "d": {
+              "role": "untrusted(userAgent, policy, resolve, configure) builds LoopbackTransports.untrusted and pre-checks with the same policy relaxed for loopback exactly as the transport is, so every other Untrusted rule is live in both; trusted(…) forces cleartext on and keeps every other property of the policy, pinned hosts included. The fetcher owns its transport; a budget set in configure stays the caller's. Stateless; the fetcher is safe to share.",
+              "vis": "public · object · Stable Core (source compatibility only)",
+              "files": ["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/LoopbackFetchers.kt"],
+              "threads": ["OkHttpTransport's dispatcher"]
+            }
+          }
+        ]
+      },
+      "legend": [
+        {
+          "key": "public-no-network-clock-fake",
+          "mark": {"side": "client", "visibility": "public"},
+          "text": "public · no network: the clock, the fake, the files, the recorder"
+        },
+        {"key": "internal-their-codec-helpers", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · their codec and helpers"},
+        {
+          "key": "public-over-loopback-transport-fetcher",
+          "mark": {"side": "wire", "visibility": "public"},
+          "text": "public · over loopback: the transport and a fetcher"
+        },
+        {"key": "internal-its-resolver", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · its resolver"},
+        {"key": "public-call-budget-s-fixtures", "mark": {"side": "server", "visibility": "public"}, "text": "public · the call budget's fixtures"}
+      ]
+    },
+    {
+      "key": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "noNet": "webtools.fixtures",
+        "fClock": "webtools.fixtures.clock",
+        "fFake": "webtools.fixtures.fake",
+        "fMatch": "webtools.fixtures.fake",
+        "fFiles": "webtools.fixtures.files",
+        "fCodec": "webtools.fixtures.codec",
+        "fRec": "webtools.fixtures.recorder",
+        "fRed": "webtools.fixtures.recorder",
+        "fScrub": "webtools.fixtures.recorder",
+        "loop": "webtools.fixtures.loopback",
+        "fLoop": "webtools.fixtures.loopback",
+        "fUrls": "webtools.fixtures.loopback",
+        "fDns": "webtools.fixtures.loopback",
+        "budgetBox": "webtools.fixtures.budgetFx",
+        "recObs": "webtools.fixtures.budgetFx",
+        "fakeStore": "webtools.fixtures.budgetFx",
+        "facadesBox": "webtools.fixtures.facadesFx",
+        "loopFetch": "webtools.fixtures.facadesFx"
+      }
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "title": "Thread inventory",
+      "lede": "The fixtures start no thread: they run on the test's. Click a row.",
+      "groups": [
+        {
+          "key": "no-network-in-consumer-s",
+          "title": "No network · in a consumer's tests",
+          "threads": ["the test's scheduler", "the caller's thread or coroutine", "Dispatchers.IO"]
+        },
+        {"key": "over-loopback-real-transport-s", "title": "Over loopback · the real transport's", "threads": ["OkHttpTransport's dispatcher"]}
+      ],
+      "threads": [
+        {
+          "name": "the test's scheduler",
+          "side": "client",
+          "kind": "the test's",
+          "daemon": false,
+          "created": "never by the fixtures: VirtualClock's dispatcher is a StandardTestDispatcher on the TestCoroutineScheduler it is given, under runTest the test's own",
+          "runs": "what is dispatched to VirtualClock.dispatcher, a FakeHttpTransport step's delay when the caller runs on that scheduler, the tasks advanceBy makes due; maintenanceExecutor runs each task inline on the thread that submits it.",
+          "sends": [],
+          "note": "Readings of timeSource, elapsed and wallClock are safe from any thread; advanceBy is for the test's thread.",
+          "start": {"kind": "eager", "word": "the test's"},
+          "short": "`VirtualClock`'s dispatcher and `maintenanceExecutor`, a fake's delay, `advanceBy`"
+        },
+        {
+          "name": "the caller's thread or coroutine",
+          "side": "client",
+          "kind": "the caller's",
+          "daemon": false,
+          "created": "never by the fixtures",
+          "runs": "FakeHttpTransport.execute's lookup and call log, under one lock never held across a suspension; FixtureLoader.load and Fixture.parse; RecordingGate.evaluate().",
+          "sends": [],
+          "note": "",
+          "start": {"kind": "eager", "word": "the caller's"},
+          "short": "the fake's lookup and log, loading and parsing a fixture, the gate"
+        },
+        {
+          "name": "Dispatchers.IO",
+          "side": "client",
+          "kind": "recording only",
+          "daemon": true,
+          "created": "never by the fixtures: kotlinx.coroutines' shared I/O pool",
+          "runs": "FixtureRecorder's serialisation, redaction, scrubbing and its write through a temporary file and an atomic move, inside withContext(Dispatchers.IO), so the caller's thread never blocks.",
+          "sends": [],
+          "note": "Only while recording is on: the recorder exists only from a RecordingGate.Enabled.",
+          "start": {"kind": "cond", "word": "recording only"},
+          "short": "the recorder's serialise, scrub and write, off the caller's thread"
+        },
+        {
+          "name": "OkHttpTransport's dispatcher",
+          "side": "wire",
+          "kind": "the real transport's",
+          "daemon": true,
+          "created": "by the OkHttpTransport a loopback factory builds: its own daemon pool",
+          "runs": "every blocking step of a call to the loopback server: DNS through the factory's resolver, connect, the exchange and the capped body read.",
+          "sends": [],
+          "note": "The test closes the transport, which shuts the pool down.",
+          "start": {"kind": "lazy", "word": "daemon · on demand"},
+          "short": "the loopback transport's own pool: every blocking step of a call to the local server"
+        }
+      ],
+      "after": [
+        {
+          "key": "who-runs-what",
+          "title": "Who runs what",
+          "lede": "`VirtualClock` is for tests with no real I/O: under `runTest` a pending real call turns `withTimeout` into a spurious timeout.",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "matrix",
+              "wide": true,
+              "columns": [
+                {"key": "work", "text": "Work"},
+                {"key": "caller-s-thread-or-coroutine", "text": "The caller's thread or coroutine"},
+                {"key": "test-s-scheduler", "text": "The test's scheduler"},
+                {"key": "dispatchers-io", "text": "`Dispatchers.IO`"},
+                {"key": "transport-s-dispatcher", "text": "The transport's dispatcher"}
+              ],
+              "rows": [
+                {
+                  "key": "fakehttptransport-execute-stub-lookup-call",
+                  "cells": ["`FakeHttpTransport.execute`: the stub lookup and the call log under its lock", "{dot}", "", "", ""]
+                },
+                {"key": "step-s-delay-virtual-when", "cells": ["A step's `delay`, virtual when the caller runs on the test's scheduler", "", "{dot}", "", ""]},
+                {
+                  "key": "virtualclock-advanceby-tasks-it-runs",
+                  "cells": ["`VirtualClock.advanceBy` and the tasks it runs; its `maintenanceExecutor` runs a task inline", "", "{dot}", "", ""]
+                },
+                {
+                  "key": "fixtureloader-load-fixture-parse-recordinggate",
+                  "cells": ["`FixtureLoader.load`, `Fixture.parse`, `RecordingGate.evaluate()`", "{dot}", "", "", ""]
+                },
+                {
+                  "key": "recorder-s-serialisation-redaction-scrubbing",
+                  "cells": ["The recorder's serialisation, redaction, scrubbing and atomic write", "", "", "{dot}", ""]
+                },
+                {"key": "loopback-call-s-dns-connect", "cells": ["A loopback call's DNS, connect and exchange with the local server", "", "", "", "{dot}"]}
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "no-network", "mark": {"thread": "client"}, "text": "no network"},
+        {"key": "over-loopback", "mark": {"thread": "wire"}, "text": "over loopback"},
+        {"key": "runs-where-test-calls", "mark": {"start": "eager", "word": "the test's"}, "text": "runs where the test calls"},
+        {
+          "key": "thread-started-when-call-needs",
+          "mark": {"start": "lazy", "word": "on demand"},
+          "text": "a thread started when a call needs one, gone after 60 s idle"
+        },
+        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+      ]
+    },
+    {
+      "key": "datagrams",
+      "label": "Fake and gate",
+      "title": "How the fake answers and the gate decides",
+      "lede": "Pick a variant and its inputs; the steps that settle it light up.",
+      "alt": "Decision paths of FakeHttpTransport.execute and RecordingGate.evaluate",
+      "flows": [
+        {
+          "key": "fake",
+          "label": "FakeHttpTransport.execute",
+          "kicker": "FAKE TRANSPORT",
+          "runsOn": "the caller's thread or coroutine",
+          "foot": "one lock for the lookup and the log, never held across the delay · the step's delay is virtual on the test's scheduler",
+          "controls": [
+            {
+              "key": "state",
+              "label": "The fake",
+              "def": "open",
+              "options": [["open", "open"], ["closed", "closed before the call"], ["closing", "closed during the delay"]]
+            },
+            {
+              "key": "match",
+              "label": "Stubs",
+              "def": "stub",
+              "options": [["stub", "a stub matches"], ["fail", "none · Unmatched.Fail"], ["respond", "none · Unmatched.Respond"]]
+            },
+            {"key": "step", "label": "The step", "def": "respond", "options": [["respond", "a response"], ["failure", "a failure"]]},
+            {"key": "cap", "label": "Body vs maxResponseBytes", "def": "within", "options": [["within", "within, or no cap"], ["over", "over the cap"]]}
+          ],
+          "names": {"open": "an open fake", "closed": "a fake closed before the call", "closing": "a fake closed while the step waits"},
+          "nodes": {
+            "CL": {"c": 0, "r": 0, "k": "d", "t": ["closed?"]},
+            "MT": {"c": 1, "r": 0, "k": "d", "t": ["a stub matches?", "(latest added wins)"]},
+            "ST": {"c": 2, "r": 0, "k": "p", "t": ["its next step;", "the last repeats"]},
+            "DL": {"c": 3, "r": 0, "k": "p", "t": ["delay(step.delay)", "in the caller's context"]},
+            "CL2": {"c": 4, "r": 0, "k": "d", "t": ["closed during", "the delay?"]},
+            "PR": {"c": 5, "r": 0, "k": "d", "t": ["the step", "succeeds?"]},
+            "CAP": {"c": 6, "r": 0, "k": "d", "t": ["over the", "body cap?"]},
+            "OK": {"c": 7, "r": 0, "k": "t", "lvl": "DELIVER", "t": ["Result.success", "(HttpResponse)"]},
+            "R0": {"c": 0, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["Closed(\"transport\")", "not recorded"]},
+            "UN": {"c": 1, "r": 1, "k": "d", "t": ["Unmatched.Respond", "set?"]},
+            "TH": {"c": 1, "r": 2, "k": "t", "lvl": "THROW", "t": ["throws Unmatched-", "RequestError"]},
+            "R2": {"c": 4, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["Closed", "(\"transport\")"]},
+            "FL": {"c": 5, "r": 1, "k": "t", "lvl": "FAIL", "t": ["Result.failure", "(the step's)"]},
+            "BT": {"c": 6, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["BodyTooLarge", "(cap, declared)"]}
+          },
+          "edges": [
+            ["CL", "MT", "no"],
+            ["MT", "ST", "yes"],
+            ["ST", "DL"],
+            ["DL", "CL2"],
+            ["CL2", "PR", "no"],
+            ["PR", "CAP", "yes"],
+            ["CAP", "OK", "no"],
+            ["CL", "R0", "yes"],
+            ["MT", "UN", "no"],
+            ["UN", "ST", "yes"],
+            ["UN", "TH", "no"],
+            ["CL2", "R2", "yes"],
+            ["PR", "FL", "no"],
+            ["CAP", "BT", "yes"]
+          ],
+          "paths": [
+            {
+              "key": "open-stub-respond-within",
+              "when": {"state": "open", "match": "stub", "step": "respond", "cap": "within"},
+              "path": ["CL", "MT", "ST", "DL", "CL2", "PR", "CAP", "OK"],
+              "outcome": "Result.success: HttpResponse(status, request.url) { headers; body } from the stub's next step, or the response a lambda step builds.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-stub-respond-over",
+              "when": {"state": "open", "match": "stub", "step": "respond", "cap": "over"},
+              "path": ["CL", "MT", "ST", "DL", "CL2", "PR", "CAP", "BT"],
+              "outcome": "A declared Content-Length or a body above maxResponseBytes becomes Result.failure(TransportFailure.BodyTooLarge(cap, declared)), as the real transport reports its cap.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-stub-failure",
+              "when": {"state": "open", "match": "stub", "step": "failure"},
+              "path": ["CL", "MT", "ST", "DL", "CL2", "PR", "FL"],
+              "outcome": "The stub's next step fails, for example with a TransportFailure.Timeout: its Result.failure is returned as it is, and the cap is not applied.",
+              "irrelevant": ["cap"]
+            },
+            {
+              "key": "open-closing-fail",
+              "when": {"state": ["open", "closing"], "match": "fail"},
+              "path": ["CL", "MT", "UN", "TH"],
+              "outcome": "The call is recorded with matched = false, then UnmatchedRequestError, an Error, is thrown with the method, the redacted URL and the stub count: it fails the test, and passes through a cache loader to each waiter as one.",
+              "irrelevant": ["step", "cap"]
+            },
+            {
+              "key": "open-respond-respond-within",
+              "when": {"state": "open", "match": "respond", "step": "respond", "cap": "within"},
+              "path": ["CL", "MT", "UN", "ST", "DL", "CL2", "PR", "CAP", "OK"],
+              "outcome": "Result.success: HttpResponse(status, request.url) { headers; body } from the lenient fake's Unmatched.Respond step, or the response a lambda step builds.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-respond-respond-over",
+              "when": {"state": "open", "match": "respond", "step": "respond", "cap": "over"},
+              "path": ["CL", "MT", "UN", "ST", "DL", "CL2", "PR", "CAP", "BT"],
+              "outcome": "A declared Content-Length or a body above maxResponseBytes becomes Result.failure(TransportFailure.BodyTooLarge(cap, declared)), as the real transport reports its cap.",
+              "irrelevant": []
+            },
+            {
+              "key": "open-respond-failure",
+              "when": {"state": "open", "match": "respond", "step": "failure"},
+              "path": ["CL", "MT", "UN", "ST", "DL", "CL2", "PR", "FL"],
+              "outcome": "The lenient fake's Unmatched.Respond step fails, for example with a TransportFailure.Timeout: its Result.failure is returned as it is, and the cap is not applied.",
+              "irrelevant": ["cap"]
+            },
+            {
+              "key": "closed",
+              "when": {"state": "closed"},
+              "path": ["CL", "R0"],
+              "outcome": "Result.failure(HttpFailure.Closed(\"transport\")): a call after close() is not recorded and consumes no step.",
+              "irrelevant": ["match", "step", "cap"]
+            },
+            {
+              "key": "closing-stub",
+              "when": {"state": "closing", "match": "stub"},
+              "path": ["CL", "MT", "ST", "DL", "CL2", "R2"],
+              "outcome": "The call was recorded and the stub's next step taken; close() during its delay makes the call return Result.failure(HttpFailure.Closed(\"transport\")).",
+              "irrelevant": ["step", "cap"]
+            },
+            {
+              "key": "closing-respond",
+              "when": {"state": "closing", "match": "respond"},
+              "path": ["CL", "MT", "UN", "ST", "DL", "CL2", "R2"],
+              "outcome": "The call was recorded and the lenient fake's Unmatched.Respond step taken; close() during its delay makes the call return Result.failure(HttpFailure.Closed(\"transport\")).",
+              "irrelevant": ["step", "cap"]
+            }
+          ]
+        },
+        {
+          "key": "gate",
+          "label": "RecordingGate.evaluate()",
+          "kicker": "RECORDING GATE",
+          "runsOn": "the caller's thread or coroutine",
+          "foot": "reads the environment, in this order · a value, never a failure",
+          "controls": [
+            {
+              "key": "rec",
+              "label": "WEBTOOLS_HTTP_RECORD",
+              "def": "new",
+              "options": [["unset", "unset or empty"], ["new", "1, true or new"], ["all", "all or overwrite"], ["other", "another value"]]
+            },
+            {"key": "ci", "label": "CI variables", "def": "none", "options": [["none", "none set"], ["set", "one set, say GITHUB_ACTIONS"]]}
+          ],
+          "names": {
+            "unset": "evaluate(), recording not asked for",
+            "new": "evaluate(), WEBTOOLS_HTTP_RECORD=new",
+            "all": "evaluate(), WEBTOOLS_HTTP_RECORD=overwrite",
+            "other": "evaluate(), WEBTOOLS_HTTP_RECORD=yes"
+          },
+          "nodes": {
+            "V": {"c": 0, "r": 0, "k": "d", "t": ["the variable", "set, not empty?"]},
+            "CI": {"c": 1, "r": 0, "k": "d", "t": ["no CI variable", "present?"]},
+            "VAL": {"c": 2, "r": 0, "k": "d", "t": ["a recognised", "value?"]},
+            "NEW": {"c": 3, "r": 0, "k": "t", "lvl": "DELIVER", "t": ["Enabled(New):", "keep existing files"]},
+            "OW": {"c": 3, "r": 1, "k": "t", "lvl": "DELIVER", "t": ["Enabled(Overwrite):", "rewrite them"]},
+            "OFF": {"c": 0, "r": 1, "k": "t", "lvl": "OFF", "t": ["Disabled:", "recording is off"]},
+            "REF": {"c": 1, "r": 1, "k": "t", "lvl": "OFF", "t": ["Disabled: refusing,", "names the variable"]},
+            "UNR": {"c": 2, "r": 2, "k": "t", "lvl": "OFF", "t": ["Disabled: not a", "recognised value"]}
+          },
+          "edges": [
+            ["V", "CI", "yes"],
+            ["CI", "VAL", "yes"],
+            ["VAL", "NEW", "1 · true · new"],
+            ["VAL", "OW", "all · overwrite"],
+            ["V", "OFF", "no"],
+            ["CI", "REF", "no"],
+            ["VAL", "UNR", "no"]
+          ],
+          "paths": [
+            {
+              "key": "unset",
+              "when": {"rec": "unset"},
+              "path": ["V", "OFF"],
+              "outcome": "RecordingGate.Disabled(\"recording is off: set WEBTOOLS_HTTP_RECORD to 1, true, new, all or overwrite to record\"): the default, so a test that records is skipped with assumeTrue(gate is Enabled).",
+              "irrelevant": ["ci"]
+            },
+            {
+              "key": "new-none",
+              "when": {"rec": "new", "ci": "none"},
+              "path": ["V", "CI", "VAL", "NEW"],
+              "outcome": "RecordingGate.Enabled(RecordMode.New): an existing file is kept untouched. FixtureRecorder takes only an Enabled gate.",
+              "irrelevant": []
+            },
+            {
+              "key": "new-all-other-set",
+              "when": {"rec": ["new", "all", "other"], "ci": "set"},
+              "path": ["V", "CI", "REF"],
+              "outcome": "RecordingGate.Disabled(\"refusing to record: GITHUB_ACTIONS is set\"): any of twelve CI variables, with any value, refuses recording; the reason names the variable only, never a value.",
+              "irrelevant": []
+            },
+            {
+              "key": "all-none",
+              "when": {"rec": "all", "ci": "none"},
+              "path": ["V", "CI", "VAL", "OW"],
+              "outcome": "RecordingGate.Enabled(RecordMode.Overwrite): an existing file is rewritten, byte-identical for an unchanged response. The value is trimmed and read ASCII case-insensitively.",
+              "irrelevant": []
+            },
+            {
+              "key": "other-none",
+              "when": {"rec": "other", "ci": "none"},
+              "path": ["V", "CI", "VAL", "UNR"],
+              "outcome": "RecordingGate.Disabled(\"WEBTOOLS_HTTP_RECORD is not 1, true, new, all or overwrite\"): the value is never echoed.",
+              "irrelevant": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reliable",
+      "label": "A test",
+      "title": "A test with no network",
+      "lede": "A consumer's test scripts the fake, replays a fixture and advances the virtual clock. Step through it, or click any message.",
+      "alt": "A test with the fixtures, sequence diagram",
+      "sequence": {
+        "kicker": "A TEST",
+        "lifelines": [
+          {"key": "consumer-s-test", "n": "consumer's test", "side": "consumer"},
+          {"key": "virtualclock", "n": "VirtualClock", "side": "client"},
+          {"key": "fixtureloader", "n": "FixtureLoader", "side": "client"},
+          {"key": "fakehttptransport", "n": "FakeHttpTransport", "side": "client"},
+          {"key": "code-under-test", "n": "code under test", "side": "external"}
+        ],
+        "steps": [
+          {
+            "key": "runtest-val-clock-virtualclock",
+            "from": "consumer-s-test",
+            "to": "virtualclock",
+            "label": "runTest { val clock = virtualClock() }",
+            "n": "One TestCoroutineScheduler drives the time source, the wall clock, the dispatcher and the maintenanceExecutor."
+          },
+          {
+            "key": "fixtureloader-load-quotes-aapl-http",
+            "from": "consumer-s-test",
+            "to": "fixtureloader",
+            "label": "FixtureLoader().load(\"quotes/aapl.http\")",
+            "n": "Read from the consumer's own classpath, under fixtures/ by default; a fault is a FixtureError naming the resource and line, never a value."
+          },
+          {
+            "key": "fixture-status-headers-body",
+            "from": "fixtureloader",
+            "to": "consumer-s-test",
+            "label": "Fixture(status, headers, body)",
+            "ret": true,
+            "n": "The same file can be served over loopback with MockWebServer.enqueue(fixture, method)."
+          },
+          {
+            "key": "fakehttptransport-clock-timesource-on-match",
+            "from": "consumer-s-test",
+            "to": "fakehttptransport",
+            "label": "FakeHttpTransport(clock.timeSource).on(match, Step.fixture(fixture))",
+            "n": "The latest stub that matches wins; its steps run in order and the last repeats."
+          },
+          {
+            "key": "provider-under-test-given-fake",
+            "from": "consumer-s-test",
+            "to": "code-under-test",
+            "label": "the provider under test, given the fake",
+            "n": "The code under test holds an HttpTransport and never knows it is a fake."
+          },
+          {
+            "key": "execute-request",
+            "from": "code-under-test",
+            "to": "fakehttptransport",
+            "label": "execute(request)",
+            "n": "Recorded with a virtual stamp, under one lock, before the step's delay."
+          },
+          {
+            "key": "delay-step-delay",
+            "from": "fakehttptransport",
+            "to": "virtualclock",
+            "label": "delay(step.delay)",
+            "n": "Virtual on the test's scheduler: nothing waits in real time."
+          },
+          {
+            "key": "clock-advanceby-d",
+            "from": "consumer-s-test",
+            "to": "virtualclock",
+            "label": "clock.advanceBy(d)",
+            "n": "Moves every clock at once and runs what fell due, the delay included."
+          },
+          {
+            "key": "result-success-httpresponse",
+            "from": "fakehttptransport",
+            "to": "code-under-test",
+            "label": "Result.success(HttpResponse)",
+            "ret": true,
+            "n": "The fixture's status, headers and body; a body over a set cap would be BodyTooLarge, as the real transport reports it."
+          },
+          {
+            "key": "calls-callsmatching-match",
+            "from": "consumer-s-test",
+            "to": "fakehttptransport",
+            "label": "calls · callsMatching(match)",
+            "n": "The call log: what was sent, when on the virtual clock, and whether a stub matched."
+          },
+          {
+            "key": "close",
+            "from": "consumer-s-test",
+            "to": "fakehttptransport",
+            "label": "close()",
+            "n": "Idempotent; every later call returns Closed(\"transport\")."
+          }
+        ],
+        "phases": [
+          {"key": "arrange", "label": "ARRANGE", "from": "runtest-val-clock-virtualclock", "to": "fakehttptransport-clock-timesource-on-match"},
+          {"key": "act", "label": "ACT", "from": "provider-under-test-given-fake", "to": "result-success-httpresponse"},
+          {"key": "assert", "label": "ASSERT", "from": "calls-callsmatching-match", "to": "close"}
+        ]
+      }
+    },
+    {
+      "key": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles and rules",
+      "lede": "A test with the fixtures, a recording, a loopback test, and the rules the fixtures hold to.",
+      "cards": [
+        {
+          "key": "test-with-fixtures",
+          "title": "A test with the fixtures",
+          "sub": "no network",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "runtest-val-clock-virtualclock-one",
+                  "text": "`runTest { val clock = virtualClock() }`: one scheduler drives the time source, the wall clock, the dispatcher and the `maintenanceExecutor`",
+                  "phase": "start"
+                },
+                {
+                  "key": "fakehttptransport-clock-timesource-on-match",
+                  "text": "`FakeHttpTransport(clock.timeSource).on(match, steps…)`: the latest stub that matches wins; its steps run in order and the last repeats",
+                  "phase": "start"
+                },
+                {
+                  "key": "execute-request-recorded-with-virtual",
+                  "text": "`execute(request)`: recorded with a virtual stamp, then the step's delay; an unmatched request throws `UnmatchedRequestError`",
+                  "phase": "run"
+                },
+                {"key": "clock-advanceby-d-moves-every", "text": "`clock.advanceBy(d)`: moves every clock at once and runs what fell due", "phase": "run"},
+                {"key": "close-idempotent-every-later-call", "text": "`close()`: idempotent; every later call returns `Closed(\"transport\")`", "phase": "stop"}
+              ]
+            },
+            {
+              "key": "never-with-real-i-o",
+              "kind": "note",
+              "text": "**Never with real I/O:** under `runTest` a pending real call turns `withTimeout` into a spurious timeout, as the clock's KDoc says."
+            }
+          ]
+        },
+        {
+          "key": "recording-fixture",
+          "title": "Recording a fixture",
+          "sub": "behind the gate",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "recordinggate-evaluate-off-unless-webtools",
+                  "text": "`RecordingGate.evaluate()`: off unless `WEBTOOLS_HTTP_RECORD` allows it; refused when any of twelve CI variables is set",
+                  "phase": "start"
+                },
+                {
+                  "key": "fixturerecorder-directory-gate-takes-only",
+                  "text": "`FixtureRecorder(directory, gate)` takes only `RecordingGate.Enabled`",
+                  "phase": "start"
+                },
+                {
+                  "key": "wrap-live-group-each-successful",
+                  "text": "`wrap(live, group)`: each successful response is redacted, scrubbed of the supplied secrets and written; no request header is written",
+                  "phase": "run"
+                },
+                {
+                  "key": "file-in-which-secret-s",
+                  "text": "a file in which a secret's form survives is refused, listed in `refused`, never written",
+                  "phase": "run"
+                },
+                {"key": "wrapper-s-close-closes-live", "text": "the wrapper's `close()` closes the live transport", "phase": "stop"}
+              ]
+            },
+            {
+              "key": "replay-step-fixture-fixtureloader-load",
+              "kind": "note",
+              "text": "**Replay:** `Step.fixture(FixtureLoader().load(\"group/name.http\"))` reads it back from the consumer's own classpath; a consumer marks `**/fixtures/**/*.http` `-text` in its `.gitattributes`."
+            }
+          ]
+        },
+        {
+          "key": "loopback-test",
+          "title": "A loopback test",
+          "sub": "the real transport, no outside network",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "mockwebserver-started-on-127-0",
+                  "text": "`MockWebServer` started on `127.0.0.1`; `LoopbackTransports.untrusted(userAgent, policy, resolve)` or `trusted(…)` builds the real transport",
+                  "phase": "start"
+                },
+                {
+                  "key": "server-enqueue-fixture-method-serves",
+                  "text": "`server.enqueue(fixture, method)` serves the same `.http` file the fake replays, written by `toMockResponse`",
+                  "phase": "start"
+                },
+                {
+                  "key": "execute-httprequest-httpmethod-get-server",
+                  "text": "`execute(HttpRequest(HttpMethod.Get, server.webtoolsUrl(\"/x\")))`: every rule of the policy stays live but the loopback host, addresses and their port rule",
+                  "phase": "run"
+                },
+                {
+                  "key": "or-loopbackfetchers-untrusted-useragent-or",
+                  "text": "or `LoopbackFetchers.untrusted(userAgent)` or `trusted(…)`: a `UrlFetcher` over the same transports, its pre-check relaxed for loopback exactly as the transport is",
+                  "phase": "run"
+                },
+                {
+                  "key": "test-closes-transport-or-fetcher",
+                  "text": "the test closes the transport, or the fetcher that owns it, and the server",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "not-production-switch-relaxation-is",
+              "kind": "note",
+              "text": "**Not a production switch:** the relaxation is reached only from the fixtures, on a consumer's test classpath; nothing here is reachable from the main artifact."
+            }
+          ]
+        },
+        {
+          "key": "rules-fixtures-hold-to",
+          "title": "Rules the fixtures hold to",
+          "phase": "run",
+          "body": [
+            {
+              "key": "fake-mirrors-contract-not-network",
+              "kind": "note",
+              "text": "**A fake mirrors the contract, not the network.** The fake keeps the transport's body cap and no-body rule and its `close()`; URL policy, DNS, TLS, redirects, controlled headers and timeouts are the real transport's, which the loopback factories exercise."
+            },
+            {
+              "key": "nothing-records-secret-no-request",
+              "kind": "note",
+              "text": "**Nothing records a secret.** No request header is written; sensitive query values and headers are redacted, five connection headers dropped, every supplied secret replaced in the whole file, and a file in which a form of one survives is refused."
+            },
+            {
+              "key": "each-implementer-opts-in-for",
+              "kind": "note",
+              "text": "**Each implementer opts in for itself.** The fixtures compilation has no source-set opt-in: each fixture that implements a gated port carries its own `@OptIn`, as a consumer's implementation would, so the fixtures double as worked examples of the seams."
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "start-clock-stubs-server", "mark": {"phase": "start"}, "text": "start · the clock, the stubs, the server"},
+        {"key": "run-calls-steps-their-rules", "mark": {"phase": "run"}, "text": "run · calls, steps and their rules"},
+        {"key": "stop-close", "mark": {"phase": "stop"}, "text": "stop · close"}
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "key": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "fake-returns-its-scripted-result",
+              "text": "The fake returns its scripted `Result`, `BodyTooLarge` over its cap and `Closed` after `close()`, and throws `UnmatchedRequestError`, an `Error`, for a request no stub matches, unless `Unmatched.Respond` is set."
+            },
+            {
+              "key": "fixtureloader-load-throws-fixtureerror-naming",
+              "text": "`FixtureLoader.load` throws `FixtureError` naming the resource and line, never a value."
+            },
+            {
+              "key": "recorder-never-fails-call-i",
+              "text": "The recorder never fails a call: an I/O failure or a surviving secret lands in `refused`; recording off is a `RecordingGate.Disabled` that says why."
+            },
+            {
+              "key": "loopback-factories-refuse-unstarted-or",
+              "text": "The loopback factories refuse an unstarted or non-loopback server; `LoopbackFetchers` refuses a `userAgent` the public factory refuses or a negative `defaultMaxWait` with `IllegalArgumentException`, nothing left open."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "every-class-final-recordinggate-unmatched",
+              "text": "Every class final; `RecordingGate` and `Unmatched` sealed; `RequestMatch` a frozen single-method predicate, a `fun interface` a test writes as a lambda, not a seam {badge|Stable Core}"
+            },
+            {
+              "key": "fakehttptransport-recorder-s-decorator-are",
+              "text": "`FakeHttpTransport` and the recorder's decorator are the worked examples of implementing `HttpTransport` with the opt-in, `VirtualClock`'s wall clock of `WallClock`, and the budget's two fixtures of `BudgetStore` and `BudgetObserver`"
+            },
+            {
+              "key": "loopbacktransports-webtoolsurl-tomockresponse-enqueue-fixture",
+              "text": "`LoopbackTransports`, `webtoolsUrl`, `toMockResponse` and `enqueue(fixture)` are the way to the real transport over loopback, and `LoopbackFetchers` to a `UrlFetcher` over it {badge|Stable Core}"
+            },
+            {"key": "source-compatibility-only-no-abi", "text": "Source compatibility only: no ABI dump covers the variant"}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "test-levels",
+      "title": "Test levels",
+      "sub": "29 classes",
+      "body": [
+        {
+          "key": "bars",
+          "kind": "bars",
+          "label": "Test classes per testing level",
+          "rows": [
+            {"key": "gating", "name": "gating", "count": 3, "text": "3"},
+            {"key": "component", "name": "component", "count": 16, "text": "16"},
+            {"key": "integration", "name": "integration", "count": 1, "text": "1"},
+            {"key": "deterministic", "name": "deterministic", "count": 6, "text": "6"},
+            {"key": "non-functional", "name": "non-functional", "count": 3, "text": "3"}
+          ]
+        },
+        {
+          "key": "197-tests-in-com-spartanlabs",
+          "kind": "text",
+          "text": "197 tests in `com.spartanlabs.testing.<level>.webtools.http.testing`, in `jvmTest`, which reaches the fixtures through its association: gating 9, component 130, integration 16, deterministic 36, non-functional 6; two component classes, 19 tests, are the budget's fixtures', and a gating and a component class, 8 tests, the facades' `LoopbackFetchers`', which their boards count too. The publication is tested in the e2e set by the Gradle build's `fixturesPublicationCheck`, in this module's `check`. The test report: `webtools-http/build/reports/tests/`. {gap|No UAT class; four IDE items of the manual UAT pass were not performed.}"
+        }
+      ]
+    },
+    {
+      "key": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "rides-in-webtools-http-1",
+              "text": "Rides in `webtools-http` `1.0.0a` as capability `webtools-http-test-fixtures`, released and versioned with the module: `1.0.0a`, set for the foreign-cancellation fix, which changes no fixture, is on Maven Central since 2026-12-22, with this variant."
+            },
+            {
+              "key": "no-dump-covers-it-fixturespublicationcheck",
+              "text": "No dump covers it; `fixturesPublicationCheck` asserts its two variants, their dependencies, a signature beside every published file and its resolution from three build shapes. Its jar and runtime classpath join `verifyJavaFloor`."
+            },
+            {
+              "key": "stable-core-with-source-compatibility",
+              "text": "Stable Core with source compatibility only: a change that breaks a consumer's source waits for a major."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "fakehttptransport-fixturerecorder-are-safe-to",
+              "text": "`FakeHttpTransport` and `FixtureRecorder` are safe to share, each behind one lock never held across a suspension, their lists snapshots."
+            },
+            {
+              "key": "fixtureloader-loopbackfetchers-are-stateless-fetcher",
+              "text": "`FixtureLoader` and `LoopbackFetchers` are stateless; a fetcher `LoopbackFetchers` returns is safe to share."
+            },
+            {
+              "key": "virtualclock-s-readings-are-safe",
+              "text": "`VirtualClock`'s readings are safe from any thread; `advanceBy` is for the test's thread only."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "fakehttptransport-close-is-idempotent-every",
+              "text": "`FakeHttpTransport.close()` is idempotent, and every later call returns `Closed`; the recorder's wrapper closes its delegate."
+            },
+            {"key": "fixturerecorder-holds-no-open-file", "text": "`FixtureRecorder` holds no open file: each write goes to a temporary file moved into place."},
+            {
+              "key": "over-loopback-test-closes-transport",
+              "text": "Over loopback the test closes the transport the factory built, or the fetcher `LoopbackFetchers` built, which owns its transport and closes it, never a budget set in its lambda; and its server."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "test-classpath-only-through-testimplementation",
+              "text": "Test classpath only, through `testImplementation(testFixtures(\"io.github.spartanlaboratories:webtools-http:<version>\"))`: the `-test-fixtures.jar`, `webtools-http` itself at the same version, `kotlinx-coroutines-test` 1.10.2 and `mockwebserver3` 5.5.0, all api of the variant."
+            },
+            {
+              "key": "optional-in-root-pom-on",
+              "text": "Optional in the root POM and on neither main variant. Gradle only: a Maven build cannot select the variant."
+            },
+            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "key": "roadmap",
+      "title": "Roadmap",
+      "sub": "1 item · 2026-12-22",
+      "body": [
+        {
+          "key": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "key": "webtools-55",
+              "issue": 55,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
+              "chain": {
+                "landed": 11,
+                "total": 11,
+                "units": [
+                  {"name": "Shared build logic", "state": "done"},
+                  {"name": "Java 11 floor (#47)", "state": "done"},
+                  {"name": "webtools-http common core", "state": "done"},
+                  {"name": "Published test fixtures", "state": "done"},
+                  {"name": "Outbound-URL policy", "state": "done"},
+                  {"name": "OkHttp transport", "state": "done"},
+                  {"name": "Response cache", "state": "done"},
+                  {"name": "Call budget", "state": "done"},
+                  {"name": "Call facades", "state": "done"},
+                  {"name": "webtools-feeds", "state": "done"},
+                  {"name": "HTTP-stack documentation", "state": "done"}
+                ]
+              },
+              "badges": [{"key": "closed", "text": "closed"}],
+              "holds": [
+                {
+                  "key": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "key": "webtools-63",
+                      "issue": 63,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: published test-fixtures variant with the fake transport, virtual clock, `.http` fixtures, recorder and the publication check",
+                      "board": true,
+                      "note": "unit 4 · this board's system · landed in 4fcc6e0",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-65",
+                      "issue": 65,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `OkHttpTransport` with manual redirects, the one-exchange guard, the resolver and socket guards, and the loopback test factories",
+                      "board": true,
+                      "note": "unit 6 · added the loopback factories and the fake's no-body rule · landed in e8f0a88",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-67",
+                      "issue": 67,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `CallBudget` port, `WindowedCallBudget`, rate signals, the persistence and observer seams and their fakes",
+                      "board": true,
+                      "note": "unit 8 · added the budget's two fixtures · landed in 5f221ce",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-68",
+                      "issue": 68,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
+                      "board": true,
+                      "note": "unit 9 · added `LoopbackFetchers` · landed in 0374c8d",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-70",
+                      "issue": 70,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
+                      "board": true,
+                      "note": "unit 11 · landed in c40ff34",
+                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                    }
+                  ]
+                },
+                {
+                  "key": "6-more-its-issues-touch",
+                  "kind": "text",
+                  "text": "6 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #64 the URL policy, #66 the cache, #69 webtools-feeds.",
+                  "role": "more"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "0 open · 2026-12-22",
+      "body": [
+        {
+          "key": "issues",
+          "kind": "issues",
+          "rows": [{"key": "no-open-issue-outside-roadmap", "text": "No open issue outside the roadmap touches the test fixtures."}]
+        }
+      ]
+    },
+    {
+      "key": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "key": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "key": "issue-boards-that-amended-this",
+              "text": "Issue boards that amended this system: [#63](issue:63) test-support — gap, options, verdict and as built · [#65](issue:65) okhttp-transport — the loopback factories · [#67](issue:67) call-budget — the budget's two fixtures · [#68](issue:68) call-facades — `LoopbackFetchers` · [#55](issue:55) the tracking board, the eleven units in landing order"
+            },
+            {
+              "key": "63-plan-as-built-every",
+              "text": "[#63 plan](file:docs/plans/55-http-client-stack/63-test-support/plan.md) · [as built](file:docs/plans/55-http-client-stack/63-test-support/final-implementation.md) — every measurement, the manual pass and the known gaps · [impact](file:docs/plans/55-http-client-stack/63-test-support/impact.md) — the published variant, what the later units add to it · [research](file:docs/plans/55-http-client-stack/63-test-support/research/README.md)"
+            },
+            {
+              "key": "55-architecture-6-7-published",
+              "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.7 the published test support, §9 extension and stability · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
+            },
+            {
+              "key": "readme-testfixtures-install-line-fixtures",
+              "text": "[README](file:README.md) — the `testFixtures(…)` install line, the fixtures paragraph with the loopback fixtures, and its `.gitattributes` line"
+            },
+            {
+              "key": "workspace-dsl-c4-model-beside",
+              "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the [webtools-http](at:docs/dashboards/webtools-http) board · what it fakes and builds: the [common core](at:docs/dashboards/webtools-http-core), the [OkHttp transport](at:docs/dashboards/webtools-http-transport), the [call budget](at:docs/dashboards/webtools-http-budget), the [call facades](at:docs/dashboards/webtools-http-facades) · its publication check: the [Gradle build](at:docs/dashboards/gradle-build) board"
+            },
+            {
+              "key": "repository-work-board-every-planning",
+              "text": "[Repository work board](work-board:) — every planning and development run in the repository"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `workspace.dsl`. Code is authoritative on any conflict.",
+  "hints": {
+    "structure": "Click a component for its role, source files, where it runs and its place in the C4 model.",
+    "threads": "Click a row for where it runs and what runs there.",
+    "lifecycles": "The lifecycle facts are on the cards themselves, each read from the KDoc and the code."
+  },
+  "links": {
+    "repository": "https://github.com/SpartanLaboratories/WebTools",
+    "source": "https://github.com/SpartanLaboratories/WebTools/blob/master/webtools-http/src/",
+    "workBoard": "at:docs/plans",
+    "boards": {
+      "55": "at:docs/plans/55-http-client-stack",
+      "63": "at:docs/plans/55-http-client-stack/63-test-support",
+      "65": "at:docs/plans/55-http-client-stack/65-okhttp-transport",
+      "67": "at:docs/plans/55-http-client-stack/67-call-budget",
+      "68": "at:docs/plans/55-http-client-stack/68-call-facades"
+    }
+  },
+  "record": [
+    "Divergences from the system-board template (2026-11-05, the board's first writing at master 5f221ce): None in the template parts: the board's CSS, tab set, script before MODEL and renderer are the template's. What it fills in: 1. The core tabs are named for what they show: \"Fake and gate\" (the decision path: FakeHttpTransport.execute and RecordingGate.evaluate, two variants) and \"A test\" (the sequence: a test with no network). 2. The Threads tab says the fixtures start no thread and lists the test's scheduler, the caller's thread, Dispatchers.IO and, over loopback, the transport's own pool. 3. The three sides are the no-network fixtures, the loopback factories with the call facades' LoopbackFetchers, and the call budget's two fixtures. Nothing is removed. Refreshed at feat/issue-68-call-facades 806b489 (2026-11-06): the call facades' LoopbackFetchers drawn in the variant, the figures, tests, Guarantees and Context read again. Refreshed at master 346a09a (2026-12-22): spliced onto the current system template; version 1.0.0a with 1.0.0 on Maven Central, the source lines counted again, the Context."
+  ]
+}
+</script>
 
 <!-- The board's state. A verbatim copy of state.json beside the board (scripts/embed.js state.json index.html state): its stamp, version and
      last amendment, which apply-state.js restamps on a feature branch and at the landing (system/RULES.md §10). -->
@@ -988,25 +2282,219 @@ const utcIso=s=>{ const d=new Date(String(s).replace(" ","T")); return isNaN(d)?
 const LOCAL_FMT={day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"};
 const when=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s); return u?`<time datetime="${u}" title="${u} (UTC)">${esc(new Date(u).toLocaleString(undefined,LOCAL_FMT))}</time>`:esc(s); };
 const day=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s); return u?`<time datetime="${u}" title="${u} (UTC)">${esc(new Date(u).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))}</time>`:esc(s); };
+/* ---------- The content of the board, as data (system/RULES.md §2, "The content of a board, as data") ----------
+   What draws a board from its content block, a verbatim copy of content.json: parts() gives the HTML of each place the template marks
+   <template data-content="…"></template>, the MODEL the renderers below read, and the board's links. It touches no document, so
+   system/scripts/contentlib.js runs this same text to read and check a board: the marks of a text and the look-up of a decision path stand
+   here once. A board that keeps its content as HTML has no content block and none of those places, and none of this applies to it. */
+const boardContent=(()=>{
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), q=v=>JSON.stringify(v), list=v=>v==null?[]:[].concat(v);
+const E=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"), A=s=>E(s).replace(/"/g,"&quot;");
+/* ----- A marked text ----- */
+/* the named marks, each with the element that draws it; `dot` stands alone, every other holds words */
+const MARK={gap:["span","gap"],badge:["span","badge"],tier:["span","tier-badge"],archived:["span","archtag"],small:["small",""],kind:["span","k"],plain:["span",""],swatch:["span","sw"],"check-ok":["span","chk ok"],"check-gap":["span","chk gapc"],"check-none":["span","chk none"],planned:["span","badge planned"],dot:["span","dot"]};
+const MARKS=Object.keys(MARK);
+/* where a link leads: { to: "outside" | "at" | "file" | "board" | "issue" | "work-board", target } */
+function linkTarget(t){
+  if(/^(https?:\/\/|mailto:)\S+$/.test(t)) return {to:"outside",target:t};
+  const m=/^(at|file|board|issue|work-board):(.*)$/.exec(t);
+  if(!m) throw new Error(`a link leads to ${q(t)}, which is no address outside and none of at:, file:, board:, issue:, work-board:`);
+  const [,to,target]=m;
+  if(to==="work-board"){ if(target) throw new Error(`work-board: takes nothing after it, not ${q(target)}`); }
+  else if(to==="board"||to==="issue"){ if(!/^[1-9]\d*$/.test(target)) throw new Error(`${to}: takes an issue's number, not ${q(target)}`); }
+  else {
+    const p=target.split("#")[0];
+    if(!p||p.startsWith("/")||/[\s\\]/.test(p)||p.split("/").includes("..")) throw new Error(`${to}: takes a path from the repository's root, not ${q(target)}`);
+    if(to==="at"?/\.html$|\/$/.test(p):/^docs\/(dashboards\/(.*\/)?index|plans\/(.*\/)?(index|dashboard))\.html$/.test(p)) throw new Error(`${q(t)}: a board is named by its folder, at:<folder>, never by its HTML file`);
+  }
+  return {to,target};
+}
+/* the runs of a text: { text } | { code } | { bold: runs } | { stress: runs } | { words: runs, to, target } | { mark, words?: runs, part?, system? } */
+function parseText(s){
+  let i=0;
+  const fail=m=>{ throw new Error(`${m} (character ${i+1})`); };
+  const go=end=>{
+    const out=[]; let t="";
+    const flush=()=>{ if(t) out.push({text:t}); t=""; };
+    for(;;){
+      if(i>=s.length){ if(end) fail(`a mark is not closed: ${q(end)} is missing`); flush(); return out; }
+      if(end&&s.startsWith(end,i)){ flush(); i+=end.length; return out; }
+      const c=s[i];
+      if(c==="\\"){ if(!/[\\`*{}[\]|]/.test(s[i+1]||"")) fail("a backslash stands before no mark"); t+=s[i+1]; i+=2; }
+      else if(c==="`"){ const j=s.indexOf("`",i+1); if(j<0) fail("code is not closed"); if(j===i+1) fail("code holds nothing"); flush(); out.push({code:s.slice(i+1,j)}); i=j+1; }
+      else if(c==="*"){ flush(); const m=s.startsWith("**",i)?"**":"*"; i+=m.length; const words=go(m); if(!words.length) fail("bold or stress holds nothing"); out.push(m==="**"?{bold:words}:{stress:words}); }
+      else if(c==="["){
+        flush(); i++; const words=go("]"); if(!words.length) fail("a link holds no words"); if(s[i]!=="(") fail("a link's words are not followed by its address");
+        let d=1, j=i+1; for(;j<s.length&&d;j++) d+=s[j]==="("?1:s[j]===")"?-1:0;
+        if(d) fail("a link's address is not closed");
+        let at; try{ at=linkTarget(s.slice(i+1,j-1)); }catch(e){ fail(e.message); }
+        out.push({words,...at}); i=j;
+      } else if(c==="{"){
+        flush(); const m=/^\{([a-z-]+)((?: (?:part|system)=[^\s|{}]+)*)([|}])/.exec(s.slice(i));
+        if(!m||!MARKS.includes(m[1])) fail("a brace opens no mark of the set");
+        if((m[1]==="dot")!==(m[3]==="}")) fail(m[1]==="dot"?"{dot} holds no words":`{${m[1]}|…} holds words`);
+        const r={mark:m[1]}; m[2].trim().split(" ").filter(Boolean).forEach(a=>{ const [k,v]=a.split("="); if(has(r,k)) fail(`a mark names its ${k} twice`); r[k]=v; }); i+=m[0].length;
+        if(m[3]==="|") r.words=go("}");
+        out.push(r);
+      } else if(/[\]}|]/.test(c)) fail(`${q(c)} closes nothing: write it with a backslash`);
+      else { t+=c; i++; }
+    }
+  };
+  return go(null);
+}
+const wordsOf=R=>R.map(r=>r.text||r.code||wordsOf(r.bold||r.stress||r.words||[])).join("");
+const plainText=s=>wordsOf(parseText(s));
+/* ----- A decision path ----- */
+/* the state every combination of a flow's controls gives, and the line of its paths a state takes: the first whose `when` matches, or null */
+const statesOf=controls=>controls.reduce((L,c)=>L.flatMap(s=>c.options.map(o=>({...s,[c.key]:o[0]}))),[{}]);
+const takes=(line,s)=>Object.entries(line.when).every(([k,v])=>list(v).includes(s[k]));
+const litPath=(flow,s)=>flow.paths.find(p=>takes(p,s))||null;
+/* ----- Links ----- */
+/* a path from the repository's root as an address from the folder `dir` in it, and a board, named by its folder, as its page's: an issue
+   board's is dashboard.html, any other's index.html */
+function relative(dir,to){ const a=dir.split("/").filter(Boolean), b=to.split("/"); let k=0; while(k<a.length&&k<b.length-1&&a[k]===b[k]) k++; return "../".repeat(a.length-k)+b.slice(k).join("/"); }
+const boardFile=(t,issue)=>{ const [p,...f]=t.split("#"); return `${p}/${issue||/^docs\/plans\/[^/]/.test(p)?"dashboard":"index"}.html${f.length?"#"+f.join("#"):""}`; };
+const folderOf=C=>C.kind==="repository"?"docs/dashboards":`docs/dashboards/${C.key}`;
+
+/* the parts of the board of content C, standing in the folder `dir` of its repository */
+function parts(C,dir){
+  dir=dir==null?folderOf(C):dir;
+  const one=C.kind==="system", tab=k=>C.tabs.find(t=>t.key===k)||{}, PH={start:"ph1",run:"ph2",stop:"ph3"}, SIDE={server:"srv",client:"cli",wire:"wir",consumer:"con",external:"ext"}, BAR={server:"bs",client:"bc",wire:"bw"};
+  const cls=(...L)=>{ const c=L.filter(Boolean).join(" "); return c?` class="${c}"`:""; }, tied=x=>(x.part?` data-part="${A(x.part)}"`:"");
+  const maps={};
+  /* a text's HTML; one whose marks do not read is shown as it is written (contentlib.js refuses it) */
+  const runs=R=>R.map(r=>{
+    if(r.text!=null) return E(r.text);
+    if(r.code!=null) return `<code>${E(r.code)}</code>`;
+    if(r.bold) return `<b>${runs(r.bold)}</b>`;
+    if(r.stress) return `<i>${runs(r.stress)}</i>`;
+    if(r.mark){ const [t,c]=MARK[r.mark]; return `<${t}${cls(c)}${tied(r)}${r.system?` data-sys="${A(r.system)}"`:""}>${runs(r.words||[])}</${t}>`; }
+    const w=runs(r.words);
+    if(r.to==="board"||r.to==="issue") return `<a data-${r.to}="${A(r.target)}">${w}</a>`;
+    if(r.to==="work-board") return `<a data-workboard>${w}</a>`;
+    if(r.to==="outside") return `<a href="${A(r.target)}"${/^https?:/.test(r.target)?' target="_blank" rel="noopener"':""}>${w}</a>`;
+    return `<a href="${A(relative(dir,r.to==="at"?boardFile(r.target):r.target))}">${w}</a>`; }).join("");
+  const rich=s=>{ let R; try{ R=parseText(s); }catch(e){ return E(s); } return runs(R); };
+  const swatch=x=>x.system?`<span class="sw" data-sys="${A(x.system)}"></span>`:"";
+  const head=(t,x)=>`<${t}>${swatch(x)}${rich(x.title)}${x.sub!=null?` <small>${rich(x.sub)}</small>`:""}</${t}>`;
+  const lede=x=>`<p class="lede">${rich(x.lede)}</p>`;
+
+  /* ----- Blocks (a Card's body, a Tab's) ----- */
+  const row=r=>`<tr${cls(PH[r.phase],r.planned&&"planned")}${tied(r)}${r.of?` data-sys="${A(r.of)}"`:""}>${r.cells.map((c,i)=>{ const x=typeof c==="string"?{text:c}:c, t=x.head?"th":"td";
+    return `<${t}${cls(x.number&&"n")}${x.span?` colspan="${x.span}"`:""}${x.rows?` rowspan="${x.rows}"`:""}${x.oneLine?' style="white-space:nowrap"':""}>${i===0?swatch(r):""}${rich(x.text)}</${t}>`; }).join("")}</tr>`;
+  const TABLE={facts:"tbl",matrix:"matrix",systems:"gtbl"};
+  const table=b=>{ const h=`<table class="${TABLE[b.use]}">${b.columns?`<thead><tr>${b.columns.map(c=>`<th${cls(c.number&&"n")}>${rich(c.text)}</th>`).join("")}</tr></thead>`:""}<tbody>${b.rows.map(row).join("")}</tbody></table>`; return b.wide?`<div class="scroll">${h}</div>`:h; };
+  const bars=b=>{ const max=Math.max(...b.rows.map(r=>r.count))||1; return `<div class="bars" role="table" aria-label="${A(b.label)}">${b.rows.map(r=>`<span class="lbl">${rich(r.name)}</span><span class="trk"><span class="fil" style="width:${Math.round(1000*r.count/max)/10}%"></span></span><span class="val">${rich(r.text)}</span>`).join("")}</div>`; };
+  const chain=c=>`<span class="chainprog" data-landed="${c.landed}" data-total="${c.total}">${c.units.map(u=>`<span data-unit="${u.state}">${E(u.name)}</span>`).join("")}</span>`;
+  const issue=r=>{
+    if(r.issue==null) return (r.lead!=null?`<small>${rich(r.lead)}</small>`:"")+`<span>${rich(r.text)}</span>`;
+    const said=[r.board?`<a data-board="${r.issue}">${rich(r.title)}</a>`:rich(r.title),r.chain?chain(r.chain):"",r.note!=null?`<small>${rich(r.note)}</small>`:""].filter(Boolean).join(" ");
+    return `<a href="https://github.com/${A(r.repo)}/issues/${r.issue}" target="_blank" rel="noopener">#${r.issue}</a><span>${said}</span>`
+      +(r.badges?`<span class="tags">${r.badges.map(b=>`<span class="badge${b.kind?" "+b.kind:""}"${b.system?` data-sys="${A(b.system)}"`:""}>${rich(b.text)}</span>`).join("")}</span>`:""); };
+  /* an arrow's head, named for the drawing that holds it: two drawings of one board never share it, since one in a hidden Tab draws nothing */
+  const arrow=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>`;
+  const label=(n,c)=>`<text${cls(c)} x="${n.at.x}" y="${n.at.y}"${n.align?` text-anchor="${n.align}"`:""}>${rich(n.text)}</text>`;
+  /* a state machine: its states, then the moves between them, then its notes */
+  const states=(b,at)=>{ const id="arrow-"+at, p=x=>x.x+","+x.y, end=`marker-end="url(#${id})"`;
+    return `<svg class="states" viewBox="0 0 ${b.size.width} ${b.size.height}" role="img" aria-label="${A(b.label)}">${arrow(id)}`
+      +b.states.map(s=>`<rect class="${PH[s.phase]}" x="${s.at.x}" y="${s.at.y}" width="${s.size.width}" height="${s.size.height}" rx="5"/><text x="${s.text.x}" y="${s.text.y}" text-anchor="middle">${rich(s.name)}</text>`).join("")
+      +b.moves.map(m=>{ const P=m.points; return (m.curve?`<path d="M${p(P[0])} C${P.slice(1).map(p).join(" ")}" ${end}/>`:m.path?`<path d="M${p(P[0])} L${p(P[1])}" ${end}/>`:`<line x1="${P[0].x}" y1="${P[0].y}" x2="${P[1].x}" y2="${P[1].y}" ${end}/>`)
+        +(m.text!=null?label({text:m.text,at:m.textAt,align:m.align},"lab"):""); }).join("")
+      +list(b.notes).map(n=>label(n,"lab")).join("")+`</svg>`; };
+  /* boxes and lines at their places: a box is a system's, in its colour, or a third party's, neutral; a line of scope api is thick, one of
+     scope implementation thin. bodyMaps(), below, gives a box its entry in the inspector */
+  const edge=(b,t)=>{ const cx=b.at.x+b.size.width/2, cy=b.at.y+b.size.height/2, dx=t.at.x+t.size.width/2-cx, dy=t.at.y+t.size.height/2-cy; if(!dx&&!dy) return [cx,cy]; const k=Math.min(Math.abs(b.size.width/2/(dx||1e-9)),Math.abs(b.size.height/2/(dy||1e-9))); return [cx+dx*k,cy+dy*k].map(v=>Math.round(v*100)/100); };
+  const map=(b,at)=>{ const id="arrow-"+at, box=k=>b.boxes.find(x=>x.key===k), far=l=>l.planned||box(l.from).planned||box(l.to).planned; maps[at]=b;
+    return `<div class="scroll"><svg class="body-map" data-map="${A(at)}" viewBox="0 0 ${b.size.width} ${b.size.height}" role="img" aria-label="${A(b.label)}">${arrow(id)}`
+      +b.lines.map(l=>{ const [ax,ay]=edge(box(l.from),box(l.to)), [bx,by]=edge(box(l.to),box(l.from)), mx=(ax+bx)/2, my=(ay+by)/2, w=l.label?l.label.length*5.4+10:0;
+        return `<g${cls("ddep",l.scope==="implementation"?"impl":l.scope,far(l)&&"planned")}><path d="M${ax},${ay} L${bx},${by}" marker-end="url(#${id})"/>${l.label?`<rect class="lbg" x="${mx-w/2}" y="${my-7}" width="${w}" height="13" rx="6"/><text x="${mx}" y="${my+3}" text-anchor="middle">${E(l.label)}</text>`:""}</g>`; }).join("")
+      +b.boxes.map(x=>`<g${cls("dnode",x.outside&&"lib",x.planned&&"planned")} tabindex="0" role="button" data-id="${A(x.key)}"${x.system?` data-sys="${A(x.system)}"`:""} aria-label="${A(x.name)}"><rect x="${x.at.x}" y="${x.at.y}" width="${x.size.width}" height="${x.size.height}" rx="6"/><text class="t" x="${x.at.x+8}" y="${x.at.y+19}">${E(x.name)}</text><text class="s" x="${x.at.x+8}" y="${x.at.y+34}">${E(x.sub)}</text></g>`).join("")
+      +list(b.notes).map(n=>label(n,"note")).join("")+`</svg></div>`; };
+  const BLOCK={
+    text:b=>`<p${cls({more:"more",remark:"note"}[b.role])}>${rich(b.text)}</p>`,
+    note:b=>`<div${cls("callout",PH[b.phase])}>${rich(b.text)}</div>`,
+    list:b=>`<ul>${b.items.map(x=>`<li${tied(x)}>${rich(x.text)}</li>`).join("")}</ul>`,
+    documents:b=>`<ul class="docs">${b.items.map(x=>`<li>${rich(x.text)}</li>`).join("")}</ul>`,
+    steps:b=>`<ol class="steps">${b.items.map(x=>`<li${cls(PH[x.phase],x.planned&&"planned")}${tied(x)}>${rich(x.text)}</li>`).join("")}</ol>`,
+    issues:b=>`<ul class="issues">${b.rows.map(r=>`<li>${issue(r)}</li>`).join("")}</ul>`,
+    roadmap:(b,at)=>`<ol class="roadmap">${b.rows.map(r=>`<li>${r.issue!=null||r.lead!=null?`<div class="ri">${issue(r)}</div>`:rich(r.text)}${blocks(r.holds,at+"-"+r.key)}</li>`).join("")}</ol>`,
+    table,bars,states,map};
+  const blocks=(L,at)=>list(L).map(b=>BLOCK[b.kind](b,at+"-"+b.key)).join("");
+  const card=(c,name,at)=>`<div${cls(name,PH[c.phase])}${tied(c)}>${head("h3",c)}${blocks(c.body,at+"-"+c.key)}</div>`;
+
+  /* ----- Legends ----- */
+  const mark=m=>m.start?`<span class="pill ${m.start}">${rich(m.word)}</span>`:`<i${cls(...(m.side?[m.visibility==="public"&&"pub",SIDE[m.side],m.state==="planned"&&"pln"]:[PH[m.phase]||BAR[m.thread]||{dot:"dot",standalone:"std"}[m.shape]||(m.state==="planned"?"pln":"")]))}></i>`;
+  const entries=t=>list(t.legend).map(l=>`<span>${mark(l.mark)}${rich(l.text)}</span>`).join("");
+  /* a Legend of the board's own entries; `more` marks one bodyKeys(), below, completes from what its Tab draws */
+  const legend=(t,more)=>t.legend||more?`<div class="legend"${more?` id="${t.key}-key" data-drawn="${more}"`:""}>${entries(t)}</div>`:"";
+
+  /* ----- The Tabs ----- */
+  const T=tab("threads"), byName=Object.fromEntries(list(T.threads).map(t=>[t.name,t]));
+  const thread=t=>`<div${cls("thread",!t.plainRow&&t.side,t.planned&&"planned")}${t.sys?` data-sys="${A(t.sys)}"`:""}${tied(t)} data-t="${A(t.name)}" tabindex="0" role="button"><span class="n">${t.shown!=null?rich(t.shown):E(t.name)}</span>${t.start?`<span class="pill ${t.start.kind}">${rich(t.start.word)}</span>`:""}<span class="r">${rich(t.short)}</span></div>`;
+  const group=g=>g.kind?blocks([g],"threads"):`<div class="tside">${head("h3",g)}${list(g.threads).map(n=>thread(byName[n])).join("")}${list(g.body).map(b=>b.kind==="thread"?thread(byName[b.thread]):blocks([b],"threads-"+g.key)).join("")}</div>`;
+  const under=s=>s.kind?blocks([s],"threads"):head("h2",s).replace("<h2>",'<h2 style="margin-top:16px">')+lede(s)+blocks(s.body,"threads-"+s.key);
+  const svg=(id,h,t)=>`<svg id="${id}" viewBox="0 0 ${h}" role="img" aria-label="${A(t.alt!=null?t.alt:plainOf(t.title||t.label||""))}"></svg>`;
+  const plainOf=s=>{ try{ return plainText(s); }catch(e){ return s; } };
+  const S=tab("structure"), M=S.map||{}, L=tab("lifecycles");
+  const CORE=["systems","structure","c4","threads","datagrams","reliable","lifecycles"], own=C.tabs.filter(t=>!CORE.includes(t.key));
+  const CHIP={version:'<span class="chip" id="chip-version" hidden></span>',asis:'<span class="chip" id="chip-asis" hidden></span>',written:'<span class="chip" id="chip-written" hidden></span>',model:'<span class="chip model"><span class="ck">C4 model</span> <b>workspace.dsl</b> · <span id="dsl-stats">…</span></span>',systems:'<span class="chip"><span class="ck">systems</span> <b id="sys-count">…</b></span>'};
+  const slots={
+    header:`<header><div class="crumbs">${rich(C.header.trail)}</div><h1>${rich(C.header.name)}</h1><p class="function">${rich(C.header.function)}</p><div class="chips">${C.header.chips.map(c=>c.from?CHIP[c.from]:`<span${cls("chip",c.wide&&"wide")}${c.status?` data-sys-status="${A(c.status)}"`:""}><span class="ck">${rich(c.label)}</span> ${rich(c.value)}</span>`).join("")}</div></header>`,
+    figures:C.figures?`<section class="kpis" aria-label="Key figures">${C.figures.map(f=>`<div class="kpi-tile"><div class="l">${rich(f.label)}</div><div class="v">${rich(f.value)}</div>${f.note!=null?`<div class="s">${rich(f.note)}</div>`:""}${f.bar?`<div class="seg-bar" aria-hidden="true">${f.bar.map(b=>`<i style="width:${b.share}%;background:var(--${b.tone})"></i>`).join("")}</div>`:""}</div>`).join("")}</section>`:"",
+    tabs:C.tabs.map((t,i)=>`<button${cls("tab",t.key==="c4"&&"model")} role="tab" id="t-${t.key}" aria-controls="p-${t.key}" aria-selected="${i===0}">${rich(t.label)}</button>`).join(""),
+    "structure-map":svg("svg-structure",one?`1000 ${M.h||612}`:`1000 ${M.height||330}`,S), "structure-legend":legend(S),
+    "c4-lede":tab("c4").lede!=null?lede(tab("c4")):"",
+    "threads-groups":`<div class="threads">${list(T.groups).map(group).join("")}</div>`, "threads-legend":legend(T), "threads-after":list(T.after).map(under).join(""),
+    "datagrams-path":svg("svg-flow",one?"980 580":"980 300",tab("datagrams")), "reliable-steps":svg("svg-seq",one?"1000 600":"1000 300",tab("reliable")),
+    "lifecycles-cards":`<div class="lgrid">${list(L.cards).map(c=>card(c,"card","lifecycles")).join("")}</div>`, "lifecycles-legend":legend({...L,key:"lifecycles"},!one&&"systems"),
+    "own-tabs":own.map(t=>`<section class="view" role="tabpanel" id="p-${t.key}" aria-labelledby="t-${t.key}" data-body hidden>${head("h2",{...t,title:t.title!=null?t.title:t.label})}${lede(t)}${blocks(t.body,t.key)}${legend(t,"all")}</section>`).join(""),
+    guarantees:C.guarantees.map(c=>card(c,"guarantee-card","guarantees")).join(""), context:C.context.map(c=>card(c,"card","context")).join(""), footer:rich(C.footer)};
+  ["systems","structure","threads","datagrams","reliable","lifecycles"].forEach(k=>{ const t=tab(k); slots[k+"-head"]=t.key?head("h2",{...t,title:t.title!=null?t.title:t.label})+lede(t):""; });
+
+  /* ----- What the renderers read: MODEL, the links, what the inspector says on a Tab ----- */
+  const lines=T.threads?Object.fromEntries(T.threads.map(({name,short,shown,start,plainRow,...x})=>[name,one&&!x.sends?{...x,sends:[]}:x])):{};
+  const Q=tab("reliable").sequence||{kicker:"",lifelines:[],steps:[],phases:[]}, at=(K,k)=>K.findIndex(x=>x.key===k);
+  const NONE=[{key:"none",label:"",kicker:"",runsOn:"",foot:"",controls:[{key:"none",label:"",def:"",options:[["",""]]}],nodes:{},edges:[],paths:[{when:{},path:[],outcome:"",irrelevant:[]}]}];
+  const model={sides:C.sides,
+    structure:{...M,lanes:list(M.lanes).map(l=>[l.text,l.at.x,l.at.y,...(l.align?[l.align]:[])]),notes:list(M.notes).map(n=>({x:n.at.x,y:n.at.y,lines:n.lines})),nodes:list(M.nodes),...(one?{}:{deps:list(M.deps)})},
+    c4:tab("c4").elements||{},threads:lines,
+    flows:(tab("datagrams").flows||NONE).map(f=>{ const {key,label,paths,...x}=f; return {id:key,label,...x,paths:paths.map(({key:k,...p})=>p),rules:s=>litPath(f,s)}; }),
+    sequence:{kicker:Q.kicker,lifelines:Q.lifelines.map(({key,...x})=>x),phases:Q.phases.map(p=>[p.label,at(Q.steps,p.from),at(Q.steps,p.to)]),steps:Q.steps.map(({key,from,to,label:l,...x})=>({f:at(Q.lifelines,from),t:at(Q.lifelines,to),l,...x}))},
+    ...(C.words?{words:C.words}:{})};
+  const K=C.links, target=(a,is)=>relative(dir,boardFile(a.replace(/^at:/,""),is));
+  /* the page's title, on the browser's tab: the board's name, and on a system board its repository's after it, which two boards of one name differ by */
+  const repoName=one&&K.repository?K.repository.split("/").pop():"";
+  return {title:plainOf(C.header.name)+(repoName?" · "+repoName:""),slots,model,maps,hints:Object.fromEntries(Object.entries(C.hints||{}).map(([k,h])=>[k,`<p>${rich(h)}</p>`])),
+    links:{repository:K.repository||"",source:K.source||"",boards:Object.fromEntries(Object.entries(K.boards||{}).map(([n,a])=>[n,target(a,true)])),workBoard:{committed:K.workBoard?relative(dir,K.workBoard.replace(/^at:/,"")+"/index.html"):null,live:relative(dir,"docs/plans/.live/index.js")}}};
+}
+return {MARKS,linkTarget,parseText,plainText,statesOf,litPath,relative,boardFile,folderOf,parts};
+})();
+/* The board drawn from its content block before anything below reads the page: the places filled, a Tab the content leaves out hidden with
+   its Panel. CONTENT is what the renderers take from it: MODEL, the links, the boxes of the maps, what the inspector says on a Tab. */
+const CONTENT=(()=>{ const e=document.getElementById("content"), none={slots:{},model:{},maps:{},hints:{},links:{repository:"",source:"",boards:{},workBoard:null}}; if(!e) return none;
+  const P=boardContent.parts(JSON.parse(e.textContent)); document.title=P.title;
+  document.querySelectorAll("template[data-content]").forEach(t=>{ t.outerHTML=P.slots[t.dataset.content]||""; });
+  document.querySelectorAll(".view[role=tabpanel]").forEach(v=>{ if(!document.getElementById(v.getAttribute("aria-labelledby"))) v.hidden=true; });
+  return P; })();
 function localizeTimes(root){ (root||document).querySelectorAll("time[datetime]").forEach(t=>{ const u=STAMP_RE.test(t.getAttribute("datetime"))&&utcIso(t.getAttribute("datetime")); if(!u||t.dataset.local) return;
   t.dataset.local="1"; t.title=`${u} (UTC)`; t.textContent=new Date(u).toLocaleString(undefined,LOCAL_FMT); }); }
 window.addEventListener("DOMContentLoaded",()=>localizeTimes());
-const REPO="https://github.com/SpartanLaboratories/WebTools";
-const SRC=REPO+"/blob/master/webtools-http/src/"; // fill: every d.files entry links under here
+const REPO=CONTENT.links.repository;
+const SRC=CONTENT.links.source; // fill: every d.files entry links under here
 const NS="http://www.w3.org/2000/svg";
 const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
 const txt=(p,x,y,lines,cls,anchor,dy)=>{const t=mk("text",{x,y,class:cls||"","text-anchor":anchor||"start"},p);(Array.isArray(lines)?lines:[lines]).forEach((l,i)=>{const s=mk("tspan",{x,dy:i?(dy||12):0},t);s.textContent=l;});return t;};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-const flink=f=>`<a href="${SRC}${f}" target="_blank" rel="noopener">${f}</a>`;
+const flink=f=>SRC?`<a href="${SRC}${f}" target="_blank" rel="noopener">${f}</a>`:`<code>${f}</code>`;
 /* Links to an issue and its board (GUIDANCE.md §5; system/RULES.md §6). BOARDS maps an issue's number to its issue board, relative
    to this board, for every issue the board names whose board is in the repository; it is filled from the folders on disk
-   when the board is written, on its one line, and check-board.js fails an entry whose file is not there. Where an issue's number and
+   when the board is written (content.json, links), and check-board.js fails an entry whose file is not there. Where an issue's number and
    its title appear together they are two links: the number opens the GitHub issue (pair(), or a plain href in hand-written HTML)
    and the title opens the board, written <a data-board="N">title</a> by hand, plain text while the issue has none. A lone #n opens
    the board when one exists and the GitHub issue otherwise: ilink(n), or <a data-issue="N">#N</a> by hand. linkIssues() resolves
    the hand-written ones at load. */
-const BOARDS={"55":"../../plans/55-http-client-stack/dashboard.html","63":"../../plans/55-http-client-stack/63-test-support/dashboard.html","65":"../../plans/55-http-client-stack/65-okhttp-transport/dashboard.html","67":"../../plans/55-http-client-stack/67-call-budget/dashboard.html","68":"../../plans/55-http-client-stack/68-call-facades/dashboard.html"}; // fill: issue number → its issue board relative to this board, on this one line, e.g. {"38":"../../plans/38-slug/dashboard.html"}
+const BOARDS=CONTENT.links.boards; // fill: issue number → its issue board relative to this board, on this one line, e.g. {"38":"../../plans/38-slug/dashboard.html"}
 /* the newest board of each issue on this machine (plan/RULES.md §1, "The newest board on this machine"): docs/plans/.live/boards.js, beside the
    live marker, which board.js --live writes in every checkout; opened from disk, an issue's link opens it (a run in flight in a worktree,
    a landed issue's live view copy) before BOARDS, the boards as committed; a published copy has no marker */
@@ -1017,7 +2505,7 @@ const boardOf=n=>(LIVE_BOARDS&&LIVE_BOARDS.get(String(n)))||(Object.prototype.ha
    marker, docs/plans/.live/index.js, which board.js --live writes in each checkout. A link to the repository work board opens the live view when
    its marker loads (the board on this machine), else the committed one, else stays plain text: the hand-written
    <a data-workboard>repository work board</a>, and the Plans card's line the renderer adds when the board has none. */
-const WORK_BOARD={"committed":"../../plans/index.html","live":"../../plans/.live/index.js"}; // fill: the repository work board relative to this board, on this one line: {"committed": "../../plans/index.html" or null, "live": "../../plans/.live/index.js"}
+const WORK_BOARD=CONTENT.links.workBoard; // fill: the repository work board relative to this board, on this one line: {"committed": "../../plans/index.html" or null, "live": "../../plans/.live/index.js"}
 /* A live marker (plan/RULES.md §5): a script in the git-ignored docs/plans/.live/ that sets one key of window.DASHBOARDS_LIVE; cb gets
    its value, or null when the marker is not there (a published copy, another clone, no live view on this machine). */
 function liveMark(src,key,cb){ if(!src){ cb(null); return; } const sc=document.createElement("script"); sc.src=src+(src.includes("?")?"&":"?")+"t="+Date.now();
@@ -1055,145 +2543,11 @@ window.addEventListener("DOMContentLoaded",()=>linkIssues());
 function inspect(html){ $("#insp-body").innerHTML=html; }
 function arrowDefs(svg,id,color){ const d=mk("defs",{},svg); const m=mk("marker",{id,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d); mk("path",{d:"M0,0 L10,5 L0,10 z",fill:color||"var(--ink-2)"},m); const mo=mk("marker",{id:id+"-open",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d); mk("path",{d:"M0,0 L10,5 L0,10",fill:"none",stroke:color||"var(--ink-2)","stroke-width":"1.5"},mo); const mon=mk("marker",{id:id+"-on",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d); mk("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--on)"},mon); }
 
-/* =========================================================================
-   MODEL — the as-built behaviour this board draws (threads, flows, sequence) and the
-   hand-placed component map. Structure also lives in the DSL above; `c4` maps map
-   nodes to their DSL element so the two views cross-reference.
-   ========================================================================= */
+/* ---------- MODEL ----------
+   What the renderers below draw: the map, the C4 elements its boxes are, the threads, the decision paths, the sequence and the board's own
+   words, taken from the content block (system/content.schema.json says what each field is). */
 const MODEL = {
-  // The board's colour groups: client = the no-network fixtures (purple), wire = the loopback factories (teal), server = the call budget's two
-  // fixtures, which ride in the same variant (blue); the consumer's tests, and what lies outside the fixtures (the stack they fake or build, a server).
-  sides:{server:"the call budget's fixtures",client:"no network · the clock, the fake, the files, the recorder",wire:"over loopback · the real transport and a fetcher",consumer:"the consumer's tests",external:"outside the fixtures: the stack they fake or build, a loopback server"},
-  // Map node id → DSL element id.
-  c4:{noNet:"webtools.fixtures",fClock:"webtools.fixtures.clock",fFake:"webtools.fixtures.fake",fMatch:"webtools.fixtures.fake",fFiles:"webtools.fixtures.files",fCodec:"webtools.fixtures.codec",fRec:"webtools.fixtures.recorder",fRed:"webtools.fixtures.recorder",fScrub:"webtools.fixtures.recorder",
-      loop:"webtools.fixtures.loopback",fLoop:"webtools.fixtures.loopback",fUrls:"webtools.fixtures.loopback",fDns:"webtools.fixtures.loopback",budgetBox:"webtools.fixtures.budgetFx",recObs:"webtools.fixtures.budgetFx",fakeStore:"webtools.fixtures.budgetFx",facadesBox:"webtools.fixtures.facadesFx",loopFetch:"webtools.fixtures.facadesFx"},
-  structure: {
-    h:460,
-    lanes:[["NO NETWORK · jvmTestFixtures",40,44,"start"],["OVER LOOPBACK",960,44,"end"],["THE CALL BUDGET'S FIXTURES",40,290,"start"],["THE CALL FACADES' FIXTURE",960,290,"end"]],
-    notes:[{x:40,y:414,lines:["Published as webtools-http's test-fixtures variant (capability webtools-http-test-fixtures): a JVM-only compilation associated with main, so it reaches main's internals;","the module's own jvmTest is associated with it. The Gradle build's fixturesPublicationCheck checks the publication, in the module's check."]}],
-    nodes:[
-      {id:"noNet",side:"client",vis:"pub",container:true,x:40,y:56,w:620,h:218,t:"No network",s:"package com.spartanlabs.webtools.http.testing · -Xexplicit-api=strict",
-        d:{role:"A consumer's providers tested with no network: a scripted fake, one virtual clock, .http fixtures from the consumer's own classpath, and a gated, redacting recorder that writes them from a live transport. The compilation has no source-set opt-in: each fixture that implements a gated port carries its own @OptIn.",vis:"public · test-fixtures variant · Stable Core (source compatibility only)",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/"],threads:["the test's scheduler","the caller's thread or coroutine"]}},
-      {id:"fClock",side:"client",vis:"pub",x:56,y:96,w:190,h:52,t:"VirtualClock",s:["one scheduler, four clocks","advanceBy(d)"],
-        d:{role:"One virtual clock for a test: a monotonic timeSource, a wallClock, a coroutine dispatcher and a maintenanceExecutor, all driven by one kotlinx-coroutines-test TestCoroutineScheduler, so a cache's ticker, a delay and a wall-clock index move together when advanceBy is called; TestScope.virtualClock() builds one on the test's scheduler. advanceBy runs the tasks due exactly at the target too and refuses a negative duration. Never for real I/O: under runTest a pending real call turns withTimeout into a spurious timeout.",vis:"public · final class · Stable Core",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/VirtualClock.kt"],threads:["the test's scheduler"]}},
-      {id:"fFake",side:"client",vis:"pub",x:254,y:96,w:190,h:52,t:"FakeHttpTransport",s:["stubs · a call log","the body cap · close()"],
-        d:{role:"A scripted HttpTransport, the worked example of the seam: on(match, steps…) adds a stub, the latest matching stub wins and its steps run in order with the last repeating, each with a virtual-time delay. Every call is recorded with a virtual stamp before its delay; an unmatched request throws UnmatchedRequestError with the redacted URL, unless Unmatched.Respond is set. It mirrors a body cap (BodyTooLarge), with the transport's no-body rule (none for a response to HEAD, a 1xx, 204 or 304), and close() (Closed); URL policy, DNS, TLS, redirects, controlled headers and timeouts are the real transport's.",vis:"public · final class · Stable Core",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FakeHttpTransport.kt"],threads:["the caller's thread or coroutine","the test's scheduler"]}},
-      {id:"fMatch",side:"client",vis:"pub",x:452,y:96,w:192,h:52,t:"RequestMatch · Step",s:["Unmatched · RecordedCall","UnmatchedRequestError"],
-        d:{role:"RequestMatch selects the requests a stub answers: a fun interface, so a consumer writes its own lambda, with Any, get, request, path and header in its companion; query pairs are decoded as OkHttp 5.5.0's HttpUrl does. Step answers with a response, a fixture, a lambda or a failure, each with a delay. Unmatched says what an unmatched request gets (Fail, the default, or Respond), and RecordedCall what the call log records.",vis:"public · a fun interface, final classes and a sealed interface · Stable Core",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RequestMatch.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/Step.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/Unmatched.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordedCall.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/UnmatchedRequestError.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/QueryPairs.kt"]}},
-      {id:"fFiles",side:"client",vis:"pub",x:56,y:158,w:190,h:52,t:"Fixture · FixtureLoader",s:[".http · body-only files","the consumer's classpath"],
-        d:{role:"Fixture holds a status, headers and a body, parsed from a .http file and written back with the RFC 9110 reason phrase. FixtureLoader reads <root>/<name> from the consumer's own classpath, fixtures by default: a .http name is parsed, any other is a body-only 200 with a Content-Type by its extension. The fixtures jar ships no fixture file.",vis:"public · final classes · Stable Core",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/Fixture.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureLoader.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureError.kt"],threads:["the caller's thread or coroutine"]}},
-      {id:"fCodec",side:"client",vis:"int",x:254,y:158,w:190,h:52,t:"HttpMessageCodec",s:["strict UTF-8 head","FixtureFileNames"],
-        d:{role:"The .http codec: a strict UTF-8 head, the body verbatim, each fault a FixtureError naming the origin and line, never a value; it reuses the common core's HttpSyntax through the association. FixtureFileNames turns a request into a fixture's file name.",vis:"internal · objects",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/HttpMessageCodec.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureFileNames.kt"]}},
-      {id:"fRec",side:"client",vis:"pub",x:452,y:158,w:192,h:52,t:"FixtureRecorder",s:["RecordingGate · RecordMode","wrap(live, group)"],
-        d:{role:"Records a live transport's successful responses as .http files: wrap(delegate, group) returns an internal decorator that hands back the delegate's result untouched. It takes only a RecordingGate.Enabled, which RecordingGate.evaluate() gives when WEBTOOLS_HTTP_RECORD allows it and none of twelve CI variables is set. New keeps an existing file, Overwrite rewrites it; writes go through a temporary file and an atomic move.",vis:"public · final class · Stable Core",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureRecorder.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordingGate.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordMode.kt"],threads:["Dispatchers.IO"]}},
-      {id:"fRed",side:"client",vis:"pub",x:56,y:220,w:290,h:42,t:"Redaction",s:"query values and headers redacted",
-        d:{role:"What the recorder redacts: sensitive query values and headers; no request header is written, and five connection headers are dropped.",vis:"public · Stable Core",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/Redaction.kt"],threads:["Dispatchers.IO"]}},
-      {id:"fScrub",side:"client",vis:"int",x:354,y:220,w:290,h:42,t:"SecretScrubber · SensitiveNames",s:"the recording decorator · a surviving secret refuses",
-        d:{role:"Every supplied secret replaced in the whole file, and a file in which a form of one survives is refused, never written; the sensitive names; RecordingHttpTransport, the decorator wrap returns.",vis:"internal · classes and objects",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/SecretScrubber.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/SensitiveNames.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordingHttpTransport.kt"],threads:["Dispatchers.IO"]}},
-      {id:"loop",side:"wire",vis:"pub",container:true,x:680,y:56,w:280,h:218,t:"Over loopback",s:"the real transport · mockwebserver3 5.5.0",
-        d:{role:"The real OkHttpTransport over a loopback mockwebserver3 server, for a consumer's Level 3 tests, with every rule of the policy live but loopback.",vis:"public · object and extension functions · Stable Core (source compatibility only)",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/LoopbackTransports.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"fLoop",side:"wire",vis:"pub",x:694,y:96,w:252,h:52,t:"LoopbackTransports",s:["untrusted(userAgent, policy, resolve)","trusted(…): cleartext forced on"],
-        d:{role:"untrusted(userAgent, policy, resolve) keeps every rule of the policy live but the host localhost, the addresses 127.0.0.0/8 and ::1 and the port rule for those hosts; trusted(…) forces cleartext on. It builds the real transport through its internal constructor; the caller closes the result.",vis:"public · object · Stable Core",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/LoopbackTransports.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"fUrls",side:"wire",vis:"pub",x:694,y:156,w:252,h:52,t:"webtoolsUrl · toMockResponse",s:["MockWebServer.enqueue(fixture, method)","one file for the fake and the server"],
-        d:{role:"MockWebServer.webtoolsUrl(path) writes the server's address as an IP literal, refusing an unstarted or non-loopback server; Fixture.toMockResponse(method) and MockWebServer.enqueue(fixture, method) serve the same .http file the fake replays, the framing decided by the status and the method.",vis:"public · extension functions · Stable Core",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/MockWebServerUrls.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FixtureMockResponses.kt"]}},
-      {id:"fDns",side:"wire",vis:"int",x:694,y:216,w:252,h:44,t:"FunctionDns",s:"answers a name from a function",
-        d:{role:"An okhttp3.Dns that answers a name from a function: the resolve argument of the loopback factories.",vis:"internal · class",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FunctionDns.kt"],threads:["OkHttpTransport's dispatcher"]}},
-      {id:"budgetBox",side:"server",vis:"pub",container:true,x:40,y:302,w:600,h:86,t:"The call budget's fixtures",s:"in this variant · on the call budget's board too",
-        d:{role:"Two fixtures for the call budget's seams, added with the budget: each opts in for the seam it implements and adds no dependency. The call budget's board draws them with its parts.",vis:"public · Stable Core",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordingBudgetObserver.kt","jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FakeBudgetStore.kt"]}},
-      {id:"recObs",side:"server",vis:"pub",x:56,y:340,w:280,h:36,t:"RecordingBudgetObserver",s:"the events in arrival order",
-        d:{role:"A BudgetObserver that records every event it receives, in arrival order, for a test to read.",vis:"public · final class",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/RecordingBudgetObserver.kt"]}},
-      {id:"fakeStore",side:"server",vis:"pub",x:344,y:340,w:280,h:36,t:"FakeBudgetStore",s:"scripted failures · delays in virtual time",
-        d:{role:"A scripted BudgetStore: failLoads and failSaves, returned or thrown, for a set number of calls, loadDelay and saveDelay in virtual time, a preloaded initial snapshot and the recorded saves.",vis:"public · final class",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/FakeBudgetStore.kt"]}},
-      {id:"facadesBox",side:"wire",vis:"pub",container:true,x:660,y:302,w:300,h:86,t:"The call facades' fixture",s:"in this variant · on the call facades' board too",
-        d:{role:"A fixture for the call facades, added with them: a UrlFetcher over the loopback transports, for a consumer's integration tests. The call facades' board draws it with their parts.",vis:"public · Stable Core (source compatibility only)",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/LoopbackFetchers.kt"]}},
-      {id:"loopFetch",side:"wire",vis:"pub",x:676,y:340,w:268,h:36,t:"LoopbackFetchers",s:"untrusted · trusted: a UrlFetcher over loopback",
-        d:{role:"untrusted(userAgent, policy, resolve, configure) builds LoopbackTransports.untrusted and pre-checks with the same policy relaxed for loopback exactly as the transport is, so every other Untrusted rule is live in both; trusted(…) forces cleartext on and keeps every other property of the policy, pinned hosts included. The fetcher owns its transport; a budget set in configure stays the caller's. Stateless; the fetcher is safe to share.",vis:"public · object · Stable Core (source compatibility only)",files:["jvmTestFixtures/kotlin/com/spartanlabs/webtools/http/testing/LoopbackFetchers.kt"],threads:["OkHttpTransport's dispatcher"]}}
-    ]
-  },
-  threads:{
-    "the test's scheduler":{side:"client",kind:"the test's",daemon:false,created:"never by the fixtures: VirtualClock's dispatcher is a StandardTestDispatcher on the TestCoroutineScheduler it is given, under runTest the test's own",runs:"what is dispatched to VirtualClock.dispatcher, a FakeHttpTransport step's delay when the caller runs on that scheduler, the tasks advanceBy makes due; maintenanceExecutor runs each task inline on the thread that submits it.",sends:[],note:"Readings of timeSource, elapsed and wallClock are safe from any thread; advanceBy is for the test's thread."},
-    "the caller's thread or coroutine":{side:"client",kind:"the caller's",daemon:false,created:"never by the fixtures",runs:"FakeHttpTransport.execute's lookup and call log, under one lock never held across a suspension; FixtureLoader.load and Fixture.parse; RecordingGate.evaluate().",sends:[],note:""},
-    "Dispatchers.IO":{side:"client",kind:"recording only",daemon:true,created:"never by the fixtures: kotlinx.coroutines' shared I/O pool",runs:"FixtureRecorder's serialisation, redaction, scrubbing and its write through a temporary file and an atomic move, inside withContext(Dispatchers.IO), so the caller's thread never blocks.",sends:[],note:"Only while recording is on: the recorder exists only from a RecordingGate.Enabled."},
-    "OkHttpTransport's dispatcher":{side:"wire",kind:"the real transport's",daemon:true,created:"by the OkHttpTransport a loopback factory builds: its own daemon pool",runs:"every blocking step of a call to the loopback server: DNS through the factory's resolver, connect, the exchange and the capped body read.",sends:[],note:"The test closes the transport, which shuts the pool down."}
-  },
-  flows:[
-    {id:"fake",label:"FakeHttpTransport.execute",kicker:"FAKE TRANSPORT",runsOn:"the caller's thread or coroutine",foot:"one lock for the lookup and the log, never held across the delay · the step's delay is virtual on the test's scheduler",
-     controls:[{key:"state",label:"The fake",def:"open",options:[["open","open"],["closed","closed before the call"],["closing","closed during the delay"]]},
-               {key:"match",label:"Stubs",def:"stub",options:[["stub","a stub matches"],["fail","none · Unmatched.Fail"],["respond","none · Unmatched.Respond"]]},
-               {key:"step",label:"The step",def:"respond",options:[["respond","a response"],["failure","a failure"]]},
-               {key:"cap",label:"Body vs maxResponseBytes",def:"within",options:[["within","within, or no cap"],["over","over the cap"]]}],
-     names:{open:"an open fake",closed:"a fake closed before the call",closing:"a fake closed while the step waits"},
-     nodes:{
-      CL:{c:0,r:0,k:"d",t:["closed?"]},
-      MT:{c:1,r:0,k:"d",t:["a stub matches?","(latest added wins)"]},
-      ST:{c:2,r:0,k:"p",t:["its next step;","the last repeats"]},
-      DL:{c:3,r:0,k:"p",t:["delay(step.delay)","in the caller's context"]},
-      CL2:{c:4,r:0,k:"d",t:["closed during","the delay?"]},
-      PR:{c:5,r:0,k:"d",t:["the step","succeeds?"]},
-      CAP:{c:6,r:0,k:"d",t:["over the","body cap?"]},
-      OK:{c:7,r:0,k:"t",lvl:"DELIVER",t:["Result.success","(HttpResponse)"]},
-      R0:{c:0,r:1,k:"t",lvl:"REFUSE",t:["Closed(\"transport\")","not recorded"]},
-      UN:{c:1,r:1,k:"d",t:["Unmatched.Respond","set?"]},
-      TH:{c:1,r:2,k:"t",lvl:"THROW",t:["throws Unmatched-","RequestError"]},
-      R2:{c:4,r:1,k:"t",lvl:"REFUSE",t:["Closed","(\"transport\")"]},
-      FL:{c:5,r:1,k:"t",lvl:"FAIL",t:["Result.failure","(the step's)"]},
-      BT:{c:6,r:1,k:"t",lvl:"REFUSE",t:["BodyTooLarge","(cap, declared)"]}},
-     edges:[["CL","MT","no"],["MT","ST","yes"],["ST","DL"],["DL","CL2"],["CL2","PR","no"],["PR","CAP","yes"],["CAP","OK","no"],
-            ["CL","R0","yes"],["MT","UN","no"],["UN","ST","yes"],["UN","TH","no"],["CL2","R2","yes"],["PR","FL","no"],["CAP","BT","yes"]],
-     rules(s){ const p=["CL"], R=(outcome,irrelevant)=>({path:p,outcome,irrelevant:irrelevant||[]});
-       if(s.state==="closed"){ p.push("R0"); return R("Result.failure(HttpFailure.Closed(\"transport\")): a call after close() is not recorded and consumes no step.",["match","step","cap"]); }
-       p.push("MT");
-       if(s.match==="fail"){ p.push("UN","TH"); return R("The call is recorded with matched = false, then UnmatchedRequestError, an Error, is thrown with the method, the redacted URL and the stub count: it fails the test, and passes through a cache loader to each waiter as one.",["step","cap"]); }
-       if(s.match==="respond") p.push("UN");
-       p.push("ST","DL","CL2");
-       const which=s.match==="respond"?"the lenient fake's Unmatched.Respond step":"the stub's next step";
-       if(s.state==="closing"){ p.push("R2"); return R(`The call was recorded and ${which} taken; close() during its delay makes the call return Result.failure(HttpFailure.Closed(\"transport\")).`,["step","cap"]); }
-       p.push("PR");
-       if(s.step==="failure"){ p.push("FL"); return R(`${which[0].toUpperCase()+which.slice(1)} fails, for example with a TransportFailure.Timeout: its Result.failure is returned as it is, and the cap is not applied.`,["cap"]); }
-       p.push("CAP");
-       if(s.cap==="over"){ p.push("BT"); return R("A declared Content-Length or a body above maxResponseBytes becomes Result.failure(TransportFailure.BodyTooLarge(cap, declared)), as the real transport reports its cap."); }
-       p.push("OK"); return R(`Result.success: HttpResponse(status, request.url) { headers; body } from ${which}, or the response a lambda step builds.`); }},
-    {id:"gate",label:"RecordingGate.evaluate()",kicker:"RECORDING GATE",runsOn:"the caller's thread or coroutine",foot:"reads the environment, in this order · a value, never a failure",
-     controls:[{key:"rec",label:"WEBTOOLS_HTTP_RECORD",def:"new",options:[["unset","unset or empty"],["new","1, true or new"],["all","all or overwrite"],["other","another value"]]},
-               {key:"ci",label:"CI variables",def:"none",options:[["none","none set"],["set","one set, say GITHUB_ACTIONS"]]}],
-     names:{unset:"evaluate(), recording not asked for",new:"evaluate(), WEBTOOLS_HTTP_RECORD=new",all:"evaluate(), WEBTOOLS_HTTP_RECORD=overwrite",other:"evaluate(), WEBTOOLS_HTTP_RECORD=yes"},
-     nodes:{
-      V:{c:0,r:0,k:"d",t:["the variable","set, not empty?"]},
-      CI:{c:1,r:0,k:"d",t:["no CI variable","present?"]},
-      VAL:{c:2,r:0,k:"d",t:["a recognised","value?"]},
-      NEW:{c:3,r:0,k:"t",lvl:"DELIVER",t:["Enabled(New):","keep existing files"]},
-      OW:{c:3,r:1,k:"t",lvl:"DELIVER",t:["Enabled(Overwrite):","rewrite them"]},
-      OFF:{c:0,r:1,k:"t",lvl:"OFF",t:["Disabled:","recording is off"]},
-      REF:{c:1,r:1,k:"t",lvl:"OFF",t:["Disabled: refusing,","names the variable"]},
-      UNR:{c:2,r:2,k:"t",lvl:"OFF",t:["Disabled: not a","recognised value"]}},
-     edges:[["V","CI","yes"],["CI","VAL","yes"],["VAL","NEW","1 · true · new"],["VAL","OW","all · overwrite"],["V","OFF","no"],["CI","REF","no"],["VAL","UNR","no"]],
-     rules(s){ const p=["V"], R=(outcome,irrelevant)=>({path:p,outcome,irrelevant:irrelevant||[]});
-       if(s.rec==="unset"){ p.push("OFF"); return R("RecordingGate.Disabled(\"recording is off: set WEBTOOLS_HTTP_RECORD to 1, true, new, all or overwrite to record\"): the default, so a test that records is skipped with assumeTrue(gate is Enabled).",["ci"]); }
-       p.push("CI");
-       if(s.ci==="set"){ p.push("REF"); return R("RecordingGate.Disabled(\"refusing to record: GITHUB_ACTIONS is set\"): any of twelve CI variables, with any value, refuses recording; the reason names the variable only, never a value."); }
-       p.push("VAL");
-       if(s.rec==="other"){ p.push("UNR"); return R("RecordingGate.Disabled(\"WEBTOOLS_HTTP_RECORD is not 1, true, new, all or overwrite\"): the value is never echoed."); }
-       if(s.rec==="all"){ p.push("OW"); return R("RecordingGate.Enabled(RecordMode.Overwrite): an existing file is rewritten, byte-identical for an unchanged response. The value is trimmed and read ASCII case-insensitively."); }
-       p.push("NEW"); return R("RecordingGate.Enabled(RecordMode.New): an existing file is kept untouched. FixtureRecorder takes only an Enabled gate."); }}
-  ],
-  sequence:{
-    kicker:"A TEST",
-    lifelines:[{n:"consumer's test",side:"consumer"},{n:"VirtualClock",side:"client"},{n:"FixtureLoader",side:"client"},{n:"FakeHttpTransport",side:"client"},{n:"code under test",side:"external"}],
-    phases:[["ARRANGE",0,3],["ACT",4,8],["ASSERT",9,10]],
-    steps:[
-      {f:0,t:1,l:"runTest { val clock = virtualClock() }",n:"One TestCoroutineScheduler drives the time source, the wall clock, the dispatcher and the maintenanceExecutor."},
-      {f:0,t:2,l:"FixtureLoader().load(\"quotes/aapl.http\")",n:"Read from the consumer's own classpath, under fixtures/ by default; a fault is a FixtureError naming the resource and line, never a value."},
-      {f:2,t:0,l:"Fixture(status, headers, body)",ret:true,n:"The same file can be served over loopback with MockWebServer.enqueue(fixture, method)."},
-      {f:0,t:3,l:"FakeHttpTransport(clock.timeSource).on(match, Step.fixture(fixture))",n:"The latest stub that matches wins; its steps run in order and the last repeats."},
-      {f:0,t:4,l:"the provider under test, given the fake",n:"The code under test holds an HttpTransport and never knows it is a fake."},
-      {f:4,t:3,l:"execute(request)",n:"Recorded with a virtual stamp, under one lock, before the step's delay."},
-      {f:3,t:1,l:"delay(step.delay)",n:"Virtual on the test's scheduler: nothing waits in real time."},
-      {f:0,t:1,l:"clock.advanceBy(d)",n:"Moves every clock at once and runs what fell due, the delay included."},
-      {f:3,t:4,l:"Result.success(HttpResponse)",ret:true,n:"The fixture's status, headers and body; a body over a set cap would be BodyTooLarge, as the real transport reports it."},
-      {f:0,t:3,l:"calls · callsMatching(match)",n:"The call log: what was sent, when on the virtual clock, and whether a stub matched."},
-      {f:0,t:3,l:"close()",n:"Idempotent; every later call returns Closed(\"transport\")."}
-    ]
-  }
+  ...CONTENT.model
 };
 
 /* =========================================================================
@@ -1242,7 +2596,7 @@ function parseDsl(src){
 /* a count and its noun, "1 view", "2 views" */
 const plural=(n,one,many)=>`${n} ${Number(n)===1?one:(many||one+"s")}`;
 const C4=parseDsl(document.getElementById("dsl").textContent);
-$("#dsl-stats").textContent=`${plural(C4.order.length,"element")} · ${plural(C4.rels.length,"relationship")} · ${plural(C4.views.length,"view")}`;
+if($("#dsl-stats")) $("#dsl-stats").textContent=`${plural(C4.order.length,"element")} · ${plural(C4.rels.length,"relationship")} · ${plural(C4.views.length,"view")}`;
 
 const el=id=>C4.elements[id];
 /* Planned, from the data (system/RULES.md §2, "Planned parts"): a part tied to a DSL element — a structure node through MODEL.c4 or its
@@ -1747,6 +3101,23 @@ function sectionKeys(){
       return [st.has("done")?`<span><i class="sbk"></i>a tracking issue's unit, in landing order: landed</span>`:"",st.has("cur")?`<span><i class="sbk cur"></i>bold: a unit in progress</span>`:"",st.has("todo")?`<span><i class="sbk todo"></i>dashed: a unit to come</span>`:""]; })()]);
 }
 sectionKeys();
+/* ---------- What a Tab of the board's own draws (content.json, a Tab with a body) ----------
+   A map's boxes in the inspector, and the Legends completed from what their Panel draws: the systems, what a map's boxes and lines are, how
+   far an input is checked, a gap, planned. A board that keeps its content as HTML has none of these. */
+function bodyMaps(){ document.querySelectorAll("svg.body-map").forEach(svg=>{ const m=CONTENT.maps[svg.dataset.map], box=k=>m.boxes.find(x=>x.key===k), list=(L,f)=>L.map(f).join("<br>");
+  const SCOPE={api:"api: on the consumer's compile classpath",implementation:"implementation: at runtime only"}, line=(l,k,a)=>`${a} <b>${esc(box(l[k]).name)}</b>${l.scope?" — "+SCOPE[l.scope]:l.label?" — "+esc(l.label):""}`;
+  svg.querySelectorAll(".dnode").forEach(g=>{ const x=box(g.dataset.id), out=m.lines.filter(l=>l.from===x.key), inn=m.lines.filter(l=>l.to===x.key);
+    const go=()=>{ svg.querySelectorAll(".dnode").forEach(y=>y.classList.toggle("sel",y===g));
+      inspect(`<div class="kicker">${x.outside?"OUTSIDE THE REPOSITORY":"SYSTEM"}${x.planned?" · PLANNED":""}</div><div class="name">${esc(x.name)}</div><div class="vis">${esc(x.sub)}</div><p>${esc(x.detail)}</p><dl>${out.length?`<dt>Depends on</dt><dd>${list(out,l=>line(l,"to","→"))}</dd>`:""}${inn.length?`<dt>Used by</dt><dd>${list(inn,l=>line(l,"from","←"))}</dd>`:""}</dl>`); };
+    g.addEventListener("click",go); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); }); }); }
+function bodyKeys(){ document.querySelectorAll(".legend[data-drawn]").forEach(k=>{ const v=k.closest(".view"), all=k.dataset.drawn==="all", has=q=>[...v.querySelectorAll(q)].some(e=>!k.contains(e)), at=(q,i,w)=>all&&has(q)?`<span>${i}${w}</span>`:"";
+  const slugs=[...new Set([...v.querySelectorAll("[data-sys]")].filter(e=>!k.contains(e)).map(e=>e.dataset.sys))];
+  k.insertAdjacentHTML("beforeend",(typeof sysKey==="function"&&slugs.length?sysKey(slugs,has("tr[data-sys]")?"sbar":"sys"):"")
+    +at(".dnode.lib",'<i class="ext"></i>',"outside the repository")+at(".ddep.api",'<i class="lnapi"></i>',"api: on the consumer's compile classpath")+at(".ddep.impl",'<i class="lnimpl"></i>',"implementation: at runtime only")
+    +at(".chk.ok",'<span class="chk ok"></span>',"checked")+at(".chk.gapc",'<span class="chk gapc"></span>',"checked, with a known gap")+at(".chk.none",'<span class="chk none"></span>',"not checked")
+    +at(".gap",'<i class="gapk">gap</i>',"italic, muted: not established, said as a gap")+(has(".planned")&&!k.querySelector(".pln")?'<span><i class="pln"></i>planned, not built</span>':""));
+  if(!k.childElementCount) k.remove(); }); }
+bodyMaps(); bodyKeys();
 
 /* labels:begin. The labels of the Tabs the displays bring (verify/slots.json "tabs"): each a decided name, or null while it is undecided (the
    Tab is then never added). In a working copy of the skill an undecided label holds a placeholder, "⟦T-n⟧", which cannot pass for a name: the
@@ -2400,7 +3771,7 @@ addDisplayPlaces();
 
 /* ---------- Tabs ---------- */
 const tabs=[...document.querySelectorAll(".tab")];
-const DEFAULT_INSPECT={structure:"<p>Click a component for its role, source files, where it runs and its place in the C4 model.</p>",threads:"<p>Click a row for where it runs and what runs there.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each read from the KDoc and the code.</p>"};
+const DEFAULT_INSPECT={structure:"<p>Click a component or a tag for its role, source files, threads and its place in the C4 model.</p>",threads:"<p>Click a thread for when it is created, what runs on it and what it sends.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each with its source.</p>",...CONTENT.hints};
 displayIdle(DEFAULT_INSPECT);
 function show(id){
   tabs.forEach(t=>{ const on=t.id===id; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute("aria-controls")).hidden=!on; });
@@ -2426,6 +3797,7 @@ function tabKeys(list,go){ list.forEach((t,i)=>{ t.tabIndex=t.getAttribute("aria
 tabKeys(tabs,id=>show(id));
 let start="t-structure";
 try{ const s=localStorage.getItem("dash-tab-"+location.pathname); if(s&&document.getElementById(s)) start=s; }catch(e){}
+if(tabs[0]&&!document.getElementById(start)) start=tabs[0].id;
 const hash=location.hash.replace("#",""); if(hash&&document.getElementById("t-"+hash)) start="t-"+hash;
 show(start);
 
