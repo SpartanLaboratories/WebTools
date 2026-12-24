@@ -1,16 +1,16 @@
 {
-  "schema": "state-board/1",
+  "schema": "state-board/2",
   "kind": "system",
-  "key": "webtools-http-url-policy",
+  "slug": "webtools-http-url-policy",
   "header": {
     "trail": "[WebTools](at:docs/dashboards) › [webtools-http](at:docs/dashboards/webtools-http) › webtools-http-url-policy",
     "name": "webtools-http-url-policy",
     "function": "The outbound-URL policy of the suspend HTTP stack: it decides, for every hop and every resolved address, whether a fetch may proceed, from data parameters a consumer sets, none of which admits an address or name the built-in tables deny. A consumer builds an `OutboundUrlPolicy`: `Untrusted` for a URL a third party supplies, which refuses lenient numeric hosts, single-label and reserved names, every special-purpose address range and ports outside its set, and never uses a proxy; or `Trusted` for a known upstream, https only unless cleartext is allowed, with optional pinned hosts; each carries its `TransportSettings`. An internal, JVM-free classifier applies the policy to a hop, a redirect target and an address; internal resolver and socket guards apply it to every resolver answer and every connect. `OkHttpTransport` applies a policy to every hop, and a refusal reaches the caller as `RefusedByPolicy` with its `RefusalReason`.",
     "chips": [
       {"from": "version"},
-      {"key": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `commonMain` values and classifier · `jvmMain` guards"},
-      {"key": "ships-in", "label": "ships in", "value": "**webtools-http** · its main artifact"},
-      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"id": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `commonMain` values and classifier · `jvmMain` guards"},
+      {"id": "ships-in", "label": "ships in", "value": "**webtools-http** · its main artifact"},
+      {"id": "visibility", "label": "visibility", "value": "**internal · org**"},
       {"from": "asis"},
       {"from": "written"},
       {"from": "model"}
@@ -18,36 +18,36 @@
   },
   "figures": [
     {
-      "key": "source",
+      "id": "source",
       "label": "Source",
       "value": "14 files",
       "note": "1,344 lines · `commonMain` 9 (1,111) · `jvmMain` 5 (233) · package `com.spartanlabs.webtools.http`"
     },
     {
-      "key": "types",
+      "id": "types",
       "label": "Types",
       "value": "9 public",
       "note": "4 top-level: `OutboundUrlPolicy`, `TransportSettings`, `CidrBlock`, `MixedAnswers` · 5 nested: `Trusted`, `Untrusted`, three builders · 16 internal: 10 in common code, 6 on the JVM"
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "value": "0 of its own",
       "note": "built and judged on the caller's thread; the guards run on the thread OkHttp resolves or connects on"
     },
     {
-      "key": "contracts",
+      "id": "contracts",
       "label": "Contracts",
       "value": "tables hold",
       "note": "no parameter admits an address or name the built-in tables deny; `allowedPorts` sets the port list · 10 transport settings in 2 default sets · refusals as the core's 9 `RefusalReason`s"
     },
     {
-      "key": "tests",
+      "id": "tests",
       "label": "Tests",
       "value": "34 classes",
       "note": "228 tests across 5 testing levels · 22 classes in `commonTest`, 12 in `jvmTest`, all run on the JVM"
     },
-    {"key": "open-issues", "label": "Open issues", "value": "0", "note": "none open"}
+    {"id": "open-issues", "label": "Open issues", "value": "0", "note": "none open"}
   ],
   "sides": {
     "server": "the policy · public values",
@@ -58,7 +58,7 @@
   },
   "tabs": [
     {
-      "key": "structure",
+      "id": "structure",
       "label": "Structure",
       "title": "Component map",
       "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
@@ -66,13 +66,13 @@
       "map": {
         "h": 480,
         "lanes": [
-          {"key": "policy-commonmain", "text": "THE POLICY · commonMain", "at": {"x": 40, "y": 44}, "align": "start"},
-          {"key": "classifier-internal", "text": "THE CLASSIFIER · internal", "at": {"x": 40, "y": 240}, "align": "start"},
-          {"key": "guards-jvmmain", "text": "THE GUARDS · jvmMain", "at": {"x": 960, "y": 44}, "align": "end"}
+          {"id": "policy-commonmain", "text": "THE POLICY · commonMain", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"id": "classifier-internal", "text": "THE CLASSIFIER · internal", "at": {"x": 40, "y": 240}, "align": "start"},
+          {"id": "guards-jvmmain", "text": "THE GUARDS · jvmMain", "at": {"x": 960, "y": 44}, "align": "end"}
         ],
         "notes": [
           {
-            "key": "applied-by-facades-pre-check",
+            "id": "applied-by-facades-pre-check",
             "at": {"x": 40, "y": 434},
             "lines": [
               "Applied by the facades' pre-check and by OkHttpTransport to the request, every redirect target, resolver answer and connect;",
@@ -409,13 +409,13 @@
         ]
       },
       "legend": [
-        {"key": "public-policy-s-values", "mark": {"side": "server", "visibility": "public"}, "text": "public · the policy's values"},
-        {"key": "internal-classifier-common-code", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · the classifier, common code"},
-        {"key": "internal-guards-jvm", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · the guards, JVM"}
+        {"id": "public-policy-s-values", "mark": {"side": "server", "visibility": "public"}, "text": "public · the policy's values"},
+        {"id": "internal-classifier-common-code", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · the classifier, common code"},
+        {"id": "internal-guards-jvm", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · the guards, JVM"}
       ]
     },
     {
-      "key": "c4",
+      "id": "c4",
       "label": "C4 model",
       "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
       "elements": {
@@ -441,14 +441,14 @@
       }
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "title": "Thread inventory",
       "lede": "The policy starts no thread. Click a row for what runs there.",
       "groups": [
-        {"key": "policy-its-classifier-on-caller", "title": "The policy and its classifier · on the caller", "threads": ["the caller's thread or coroutine"]},
+        {"id": "policy-its-classifier-on-caller", "title": "The policy and its classifier · on the caller", "threads": ["the caller's thread or coroutine"]},
         {
-          "key": "guards-where-okhttp-runs-them",
+          "id": "guards-where-okhttp-runs-them",
           "title": "The guards · where OkHttp runs them",
           "threads": ["OkHttpTransport's dispatcher", "OkHttp's fast-fallback threads"]
         }
@@ -493,40 +493,40 @@
       ],
       "after": [
         {
-          "key": "who-runs-what",
+          "id": "who-runs-what",
           "title": "Who runs what",
           "lede": "The classifier is pure and the guards stateless, so every row is safe on any thread.",
           "body": [
             {
-              "key": "table",
+              "id": "table",
               "kind": "table",
               "use": "matrix",
               "wide": true,
               "columns": [
-                {"key": "work", "text": "Work"},
-                {"key": "caller-s-thread-or-coroutine", "text": "The caller's thread or coroutine"},
-                {"key": "okhttptransport-s-dispatcher", "text": "`OkHttpTransport`'s dispatcher"},
-                {"key": "okhttp-s-fast-fallback-threads", "text": "OkHttp's fast-fallback threads"}
+                {"id": "work", "text": "Work"},
+                {"id": "caller-s-thread-or-coroutine", "text": "The caller's thread or coroutine"},
+                {"id": "okhttptransport-s-dispatcher", "text": "`OkHttpTransport`'s dispatcher"},
+                {"id": "okhttp-s-fast-fallback-threads", "text": "OkHttp's fast-fallback threads"}
               ],
               "rows": [
                 {
-                  "key": "outboundurlpolicy-untrusted-trusted-transportsettings-from",
+                  "id": "outboundurlpolicy-untrusted-trusted-transportsettings-from",
                   "cells": ["`OutboundUrlPolicy.untrusted { }`, `trusted { }`, `TransportSettings(from) { }`, `CidrBlock.parse`", "{dot}", "", ""]
                 },
                 {
-                  "key": "urlguard-checkrequest-transport-s-preflight",
+                  "id": "urlguard-checkrequest-transport-s-preflight",
                   "cells": ["`UrlGuard.checkRequest`: the transport's preflight, before any socket", "{dot}", "", ""]
                 },
                 {
-                  "key": "guardeddns-lookup-its-judgeanswer-its",
+                  "id": "guardeddns-lookup-its-judgeanswer-its",
                   "cells": ["`GuardedDns.lookup` and its `judgeAnswer`; its `DEBUG` line for a dropped answer", "", "{dot}", ""]
                 },
                 {
-                  "key": "guardedsocket-connect-its-checkaddress-before",
+                  "id": "guardedsocket-connect-its-checkaddress-before",
                   "cells": ["`GuardedSocket.connect` and its `checkAddress`, before any I/O", "", "{dot}", "{dot}"]
                 },
                 {
-                  "key": "urlguard-admitredirect-redirect-target-inside",
+                  "id": "urlguard-admitredirect-redirect-target-inside",
                   "cells": ["`UrlGuard.admitRedirect`: a redirect target, inside the response's handling", "", "{dot}", ""]
                 }
               ]
@@ -535,29 +535,29 @@
         }
       ],
       "legend": [
-        {"key": "policy-its-classifier", "mark": {"thread": "server"}, "text": "the policy and its classifier"},
-        {"key": "guards", "mark": {"thread": "client"}, "text": "the guards"},
-        {"key": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
-        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
-        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+        {"id": "policy-its-classifier", "mark": {"thread": "server"}, "text": "the policy and its classifier"},
+        {"id": "guards", "mark": {"thread": "client"}, "text": "the guards"},
+        {"id": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
+        {"id": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"id": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
       ]
     },
     {
-      "key": "datagrams",
+      "id": "datagrams",
       "label": "Judgement",
       "title": "How a hop and a resolver answer are judged",
       "lede": "Pick a variant and its inputs; the steps that settle it light up.",
       "alt": "Decision paths of the Untrusted hop, the Trusted hop and a resolver answer",
       "flows": [
         {
-          "key": "untrusted",
+          "id": "untrusted",
           "label": "Untrusted hop",
           "kicker": "URL POLICY",
           "runsOn": "the caller's thread or coroutine",
           "foot": "UrlGuard.checkHop, internal and pure · hop 1 adds the sensitive-header rule (checkRequest) · OkHttpTransport calls it for the request and every redirect target",
           "controls": [
             {
-              "key": "host",
+              "id": "host",
               "label": "Host",
               "def": "name",
               "options": [
@@ -571,9 +571,9 @@
                 ["lenient", "0x7f.1"]
               ]
             },
-            {"key": "port", "label": "Port", "def": "ok", "options": [["ok", "80, 443, 8080 or 8443"], ["bad", "6379"]]},
-            {"key": "hop", "label": "Hop", "def": "first", "options": [["first", "the first hop"], ["down", "a redirect from https to http"]]},
-            {"key": "hdr", "label": "Headers", "def": "none", "options": [["none", "none sensitive"], ["auth", "an Authorization header"]]}
+            {"id": "port", "label": "Port", "def": "ok", "options": [["ok", "80, 443, 8080 or 8443"], ["bad", "6379"]]},
+            {"id": "hop", "label": "Hop", "def": "first", "options": [["first", "the first hop"], ["down", "a redirect from https to http"]]},
+            {"id": "hdr", "label": "Headers", "def": "none", "options": [["none", "none sensitive"], ["auth", "an Authorization header"]]}
           ],
           "names": {
             "name": "example.com",
@@ -619,98 +619,98 @@
           ],
           "paths": [
             {
-              "key": "name-ok-first-none",
+              "id": "name-ok-first-none",
               "when": {"host": "name", "port": "ok", "hop": "first", "hdr": "none"},
               "path": ["HF", "LIT", "RES", "PORT", "DG", "SH", "OK"],
               "outcome": "null: the hop may proceed; when the transport resolves the name, the resolver and socket guards judge every address it resolves to under mixedAnswers.",
               "irrelevant": []
             },
             {
-              "key": "name-ok-first-auth",
+              "id": "name-ok-first-auth",
               "when": {"host": "name", "port": "ok", "hop": "first", "hdr": "auth"},
               "path": ["HF", "LIT", "RES", "PORT", "DG", "SH", "R6"],
               "outcome": "GuardRefusal(SensitiveHeader): under Untrusted, checkRequest refuses a request carrying any sensitive header (Authorization, Proxy-Authorization, Cookie, Set-Cookie, or one marked sensitive), before hop 1.",
               "irrelevant": []
             },
             {
-              "key": "name-ok-down",
+              "id": "name-ok-down",
               "when": {"host": "name", "port": "ok", "hop": "down"},
               "path": ["HF", "LIT", "RES", "PORT", "DG", "R5"],
               "outcome": "GuardRefusal(InsecureRedirect): an https hop redirecting to http, while the settings' allowHttpsToHttp is false, the default.",
               "irrelevant": ["hdr"]
             },
             {
-              "key": "name-bad",
+              "id": "name-bad",
               "when": {"host": "name", "port": "bad"},
               "path": ["HF", "LIT", "RES", "PORT", "R4"],
               "outcome": "GuardRefusal(Port): a port outside allowedPorts, by default 80, 443, 8080 and 8443; allowedPorts = null allows any port.",
               "irrelevant": ["hop", "hdr"]
             },
             {
-              "key": "reserved",
+              "id": "reserved",
               "when": {"host": "reserved"},
               "path": ["HF", "LIT", "RES", "R3"],
               "outcome": "GuardRefusal(ReservedName): a name under a reserved suffix (localhost, local, internal, home.arpa, localdomain) or one of the policy's extraDeniedHostSuffixes is refused before any lookup.",
               "irrelevant": ["port", "hop", "hdr"]
             },
             {
-              "key": "single",
+              "id": "single",
               "when": {"host": "single"},
               "path": ["HF", "LIT", "RES", "R3"],
               "outcome": "GuardRefusal(ReservedName): a single-label name is refused before any lookup.",
               "irrelevant": ["port", "hop", "hdr"]
             },
             {
-              "key": "private",
+              "id": "private",
               "when": {"host": "private"},
               "path": ["HF", "LIT", "TAB", "R2"],
               "outcome": "GuardRefusal(DeniedAddress, private-use): a literal host is judged here by the address table and never reaches the resolver.",
               "irrelevant": ["port", "hop", "hdr"]
             },
             {
-              "key": "metadata",
+              "id": "metadata",
               "when": {"host": "metadata"},
               "path": ["HF", "LIT", "TAB", "R2"],
               "outcome": "GuardRefusal(DeniedAddress, link-local): a literal host is judged here by the address table and never reaches the resolver.",
               "irrelevant": ["port", "hop", "hdr"]
             },
             {
-              "key": "mapped",
+              "id": "mapped",
               "when": {"host": "mapped"},
               "path": ["HF", "LIT", "TAB", "R2"],
               "outcome": "GuardRefusal(DeniedAddress, private-use): a literal host is judged here by the address table and never reaches the resolver; an IPv4-mapped address is judged by its embedded IPv4 address.",
               "irrelevant": ["port", "hop", "hdr"]
             },
             {
-              "key": "public-ok-first-none",
+              "id": "public-ok-first-none",
               "when": {"host": "public", "port": "ok", "hop": "first", "hdr": "none"},
               "path": ["HF", "LIT", "TAB", "PORT", "DG", "SH", "OK"],
               "outcome": "null: the literal is outside the table, so the hop may proceed.",
               "irrelevant": []
             },
             {
-              "key": "public-ok-first-auth",
+              "id": "public-ok-first-auth",
               "when": {"host": "public", "port": "ok", "hop": "first", "hdr": "auth"},
               "path": ["HF", "LIT", "TAB", "PORT", "DG", "SH", "R6"],
               "outcome": "GuardRefusal(SensitiveHeader): under Untrusted, checkRequest refuses a request carrying any sensitive header (Authorization, Proxy-Authorization, Cookie, Set-Cookie, or one marked sensitive), before hop 1.",
               "irrelevant": []
             },
             {
-              "key": "public-ok-down",
+              "id": "public-ok-down",
               "when": {"host": "public", "port": "ok", "hop": "down"},
               "path": ["HF", "LIT", "TAB", "PORT", "DG", "R5"],
               "outcome": "GuardRefusal(InsecureRedirect): an https hop redirecting to http, while the settings' allowHttpsToHttp is false, the default.",
               "irrelevant": ["hdr"]
             },
             {
-              "key": "public-bad",
+              "id": "public-bad",
               "when": {"host": "public", "port": "bad"},
               "path": ["HF", "LIT", "TAB", "PORT", "R4"],
               "outcome": "GuardRefusal(Port): a port outside allowedPorts, by default 80, 443, 8080 and 8443; allowedPorts = null allows any port.",
               "irrelevant": ["hop", "hdr"]
             },
             {
-              "key": "lenient",
+              "id": "lenient",
               "when": {"host": "lenient"},
               "path": ["HF", "R0"],
               "outcome": "GuardRefusal(HostForm): a lenient numeric form (0x7f.1, 127.1, 2130706433, a trailing dot on a literal) is refused, never read as an address.",
@@ -719,20 +719,20 @@
           ]
         },
         {
-          "key": "trusted",
+          "id": "trusted",
           "label": "Trusted hop",
           "kicker": "URL POLICY",
           "runsOn": "the caller's thread or coroutine",
           "foot": "UrlGuard.checkHop, internal and pure · no address, name, port or header rule · OkHttpTransport calls it for the request and every redirect target",
           "controls": [
             {
-              "key": "scheme",
+              "id": "scheme",
               "label": "Scheme",
               "def": "https",
               "options": [["https", "https"], ["http", "http, cleartext not allowed"], ["clear", "http, allowCleartext = true"]]
             },
-            {"key": "pin", "label": "Pins", "def": "none", "options": [["none", "none"], ["match", "the host is pinned"], ["other", "another host is pinned"]]},
-            {"key": "hop", "label": "Hop", "def": "first", "options": [["first", "the first hop"], ["down", "a redirect from https"]]}
+            {"id": "pin", "label": "Pins", "def": "none", "options": [["none", "none"], ["match", "the host is pinned"], ["other", "another host is pinned"]]},
+            {"id": "hop", "label": "Hop", "def": "first", "options": [["first", "the first hop"], ["down", "a redirect from https"]]}
           ],
           "names": {"https": "https://api.example.com/", "http": "http://api.example.com/", "clear": "http://api.example.com/"},
           "nodes": {
@@ -747,35 +747,35 @@
           "edges": [["SCH", "PIN", "yes"], ["PIN", "DG", "yes"], ["DG", "OK", "yes"], ["SCH", "R0", "no"], ["PIN", "R1", "no"], ["DG", "R2", "no"]],
           "paths": [
             {
-              "key": "https-clear-none-match-first",
+              "id": "https-clear-none-match-first",
               "when": {"scheme": ["https", "clear"], "pin": ["none", "match"], "hop": "first"},
               "path": ["SCH", "PIN", "DG", "OK"],
               "outcome": "null: the hop may proceed. A Trusted policy has no address, name or port rule, and its enforcement keeps the base resolver and OkHttp's default socket factory and proxy selection.",
               "irrelevant": []
             },
             {
-              "key": "https-none-match-down",
+              "id": "https-none-match-down",
               "when": {"scheme": "https", "pin": ["none", "match"], "hop": "down"},
               "path": ["SCH", "PIN", "DG", "OK"],
               "outcome": "null: the hop may proceed. A Trusted policy has no address, name or port rule, and its enforcement keeps the base resolver and OkHttp's default socket factory and proxy selection. An https target after an https hop is no downgrade.",
               "irrelevant": []
             },
             {
-              "key": "https-clear-other",
+              "id": "https-clear-other",
               "when": {"scheme": ["https", "clear"], "pin": "other"},
               "path": ["SCH", "PIN", "R1"],
               "outcome": "GuardRefusal(HostNotPinned): with pinnedHosts set, the canonical host must equal one of them exactly.",
               "irrelevant": ["hop"]
             },
             {
-              "key": "http",
+              "id": "http",
               "when": {"scheme": "http"},
               "path": ["SCH", "R0"],
               "outcome": "GuardRefusal(Scheme): a Trusted policy fetches https only unless allowCleartext is set.",
               "irrelevant": ["pin", "hop"]
             },
             {
-              "key": "clear-none-match-down",
+              "id": "clear-none-match-down",
               "when": {"scheme": "clear", "pin": ["none", "match"], "hop": "down"},
               "path": ["SCH", "PIN", "DG", "R2"],
               "outcome": "GuardRefusal(InsecureRedirect): an https hop redirecting to http, while the settings' allowHttpsToHttp is false, the default.",
@@ -784,19 +784,19 @@
           ]
         },
         {
-          "key": "answer",
+          "id": "answer",
           "label": "a resolver answer",
           "kicker": "RESOLVER GUARD",
           "runsOn": "OkHttpTransport's dispatcher",
           "foot": "GuardedDns.lookup and UrlGuard.judgeAnswer, Untrusted only · a Trusted policy keeps the base resolver",
           "controls": [
             {
-              "key": "answer",
+              "id": "answer",
               "label": "The answer",
               "def": "public",
               "options": [["public", "public addresses only"], ["mixed", "public and private"], ["private", "private only"], ["empty", "no address"]]
             },
-            {"key": "mode", "label": "mixedAnswers", "def": "reject", "options": [["reject", "Reject"], ["drop", "DropDenied"]]}
+            {"id": "mode", "label": "mixedAnswers", "def": "reject", "options": [["reject", "Reject"], ["drop", "DropDenied"]]}
           ],
           "names": {
             "public": "api.example.com → 93.184.216.34",
@@ -817,35 +817,35 @@
           "edges": [["LK", "EM"], ["EM", "DEN", "yes"], ["EM", "UH", "no"], ["DEN", "OK", "yes"], ["DEN", "MODE", "no"], ["MODE", "DROP", "yes"], ["MODE", "RF", "no"]],
           "paths": [
             {
-              "key": "public",
+              "id": "public",
               "when": {"answer": "public"},
               "path": ["LK", "EM", "DEN", "OK"],
               "outcome": "Every address is allowed: the answer is returned whole, in the resolver's order; each connect is still judged by the socket guard.",
               "irrelevant": ["mode"]
             },
             {
-              "key": "mixed-reject",
+              "id": "mixed-reject",
               "when": {"answer": "mixed", "mode": "reject"},
               "path": ["LK", "EM", "DEN", "MODE", "RF"],
               "outcome": "Reject refuses the whole answer at its first denied address: PolicyRefusedUnknownHost carries DeniedAddress and the range class; OkHttp rethrows it unwrapped, no route is tried and no socket opened, and the transport returns RefusedByPolicy.",
               "irrelevant": []
             },
             {
-              "key": "mixed-drop",
+              "id": "mixed-drop",
               "when": {"answer": "mixed", "mode": "drop"},
               "path": ["LK", "EM", "DEN", "MODE", "DROP"],
               "outcome": "DropDenied keeps the allowed addresses in answer order and writes one DEBUG line with the host, the counts and the range classes, never an address.",
               "irrelevant": []
             },
             {
-              "key": "private",
+              "id": "private",
               "when": {"answer": "private"},
               "path": ["LK", "EM", "DEN", "MODE", "RF"],
               "outcome": "No allowed address is left: PolicyRefusedUnknownHost carries DeniedAddress and the range class; OkHttp rethrows it unwrapped, no route is tried and no socket opened, and the transport returns RefusedByPolicy.",
               "irrelevant": []
             },
             {
-              "key": "empty",
+              "id": "empty",
               "when": {"answer": "empty"},
               "path": ["LK", "EM", "UH"],
               "outcome": "An empty answer becomes UnknownHostException(\"The resolver returned no addresses.\"), a constant message: OkHttp's own message for one would hold the host.",
@@ -856,7 +856,7 @@
       ]
     },
     {
-      "key": "reliable",
+      "id": "reliable",
       "label": "Guarded call",
       "title": "One call through the guards",
       "lede": "`OkHttpTransport` fetches a name under an `Untrusted` policy. Step through it, or click any message.",
@@ -864,16 +864,16 @@
       "sequence": {
         "kicker": "GUARDED CALL",
         "lifelines": [
-          {"key": "consumer-code", "n": "consumer code", "side": "consumer"},
-          {"key": "okhttptransport", "n": "OkHttpTransport", "side": "external"},
-          {"key": "urlguard", "n": "UrlGuard", "side": "wire"},
-          {"key": "guardeddns", "n": "GuardedDns", "side": "client"},
-          {"key": "guardedsocket", "n": "GuardedSocket", "side": "client"},
-          {"key": "resolver-server", "n": "resolver · server", "side": "external"}
+          {"id": "consumer-code", "n": "consumer code", "side": "consumer"},
+          {"id": "okhttptransport", "n": "OkHttpTransport", "side": "external"},
+          {"id": "urlguard", "n": "UrlGuard", "side": "wire"},
+          {"id": "guardeddns", "n": "GuardedDns", "side": "client"},
+          {"id": "guardedsocket", "n": "GuardedSocket", "side": "client"},
+          {"id": "resolver-server", "n": "resolver · server", "side": "external"}
         ],
         "steps": [
           {
-            "key": "outboundurlpolicy-untrusted-allowedports-setof-443",
+            "id": "outboundurlpolicy-untrusted-allowedports-setof-443",
             "from": "consumer-code",
             "to": "consumer-code",
             "label": "OutboundUrlPolicy.untrusted { allowedPorts = setOf(443) }",
@@ -881,21 +881,21 @@
             "n": "Starts from the Untrusted defaults; the block's end validates every value."
           },
           {
-            "key": "okhttptransport-useragent-policy-execute-request",
+            "id": "okhttptransport-useragent-policy-execute-request",
             "from": "consumer-code",
             "to": "okhttptransport",
             "label": "OkHttpTransport(userAgent, policy) · execute(request)",
             "n": "The transport's client carries GuardedDns, GuardedSocketFactory and Proxy.NO_PROXY for an Untrusted policy."
           },
           {
-            "key": "checkrequest-request",
+            "id": "checkrequest-request",
             "from": "okhttptransport",
             "to": "urlguard",
             "label": "checkRequest(request)",
             "n": "Before any socket, on the caller's coroutine: the host form, a literal's address or a name's reserved suffixes, the port, then any sensitive header."
           },
           {
-            "key": "null-may-proceed",
+            "id": "null-may-proceed",
             "from": "urlguard",
             "to": "okhttptransport",
             "label": "null: may proceed",
@@ -903,15 +903,15 @@
             "n": "A refusal here would end the call as RefusedByPolicy with one WARN line, and nothing would be sent."
           },
           {
-            "key": "lookup-host",
+            "id": "lookup-host",
             "from": "okhttptransport",
             "to": "guardeddns",
             "label": "lookup(host)",
             "n": "On a dispatcher thread, when OkHttp selects a route; an IP-literal host never gets here."
           },
-          {"key": "base-resolver", "from": "guardeddns", "to": "resolver-server", "label": "the base resolver", "n": "Dns.SYSTEM in production."},
+          {"id": "base-resolver", "from": "guardeddns", "to": "resolver-server", "label": "the base resolver", "n": "Dns.SYSTEM in production."},
           {
-            "key": "addresses",
+            "id": "addresses",
             "from": "resolver-server",
             "to": "guardeddns",
             "label": "addresses",
@@ -919,35 +919,35 @@
             "n": "An empty answer becomes an UnknownHostException with a constant message."
           },
           {
-            "key": "judgeanswer-addresses",
+            "id": "judgeanswer-addresses",
             "from": "guardeddns",
             "to": "urlguard",
             "label": "judgeAnswer(addresses)",
             "n": "Reject refuses the answer at its first denied address; DropDenied keeps the allowed ones in order."
           },
           {
-            "key": "connect-target",
+            "id": "connect-target",
             "from": "okhttptransport",
             "to": "guardedsocket",
             "label": "connect(target)",
             "n": "A Socket(Proxy.NO_PROXY), so a JVM-wide SOCKS setting cannot route around it; raced attempts under fast fallback are judged the same way."
           },
           {
-            "key": "checkaddress-target",
+            "id": "checkaddress-target",
             "from": "guardedsocket",
             "to": "urlguard",
             "label": "checkAddress(target)",
             "n": "Before any I/O; an unresolved target is refused."
           },
           {
-            "key": "connect-no-proxy",
+            "id": "connect-no-proxy",
             "from": "guardedsocket",
             "to": "resolver-server",
             "label": "connect, no proxy",
             "n": "Only an allowed address is ever connected to."
           },
           {
-            "key": "redirect",
+            "id": "redirect",
             "from": "resolver-server",
             "to": "okhttptransport",
             "label": "a redirect",
@@ -955,7 +955,7 @@
             "n": "The transport hands the target to admitRedirect: parsed, then judged as a hop, the downgrade rule against the hop before it."
           },
           {
-            "key": "result-response-or-refusedbypolicy-reason",
+            "id": "result-response-or-refusedbypolicy-reason",
             "from": "okhttptransport",
             "to": "consumer-code",
             "label": "Result: the response, or RefusedByPolicy(reason)",
@@ -965,155 +965,155 @@
         ],
         "phases": [
           {
-            "key": "build",
+            "id": "build",
             "label": "BUILD",
             "from": "outboundurlpolicy-untrusted-allowedports-setof-443",
             "to": "okhttptransport-useragent-policy-execute-request"
           },
-          {"key": "preflight", "label": "PREFLIGHT", "from": "checkrequest-request", "to": "null-may-proceed"},
-          {"key": "resolve", "label": "RESOLVE", "from": "lookup-host", "to": "judgeanswer-addresses"},
-          {"key": "connect", "label": "CONNECT", "from": "connect-target", "to": "connect-no-proxy"},
-          {"key": "answer", "label": "ANSWER", "from": "redirect", "to": "result-response-or-refusedbypolicy-reason"}
+          {"id": "preflight", "label": "PREFLIGHT", "from": "checkrequest-request", "to": "null-may-proceed"},
+          {"id": "resolve", "label": "RESOLVE", "from": "lookup-host", "to": "judgeanswer-addresses"},
+          {"id": "connect", "label": "CONNECT", "from": "connect-target", "to": "connect-no-proxy"},
+          {"id": "answer", "label": "ANSWER", "from": "redirect", "to": "result-response-or-refusedbypolicy-reason"}
         ]
       }
     },
     {
-      "key": "lifecycles",
+      "id": "lifecycles",
       "label": "Lifecycles",
       "title": "Lifecycles and rules",
       "lede": "How a policy is built, one call through the guards, and the rules the policy holds to.",
       "cards": [
         {
-          "key": "building-policy",
+          "id": "building-policy",
           "title": "Building a policy",
           "sub": "configuration values",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "outboundurlpolicy-untrusted-starts-from-ports",
+                  "id": "outboundurlpolicy-untrusted-starts-from-ports",
                   "text": "`OutboundUrlPolicy.untrusted { }` starts from ports 80, 443, 8080 and 8443, `MixedAnswers.Reject` and `TransportSettings.UntrustedDefaults`; `trusted { }` from no pins, no cleartext and `TrustedDefaults`",
                   "phase": "start"
                 },
                 {
-                  "key": "settings-inside-block-derives-new",
+                  "id": "settings-inside-block-derives-new",
                   "text": "`settings { }` inside the block derives new settings from the policy's current ones",
                   "phase": "start"
                 },
                 {
-                  "key": "block-s-end-validates-every",
+                  "id": "block-s-end-validates-every",
                   "text": "the block's end validates every value and throws `IllegalArgumentException`: an empty port set or a port outside 1..65535, a pinned host or a suffix that is not a host, a timeout outside 1 ms to `Int.MAX_VALUE` ms, a cap or a concurrency below 1, a negative redirect limit",
                   "phase": "run"
                 },
                 {
-                  "key": "untrusted-from-trusted-from-derive",
+                  "id": "untrusted-from-trusted-from-derive",
                   "text": "`untrusted(from) { }` and `trusted(from) { }` derive a new policy; policies and settings compare by value",
                   "phase": "run"
                 }
               ]
             },
             {
-              "key": "no-parameter-admits-address-or",
+              "id": "no-parameter-admits-address-or",
               "kind": "note",
               "text": "**No parameter admits an address or name the built-in tables deny** (the special-purpose address table and the reserved names): `extraDeniedRanges` and `extraDeniedHostSuffixes` add denials, `allowedPorts` sets the port list (`null` admits any port), and `mixedAnswers` chooses between refusing a mixed answer and using its allowed addresses. The one relaxation, loopback for tests, is internal and reached only through the fixtures."
             }
           ]
         },
         {
-          "key": "one-call-through-guards",
+          "id": "one-call-through-guards",
           "title": "One call through the guards",
           "sub": "internal · applied by the OkHttp transport",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "classifier-judges-request-before-any",
+                  "id": "classifier-judges-request-before-any",
                   "text": "the classifier judges the request before any call: an IP-literal host is judged here and never reaches the resolver; for `Untrusted` a sensitive header refuses it",
                   "phase": "start"
                 },
                 {
-                  "key": "guardeddns-lookup-judges-every-resolver",
+                  "id": "guardeddns-lookup-judges-every-resolver",
                   "text": "`GuardedDns.lookup` judges every resolver answer: `Reject` refuses it whole, `DropDenied` keeps the allowed addresses in order",
                   "phase": "run"
                 },
                 {
-                  "key": "guardedsocket-connect-socket-proxy-no",
+                  "id": "guardedsocket-connect-socket-proxy-no",
                   "text": "`GuardedSocket.connect`, a `Socket(Proxy.NO_PROXY)` that ignores a JVM-wide SOCKS setting, judges every target before any I/O",
                   "phase": "run"
                 },
                 {
-                  "key": "redirect-target-is-parsed-judged",
+                  "id": "redirect-target-is-parsed-judged",
                   "text": "a redirect target is parsed and judged as a hop, with the downgrade rule against the hop before it",
                   "phase": "run"
                 },
                 {
-                  "key": "refusal-ends-call-as-policyrefusedunknownhost",
+                  "id": "refusal-ends-call-as-policyrefusedunknownhost",
                   "text": "a refusal ends the call as `PolicyRefusedUnknownHost` or `PolicyRefusedIo`, constant messages with no stack trace, which `policyRefusal()` finds through the causes and the suppressed lists; the transport returns it as `RefusedByPolicy`",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "measured-through-real-okhttpclient-real",
+              "id": "measured-through-real-okhttpclient-real",
               "kind": "note",
               "text": "**Measured through a real `OkHttpClient` and the real transport** in the module's Level 3 tests on JDK 23.0.2 and Windows 11, on loopback."
             }
           ]
         },
         {
-          "key": "refreshing-address-table",
+          "id": "refreshing-address-table",
           "title": "Refreshing the address table",
           "sub": "`AddressRanges`",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
                 {
-                  "key": "dated-snapshot-both-iana-special",
+                  "id": "dated-snapshot-both-iana-special",
                   "text": "a dated snapshot: both IANA special-purpose registries as last updated 2025-10-09",
                   "phase": "start"
                 },
                 {
-                  "key": "refresh-fetches-both-registries-adds",
+                  "id": "refresh-fetches-both-registries-adds",
                   "text": "a refresh fetches both registries, adds every IPv4 row and every IPv6 row inside `2000::/3`, keeps the two rules that are not registry rows, and checks that unicast is still limited to `2000::/3`",
                   "phase": "run"
                 },
                 {
-                  "key": "then-two-deterministic-tests-that",
+                  "id": "then-two-deterministic-tests-that",
                   "text": "then the two deterministic tests that hold every row and its controls are updated, and the date",
                   "phase": "stop"
                 }
               ]
             },
             {
-              "key": "jdk-s-own-predicates-are",
+              "id": "jdk-s-own-predicates-are",
               "kind": "note",
               "text": "**The JDK's own predicates are not used:** a deterministic test shows the table denies every address any JDK predicate flags, over 400,000 seeded addresses, and in 100,000 generated strings the JDK's parser accepted 1,221 IPv6 strings the strict parser refuses."
             }
           ]
         },
         {
-          "key": "rules-policy-holds-to",
+          "id": "rules-policy-holds-to",
           "title": "Rules the policy holds to",
           "phase": "run",
           "body": [
             {
-              "key": "common-code-stays-common-classifier",
+              "id": "common-code-stays-common-classifier",
               "kind": "note",
               "text": "**Common code stays common.** The classifier is common code, compiled for `js` by the check module, so it stays JVM-free; only the guards that plug into OkHttp are JVM code."
             },
             {
-              "key": "nothing-prints-secret-policy-s",
+              "id": "nothing-prints-secret-policy-s",
               "kind": "note",
               "text": "**Nothing prints a secret.** A policy's `toString()` prints counts, never a host; a refusal carries a reason and, for a denied address, its range class, never the address; the one log line of the guards names the host, the counts and the range classes."
             },
             {
-              "key": "no-proxy-for-untrusted-proxy",
+              "id": "no-proxy-for-untrusted-proxy",
               "kind": "note",
               "text": "**No proxy for `Untrusted`.** A proxy resolves names itself and would route around both guards, so an `Untrusted` client uses `Proxy.NO_PROXY` and a socket that ignores a JVM-wide SOCKS setting."
             }
@@ -1121,35 +1121,35 @@
         }
       ],
       "legend": [
-        {"key": "start-construction-first-check", "mark": {"phase": "start"}, "text": "start · construction, the first check"},
-        {"key": "run-checks-their-rules", "mark": {"phase": "run"}, "text": "run · the checks and their rules"},
-        {"key": "stop-refusal-refresh", "mark": {"phase": "stop"}, "text": "stop · a refusal, a refresh"}
+        {"id": "start-construction-first-check", "mark": {"phase": "start"}, "text": "start · construction, the first check"},
+        {"id": "run-checks-their-rules", "mark": {"phase": "run"}, "text": "run · the checks and their rules"},
+        {"id": "stop-refusal-refresh", "mark": {"phase": "stop"}, "text": "stop · a refusal, a refresh"}
       ]
     }
   ],
   "guarantees": [
     {
-      "key": "failure-model",
+      "id": "failure-model",
       "title": "Failure model",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "broken-policy-or-settings-value",
+              "id": "broken-policy-or-settings-value",
               "text": "A broken policy or settings value throws `IllegalArgumentException` with a constant message when its block ends."
             },
             {
-              "key": "cidrblock-parse-returns-result-failure",
+              "id": "cidrblock-parse-returns-result-failure",
               "text": "`CidrBlock.parse` returns `Result.failure` with one of four constant messages (shape, address, prefix, host bits), never the input."
             },
             {
-              "key": "internal-guards-refuse-with-refusalreason",
+              "id": "internal-guards-refuse-with-refusalreason",
               "text": "The internal guards refuse with a `RefusalReason` and, for a denied address, its range class, inside markers with constant messages and no stack trace; `OkHttpTransport` returns them as `TransportFailure.RefusedByPolicy`."
             },
             {
-              "key": "resolver-s-empty-answer-is",
+              "id": "resolver-s-empty-answer-is",
               "text": "A resolver's empty answer is an `UnknownHostException` with a constant message; a resolver's own exception passes through."
             }
           ]
@@ -1157,111 +1157,111 @@
       ]
     },
     {
-      "key": "extension-points",
+      "id": "extension-points",
       "title": "Extension points",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "outboundurlpolicy-sealed-its-trusted-untrusted",
+              "id": "outboundurlpolicy-sealed-its-trusted-untrusted",
               "text": "`OutboundUrlPolicy` — sealed, its `Trusted` and `Untrusted` final: the closed pair is the contract {badge|Stable Core}"
             },
             {
-              "key": "transportsettings-cidrblock-final-values-built",
+              "id": "transportsettings-cidrblock-final-values-built",
               "text": "`TransportSettings`, `CidrBlock` — final values built by factories over internal constructors; `MixedAnswers` an enum a consumer chooses, so a `when` keeps an `else` {badge|Stable Core}"
             },
             {
-              "key": "policy-is-data-ports-denied",
+              "id": "policy-is-data-ports-denied",
               "text": "Policy is data: ports, denied ranges, denied suffixes, pins, cleartext and the settings are parameters, with the current behaviour as the default {badge|Stable Core}"
             },
-            {"key": "classifier-guards-are-internal-there", "text": "The classifier and the guards are internal: there is no seam for a consumer's own guard"}
+            {"id": "classifier-guards-are-internal-there", "text": "The classifier and the guards are internal: there is no seam for a consumer's own guard"}
           ]
         }
       ]
     },
     {
-      "key": "test-levels",
+      "id": "test-levels",
       "title": "Test levels",
       "sub": "34 classes",
       "body": [
         {
-          "key": "bars",
+          "id": "bars",
           "kind": "bars",
           "label": "Test classes per testing level",
           "rows": [
-            {"key": "gating", "name": "gating", "count": 1, "text": "1"},
-            {"key": "component", "name": "component", "count": 15, "text": "15"},
-            {"key": "integration", "name": "integration", "count": 3, "text": "3"},
-            {"key": "deterministic", "name": "deterministic", "count": 12, "text": "12"},
-            {"key": "non-functional", "name": "non-functional", "count": 3, "text": "3"}
+            {"id": "gating", "name": "gating", "count": 1, "text": "1"},
+            {"id": "component", "name": "component", "count": 15, "text": "15"},
+            {"id": "integration", "name": "integration", "count": 3, "text": "3"},
+            {"id": "deterministic", "name": "deterministic", "count": 12, "text": "12"},
+            {"id": "non-functional", "name": "non-functional", "count": 3, "text": "3"}
           ]
         },
         {
-          "key": "228-tests-in-com-spartanlabs",
+          "id": "228-tests-in-com-spartanlabs",
           "kind": "text",
           "text": "228 tests in `com.spartanlabs.testing.<level>.webtools.http`: gating 5, component 146, integration 10, deterministic 60, non-functional 7. Among them 249 published bypass vectors, a loopback SOCKS test, JDK and OkHttp differentials, and the classifier fed garbage and held to linear time. The test report: `webtools-http/build/reports/tests/`. {gap|No e2e or UAT class; two IDE items of the manual UAT pass were not performed; on `js` the classifier is compiled, never tested; the SOCKS test sets the JVM-wide proxy properties and runs isolated.}"
         }
       ]
     },
     {
-      "key": "compatibility-versioning",
+      "id": "compatibility-versioning",
       "title": "Compatibility & versioning",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "ships-in-webtools-http-1",
+              "id": "ships-in-webtools-http-1",
               "text": "Ships in `webtools-http` `1.0.0a`, the module's own version over the root's `1.0.0`, set for the foreign-cancellation fix with no public API change and none to the policy: on Maven Central since 2026-12-22."
             },
             {
-              "key": "checked-module-s-abi-dump",
+              "id": "checked-module-s-abi-dump",
               "text": "Checked: the module's ABI dump `api/webtools-http.api` by `apiCheck` in `check`. {gap|The dump does not record `sealed`.}"
             },
             {
-              "key": "address-table-is-dated-snapshot",
+              "id": "address-table-is-dated-snapshot",
               "text": "The address table is a dated snapshot of the IANA registries (2025-10-09), with its refresh procedure in its header comment."
             },
-            {"key": "stable-core-changes-only-in", "text": "Stable Core changes only in a major."}
+            {"id": "stable-core-changes-only-in", "text": "Stable Core changes only in a major."}
           ]
         }
       ]
     },
     {
-      "key": "thread-safety",
+      "id": "thread-safety",
       "title": "Thread safety",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
-            {"key": "policies-settings-cidrblock-are-immutable", "text": "Policies, settings and `CidrBlock` are immutable values, safe to share."},
+            {"id": "policies-settings-cidrblock-are-immutable", "text": "Policies, settings and `CidrBlock` are immutable values, safe to share."},
             {
-              "key": "classifier-is-pure-immutable-after",
+              "id": "classifier-is-pure-immutable-after",
               "text": "The classifier is pure and immutable after construction, never logs, and is safe to share between threads."
             },
             {
-              "key": "guards-hold-no-state-beyond",
+              "id": "guards-hold-no-state-beyond",
               "text": "The guards hold no state beyond their references, are safe to share between calls and clients, and run on whichever thread OkHttp resolves or connects on."
             },
-            {"key": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
+            {"id": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
           ]
         }
       ]
     },
     {
-      "key": "resources-to-close",
+      "id": "resources-to-close",
       "title": "Resources to close",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "none-policy-holds-no-resource",
+              "id": "none-policy-holds-no-resource",
               "text": "None: a policy holds no resource, and neither does a guard. The client that carries the guards is the transport's, and closes with it."
             }
           ]
@@ -1269,41 +1269,41 @@
       ]
     },
     {
-      "key": "on-your-classpath",
+      "id": "on-your-classpath",
       "title": "On your classpath",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
-            {"key": "nothing-its-own-policy-is", "text": "Nothing of its own: the policy is part of `io.github.spartanlaboratories:webtools-http`."},
+            {"id": "nothing-its-own-policy-is", "text": "Nothing of its own: the policy is part of `io.github.spartanlaboratories:webtools-http`."},
             {
-              "key": "guards-use-okhttp-jvm-5",
+              "id": "guards-use-okhttp-jvm-5",
               "text": "The guards use `okhttp-jvm` 5.5.0, already a runtime dependency of the module; no OkHttp type is in the policy's public API."
             },
-            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+            {"id": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
           ]
         }
       ]
     },
     {
-      "key": "what-untrusted-refuses",
+      "id": "what-untrusted-refuses",
       "title": "What `Untrusted` refuses",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "lenient-numeric-hosts-127-1",
+              "id": "lenient-numeric-hosts-127-1",
               "text": "Lenient numeric hosts (`127.1`, `2130706433`, `0x7f.1`, a trailing dot on a literal); `localhost`, `local`, `internal`, `home.arpa`, `localdomain`, a single label and the policy's own suffixes."
             },
             {
-              "key": "ipv4-registry-s-26-prefixes",
+              "id": "ipv4-registry-s-26-prefixes",
               "text": "The IPv4 registry's 26 prefixes with `224.0.0.0/4` and `168.63.129.16/32`; every IPv6 address outside `2000::/3` and the 15 registry rows inside it; mapped and NAT64 addresses by their embedded IPv4; an ISATAP interface identifier."
             },
             {
-              "key": "ports-outside-its-set-by",
+              "id": "ports-outside-its-set-by",
               "text": "Ports outside its set, by default 80, 443, 8080 and 8443; an https-to-http downgrade unless the settings allow it; a sensitive header on the request."
             }
           ]
@@ -1313,16 +1313,16 @@
   ],
   "context": [
     {
-      "key": "roadmap",
+      "id": "roadmap",
       "title": "Roadmap",
       "sub": "1 item · 2026-12-22",
       "body": [
         {
-          "key": "roadmap",
+          "id": "roadmap",
           "kind": "roadmap",
           "rows": [
             {
-              "key": "webtools-55",
+              "id": "webtools-55",
               "issue": 55,
               "repo": "SpartanLaboratories/WebTools",
               "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
@@ -1343,52 +1343,52 @@
                   {"name": "HTTP-stack documentation", "state": "done"}
                 ]
               },
-              "badges": [{"key": "closed", "text": "closed"}],
+              "badges": [{"id": "closed", "text": "closed"}],
               "holds": [
                 {
-                  "key": "issues",
+                  "id": "issues",
                   "kind": "issues",
                   "rows": [
                     {
-                      "key": "webtools-64",
+                      "id": "webtools-64",
                       "issue": 64,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: outbound-URL policies `Trusted`/`Untrusted`, `TransportSettings` and the common address classifier",
                       "board": true,
                       "note": "unit 5 · this board's system · landed in 53965c8",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-65",
+                      "id": "webtools-65",
                       "issue": 65,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `OkHttpTransport` with manual redirects, the one-exchange guard, the resolver and socket guards, and the loopback test factories",
                       "board": true,
                       "note": "unit 6 · applies the policy to every hop; the refusal markers' shared walk · landed in e8f0a88",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-68",
+                      "id": "webtools-68",
                       "issue": 68,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
                       "board": true,
                       "note": "unit 9 · pre-checks every request with the classifier · landed in 0374c8d",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-70",
+                      "id": "webtools-70",
                       "issue": 70,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
                       "board": true,
                       "note": "unit 11 · documents the policy in the architecture document's §5 · landed in c40ff34",
-                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "docs", "text": "docs"}, {"id": "closed", "text": "closed"}]
                     }
                   ]
                 },
                 {
-                  "key": "7-more-its-issues-touch",
+                  "id": "7-more-its-issues-touch",
                   "kind": "text",
                   "text": "7 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #63 the test fixtures, #66 the cache, #67 the call budget, #69 webtools-feeds.",
                   "role": "more"
@@ -1400,51 +1400,51 @@
       ]
     },
     {
-      "key": "unscheduled-issues",
+      "id": "unscheduled-issues",
       "title": "Unscheduled issues",
       "sub": "0 open · 2026-12-22",
       "body": [
         {
-          "key": "issues",
+          "id": "issues",
           "kind": "issues",
-          "rows": [{"key": "no-open-issue-outside-roadmap", "text": "No open issue outside the roadmap touches the outbound-URL policy."}]
+          "rows": [{"id": "no-open-issue-outside-roadmap", "text": "No open issue outside the roadmap touches the outbound-URL policy."}]
         }
       ]
     },
     {
-      "key": "plans-documents",
+      "id": "plans-documents",
       "title": "Plans and documents",
       "body": [
         {
-          "key": "documents",
+          "id": "documents",
           "kind": "documents",
           "items": [
             {
-              "key": "issue-boards-that-amended-this",
+              "id": "issue-boards-that-amended-this",
               "text": "Issue boards that amended this system: [#64](issue:64) url-policy — gap, options, verdict and as built · [#65](issue:65) okhttp-transport — the guards applied, the refusal walk shared · [#55](issue:55) the tracking board, the eleven units in landing order"
             },
             {
-              "key": "64-plan-as-built-every",
+              "id": "64-plan-as-built-every",
               "text": "[#64 plan](file:docs/plans/55-http-client-stack/64-url-policy/plan.md) · [as built](file:docs/plans/55-http-client-stack/64-url-policy/final-implementation.md) — every measurement, the bypass vectors, the manual pass and the known gaps · [impact](file:docs/plans/55-http-client-stack/64-url-policy/impact.md) — what the transport and the facades build on · [research](file:docs/plans/55-http-client-stack/64-url-policy/research/README.md)"
             },
             {
-              "key": "webtools-http-architecture-stack-as",
+              "id": "webtools-http-architecture-stack-as",
               "text": "[webtools-http architecture](file:docs/webtools-http-architecture.md) — the stack as built: §5 where each outbound-URL check runs, §5.1 the transport settings, §5.2 the testing relaxation, §6 the failure model, §13 the known limitations"
             },
             {
-              "key": "55-architecture-6-3-1",
+              "id": "55-architecture-6-3-1",
               "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.3.1 the outbound-URL policy, §9 extension and stability · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
             },
             {
-              "key": "readme-webtools-http-row-which",
+              "id": "readme-webtools-http-row-which",
               "text": "[README](file:README.md) — the `webtools-http` row, which names the outbound-URL policies, and the \"Outbound-URL policies\" section of \"HTTP client stack\""
             },
             {
-              "key": "workspace-dsl-c4-model-beside",
+              "id": "workspace-dsl-c4-model-beside",
               "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the [webtools-http](at:docs/dashboards/webtools-http) board · built on the [common core](at:docs/dashboards/webtools-http-core) · applied by the [OkHttp transport](at:docs/dashboards/webtools-http-transport) · pre-checked by the [call facades](at:docs/dashboards/webtools-http-facades)"
             },
             {
-              "key": "repository-work-board-every-planning",
+              "id": "repository-work-board-every-planning",
               "text": "[Repository work board](work-board:) — every planning and development run in the repository"
             }
           ]

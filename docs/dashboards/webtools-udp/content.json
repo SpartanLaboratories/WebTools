@@ -1,36 +1,36 @@
 {
-  "schema": "state-board/1",
+  "schema": "state-board/2",
   "kind": "system",
-  "key": "webtools-udp",
+  "slug": "webtools-udp",
   "header": {
     "trail": "[WebTools](at:docs/dashboards) › webtools-udp",
     "name": "webtools-udp",
     "function": "A multi-connection UDP transport for the JVM: many clients handshake onto one server port, then exchange framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probing and idle detection.",
     "chips": [
       {"from": "version"},
-      {"key": "maven-central", "label": "Maven Central", "value": "**2.0.1a**"},
-      {"key": "wire-protocol", "label": "wire protocol", "value": "**2**"},
-      {"key": "common-port", "label": "common port", "value": "**9998**"},
-      {"key": "platform", "label": "platform", "value": "**Kotlin/JVM** · Java 11 bytecode"},
-      {"key": "visibility", "label": "visibility", "value": "**public**"},
+      {"id": "maven-central", "label": "Maven Central", "value": "**2.0.1a**"},
+      {"id": "wire-protocol", "label": "wire protocol", "value": "**2**"},
+      {"id": "common-port", "label": "common port", "value": "**9998**"},
+      {"id": "platform", "label": "platform", "value": "**Kotlin/JVM** · Java 11 bytecode"},
+      {"id": "visibility", "label": "visibility", "value": "**public**"},
       {"from": "asis"},
       {"from": "written"},
       {"from": "model"}
     ]
   },
   "figures": [
-    {"key": "source", "label": "Source", "value": "36 files", "note": "5,348 lines · one package"},
-    {"key": "types", "label": "Types", "value": "18 public", "note": "21 internal", "bar": [{"share": 46, "tone": "ink"}, {"share": 54, "tone": "line"}]},
+    {"id": "source", "label": "Source", "value": "36 files", "note": "5,348 lines · one package"},
+    {"id": "types", "label": "Types", "value": "18 public", "note": "21 internal", "bar": [{"share": 46, "tone": "ink"}, {"share": 54, "tone": "line"}]},
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "value": "11 named",
       "note": "6 server · 5 client · all daemon",
       "bar": [{"share": 55, "tone": "server"}, {"share": 45, "tone": "client"}]
     },
-    {"key": "datagram-tags", "label": "Datagram tags", "value": "6 in use", "note": "0x80 · 0x81 · 0x82 · 0x90 · 0xA0 · 0xA1"},
-    {"key": "tests", "label": "Tests", "value": "94 classes", "note": "across all 7 test sets"},
-    {"key": "open-issues", "label": "Open issues", "value": "14", "note": "9 bugs · 1 planned system · 4 untyped"}
+    {"id": "datagram-tags", "label": "Datagram tags", "value": "6 in use", "note": "0x80 · 0x81 · 0x82 · 0x90 · 0xA0 · 0xA1"},
+    {"id": "tests", "label": "Tests", "value": "94 classes", "note": "across all 7 test sets"},
+    {"id": "open-issues", "label": "Open issues", "value": "14", "note": "9 bugs · 1 planned system · 4 untyped"}
   ],
   "sides": {
     "server": "server endpoint",
@@ -41,21 +41,21 @@
   },
   "tabs": [
     {
-      "key": "structure",
+      "id": "structure",
       "label": "Structure",
       "title": "Component map",
       "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
       "alt": "Component map of webtools-udp",
       "map": {
         "lanes": [
-          {"key": "server-endpoint", "text": "SERVER ENDPOINT", "at": {"x": 40, "y": 44}, "align": "start"},
-          {"key": "client-endpoint", "text": "CLIENT ENDPOINT", "at": {"x": 580, "y": 44}, "align": "start"},
-          {"key": "wire", "text": "WIRE", "at": {"x": 500, "y": 44}, "align": "middle"},
-          {"key": "shared-internals", "text": "SHARED INTERNALS", "at": {"x": 40, "y": 474}, "align": "start"}
+          {"id": "server-endpoint", "text": "SERVER ENDPOINT", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"id": "client-endpoint", "text": "CLIENT ENDPOINT", "at": {"x": 580, "y": 44}, "align": "start"},
+          {"id": "wire", "text": "WIRE", "at": {"x": 500, "y": 44}, "align": "middle"},
+          {"id": "shared-internals", "text": "SHARED INTERNALS", "at": {"x": 40, "y": 474}, "align": "start"}
         ],
         "notes": [
           {
-            "key": "at-most-one-reliable-engine",
+            "id": "at-most-one-reliable-engine",
             "at": {"x": 596, "y": 168},
             "lines": [
               "At most one reliable engine and one link-quality",
@@ -566,18 +566,18 @@
         ]
       },
       "legend": [
-        {"key": "public-server", "mark": {"side": "server", "visibility": "public"}, "text": "public · server"},
-        {"key": "internal-server", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · server"},
-        {"key": "public-client", "mark": {"side": "client", "visibility": "public"}, "text": "public · client"},
-        {"key": "internal-client", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · client"},
-        {"key": "public-shared", "mark": {"side": "wire", "visibility": "public"}, "text": "public · shared"},
-        {"key": "internal-shared", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · shared"},
-        {"key": "standalone-outside-stack", "mark": {"shape": "standalone"}, "text": "standalone, outside the stack"},
-        {"key": "planned-not-built", "mark": {"state": "planned"}, "text": "planned, not built"}
+        {"id": "public-server", "mark": {"side": "server", "visibility": "public"}, "text": "public · server"},
+        {"id": "internal-server", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · server"},
+        {"id": "public-client", "mark": {"side": "client", "visibility": "public"}, "text": "public · client"},
+        {"id": "internal-client", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · client"},
+        {"id": "public-shared", "mark": {"side": "wire", "visibility": "public"}, "text": "public · shared"},
+        {"id": "internal-shared", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · shared"},
+        {"id": "standalone-outside-stack", "mark": {"shape": "standalone"}, "text": "standalone, outside the stack"},
+        {"id": "planned-not-built", "mark": {"state": "planned"}, "text": "planned, not built"}
       ]
     },
     {
-      "key": "c4",
+      "id": "c4",
       "label": "C4 model",
       "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
       "elements": {
@@ -609,18 +609,18 @@
       }
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "title": "Thread inventory",
       "lede": "Eleven threads, every one named, all daemon. Click a thread for what runs on it.",
       "groups": [
         {
-          "key": "server-mcups",
+          "id": "server-mcups",
           "title": "Server · mcups-\\*",
           "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-keepalive", "mcups-probe", "mcups-retransmit"]
         },
         {
-          "key": "client-mcupc",
+          "id": "client-mcupc",
           "title": "Client · mcupc-\\*",
           "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-keepalive", "mcupc-probe", "mcupc-retransmit"]
         }
@@ -731,76 +731,73 @@
       ],
       "after": [
         {
-          "key": "outbound-send-paths",
+          "id": "outbound-send-paths",
           "title": "Outbound send paths",
           "lede": "A reliable message's first send runs on the caller's thread; retransmits and acks on the side's retransmit thread.",
           "body": [
             {
-              "key": "table",
+              "id": "table",
               "kind": "table",
               "use": "matrix",
               "wide": true,
               "columns": [
-                {"key": "traffic", "text": "Traffic"},
-                {"key": "caller-s-thread", "text": "Caller's thread"},
-                {"key": "listener", "text": "Listener"},
-                {"key": "keepalive", "text": "Keepalive"},
-                {"key": "probe", "text": "Probe"},
-                {"key": "retransmit", "text": "Retransmit"}
+                {"id": "traffic", "text": "Traffic"},
+                {"id": "caller-s-thread", "text": "Caller's thread"},
+                {"id": "listener", "text": "Listener"},
+                {"id": "keepalive", "text": "Keepalive"},
+                {"id": "probe", "text": "Probe"},
+                {"id": "retransmit", "text": "Retransmit"}
               ],
               "rows": [
                 {
-                  "key": "first-transmission-unreliable-send-push",
+                  "id": "first-transmission-unreliable-send-push",
                   "cells": ["First transmission of an unreliable `send` / `push` / `pushToAll`", "{dot}", "", "", "", ""]
                 },
-                {"key": "first-transmission-reliable-send-0xa0", "cells": ["First transmission of a reliable `send` (`0xA0`)", "{dot}", "", "", "", ""]},
-                {"key": "retransmitted-0xa0-standalone-0xa1", "cells": ["A retransmitted `0xA0` / a standalone `0xA1`", "", "", "", "", "{dot}"]},
-                {"key": "inline-0x82-probe-reply", "cells": ["An inline `0x82` probe reply", "", "{dot}", "", "", ""]},
-                {"key": "scheduled-keepalive-0x80", "cells": ["A scheduled keepalive `0x80`", "", "", "{dot}", "", ""]},
+                {"id": "first-transmission-reliable-send-0xa0", "cells": ["First transmission of a reliable `send` (`0xA0`)", "{dot}", "", "", "", ""]},
+                {"id": "retransmitted-0xa0-standalone-0xa1", "cells": ["A retransmitted `0xA0` / a standalone `0xA1`", "", "", "", "", "{dot}"]},
+                {"id": "inline-0x82-probe-reply", "cells": ["An inline `0x82` probe reply", "", "{dot}", "", "", ""]},
+                {"id": "scheduled-keepalive-0x80", "cells": ["A scheduled keepalive `0x80`", "", "", "{dot}", "", ""]},
                 {
-                  "key": "one-shot-keepalive-sendkeepalive-connection",
+                  "id": "one-shot-keepalive-sendkeepalive-connection",
                   "cells": ["A one-shot keepalive (`sendKeepAlive()` / `Connection.keepAlive()`)", "{dot}", "", "", "", ""]
                 },
-                {"key": "scheduled-probe-0x81", "cells": ["A scheduled probe `0x81`", "", "", "", "{dot}", ""]},
+                {"id": "scheduled-probe-0x81", "cells": ["A scheduled probe `0x81`", "", "", "", "{dot}", ""]},
                 {
-                  "key": "client-s-iam-handshake-datagram",
+                  "id": "client-s-iam-handshake-datagram",
                   "cells": ["The client's `Iam` handshake datagram (`handshake()` blocks until the reply or the timeout)", "{dot}", "", "", "", ""]
                 },
-                {
-                  "key": "registered-refused-handshake-reply-server",
-                  "cells": ["`REGISTERED` / `REFUSED` handshake reply, server side", "", "{dot}", "", "", ""]
-                }
+                {"id": "registered-refused-handshake-reply-server", "cells": ["`REGISTERED` / `REFUSED` handshake reply, server side", "", "{dot}", "", "", ""]}
               ]
             }
           ]
         }
       ],
       "legend": [
-        {"key": "server-endpoint-mcups", "mark": {"thread": "server"}, "text": "server endpoint · mcups-\\*"},
-        {"key": "client-endpoint-mcupc", "mark": {"thread": "client"}, "text": "client endpoint · mcupc-\\*"},
-        {"key": "created-eagerly", "mark": {"start": "eager", "word": "eager"}, "text": "created eagerly"},
-        {"key": "created-on-first-use", "mark": {"start": "lazy", "word": "lazy"}, "text": "created on first use"},
-        {"key": "only-under-condition", "mark": {"start": "cond", "word": "if …"}, "text": "only under a condition"},
-        {"key": "planned-not-built", "mark": {"start": "planned", "word": "planned"}, "text": "planned, not built"},
-        {"key": "puts-it-on-wire-table", "mark": {"shape": "dot"}, "text": "puts it on the wire (table below)"}
+        {"id": "server-endpoint-mcups", "mark": {"thread": "server"}, "text": "server endpoint · mcups-\\*"},
+        {"id": "client-endpoint-mcupc", "mark": {"thread": "client"}, "text": "client endpoint · mcupc-\\*"},
+        {"id": "created-eagerly", "mark": {"start": "eager", "word": "eager"}, "text": "created eagerly"},
+        {"id": "created-on-first-use", "mark": {"start": "lazy", "word": "lazy"}, "text": "created on first use"},
+        {"id": "only-under-condition", "mark": {"start": "cond", "word": "if …"}, "text": "only under a condition"},
+        {"id": "planned-not-built", "mark": {"start": "planned", "word": "planned"}, "text": "planned, not built"},
+        {"id": "puts-it-on-wire-table", "mark": {"shape": "dot"}, "text": "puts it on the wire (table below)"}
       ]
     },
     {
-      "key": "datagrams",
+      "id": "datagrams",
       "label": "Datagram path",
       "title": "Inbound datagram path",
       "lede": "Pick what arrives and from whom; the path the listener thread takes lights up.",
       "alt": "Inbound dispatch flow",
       "flows": [
         {
-          "key": "server",
+          "id": "server",
           "label": "server",
           "kicker": "DATAGRAM PATH",
           "runsOn": "mcups-listener",
           "foot": "runs on mcups-listener · delivery hands off to mcups-dispatch",
           "controls": [
             {
-              "key": "tag",
+              "id": "tag",
               "label": "Byte 0",
               "def": "90",
               "options": [
@@ -815,8 +812,8 @@
                 ["rsv", "reserved"]
               ]
             },
-            {"key": "origin", "label": "Origin", "def": "yes", "options": [["yes", "registered"], ["no", "unknown"]]},
-            {"key": "ch", "label": "Channel byte", "def": "yes", "options": [["yes", "0x00"], ["no", "≠ 0x00"]]}
+            {"id": "origin", "label": "Origin", "def": "yes", "options": [["yes", "registered"], ["no", "unknown"]]},
+            {"id": "ch", "label": "Channel byte", "def": "yes", "options": [["yes", "0x00"], ["no", "≠ 0x00"]]}
           ],
           "names": {
             "80": "0x80 KEEPALIVE",
@@ -880,105 +877,105 @@
           ],
           "paths": [
             {
-              "key": "iam-yes",
+              "id": "iam-yes",
               "when": {"tag": "iam", "origin": "yes"},
               "path": ["RX", "STAMP", "TAG", "ISIAM", "HS"],
               "outcome": "A registered origin repeating Iam is answered with REGISTERED 2 again.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "iam-no",
+              "id": "iam-no",
               "when": {"tag": "iam", "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "ISIAM", "HS"],
               "outcome": "A new origin: admit → supersede → register → REGISTERED 2, or REFUSED. A malformed line from any origin gets REFUSED malformed.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "text",
+              "id": "text",
               "when": {"tag": "text"},
               "path": ["RX", "STAMP", "TAG", "ISIAM", "DROPT"],
               "outcome": "Byte 0 below 0x80 and not an Iam line: WARN 'sender may be pre-2.0', dropped.",
               "irrelevant": ["origin", "ch"]
             },
             {
-              "key": "80",
+              "id": "80",
               "when": {"tag": "80"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "KA"],
               "outcome": "Keepalive: dropped at TRACE. Its only effect was the liveness stamp in accept().",
               "irrelevant": ["origin", "ch"]
             },
             {
-              "key": "81-yes",
+              "id": "81-yes",
               "when": {"tag": "81", "origin": "yes"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "PING"],
               "outcome": "Registered origin: a 0x82 pong goes back inline, on mcups-listener.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "81-no",
+              "id": "81-no",
               "when": {"tag": "81", "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "PING"],
               "outcome": "Unknown origin: not answered — only a registered origin gets a pong.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "82",
+              "id": "82",
               "when": {"tag": "82"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "PONG"],
               "outcome": "completeProbe(seq) on that origin's LinkQualityTracker.",
               "irrelevant": ["origin", "ch"]
             },
             {
-              "key": "90-yes-yes",
+              "id": "90-yes-yes",
               "when": {"tag": "90", "origin": "yes", "ch": "yes"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "UNREL", "CHU", "DISPU"],
               "outcome": "The stripped payload is handed to mcups-dispatch, where the bound handler runs.",
               "irrelevant": []
             },
             {
-              "key": "90-yes-no",
+              "id": "90-yes-no",
               "when": {"tag": "90", "origin": "yes", "ch": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "UNREL", "CHU", "DROPCU"],
               "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard.",
               "irrelevant": []
             },
             {
-              "key": "90-no",
+              "id": "90-no",
               "when": {"tag": "90", "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "UNREL", "DROPU"],
               "outcome": "Unknown origin: dropped at DEBUG.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "a0-yes-yes",
+              "id": "a0-yes-yes",
               "when": {"tag": "A0", "origin": "yes", "ch": "yes"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "REL", "CHR", "ENGINE", "ACK", "DISPR"],
               "outcome": "reliableEngineFor(reg) creates the engine if this is the first channel-0x00 reliable inbound. Acks first, then the reorder buffer releases in-order payloads to mcups-dispatch.",
               "irrelevant": []
             },
             {
-              "key": "a0-a1-yes-no",
+              "id": "a0-a1-yes-no",
               "when": {"tag": ["A0", "A1"], "origin": "yes", "ch": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "REL", "CHR", "DROPCR"],
               "outcome": "Non-zero channel byte: dropped at WARN; no engine is created.",
               "irrelevant": []
             },
             {
-              "key": "a0-a1-no",
+              "id": "a0-a1-no",
               "when": {"tag": ["A0", "A1"], "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "REL", "DROPR"],
               "outcome": "Unknown origin: dropped at DEBUG; no engine is created.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "a1-yes-yes",
+              "id": "a1-yes-yes",
               "when": {"tag": "A1", "origin": "yes", "ch": "yes"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "REL", "CHR", "ENGINE", "ACK"],
               "outcome": "A standalone ack: the engine is created if needed, the acks are processed (Karn's rule), nothing is delivered — an ack carries no payload.",
               "irrelevant": []
             },
             {
-              "key": "rsv",
+              "id": "rsv",
               "when": {"tag": "rsv"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "DROP"],
               "outcome": "Reserved tag: dropped at WARN.",
@@ -987,14 +984,14 @@
           ]
         },
         {
-          "key": "client",
+          "id": "client",
           "label": "client",
           "kicker": "DATAGRAM PATH",
           "runsOn": "mcupc-listener",
           "foot": "runs on mcupc-listener · delivery hands off to mcupc-dispatch",
           "controls": [
             {
-              "key": "tag",
+              "id": "tag",
               "label": "Byte 0",
               "def": "90",
               "options": [
@@ -1009,8 +1006,8 @@
                 ["rsv", "reserved"]
               ]
             },
-            {"key": "origin", "label": "Origin", "def": "yes", "options": [["yes", "the server"], ["no", "a stranger"]]},
-            {"key": "ch", "label": "Channel byte", "def": "yes", "options": [["yes", "0x00"], ["no", "≠ 0x00"]]}
+            {"id": "origin", "label": "Origin", "def": "yes", "options": [["yes", "the server"], ["no", "a stranger"]]},
+            {"id": "ch", "label": "Channel byte", "def": "yes", "options": [["yes", "0x00"], ["no", "≠ 0x00"]]}
           ],
           "names": {
             "80": "0x80 KEEPALIVE",
@@ -1064,77 +1061,77 @@
           ],
           "paths": [
             {
-              "key": "iam-text-yes",
+              "id": "iam-text-yes",
               "when": {"tag": ["iam", "text"], "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "DROPT"],
               "outcome": "From the server, a byte-0 < 0x80 datagram during the session is WARN-dropped: the REGISTERED / REFUSED reply was read inside handshake(), before the listener started, and that read checks no source: an open issue.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "no",
+              "id": "no",
               "when": {"origin": "no"},
               "path": ["RX", "ORIGIN", "DROPO"],
               "outcome": "Not from serverEndpoint: dropped at DEBUG before byte 0 is read, whatever its tag. Nothing is answered, completed, delivered or created for it, and no WARN is logged. The check compares an address and port nothing authenticates, so a datagram forged with the server's own passes.",
               "irrelevant": ["tag", "ch"]
             },
             {
-              "key": "80-yes",
+              "id": "80-yes",
               "when": {"tag": "80", "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "KA"],
               "outcome": "Keepalive from the server: dropped at TRACE.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "81-yes",
+              "id": "81-yes",
               "when": {"tag": "81", "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "PING"],
               "outcome": "A ping from the server is answered inline with 0x82, on mcupc-listener; a malformed one is WARN-dropped.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "82-yes",
+              "id": "82-yes",
               "when": {"tag": "82", "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "PONG"],
               "outcome": "completeProbe(seq) on the client's LinkQualityTracker; a malformed pong is ignored.",
               "irrelevant": ["ch"]
             },
             {
-              "key": "90-yes-yes",
+              "id": "90-yes-yes",
               "when": {"tag": "90", "origin": "yes", "ch": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "CHU", "DISPU"],
               "outcome": "The stripped payload is handed to mcupc-dispatch, where the bound handler runs.",
               "irrelevant": []
             },
             {
-              "key": "90-yes-no",
+              "id": "90-yes-no",
               "when": {"tag": "90", "origin": "yes", "ch": "no"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "CHU", "DROPCU"],
               "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard.",
               "irrelevant": []
             },
             {
-              "key": "a0-yes-yes",
+              "id": "a0-yes-yes",
               "when": {"tag": "A0", "origin": "yes", "ch": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "CHR", "ENGINE", "ACK", "DISPR"],
               "outcome": "The engine is created on this first channel-0x00 inbound if none exists — not on actuate*. Acks first, then the reorder buffer releases in-order payloads to mcupc-dispatch.",
               "irrelevant": []
             },
             {
-              "key": "a0-a1-yes-no",
+              "id": "a0-a1-yes-no",
               "when": {"tag": ["A0", "A1"], "origin": "yes", "ch": "no"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "CHR", "DROPCR"],
               "outcome": "Non-zero channel byte: dropped at WARN; no engine is created.",
               "irrelevant": []
             },
             {
-              "key": "a1-yes-yes",
+              "id": "a1-yes-yes",
               "when": {"tag": "A1", "origin": "yes", "ch": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "CHR", "ENGINE", "ACK"],
               "outcome": "A standalone ack from the server: acks are processed; nothing is delivered.",
               "irrelevant": []
             },
             {
-              "key": "rsv-yes",
+              "id": "rsv-yes",
               "when": {"tag": "rsv", "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "DROP"],
               "outcome": "Reserved tag from the server: dropped at DEBUG on the client (WARN on the server).",
@@ -1145,7 +1142,7 @@
       ]
     },
     {
-      "key": "reliable",
+      "id": "reliable",
       "label": "Reliable sequence",
       "title": "The reliable sequence, server side",
       "lede": "A reliable-ordered send, its arrival and the 50 ms retransmit tick; the client mirrors it on mcupc-\\* threads.",
@@ -1153,68 +1150,68 @@
       "sequence": {
         "kicker": "RELIABLE SEQUENCE",
         "lifelines": [
-          {"key": "app-thread", "n": "app thread", "side": "consumer"},
-          {"key": "handshakecoordinator", "n": "HandshakeCoordinator", "side": "server"},
-          {"key": "reliablechannelengine", "n": "ReliableChannelEngine", "side": "server"},
-          {"key": "mcups-listener", "n": "mcups-listener", "side": "server"},
-          {"key": "mcups-retransmit", "n": "mcups-retransmit", "side": "server"},
-          {"key": "mcups-dispatch", "n": "mcups-dispatch", "side": "server"},
-          {"key": "peer-udp", "n": "peer (UDP)", "side": "external"}
+          {"id": "app-thread", "n": "app thread", "side": "consumer"},
+          {"id": "handshakecoordinator", "n": "HandshakeCoordinator", "side": "server"},
+          {"id": "reliablechannelengine", "n": "ReliableChannelEngine", "side": "server"},
+          {"id": "mcups-listener", "n": "mcups-listener", "side": "server"},
+          {"id": "mcups-retransmit", "n": "mcups-retransmit", "side": "server"},
+          {"id": "mcups-dispatch", "n": "mcups-dispatch", "side": "server"},
+          {"id": "peer-udp", "n": "peer (UDP)", "side": "external"}
         ],
         "steps": [
           {
-            "key": "channel-reliable-ordered-send-bytes",
+            "id": "channel-reliable-ordered-send-bytes",
             "from": "app-thread",
             "to": "handshakecoordinator",
             "label": "channel(RELIABLE_ORDERED).send(bytes)",
             "n": "The app thread calls send on the connection's reliable channel. Over reliableMaxMessageBytes → failure(ReliableMessageTooLargeException) and nothing is sent."
           },
           {
-            "key": "reliableenginefor-reg-arms-scheduletick-50",
+            "id": "reliableenginefor-reg-arms-scheduletick-50",
             "from": "handshakecoordinator",
             "to": "reliablechannelengine",
             "label": "reliableEngineFor(reg) · arms scheduleTick(50 ms)",
             "n": "The engine is created on first use and the 50 ms retransmit tick is armed on mcups-retransmit."
           },
           {
-            "key": "sendreliable-bytes",
+            "id": "sendreliable-bytes",
             "from": "handshakecoordinator",
             "to": "reliablechannelengine",
             "label": "sendReliable(bytes)",
             "n": "If the in-flight window is full the engine answers WindowFull and the caller gets failure(ReliableWindowFullException(256))."
           },
           {
-            "key": "0xa0-seq-ack-ackbits-payload",
+            "id": "0xa0-seq-ack-ackbits-payload",
             "from": "reliablechannelengine",
             "to": "peer-udp",
             "label": "0xA0 seq · ack · ackBits · payload",
             "n": "The first transmission is sent on the caller's thread, inside send. ackPending := false."
           },
           {
-            "key": "success-accepted-for-delivery-not",
+            "id": "success-accepted-for-delivery-not",
             "from": "handshakecoordinator",
             "to": "app-thread",
             "label": "success — accepted for delivery, not a receipt",
             "ret": true,
             "n": "success means the message is in the window and will be retransmitted until acked; it is not a delivery receipt."
           },
-          {"key": "0xa0-or-0xa1", "from": "peer-udp", "to": "mcups-listener", "label": "0xA0 or 0xA1", "n": "A frame from the peer arrives on mcups-listener."},
+          {"id": "0xa0-or-0xa1", "from": "peer-udp", "to": "mcups-listener", "label": "0xA0 or 0xA1", "n": "A frame from the peer arrives on mcups-listener."},
           {
-            "key": "accept-tag-switch-findbyorigin-channel",
+            "id": "accept-tag-switch-findbyorigin-channel",
             "from": "mcups-listener",
             "to": "handshakecoordinator",
             "label": "accept · tag switch · findByOrigin · channel check",
             "n": "accept() stamps liveness; the tag switch routes on byte 0; the registration is looked up by origin; a non-zero channel byte is WARN-dropped here, before the engine is touched."
           },
           {
-            "key": "reliableenginefor-reg-oninbounddatagram-bytes",
+            "id": "reliableenginefor-reg-oninbounddatagram-bytes",
             "from": "handshakecoordinator",
             "to": "reliablechannelengine",
             "label": "reliableEngineFor(reg) · onInboundDatagram(bytes)",
             "n": "If this is the first channel-0x00 reliable inbound, the engine is created here. Acks are processed first — Karn's rule: no RTT sample from a retransmitted message — then, for 0xA0, ackPending := true and the frame enters the reorder buffer."
           },
           {
-            "key": "payloads-now-deliverable-in-order",
+            "id": "payloads-now-deliverable-in-order",
             "from": "reliablechannelengine",
             "to": "handshakecoordinator",
             "label": "payloads now deliverable, in order",
@@ -1222,14 +1219,14 @@
             "n": "The reorder buffer releases whatever is now contiguous."
           },
           {
-            "key": "each-payload-in-order",
+            "id": "each-payload-in-order",
             "from": "handshakecoordinator",
             "to": "mcups-dispatch",
             "label": "each payload, in order",
             "n": "Handed to the single dispatch thread, which also carries unreliable delivery — hence head-of-line blocking across both planes."
           },
           {
-            "key": "bound-reliable-handler-runs-here",
+            "id": "bound-reliable-handler-runs-here",
             "from": "mcups-dispatch",
             "to": "mcups-dispatch",
             "label": "the bound reliable handler runs here",
@@ -1237,14 +1234,14 @@
             "n": "Consumer code runs on mcups-dispatch."
           },
           {
-            "key": "onretransmittick",
+            "id": "onretransmittick",
             "from": "mcups-retransmit",
             "to": "reliablechannelengine",
             "label": "onRetransmitTick()",
             "n": "Every 50 ms, on the side's own retransmit thread; the engine lock is held for at most 32 resends."
           },
           {
-            "key": "resend-due-0xa0-32-per",
+            "id": "resend-due-0xa0-32-per",
             "from": "reliablechannelengine",
             "to": "peer-udp",
             "label": "resend due 0xA0 (≤ 32 per tick) · or a standalone 0xA1 · or nothing",
@@ -1252,87 +1249,87 @@
           }
         ],
         "phases": [
-          {"key": "send-app-thread", "label": "SEND · app thread", "from": "channel-reliable-ordered-send-bytes", "to": "success-accepted-for-delivery-not"},
-          {"key": "receive-listener-dispatch", "label": "RECEIVE · listener → dispatch", "from": "0xa0-or-0xa1", "to": "bound-reliable-handler-runs-here"},
-          {"key": "tick-every-50-ms", "label": "TICK · every 50 ms", "from": "onretransmittick", "to": "resend-due-0xa0-32-per"}
+          {"id": "send-app-thread", "label": "SEND · app thread", "from": "channel-reliable-ordered-send-bytes", "to": "success-accepted-for-delivery-not"},
+          {"id": "receive-listener-dispatch", "label": "RECEIVE · listener → dispatch", "from": "0xa0-or-0xa1", "to": "bound-reliable-handler-runs-here"},
+          {"id": "tick-every-50-ms", "label": "TICK · every 50 ms", "from": "onretransmittick", "to": "resend-due-0xa0-32-per"}
         ]
       }
     },
     {
-      "key": "lifecycles",
+      "id": "lifecycles",
       "label": "Lifecycles",
       "title": "Lifecycles and concurrency",
       "lede": "Ordered shutdowns, the connection states, when a reliable engine comes and goes, and the locking rules.",
       "cards": [
         {
-          "key": "server-stop",
+          "id": "server-stop",
           "title": "Server `stop()`",
           "sub": "every step runs even if an earlier one fails",
           "phase": "stop",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
-                {"key": "stopnotifying", "text": "stopNotifying"},
-                {"key": "terminateall", "text": "terminateAll"},
-                {"key": "listener-join-1-s", "text": "listener join ≤ 1 s"},
-                {"key": "close-socket", "text": "close socket"},
-                {"key": "liveness", "text": "liveness"},
-                {"key": "keepalive", "text": "keepalive"},
-                {"key": "probe", "text": "probe"},
-                {"key": "retransmit", "text": "retransmit"},
-                {"key": "dispatch", "text": "dispatch"}
+                {"id": "stopnotifying", "text": "stopNotifying"},
+                {"id": "terminateall", "text": "terminateAll"},
+                {"id": "listener-join-1-s", "text": "listener join ≤ 1 s"},
+                {"id": "close-socket", "text": "close socket"},
+                {"id": "liveness", "text": "liveness"},
+                {"id": "keepalive", "text": "keepalive"},
+                {"id": "probe", "text": "probe"},
+                {"id": "retransmit", "text": "retransmit"},
+                {"id": "dispatch", "text": "dispatch"}
               ]
             },
             {
-              "key": "no-onclientdisconnect-fires-on-stop",
+              "id": "no-onclientdisconnect-fires-on-stop",
               "kind": "note",
               "text": "**No `onClientDisconnect` fires** on stop. The 1 s join before the socket closes is an open issue, listed in the Context section."
             }
           ]
         },
         {
-          "key": "client-stop",
+          "id": "client-stop",
           "title": "Client `stop()`",
           "sub": "each step is its own runCatching",
           "phase": "stop",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
-                {"key": "stopped-true", "text": "stopped = true"},
-                {"key": "listening-false", "text": "listening = false"},
-                {"key": "join", "text": "join"},
-                {"key": "keepalive", "text": "keepalive"},
-                {"key": "probe", "text": "probe"},
-                {"key": "retransmit", "text": "retransmit"},
-                {"key": "engine-close", "text": "engine.close()"},
-                {"key": "close-socket", "text": "close socket"},
-                {"key": "dispatch", "text": "dispatch"}
+                {"id": "stopped-true", "text": "stopped = true"},
+                {"id": "listening-false", "text": "listening = false"},
+                {"id": "join", "text": "join"},
+                {"id": "keepalive", "text": "keepalive"},
+                {"id": "probe", "text": "probe"},
+                {"id": "retransmit", "text": "retransmit"},
+                {"id": "engine-close", "text": "engine.close()"},
+                {"id": "close-socket", "text": "close socket"},
+                {"id": "dispatch", "text": "dispatch"}
               ]
             },
             {
-              "key": "no-goodbye-on-wire-neither",
+              "id": "no-goodbye-on-wire-neither",
               "kind": "note",
               "text": "**No goodbye on the wire.** Neither `terminate()` nor either side's `stop()` sends the peer anything; wire protocol 2 has no disconnect datagram. A peer learns the other side has gone only through its own idle detection."
             }
           ]
         },
         {
-          "key": "connection-states",
+          "id": "connection-states",
           "title": "Connection states",
           "phase": "run",
           "body": [
             {
-              "key": "states",
+              "id": "states",
               "kind": "states",
               "label": "Connection state transitions",
               "size": {"width": 640, "height": 190},
               "states": [
                 {
-                  "key": "registered",
+                  "id": "registered",
                   "name": "REGISTERED",
                   "phase": "run",
                   "at": {"x": 240, "y": 28},
@@ -1340,7 +1337,7 @@
                   "text": {"x": 320, "y": 53}
                 },
                 {
-                  "key": "superseded",
+                  "id": "superseded",
                   "name": "SUPERSEDED",
                   "phase": "stop",
                   "at": {"x": 40, "y": 120},
@@ -1348,7 +1345,7 @@
                   "text": {"x": 120, "y": 145}
                 },
                 {
-                  "key": "terminated",
+                  "id": "terminated",
                   "name": "TERMINATED",
                   "phase": "stop",
                   "at": {"x": 240, "y": 120},
@@ -1356,7 +1353,7 @@
                   "text": {"x": 320, "y": 145}
                 },
                 {
-                  "key": "timeout",
+                  "id": "timeout",
                   "name": "TIMEOUT",
                   "phase": "stop",
                   "at": {"x": 440, "y": 120},
@@ -1366,14 +1363,14 @@
               ],
               "moves": [
                 {
-                  "key": "iam-accepted-admit-register-registered",
+                  "id": "iam-accepted-admit-register-registered",
                   "to": "registered",
                   "text": "Iam accepted: admit → register → REGISTERED 2",
                   "textAt": {"x": 328, "y": 16},
                   "points": [{"x": 320, "y": 4}, {"x": 320, "y": 26}]
                 },
                 {
-                  "key": "later-handshake-supersedes",
+                  "id": "later-handshake-supersedes",
                   "from": "registered",
                   "to": "superseded",
                   "text": "a later handshake supersedes",
@@ -1383,7 +1380,7 @@
                   "path": true
                 },
                 {
-                  "key": "terminate",
+                  "id": "terminate",
                   "from": "registered",
                   "to": "terminated",
                   "text": "terminate()",
@@ -1391,7 +1388,7 @@
                   "points": [{"x": 320, "y": 68}, {"x": 320, "y": 118}]
                 },
                 {
-                  "key": "idle-sweep-mcups-liveness",
+                  "id": "idle-sweep-mcups-liveness",
                   "from": "registered",
                   "to": "timeout",
                   "text": "idle sweep · mcups-liveness",
@@ -1401,22 +1398,22 @@
                   "path": true
                 }
               ],
-              "notes": [{"key": "notify-only-stays-addressable", "text": "notify-only · stays addressable", "at": {"x": 520, "y": 178}, "align": "middle"}]
+              "notes": [{"id": "notify-only-stays-addressable", "text": "notify-only · stays addressable", "at": {"x": 520, "y": 178}, "align": "middle"}]
             }
           ]
         },
         {
-          "key": "reliable-engine-creation-teardown",
+          "id": "reliable-engine-creation-teardown",
           "title": "Reliable engine: creation and teardown",
           "body": [
             {
-              "key": "table",
+              "id": "table",
               "kind": "table",
               "use": "facts",
-              "columns": [{"key": "item", "text": ""}, {"key": "client", "text": "Client"}, {"key": "server", "text": "Server"}],
+              "columns": [{"id": "item", "text": ""}, {"id": "client", "text": "Client"}, {"id": "server", "text": "Server"}],
               "rows": [
                 {
-                  "key": "created-on",
+                  "id": "created-on",
                   "phase": "start",
                   "cells": [
                     "Created on",
@@ -1425,12 +1422,12 @@
                   ]
                 },
                 {
-                  "key": "never-for",
+                  "id": "never-for",
                   "phase": "start",
                   "cells": ["Never for", {"text": "a non-zero-channel frame — dropped before the engine is reached", "span": 2}]
                 },
                 {
-                  "key": "torn-down-by",
+                  "id": "torn-down-by",
                   "phase": "stop",
                   "cells": [
                     "Torn down by",
@@ -1442,22 +1439,22 @@
           ]
         },
         {
-          "key": "concurrency-rules",
+          "id": "concurrency-rules",
           "title": "Concurrency rules",
           "phase": "run",
           "body": [
             {
-              "key": "lock-order-is-engine-buffer",
+              "id": "lock-order-is-engine-buffer",
               "kind": "note",
               "text": "**Lock order is engine → buffer**, never reversed. `ReliableChannelEngine` is `@Synchronized`; three threads contend per connection — the app thread (`send`), the listener (inbound), the retransmit tick. The 32-per-tick cap bounds how long the tick holds the lock."
             },
             {
-              "key": "one-dispatch-thread-per-side",
+              "id": "one-dispatch-thread-per-side",
               "kind": "note",
               "text": "**One dispatch thread per side** serialises unreliable *and* reliable delivery, so head-of-line blocking on the reliable plane also delays unreliable delivery to that connection."
             },
             {
-              "key": "reliableenginefor-reliableengine-ensurelistening-are-synchronized",
+              "id": "reliableenginefor-reliableengine-ensurelistening-are-synchronized",
               "kind": "note",
               "text": "`reliableEngineFor`, `reliableEngine()` and `ensureListening()` are `@Synchronized`; `ensureListening()` is idempotent."
             }
@@ -1465,36 +1462,36 @@
         }
       ],
       "legend": [
-        {"key": "start-creation", "mark": {"phase": "start"}, "text": "start · creation"},
-        {"key": "run-live-state-rules-that", "mark": {"phase": "run"}, "text": "run · the live state and the rules that hold"},
-        {"key": "stop-teardown-disconnect-reasons", "mark": {"phase": "stop"}, "text": "stop · teardown and the disconnect reasons"},
-        {"key": "planned-not-built", "mark": {"state": "planned"}, "text": "planned, not built"}
+        {"id": "start-creation", "mark": {"phase": "start"}, "text": "start · creation"},
+        {"id": "run-live-state-rules-that", "mark": {"phase": "run"}, "text": "run · the live state and the rules that hold"},
+        {"id": "stop-teardown-disconnect-reasons", "mark": {"phase": "stop"}, "text": "stop · teardown and the disconnect reasons"},
+        {"id": "planned-not-built", "mark": {"state": "planned"}, "text": "planned, not built"}
       ]
     }
   ],
   "guarantees": [
     {
-      "key": "failure-model",
+      "id": "failure-model",
       "title": "Failure model",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "fallible-calls-return-kotlin-result",
+              "id": "fallible-calls-return-kotlin-result",
               "text": "Fallible calls return `kotlin.Result`. Typed failures: `HandshakeRefusedException`, `IncompatibleProtocolException` from `handshake()`; `ReliableWindowFullException`, `ReliableMessageTooLargeException` from a reliable `send`."
             },
             {
-              "key": "thrown-only-at-construction-socketexception",
+              "id": "thrown-only-at-construction-socketexception",
               "text": "Thrown only at construction: `SocketException` when its port cannot be bound, `IllegalArgumentException` for a bad parameter."
             },
             {
-              "key": "retried-inside-reliable-message-until",
+              "id": "retried-inside-reliable-message-until",
               "text": "Retried inside: a reliable message, until acked. Not retried: an unreliable datagram; `handshake()` (4 s timeout — the caller retries)."
             },
             {
-              "key": "only-logged-dropped-datagram-throwing",
+              "id": "only-logged-dropped-datagram-throwing",
               "text": "Only logged: a dropped datagram; a throwing `admit` (the client times out). A throwing `onClientConnect` kills `mcups-listener`, an open issue."
             }
           ]
@@ -1502,104 +1499,104 @@
       ]
     },
     {
-      "key": "extension-points",
+      "id": "extension-points",
       "title": "Extension points",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "multiconnectionudpserver-abstract-onclientconnect-admit-onclientdisconnect",
+              "id": "multiconnectionudpserver-abstract-onclientconnect-admit-onclientdisconnect",
               "text": "`MultiConnectionUDPServer`, abstract: `onClientConnect`, `admit`, `onClientDisconnect`; constructor knobs for the receive buffer, idle timeout and reliable cap."
             },
             {
-              "key": "connection-udpchannel-interfaces-connections-only",
+              "id": "connection-udpchannel-interfaces-connections-only",
               "text": "`Connection`, `UdpChannel`: interfaces; of the `Connection`s, only `UDPConnection` carries a reliable channel."
             },
             {
-              "key": "open-sets-that-may-grow",
+              "id": "open-sets-that-may-grow",
               "text": "Open sets that may grow without a major: `ReliableSendFailure` subtypes; `DeliveryMode`, `DatagramType`, `DisconnectReason` entries — keep an `else`."
             },
-            {"key": "all-stable-core-module-has", "text": "All {badge|Stable Core}; the module has no `@SupportedExtension` or `@RequiresOptIn` marker."}
+            {"id": "all-stable-core-module-has", "text": "All {badge|Stable Core}; the module has no `@SupportedExtension` or `@RequiresOptIn` marker."}
           ]
         }
       ]
     },
     {
-      "key": "test-sets",
+      "id": "test-sets",
       "title": "Test sets",
       "sub": "94 classes",
       "body": [
         {
-          "key": "bars",
+          "id": "bars",
           "kind": "bars",
           "label": "Test classes per test set",
           "rows": [
-            {"key": "gating", "name": "gating", "count": 20, "text": "20"},
-            {"key": "component", "name": "component", "count": 22, "text": "22"},
-            {"key": "integration", "name": "integration", "count": 20, "text": "20"},
-            {"key": "deterministic", "name": "deterministic", "count": 9, "text": "9"},
-            {"key": "e2e", "name": "e2e", "count": 11, "text": "11"},
-            {"key": "nonfunctional", "name": "nonfunctional", "count": 11, "text": "11"},
-            {"key": "uat", "name": "uat", "count": 1, "text": "1"}
+            {"id": "gating", "name": "gating", "count": 20, "text": "20"},
+            {"id": "component", "name": "component", "count": 22, "text": "22"},
+            {"id": "integration", "name": "integration", "count": 20, "text": "20"},
+            {"id": "deterministic", "name": "deterministic", "count": 9, "text": "9"},
+            {"id": "e2e", "name": "e2e", "count": 11, "text": "11"},
+            {"id": "nonfunctional", "name": "nonfunctional", "count": 11, "text": "11"},
+            {"id": "uat", "name": "uat", "count": 1, "text": "1"}
           ]
         },
         {
-          "key": "packages-com-spartanlabs-testing-set",
+          "id": "packages-com-spartanlabs-testing-set",
           "kind": "text",
           "text": "Packages `com.spartanlabs.testing.<set>.webtools.udp`; `./gradlew gatingTest`, `componentTest`, … run one set each, selecting its package (the set tasks come from `webtools.kotlin-jvm-library`). The test report, build/reports/tests/index.html, is a build output and is not committed."
         }
       ]
     },
     {
-      "key": "compatibility-versioning",
+      "id": "compatibility-versioning",
       "title": "Compatibility & versioning",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "2-0-1a-in-build",
+              "id": "2-0-1a-in-build",
               "text": "`2.0.1a` in the build and on Maven Central, since 2026-11-23; wire protocol 2: a 1.x peer fails `handshake()` with `IncompatibleProtocolException`. From 2.0.1a a server must reply from the address and port the client sent to: the client drops anything else."
             },
             {
-              "key": "trailing-letter-for-bug-fix",
+              "id": "trailing-letter-for-bug-fix",
               "text": "A trailing letter for a bug fix (2.0.1 → 2.0.1a, the client's origin screen), the third number for an addition (2.0.0a → 2.0.1, the Dokka javadoc jar), the major for a break. A letter orders below the plain version, so a consumer asks for 2.0.1a `strictly`."
             },
             {
-              "key": "deprecate-don-t-break-eight",
+              "id": "deprecate-don-t-break-eight",
               "text": "Deprecate, don't break: the eight members deprecated in 2.0.0 (with `ReplaceWith`) work through 2.x and go at 3.0.0."
             },
             {
-              "key": "java-11-floor-2-0",
+              "id": "java-11-floor-2-0",
               "text": "Java 11 floor: 2.0.1 and 2.0.1a are Java 11 bytecode (major 55) compiled against the Java 11 API and declare `org.gradle.jvm.version` 11, guarded by `verifyJavaFloor` in `check`; Central's 2.0.0 and older are Java 23 bytecode."
             },
-            {"key": "not-checked-build-keeps-no", "text": "{gap|Not checked: the build keeps no ABI dump.}"}
+            {"id": "not-checked-build-keeps-no", "text": "{gap|Not checked: the build keeps no ABI dump.}"}
           ]
         }
       ]
     },
     {
-      "key": "thread-safety",
+      "id": "thread-safety",
       "title": "Thread safety",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "any-thread-server-s-sends",
+              "id": "any-thread-server-s-sends",
               "text": "Any thread: the server's sends (one socket, copy-on-write registry); the client's `send`, keepalive and probe start/stop, and its idempotent `stop()`."
             },
-            {"key": "shareable-values-udpchannel-stateless-linkquality", "text": "Shareable values: `UdpChannel` (stateless), `LinkQuality` (immutable)."},
+            {"id": "shareable-values-udpchannel-stateless-linkquality", "text": "Shareable values: `UdpChannel` (stateless), `LinkQuality` (immutable)."},
             {
-              "key": "never-raced-client-s-handshake",
+              "id": "never-raced-client-s-handshake",
               "text": "Never raced: the client's `handshake()` — once, before `start` — and `start` itself (documented, not enforced)."
             },
             {
-              "key": "callbacks-admit-onclientconnect-on-mcups",
+              "id": "callbacks-admit-onclientconnect-on-mcups",
               "text": "Callbacks: `admit` and `onClientConnect` on `mcups-listener`; handlers and `onClientDisconnect` on the side's one dispatch thread. {gap|Racing the server's `start*` and `stop()`: not documented.}"
             }
           ]
@@ -1607,49 +1604,49 @@
       ]
     },
     {
-      "key": "resources-to-close",
+      "id": "resources-to-close",
       "title": "Resources to close",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
             {
-              "key": "multiconnectionudpserver-stop-frees-port-9998",
+              "id": "multiconnectionudpserver-stop-frees-port-9998",
               "text": "`MultiConnectionUDPServer.stop()`: frees port 9998 and the `mcups-*` threads; single-use. Skipped, the port stays bound and the next server in that JVM fails to bind."
             },
             {
-              "key": "multiconnectionudpclient-stop-frees-its-port",
+              "id": "multiconnectionudpclient-stop-frees-its-port",
               "text": "`MultiConnectionUDPClient.stop()`: frees its port and `mcupc-*` threads; idempotent. Neither endpoint is `AutoCloseable`; `UDPSendReceiveServer` is, and its `close()` only logs a failure (`shutDown()` returns it)."
             },
             {
-              "key": "connection-terminate-timed-out-peer",
+              "id": "connection-terminate-timed-out-peer",
               "text": "`Connection.terminate()`: a timed-out peer stays registered until terminated (`TIMEOUT` only notifies); it drops the peer's in-flight reliable messages, keepalive and probe."
             },
-            {"key": "all-threads-are-daemons-nothing", "text": "All threads are daemons; nothing goes on the wire at close."}
+            {"id": "all-threads-are-daemons-nothing", "text": "All threads are daemons; nothing goes on the wire at close."}
           ]
         }
       ]
     },
     {
-      "key": "on-your-classpath",
+      "id": "on-your-classpath",
       "title": "On your classpath",
       "body": [
         {
-          "key": "list",
+          "id": "list",
           "kind": "list",
           "items": [
-            {"key": "who-consumes-it-other-organizations", "text": "Who consumes it: other organizations too (visibility public)."},
+            {"id": "who-consumes-it-other-organizations", "text": "Who consumes it: other organizations too (visibility public)."},
             {
-              "key": "org-slf4j-slf4j-api-2",
+              "id": "org-slf4j-slf4j-api-2",
               "text": "`org.slf4j:slf4j-api:2.0.13` — `api` in the module's own build file; no backend ships (logback is test-only), so bring one."
             },
             {
-              "key": "org-jetbrains-kotlin-kotlin-stdlib",
+              "id": "org-jetbrains-kotlin-kotlin-stdlib",
               "text": "`org.jetbrains.kotlin:kotlin-stdlib:2.2.0` — from the Kotlin/JVM plugin, which `webtools.kotlin-jvm-library` applies; compile scope in the generated POM."
             },
             {
-              "key": "nothing-else-jar-is-java",
+              "id": "nothing-else-jar-is-java",
               "text": "Nothing else. The jar is Java 11 bytecode and its API and runtime variants declare `org.gradle.jvm.version` 11, so it resolves and loads on JDK 11 or newer (since 2.0.1; 2.0.0 and older declare 23)."
             }
           ]
@@ -1659,49 +1656,49 @@
   ],
   "context": [
     {
-      "key": "roadmap",
+      "id": "roadmap",
       "title": "Roadmap",
       "sub": "1 item · 2026-11-29",
       "body": [
         {
-          "key": "roadmap",
+          "id": "roadmap",
           "kind": "roadmap",
           "rows": [
             {
-              "key": "webtools-55",
+              "id": "webtools-55",
               "issue": 55,
               "repo": "SpartanLaboratories/WebTools",
               "title": "HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes",
               "board": true,
               "note": "tracking issue",
-              "badges": [{"key": "closed", "text": "closed"}],
+              "badges": [{"id": "closed", "text": "closed"}],
               "holds": [
                 {
-                  "key": "issues",
+                  "id": "issues",
                   "kind": "issues",
                   "rows": [
                     {
-                      "key": "webtools-47",
+                      "id": "webtools-47",
                       "issue": 47,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-udp 2.0.0 ships Java 23 bytecode but README claims JDK 11+",
                       "board": true,
                       "note": "landed in 3949b52: this module compiles to the Java 11 floor; its 2.0.0a note names it; source unchanged",
-                      "badges": [{"key": "bug-docs", "text": "bug · docs", "kind": "bug"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "bug-docs", "text": "bug · docs", "kind": "bug"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-61",
+                      "id": "webtools-61",
                       "issue": 61,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "Build: move shared configuration into an included `build-logic` build with convention plugins and package-selected level tasks",
                       "board": true,
                       "note": "landed in 1e27071: this module's build file now applies `webtools.kotlin-jvm-library`; published output identical",
-                      "badges": [{"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "closed", "text": "closed"}]
                     }
                   ]
                 },
                 {
-                  "key": "its-nine-other-sub-issues",
+                  "id": "its-nine-other-sub-issues",
                   "kind": "text",
                   "text": "Its nine other sub-issues, #62–#70, all closed, belong to webtools-http, webtools-feeds, the build and their docs.",
                   "role": "more"
@@ -1713,153 +1710,153 @@
       ]
     },
     {
-      "key": "unscheduled-issues",
+      "id": "unscheduled-issues",
       "title": "Unscheduled issues",
       "sub": "14 open · 2026-11-29",
       "body": [
         {
-          "key": "issues",
+          "id": "issues",
           "kind": "issues",
           "rows": [
             {
-              "key": "webtools-111",
+              "id": "webtools-111",
               "issue": 111,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp tests: captureLogsOf exposes logback's unsynchronised event list while listener threads append to it",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-110",
+              "id": "webtools-110",
               "issue": 110,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Client handshake() accepts the first datagram that arrives, whatever its source",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-109",
+              "id": "webtools-109",
               "issue": 109,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Group imports as the Commenting page sets out",
               "board": true,
               "note": "every Kotlin file, this module's included",
-              "badges": [{"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "untyped", "text": "untyped"}]
             },
             {
-              "key": "webtools-106",
+              "id": "webtools-106",
               "issue": 106,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Log through kotlin-logging instead of slf4j directly",
-              "badges": [{"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "untyped", "text": "untyped"}]
             },
             {
-              "key": "webtools-104",
+              "id": "webtools-104",
               "issue": 104,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp: add an ABI dump and explicit-API mode, as webtools-http and webtools-feeds have",
-              "badges": [{"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "untyped", "text": "untyped"}]
             },
             {
-              "key": "webtools-57",
+              "id": "webtools-57",
               "issue": 57,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Server answers handshakes from unverified source addresses with no rate limit (reflection)",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-56",
+              "id": "webtools-56",
               "issue": 56,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Handshake from a registered origin gets REGISTERED 2 even when it names a different client",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-54",
+              "id": "webtools-54",
               "issue": 54,
               "repo": "SpartanLaboratories/WebTools",
               "title": "A throwing onClientConnect kills the server's listener thread",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-53",
+              "id": "webtools-53",
               "issue": 53,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Server accepts handshake names and credentials containing tabs, CR/LF or other non-space whitespace",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-52",
+              "id": "webtools-52",
               "issue": 52,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Client sends malformed or misparsed handshakes for an empty or whitespace-containing name or credential",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-50",
+              "id": "webtools-50",
               "issue": 50,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp: multiplatform protocol core and a datagram-transport seam for a future web client",
-              "badges": [{"key": "planned-system", "text": "planned system", "kind": "planned"}]
+              "badges": [{"id": "planned-system", "text": "planned system", "kind": "planned"}]
             },
             {
-              "key": "webtools-49",
+              "id": "webtools-49",
               "issue": 49,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Handshake registration orphaned when the REGISTERED send fails",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-48",
+              "id": "webtools-48",
               "issue": 48,
               "repo": "SpartanLaboratories/WebTools",
               "title": "MultiConnectionUDPServer.stop() blocks ~1 s joining the listener before closing the socket",
-              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-41",
+              "id": "webtools-41",
               "issue": 41,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
-              "badges": [{"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "untyped", "text": "untyped"}]
             }
           ]
         }
       ]
     },
     {
-      "key": "plans-documents",
+      "id": "plans-documents",
       "title": "Plans and documents",
       "body": [
         {
-          "key": "documents",
+          "id": "documents",
           "kind": "documents",
           "items": [
             {
-              "key": "webtools-udp-architecture-md-components",
+              "id": "webtools-udp-architecture-md-components",
               "text": "[webtools-udp-architecture.md](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/webtools-udp-architecture.md) — components, threads, locks, lifecycles, datagram paths (this dashboard's source)"
             },
             {
-              "key": "webtools-udp-protocol-md-bytes",
+              "id": "webtools-udp-protocol-md-bytes",
               "text": "[webtools-udp-protocol.md](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/webtools-udp-protocol.md) — the bytes"
             },
-            {"key": "workspace-dsl-c4-model-beside", "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it"},
+            {"id": "workspace-dsl-c4-model-beside", "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it"},
             {
-              "key": "14-reliable-ordered-channel-design",
+              "id": "14-reliable-ordered-channel-design",
               "text": "[#14 reliable-ordered channel](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/14-reliable-ordered-channel/architecture.md) — the design that added the reliable plane, in four stages"
             },
             {
-              "key": "34-probe-cadence-38-handshake",
+              "id": "34-probe-cadence-38-handshake",
               "text": "[#34 probe cadence](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/34-probe-cadence/plan.md) · [#38 handshake empty name](https://github.com/SpartanLaboratories/WebTools/tree/master/docs/plans/38-handshake-empty-name) · [#39 client origin screening](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/39-client-origin-screening/plan.md) · [#40 channel-byte guard](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/40-channel-byte-guard/plan.md)"
             },
             {
-              "key": "plan-boards-that-amended-this",
+              "id": "plan-boards-that-amended-this",
               "text": "Plan boards that amended this module: [#39](issue:39) client origin screening — the screen ahead of the listener's tag switch, version 2.0.1a, gap to as built · [#99](issue:99) Dokka — its javadoc jar, KDoc only in its source, version 2.0.1 · [#47](issue:47) Java 11 floor — its bytecode onto Java 11 and the floor in its 2.0.0a note · [#61](issue:61) build-logic — its build file onto the convention plugin · [#38 handshake empty name](at:docs/plans/38-handshake-empty-name) — the malformed `Iam` refusal, gap to as built · all runs on the [work board](at:docs/plans)"
             },
             {
-              "key": "gradle-build-board-convention-plugin",
+              "id": "gradle-build-board-convention-plugin",
               "text": "The [Gradle build](at:docs/dashboards/gradle-build) board — the convention plugin, the Java floor and its guard, level tasks and publishing this module is built with"
             },
             {
-              "key": "earlier-plans-3-public-client",
+              "id": "earlier-plans-3-public-client",
               "text": "Earlier plans: #3 public client handshake · #5 prune stale registrations · #8 binary datagram path · #9 receive buffer · #10 connection liveness · #11 handshake refusal and credential · #12 scheduled keepalive · #13 link-quality probe · #15 split into three modules"
             }
           ]

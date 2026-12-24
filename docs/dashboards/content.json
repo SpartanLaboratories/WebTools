@@ -1,7 +1,7 @@
 {
-  "schema": "state-board/1",
+  "schema": "state-board/2",
   "kind": "repository",
-  "key": "webtools",
+  "slug": "webtools",
   "header": {
     "trail": "SpartanLaboratories/WebTools",
     "name": "WebTools",
@@ -11,13 +11,13 @@
   "sides": {"consumer": "the maintainer", "external": "outside the repository"},
   "tabs": [
     {
-      "key": "systems",
+      "id": "systems",
       "label": "Systems",
       "title": "Systems",
       "lede": "Hover or focus a card for its paths, parent and plan; a built card links to its board where it has one."
     },
     {
-      "key": "structure",
+      "id": "structure",
       "label": "Structure",
       "title": "How the systems compose and depend on each other",
       "lede": "The built modules share no code and no runtime calls; the Gradle build binds them. Click a system for its role.",
@@ -25,12 +25,12 @@
       "map": {
         "height": 500,
         "lanes": [
-          {"key": "built", "text": "BUILT", "at": {"x": 40, "y": 40}, "align": "start"},
-          {"key": "webtools-http", "text": "WEBTOOLS-HTTP", "at": {"x": 640, "y": 36}, "align": "start"}
+          {"id": "built", "text": "BUILT", "at": {"x": 40, "y": 40}, "align": "start"},
+          {"id": "webtools-http", "text": "WEBTOOLS-HTTP", "at": {"x": 640, "y": 36}, "align": "start"}
         ],
         "notes": [
           {
-            "key": "each-box-is-system-in",
+            "id": "each-box-is-system-in",
             "at": {"x": 40, "y": 488},
             "lines": [
               "Each box is a system in its colour; a box inside another is part of it. webtools-http and its seven parts and webtools-feeds are built; webtools-common is dashed."
@@ -302,7 +302,7 @@
       }
     },
     {
-      "key": "c4",
+      "id": "c4",
       "label": "C4 model",
       "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
       "elements": {
@@ -327,33 +327,33 @@
       }
     },
     {
-      "key": "threads",
+      "id": "threads",
       "label": "Threads",
       "title": "Threads and processes across systems",
       "lede": "Everything not listed runs on the caller's thread. Click a thread or process for details.",
       "groups": [
         {
-          "key": "webtools-udp-server",
+          "id": "webtools-udp-server",
           "title": "webtools-udp · server",
           "system": "webtools-udp",
           "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-schedulers"]
         },
         {
-          "key": "webtools-udp-client",
+          "id": "webtools-udp-client",
           "title": "webtools-udp · client",
           "system": "webtools-udp",
           "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-schedulers"]
         },
-        {"key": "webtools-scraping", "title": "webtools-scraping", "system": "webtools-scraping", "threads": ["unirest-monitor"]},
-        {"key": "webtools-browser", "title": "webtools-browser", "system": "webtools-browser", "threads": ["chromedriver", "chrome"]},
-        {"key": "gradle-build", "title": "Gradle build", "system": "gradle-build", "threads": ["gradle"]},
+        {"id": "webtools-scraping", "title": "webtools-scraping", "system": "webtools-scraping", "threads": ["unirest-monitor"]},
+        {"id": "webtools-browser", "title": "webtools-browser", "system": "webtools-browser", "threads": ["chromedriver", "chrome"]},
+        {"id": "gradle-build", "title": "Gradle build", "system": "gradle-build", "threads": ["gradle"]},
         {
-          "key": "webtools-http",
+          "id": "webtools-http",
           "title": "webtools-http",
           "system": "webtools-http",
           "threads": ["http-caller", "http-dispatcher", "http-fixtures", "http-cache", "http-budget"]
         },
-        {"key": "webtools-feeds", "title": "webtools-feeds", "system": "webtools-feeds", "threads": ["feeds-caller", "feeds-parse"]}
+        {"id": "webtools-feeds", "title": "webtools-feeds", "system": "webtools-feeds", "threads": ["feeds-caller", "feeds-parse"]}
       ],
       "threads": [
         {
@@ -559,21 +559,21 @@
       ]
     },
     {
-      "key": "datagrams",
+      "id": "datagrams",
       "label": "Choose a module",
       "title": "Which artifact does a consumer depend on?",
       "lede": "Pick what the consumer needs; the path lights up and ends at the artifact to depend on.",
       "alt": "Cross-system decision path",
       "flows": [
         {
-          "key": "pick",
+          "id": "pick",
           "label": "which artifact",
           "kicker": "DECISION PATH",
           "runsOn": "",
           "foot": "the consumer's choice, before any code runs",
           "controls": [
             {
-              "key": "need",
+              "id": "need",
               "label": "Consumer needs",
               "def": "page",
               "options": [
@@ -584,8 +584,8 @@
                 ["feeds", "RSS / Atom"]
               ]
             },
-            {"key": "js", "label": "Page needs JavaScript", "def": "no", "options": [["no", "no"], ["yes", "yes"]]},
-            {"key": "chrome", "label": "Chrome on the host", "def": "yes", "options": [["yes", "yes"], ["no", "no"]]}
+            {"id": "js", "label": "Page needs JavaScript", "def": "no", "options": [["no", "no"], ["yes", "yes"]]},
+            {"id": "chrome", "label": "Chrome on the host", "def": "yes", "options": [["yes", "yes"], ["no", "no"]]}
           ],
           "names": {
             "udp": "UDP sessions",
@@ -621,49 +621,49 @@
           ],
           "paths": [
             {
-              "key": "udp",
+              "id": "udp",
               "when": {"need": "udp"},
               "path": ["IN", "Q", "UDP"],
               "outcome": "webtools-udp: subclass MultiConnectionUDPServer on one side, drive MultiConnectionUDPClient on the other; both ends on 2.0.0+.",
               "irrelevant": ["js", "chrome"]
             },
             {
-              "key": "page-no",
+              "id": "page-no",
               "when": {"need": "page", "js": "no"},
               "path": ["IN", "Q", "JS", "SCR"],
               "outcome": "webtools-scraping, archived and no longer developed: Connector.open then next for line by line, or get for the whole body.",
               "irrelevant": ["chrome"]
             },
             {
-              "key": "page-yes",
+              "id": "page-yes",
               "when": {"need": "page", "js": "yes"},
               "path": ["IN", "Q", "JS", "NOJS"],
               "outcome": "No built module returns JavaScript-rendered HTML: WebViewer returns only a screenshot.",
               "irrelevant": ["chrome"]
             },
             {
-              "key": "shot-yes",
+              "id": "shot-yes",
               "when": {"need": "shot", "chrome": "yes"},
               "path": ["IN", "Q", "CH", "BRW"],
               "outcome": "webtools-browser, archived and no longer developed: WebViewer.screenshot for an image, getPage for a PNG file; Selenium Manager resolves the driver.",
               "irrelevant": ["js"]
             },
             {
-              "key": "shot-no",
+              "id": "shot-no",
               "when": {"need": "shot", "chrome": "no"},
               "path": ["IN", "Q", "CH", "NOCH"],
               "outcome": "No built option: WebViewer needs a local Chrome or Chromium install.",
               "irrelevant": ["js"]
             },
             {
-              "key": "http",
+              "id": "http",
               "when": {"need": "http"},
               "path": ["IN", "Q", "HTTP"],
               "outcome": "webtools-http: UpstreamClient and UrlFetcher over its policies, response cache, call budget and OkHttpTransport, with its test fixtures. Maven Central holds 1.0.0a, the foreign-cancellation fix, and 1.0.0.",
               "irrelevant": ["js", "chrome"]
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "when": {"need": "feeds"},
               "path": ["IN", "Q", "FEEDS"],
               "outcome": "webtools-feeds 1.0.0, on Maven Central: FeedFetcher over UrlFetcher with RomeFeedParser; it brings webtools-http 1.0.0 with it.",
@@ -674,7 +674,7 @@
       ]
     },
     {
-      "key": "reliable",
+      "id": "reliable",
       "label": "Build & publish",
       "title": "Build and publish: the Gradle build and the three modules",
       "lede": "The modules never call one another; the build and a release span them. Step through it.",
@@ -682,44 +682,44 @@
       "sequence": {
         "kicker": "SEQUENCE · BUILD & PUBLISH",
         "lifelines": [
-          {"key": "maintainer", "n": "maintainer", "side": "consumer"},
-          {"key": "gradle-build", "n": "Gradle build", "sys": "gradle-build"},
-          {"key": "webtools-udp", "n": "webtools-udp", "sys": "webtools-udp"},
-          {"key": "webtools-scraping", "n": "webtools-scraping", "sys": "webtools-scraping"},
-          {"key": "webtools-browser", "n": "webtools-browser", "sys": "webtools-browser"},
-          {"key": "maven-central", "n": "Maven Central", "side": "external"}
+          {"id": "maintainer", "n": "maintainer", "side": "consumer"},
+          {"id": "gradle-build", "n": "Gradle build", "sys": "gradle-build"},
+          {"id": "webtools-udp", "n": "webtools-udp", "sys": "webtools-udp"},
+          {"id": "webtools-scraping", "n": "webtools-scraping", "sys": "webtools-scraping"},
+          {"id": "webtools-browser", "n": "webtools-browser", "sys": "webtools-browser"},
+          {"id": "maven-central", "n": "Maven Central", "side": "external"}
         ],
         "steps": [
           {
-            "key": "gradlew-build",
+            "id": "gradlew-build",
             "from": "maintainer",
             "to": "gradle-build",
             "label": "./gradlew build",
             "n": "The wrapper starts Gradle 9.7.1; settings.gradle.kts includes build-logic through pluginManagement, applies the foojay resolver 0.8.0 and includes the seven modules: these three, webtools-http, webtools-feeds and their check-only js modules, which are not drawn here. A maintainer runs it; CI runs only the Dokka task."
           },
           {
-            "key": "webtools-kotlin-jvm-library",
+            "id": "webtools-kotlin-jvm-library",
             "from": "gradle-build",
             "to": "webtools-udp",
             "label": "webtools.kotlin-jvm-library",
             "n": "The module applies build-logic's plugin by id: Kotlin JVM 2.2.0 at the Java 11 floor with verifyJavaFloor in check, vanniktech maven-publish 0.36.0 with the publishing skeleton, the JUnit 5 test dependencies and gatingTest … uatTest selected by package. Its own file adds api slf4j-api 2.0.13, its coordinates, version 2.0.1a and the port lock."
           },
           {
-            "key": "webtools-kotlin-jvm-library-2",
+            "id": "webtools-kotlin-jvm-library-2",
             "from": "gradle-build",
             "to": "webtools-scraping",
             "label": "webtools.kotlin-jvm-library",
             "n": "The same plugin; webtools-scraping's own file adds api slf4j-api, skrapeit, jsoup and unirest-java as implementation, its version 1.0.0a and its coordinates."
           },
           {
-            "key": "webtools-kotlin-jvm-library-3",
+            "id": "webtools-kotlin-jvm-library-3",
             "from": "gradle-build",
             "to": "webtools-browser",
             "label": "webtools.kotlin-jvm-library",
             "n": "The same plugin; webtools-browser's own file adds api slf4j-api, selenium-java as implementation, its version 1.0.0a and its coordinates."
           },
           {
-            "key": "2-0-1a-port-lock",
+            "id": "2-0-1a-port-lock",
             "from": "webtools-udp",
             "to": "webtools-udp",
             "label": "2.0.1a · port lock",
@@ -727,14 +727,14 @@
             "n": "webtools-udp overrides the root version 1.0.0 with 2.0.1a and puts test, integrationTest, e2eTest and nonfunctionalTest on one build service so two never bind UDP 9998 at once."
           },
           {
-            "key": "compile-test",
+            "id": "compile-test",
             "from": "gradle-build",
             "to": "webtools-udp",
             "label": "compile · test",
             "n": "Each module compiles to Java 11 bytecode against the Java 11 API, on whichever JDK runs the build (WebToolsBuild.JAVA_FLOOR), and runs test, every level in one JVM per module."
           },
           {
-            "key": "jars-results",
+            "id": "jars-results",
             "from": "webtools-udp",
             "to": "gradle-build",
             "label": "jars · results",
@@ -742,7 +742,7 @@
             "n": "Jars and test results come back to the build; a failing test fails the build."
           },
           {
-            "key": "check-verifyjavafloor",
+            "id": "check-verifyjavafloor",
             "from": "gradle-build",
             "to": "gradle-build",
             "label": "check: verifyJavaFloor",
@@ -750,14 +750,14 @@
             "n": "Each module's check runs verifyJavaFloor: it fails on a class above Java 11 bytecode in the module's jar or runtime classpath, or a library variant whose org.gradle.jvm.version is not 11 (98, 4 and 2 classes pass)."
           },
           {
-            "key": "publishtomavencentral",
+            "id": "publishtomavencentral",
             "from": "maintainer",
             "to": "gradle-build",
             "label": "publishToMavenCentral",
             "n": "The vanniktech plugin's task, configured by build-logic's webtools.published-library with signAllPublications(). Who runs it and when is not recorded in the repository."
           },
           {
-            "key": "signed-jars-pom-module",
+            "id": "signed-jars-pom-module",
             "from": "gradle-build",
             "to": "maven-central",
             "label": "signed jars · POM · .module",
@@ -765,41 +765,41 @@
           }
         ],
         "phases": [
-          {"key": "configure", "label": "CONFIGURE", "from": "gradlew-build", "to": "2-0-1a-port-lock"},
-          {"key": "build-test", "label": "BUILD & TEST", "from": "compile-test", "to": "check-verifyjavafloor"},
-          {"key": "release", "label": "RELEASE", "from": "publishtomavencentral", "to": "signed-jars-pom-module"}
+          {"id": "configure", "label": "CONFIGURE", "from": "gradlew-build", "to": "2-0-1a-port-lock"},
+          {"id": "build-test", "label": "BUILD & TEST", "from": "compile-test", "to": "check-verifyjavafloor"},
+          {"id": "release", "label": "RELEASE", "from": "publishtomavencentral", "to": "signed-jars-pom-module"}
         ]
       }
     },
     {
-      "key": "lifecycles",
+      "id": "lifecycles",
       "label": "Lifecycles",
       "title": "Lifecycles across systems",
       "lede": "From source to a release on Maven Central, each module's version line, and the test levels every module is held to.",
       "cards": [
         {
-          "key": "source-to-release",
+          "id": "source-to-release",
           "title": "Source to release",
           "sub": "the path every module takes",
           "body": [
             {
-              "key": "steps",
+              "id": "steps",
               "kind": "steps",
               "items": [
-                {"key": "gradlew", "text": "./gradlew", "phase": "start"},
-                {"key": "settings-7-modules", "text": "settings: 7 modules", "phase": "start"},
-                {"key": "compile-kotlin-2-2-0", "text": "compile (Kotlin 2.2.0, Java 11 bytecode)", "phase": "start"},
-                {"key": "test-every-level", "text": "test: every level", "phase": "run"},
-                {"key": "check-verifyjavafloor", "text": "check: verifyJavaFloor", "phase": "run"},
-                {"key": "gatingtest-uattest", "text": "gatingTest … uatTest", "phase": "run"},
-                {"key": "dokkageneratepublicationhtml-javadoc-jars", "text": "dokkaGeneratePublicationHtml: the javadoc jars", "phase": "run"},
-                {"key": "signallpublications", "text": "signAllPublications", "phase": "stop"},
-                {"key": "publishtomavencentral", "text": "publishToMavenCentral", "phase": "stop"},
-                {"key": "maven-central", "text": "Maven Central", "phase": "stop"}
+                {"id": "gradlew", "text": "./gradlew", "phase": "start"},
+                {"id": "settings-7-modules", "text": "settings: 7 modules", "phase": "start"},
+                {"id": "compile-kotlin-2-2-0", "text": "compile (Kotlin 2.2.0, Java 11 bytecode)", "phase": "start"},
+                {"id": "test-every-level", "text": "test: every level", "phase": "run"},
+                {"id": "check-verifyjavafloor", "text": "check: verifyJavaFloor", "phase": "run"},
+                {"id": "gatingtest-uattest", "text": "gatingTest … uatTest", "phase": "run"},
+                {"id": "dokkageneratepublicationhtml-javadoc-jars", "text": "dokkaGeneratePublicationHtml: the javadoc jars", "phase": "run"},
+                {"id": "signallpublications", "text": "signAllPublications", "phase": "stop"},
+                {"id": "publishtomavencentral", "text": "publishToMavenCentral", "phase": "stop"},
+                {"id": "maven-central", "text": "Maven Central", "phase": "stop"}
               ]
             },
             {
-              "key": "one-ci-job-no-workflow",
+              "id": "one-ci-job-no-workflow",
               "kind": "note",
               "text": "**One CI job, and no workflow that releases.** `ci.yml`'s `docs` job runs the Dokka task; `pages.yml` runs it again on a push to master and deploys the project site with the reference at `/api/`. The two workflows and `website/` belong to no registered system. The publishing path is the vanniktech plugin's `publishToMavenCentral` with `signAllPublications()`, configured by build-logic's `webtools.published-library`; who runs it is not recorded. Each release since 2026-11-09 has a tag and a GitHub release.",
               "phase": "stop"
@@ -807,24 +807,24 @@
           ]
         },
         {
-          "key": "version-lines",
+          "id": "version-lines",
           "title": "Version lines",
           "sub": "one per module",
           "phase": "stop",
           "body": [
             {
-              "key": "table",
+              "id": "table",
               "kind": "table",
               "use": "facts",
               "columns": [
-                {"key": "system", "text": "System"},
-                {"key": "in-build", "text": "In the build"},
-                {"key": "on-central", "text": "On Central"},
-                {"key": "moves-by", "text": "Moves by"}
+                {"id": "system", "text": "System"},
+                {"id": "in-build", "text": "In the build"},
+                {"id": "on-central", "text": "On Central"},
+                {"id": "moves-by", "text": "Moves by"}
               ],
               "rows": [
                 {
-                  "key": "webtools-udp",
+                  "id": "webtools-udp",
                   "cells": [
                     "{swatch system=webtools-udp|}webtools-udp",
                     "`2.0.1a`",
@@ -833,7 +833,7 @@
                   ]
                 },
                 {
-                  "key": "webtools-scraping",
+                  "id": "webtools-scraping",
                   "cells": [
                     "{swatch system=webtools-scraping|}webtools-scraping",
                     "`1.0.0a`",
@@ -842,11 +842,11 @@
                   ]
                 },
                 {
-                  "key": "webtools-browser",
+                  "id": "webtools-browser",
                   "cells": ["{swatch system=webtools-browser|}webtools-browser", "`1.0.0a`", "`1.0.0`", "archived, as webtools-scraping (1.0.0 → 1.0.0a)"]
                 },
                 {
-                  "key": "gradle-build",
+                  "id": "gradle-build",
                   "cells": [
                     "{swatch system=gradle-build|}Gradle build",
                     {"text": "publishes nothing; sets `version = \"1.0.0\"` for every project, which each module overrides", "span": 2},
@@ -854,7 +854,7 @@
                   ]
                 },
                 {
-                  "key": "webtools-http",
+                  "id": "webtools-http",
                   "cells": [
                     "{swatch system=webtools-http|}webtools-http",
                     "`1.0.0a`, a letter for a fix (the foreign-cancellation fix, no public API change) over the root's `1.0.0`, set in its own build file; its test-fixtures variant with it",
@@ -863,7 +863,7 @@
                   ]
                 },
                 {
-                  "key": "webtools-feeds",
+                  "id": "webtools-feeds",
                   "cells": [
                     "{swatch system=webtools-feeds|}webtools-feeds",
                     "`1.0.0`, from the root default",
@@ -874,7 +874,7 @@
               ]
             },
             {
-              "key": "central-lags-build-for-archived",
+              "id": "central-lags-build-for-archived",
               "kind": "note",
               "text": "**Central lags the build for the archived two:** their 1.0.0a is in the build only. Maven Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0 and the archived two at 1.0.0, all Java 23 bytecode, and, on the Java 11 floor, webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0. A consumer of a lettered version requests it `strictly`, since a letter orders below the plain version.",
               "phase": "stop"
@@ -882,20 +882,20 @@
           ]
         },
         {
-          "key": "test-levels",
+          "id": "test-levels",
           "title": "Test levels",
           "sub": "one task per level, every module",
           "phase": "run",
           "body": [
             {
-              "key": "table",
+              "id": "table",
               "kind": "table",
               "use": "facts",
-              "columns": [{"key": "task", "text": "Task"}, {"key": "selects", "text": "Selects"}],
+              "columns": [{"id": "task", "text": "Task"}, {"id": "selects", "text": "Selects"}],
               "rows": [
-                {"key": "test", "phase": "run", "cells": ["`test`", "every level, one JVM per module; part of `build`"]},
+                {"id": "test", "phase": "run", "cells": ["`test`", "every level, one JVM per module; part of `build`"]},
                 {
-                  "key": "gatingtest-uattest",
+                  "id": "gatingtest-uattest",
                   "phase": "run",
                   "cells": [
                     "`gatingTest` … `uatTest`",
@@ -903,7 +903,7 @@
                   ]
                 },
                 {
-                  "key": "port-lock",
+                  "id": "port-lock",
                   "phase": "run",
                   "cells": [
                     "{swatch system=webtools-udp|}port lock",
@@ -911,7 +911,7 @@
                   ]
                 },
                 {
-                  "key": "apicheck-js-fixtures",
+                  "id": "apicheck-js-fixtures",
                   "phase": "run",
                   "cells": [
                     "{swatch system=webtools-http|}`apiCheck` · js · fixtures",
@@ -919,7 +919,7 @@
                   ]
                 },
                 {
-                  "key": "apicheck-js-hardening",
+                  "id": "apicheck-js-hardening",
                   "phase": "run",
                   "cells": [
                     "{swatch system=webtools-feeds|}`apiCheck` · js · hardening",
@@ -927,7 +927,7 @@
                   ]
                 },
                 {
-                  "key": "verifyjavafloor",
+                  "id": "verifyjavafloor",
                   "phase": "run",
                   "cells": [
                     "{swatch system=gradle-build|}`verifyJavaFloor`",
@@ -935,7 +935,7 @@
                   ]
                 },
                 {
-                  "key": "build-logic",
+                  "id": "build-logic",
                   "phase": "run",
                   "cells": [
                     "{swatch system=gradle-build|}build-logic",
@@ -948,25 +948,25 @@
         }
       ],
       "legend": [
-        {"key": "build", "mark": {"phase": "start"}, "text": "build"},
-        {"key": "verify", "mark": {"phase": "run"}, "text": "verify"},
-        {"key": "release", "mark": {"phase": "stop"}, "text": "release"}
+        {"id": "build", "mark": {"phase": "start"}, "text": "build"},
+        {"id": "verify", "mark": {"phase": "run"}, "text": "verify"},
+        {"id": "release", "mark": {"phase": "stop"}, "text": "release"}
       ]
     },
     {
-      "key": "deps",
+      "id": "deps",
       "label": "Dependencies",
       "title": "Dependencies: modules, artifacts and third-party libraries",
       "lede": "From the build files, the Central POMs and webtools-http's generated POM. Click a box for its coordinates.",
       "body": [
         {
-          "key": "map",
+          "id": "map",
           "kind": "map",
           "label": "Module and library dependency graph",
           "size": {"width": 1000, "height": 400},
           "boxes": [
             {
-              "key": "api",
+              "id": "api",
               "name": "org.slf4j:slf4j-api:2.0.13 · org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
               "sub": "api: compile scope in every module's POM — slf4j declared by each module's build file, the stdlib from the Kotlin plugin",
               "detail": "Both reach a consumer's compile classpath. No slf4j backend ships: logback is test-only, so a consumer brings its own.",
@@ -975,7 +975,7 @@
               "outside": true
             },
             {
-              "key": "udp",
+              "id": "udp",
               "name": "webtools-udp",
               "sub": "2.0.1a in the build and on Central",
               "detail": "io.github.spartanlaboratories:webtools-udp. No dependency beyond the two api ones. 2.0.1a is Java 11 bytecode, as is 2.0.1; 2.0.0 and older are Java 23.",
@@ -984,7 +984,7 @@
               "system": "webtools-udp"
             },
             {
-              "key": "scraping",
+              "id": "scraping",
               "name": "webtools-scraping",
               "sub": "1.0.0a in the build · 1.0.0 on Central",
               "detail": "io.github.spartanlaboratories:webtools-scraping. Three implementation dependencies, runtime scope in the POM. 1.0.0a is Java 11 bytecode; Central's 1.0.0 is Java 23.",
@@ -993,7 +993,7 @@
               "system": "webtools-scraping"
             },
             {
-              "key": "browser",
+              "id": "browser",
               "name": "webtools-browser",
               "sub": "1.0.0a in the build · 1.0.0 on Central",
               "detail": "io.github.spartanlaboratories:webtools-browser. One implementation dependency, runtime scope in the POM. 1.0.0a is Java 11 bytecode; Central's 1.0.0 is Java 23.",
@@ -1002,7 +1002,7 @@
               "system": "webtools-browser"
             },
             {
-              "key": "coro",
+              "id": "coro",
               "name": "kotlinx-coroutines-core",
               "sub": "org.jetbrains.kotlinx · 1.10.2 · api",
               "detail": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2 — webtools-http's one api dependency (compile scope, beside kotlin-stdlib 2.2.0), the runtime of its suspend API.",
@@ -1011,7 +1011,7 @@
               "outside": true
             },
             {
-              "key": "http",
+              "id": "http",
               "name": "webtools-http",
               "sub": "1.0.0a in the build and on Central",
               "detail": "io.github.spartanlaboratories:webtools-http and webtools-http-jvm, read from the generated POM and module metadata: coroutines and kotlin-stdlib in compile scope, the other three at runtime only; Java 11 bytecode. Its test-fixtures variant puts the fixtures jar, kotlinx-coroutines-test 1.10.2 and mockwebserver3 5.5.0 on a Gradle consumer's test classpath only; the root POM lists the two libraries as optional, and no main variant carries them. Central holds 1.0.0 and 1.0.0a.",
@@ -1020,7 +1020,7 @@
               "system": "webtools-http"
             },
             {
-              "key": "http-rt",
+              "id": "http-rt",
               "name": "3 runtime libraries",
               "sub": "okhttp · caffeine · slf4j-api",
               "detail": "com.squareup.okhttp3:okhttp-jvm:5.5.0, com.github.ben-manes.caffeine:caffeine:3.3.1 and org.slf4j:slf4j-api:2.0.13 — implementation in jvmMain (runtime scope). okhttp-jvm lifts kotlin-stdlib to 2.2.21 or newer.",
@@ -1029,7 +1029,7 @@
               "outside": true
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "name": "webtools-feeds",
               "sub": "1.0.0 in the build and on Central",
               "detail": "io.github.spartanlaboratories:webtools-feeds and webtools-feeds-jvm, 1.0.0, from its build file: webtools-http as api in commonMain, so its types and kotlinx-coroutines-core reach a consumer's compile classpath; Rome and slf4j-api as implementation in jvmMain. Java 11 bytecode. On Central since 2026-11-09, with webtools-http 1.0.0.",
@@ -1038,7 +1038,7 @@
               "system": "webtools-feeds"
             },
             {
-              "key": "feeds-rt",
+              "id": "feeds-rt",
               "name": "Rome · slf4j-api",
               "sub": "runtime · rome 2.1.0 · slf4j 2.0.13",
               "detail": "com.rometools:rome:2.1.0, which brings rome-utils 2.1.0 and org.jdom:jdom2:2.0.6.1, and org.slf4j:slf4j-api:2.0.13 — implementation in webtools-feeds' jvmMain (runtime scope). No type of theirs is in webtools-feeds' public API.",
@@ -1047,7 +1047,7 @@
               "outside": true
             },
             {
-              "key": "skrape",
+              "id": "skrape",
               "name": "skrapeit",
               "sub": "it.skrape · 1.1.5",
               "detail": "it.skrape:skrapeit:1.1.5 — implementation (runtime scope); its tree is not drawn.",
@@ -1056,7 +1056,7 @@
               "outside": true
             },
             {
-              "key": "jsoup",
+              "id": "jsoup",
               "name": "jsoup",
               "sub": "org.jsoup · 1.15.4",
               "detail": "org.jsoup:jsoup:1.15.4 — implementation (runtime scope).",
@@ -1065,7 +1065,7 @@
               "outside": true
             },
             {
-              "key": "unirest",
+              "id": "unirest",
               "name": "unirest-java",
               "sub": "com.mashape · 1.4.9",
               "detail": "com.mashape.unirest:unirest-java:1.4.9 — implementation (runtime scope); brings Apache HttpClient.",
@@ -1074,7 +1074,7 @@
               "outside": true
             },
             {
-              "key": "selenium",
+              "id": "selenium",
               "name": "selenium-java",
               "sub": "org.seleniumhq · 4.48.0",
               "detail": "org.seleniumhq.selenium:selenium-java:4.48.0 — implementation (runtime scope); bundles Selenium Manager.",
@@ -1084,21 +1084,21 @@
             }
           ],
           "lines": [
-            {"key": "udp-api", "from": "udp", "to": "api", "scope": "api", "label": "api"},
-            {"key": "scraping-api", "from": "scraping", "to": "api", "scope": "api", "label": "api"},
-            {"key": "browser-api", "from": "browser", "to": "api", "scope": "api", "label": "api"},
-            {"key": "scraping-skrape", "from": "scraping", "to": "skrape", "scope": "implementation", "label": "impl"},
-            {"key": "scraping-jsoup", "from": "scraping", "to": "jsoup", "scope": "implementation", "label": "impl"},
-            {"key": "scraping-unirest", "from": "scraping", "to": "unirest", "scope": "implementation", "label": "impl"},
-            {"key": "browser-selenium", "from": "browser", "to": "selenium", "scope": "implementation", "label": "impl"},
-            {"key": "http-coro", "from": "http", "to": "coro", "scope": "api", "label": "api"},
-            {"key": "http-http-rt", "from": "http", "to": "http-rt", "scope": "implementation", "label": "impl"},
-            {"key": "feeds-http", "from": "feeds", "to": "http", "scope": "api", "label": "api"},
-            {"key": "feeds-feeds-rt", "from": "feeds", "to": "feeds-rt", "scope": "implementation", "label": "impl"}
+            {"id": "udp-api", "from": "udp", "to": "api", "scope": "api", "label": "api"},
+            {"id": "scraping-api", "from": "scraping", "to": "api", "scope": "api", "label": "api"},
+            {"id": "browser-api", "from": "browser", "to": "api", "scope": "api", "label": "api"},
+            {"id": "scraping-skrape", "from": "scraping", "to": "skrape", "scope": "implementation", "label": "impl"},
+            {"id": "scraping-jsoup", "from": "scraping", "to": "jsoup", "scope": "implementation", "label": "impl"},
+            {"id": "scraping-unirest", "from": "scraping", "to": "unirest", "scope": "implementation", "label": "impl"},
+            {"id": "browser-selenium", "from": "browser", "to": "selenium", "scope": "implementation", "label": "impl"},
+            {"id": "http-coro", "from": "http", "to": "coro", "scope": "api", "label": "api"},
+            {"id": "http-http-rt", "from": "http", "to": "http-rt", "scope": "implementation", "label": "impl"},
+            {"id": "feeds-http", "from": "feeds", "to": "http", "scope": "api", "label": "api"},
+            {"id": "feeds-feeds-rt", "from": "feeds", "to": "feeds-rt", "scope": "implementation", "label": "impl"}
           ],
           "notes": [
             {
-              "key": "pom-scopes-api-compile-implementation",
+              "id": "pom-scopes-api-compile-implementation",
               "text": "POM scopes: api → compile, implementation → runtime. Transitive trees are not drawn. The three modules do not depend on one another.",
               "at": {"x": 40, "y": 388}
             }
@@ -1107,25 +1107,25 @@
       ]
     },
     {
-      "key": "env",
+      "id": "env",
       "label": "Environment",
       "title": "Environment: what the host must provide",
       "lede": "Read from the code, the build and the published or generated Gradle module metadata.",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "facts",
           "wide": true,
           "columns": [
-            {"key": "system", "text": "System"},
-            {"key": "jdk", "text": "JDK"},
-            {"key": "host-software", "text": "Host software"},
-            {"key": "network-ports", "text": "Network & ports"}
+            {"id": "system", "text": "System"},
+            {"id": "jdk", "text": "JDK"},
+            {"id": "host-software", "text": "Host software"},
+            {"id": "network-ports", "text": "Network & ports"}
           ],
           "rows": [
             {
-              "key": "webtools-udp",
+              "id": "webtools-udp",
               "of": "webtools-udp",
               "cells": [
                 "webtools-udp",
@@ -1135,7 +1135,7 @@
               ]
             },
             {
-              "key": "webtools-scraping",
+              "id": "webtools-scraping",
               "of": "webtools-scraping",
               "cells": [
                 "webtools-scraping",
@@ -1145,7 +1145,7 @@
               ]
             },
             {
-              "key": "webtools-browser",
+              "id": "webtools-browser",
               "of": "webtools-browser",
               "cells": [
                 "webtools-browser",
@@ -1155,7 +1155,7 @@
               ]
             },
             {
-              "key": "gradle-build",
+              "id": "gradle-build",
               "of": "gradle-build",
               "cells": [
                 "Gradle build",
@@ -1165,7 +1165,7 @@
               ]
             },
             {
-              "key": "webtools-http",
+              "id": "webtools-http",
               "of": "webtools-http",
               "cells": [
                 "webtools-http",
@@ -1175,7 +1175,7 @@
               ]
             },
             {
-              "key": "webtools-feeds",
+              "id": "webtools-feeds",
               "of": "webtools-feeds",
               "cells": [
                 "webtools-feeds",
@@ -1184,31 +1184,26 @@
                 "outbound HTTP or HTTPS to the feed URLs the caller passes, through `UrlFetcher` and its policy: the owning factory's `Untrusted` policy caps a document at 2 MiB, follows 3 redirects and refuses an https-to-http hop"
               ]
             },
-            {
-              "key": "webtools-common",
-              "of": "webtools-common",
-              "planned": true,
-              "cells": ["webtools-common", {"text": "planned: nothing built yet", "span": 3}]
-            }
+            {"id": "webtools-common", "of": "webtools-common", "planned": true, "cells": ["webtools-common", {"text": "planned: nothing built yet", "span": 3}]}
           ]
         }
       ]
     },
     {
-      "key": "trust",
+      "id": "trust",
       "label": "Trust boundaries",
       "title": "Trust boundaries: where untrusted input enters, and what checks it",
       "lede": "Where untrusted input enters each system, how far the check goes and its known gaps.",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "facts",
           "wide": true,
-          "columns": [{"key": "entry", "text": "Entry"}, {"key": "untrusted-input", "text": "Untrusted input"}, {"key": "what-checks-it", "text": "What checks it"}],
+          "columns": [{"id": "entry", "text": "Entry"}, {"id": "untrusted-input", "text": "Untrusted input"}, {"id": "what-checks-it", "text": "What checks it"}],
           "rows": [
             {
-              "key": "udp-9998-server",
+              "id": "udp-9998-server",
               "of": "webtools-udp",
               "cells": [
                 "UDP 9998 · server",
@@ -1217,7 +1212,7 @@
               ]
             },
             {
-              "key": "udp-client",
+              "id": "udp-client",
               "of": "webtools-udp",
               "cells": [
                 "UDP · client",
@@ -1226,7 +1221,7 @@
               ]
             },
             {
-              "key": "connector-url",
+              "id": "connector-url",
               "of": "webtools-scraping",
               "cells": [
                 "`Connector` URL",
@@ -1235,7 +1230,7 @@
               ]
             },
             {
-              "key": "response-bodies",
+              "id": "response-bodies",
               "of": "webtools-scraping",
               "cells": [
                 "response bodies",
@@ -1244,7 +1239,7 @@
               ]
             },
             {
-              "key": "webviewer-url",
+              "id": "webviewer-url",
               "of": "webtools-browser",
               "cells": [
                 "`WebViewer` URL",
@@ -1253,7 +1248,7 @@
               ]
             },
             {
-              "key": "dependencies-plugins",
+              "id": "dependencies-plugins",
               "of": "gradle-build",
               "cells": [
                 "dependencies and plugins",
@@ -1262,7 +1257,7 @@
               ]
             },
             {
-              "key": "url-parse-headers",
+              "id": "url-parse-headers",
               "of": "webtools-http",
               "cells": [
                 "`Url.parse`, the headers",
@@ -1271,7 +1266,7 @@
               ]
             },
             {
-              "key": "outboundurlpolicy",
+              "id": "outboundurlpolicy",
               "of": "webtools-http",
               "cells": [
                 "`OutboundUrlPolicy`",
@@ -1280,7 +1275,7 @@
               ]
             },
             {
-              "key": "okhttptransport-responses",
+              "id": "okhttptransport-responses",
               "of": "webtools-http-transport",
               "cells": [
                 "`OkHttpTransport` responses",
@@ -1289,7 +1284,7 @@
               ]
             },
             {
-              "key": "urlfetcher-upstreamclient",
+              "id": "urlfetcher-upstreamclient",
               "of": "webtools-http-facades",
               "cells": [
                 "`UrlFetcher`, `UpstreamClient`",
@@ -1298,7 +1293,7 @@
               ]
             },
             {
-              "key": "feedfetcher-romefeedparser",
+              "id": "feedfetcher-romefeedparser",
               "of": "webtools-feeds",
               "cells": [
                 "`FeedFetcher`, `RomeFeedParser`",
@@ -1306,12 +1301,7 @@
                 "{check-gap|checked · gap} the URL goes through `UrlFetcher`'s pre-check and the transport's policy; a DOCTYPE, an unreadable prolog, an encoding outside the set the parser reads and a prolog over 64 KiB are refused before any parser runs; external entities are never resolved; depth, attributes, elements, namespace URIs and entries are bounded; validators are kept only within their length and character rules; a URL is logged as its origin. Gaps: JDOM's process-wide namespace cache grows by at most 64 URIs per document, and the composed `UrlFetcher` logs a feed URL's path"
               ]
             },
-            {
-              "key": "webtools-common",
-              "of": "webtools-common",
-              "planned": true,
-              "cells": ["webtools-common", {"text": "planned: nothing built yet", "span": 2}]
-            }
+            {"id": "webtools-common", "of": "webtools-common", "planned": true, "cells": ["webtools-common", {"text": "planned: nothing built yet", "span": 2}]}
           ]
         }
       ]
@@ -1319,16 +1309,16 @@
   ],
   "guarantees": [
     {
-      "key": "failure-model",
+      "id": "failure-model",
       "title": "Failure model",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "systems",
           "rows": [
             {
-              "key": "udp",
+              "id": "udp",
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
@@ -1336,7 +1326,7 @@
               ]
             },
             {
-              "key": "scraping-archived",
+              "id": "scraping-archived",
               "system": "webtools-scraping",
               "part": "sys:webtools-scraping",
               "cells": [
@@ -1345,7 +1335,7 @@
               ]
             },
             {
-              "key": "browser-archived",
+              "id": "browser-archived",
               "system": "webtools-browser",
               "part": "sys:webtools-browser",
               "cells": [
@@ -1354,7 +1344,7 @@
               ]
             },
             {
-              "key": "build",
+              "id": "build",
               "system": "gradle-build",
               "cells": [
                 {"text": "build", "head": true},
@@ -1362,7 +1352,7 @@
               ]
             },
             {
-              "key": "http",
+              "id": "http",
               "system": "webtools-http",
               "cells": [
                 {"text": "http", "head": true},
@@ -1370,7 +1360,7 @@
               ]
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "system": "webtools-feeds",
               "cells": [
                 {"text": "feeds", "head": true},
@@ -1378,7 +1368,7 @@
               ]
             },
             {
-              "key": "common",
+              "id": "common",
               "system": "webtools-common",
               "planned": true,
               "part": "sys:webtools-common",
@@ -1389,16 +1379,16 @@
       ]
     },
     {
-      "key": "extension-points",
+      "id": "extension-points",
       "title": "Extension points",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "systems",
           "rows": [
             {
-              "key": "udp",
+              "id": "udp",
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
@@ -1406,19 +1396,19 @@
               ]
             },
             {
-              "key": "scraping-archived",
+              "id": "scraping-archived",
               "system": "webtools-scraping",
               "part": "sys:webtools-scraping",
               "cells": [{"text": "scraping {archived|⊟ archived}", "head": true}, "none: `Connector` is final with no parameters"]
             },
             {
-              "key": "browser-archived",
+              "id": "browser-archived",
               "system": "webtools-browser",
               "part": "sys:webtools-browser",
               "cells": [{"text": "browser {archived|⊟ archived}", "head": true}, "none: `WebViewer` is final; one knob, `pageSettleMillis` (default 2 000 ms)"]
             },
             {
-              "key": "build",
+              "id": "build",
               "system": "gradle-build",
               "cells": [
                 {"text": "build", "head": true},
@@ -1426,7 +1416,7 @@
               ]
             },
             {
-              "key": "http",
+              "id": "http",
               "system": "webtools-http",
               "cells": [
                 {"text": "http", "head": true},
@@ -1434,7 +1424,7 @@
               ]
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "system": "webtools-feeds",
               "cells": [
                 {"text": "feeds", "head": true},
@@ -1442,7 +1432,7 @@
               ]
             },
             {
-              "key": "common",
+              "id": "common",
               "system": "webtools-common",
               "planned": true,
               "part": "sys:webtools-common",
@@ -1451,35 +1441,35 @@
           ]
         },
         {
-          "key": "no-module-carries-supportedextension-webtools",
+          "id": "no-module-carries-supportedextension-webtools",
           "kind": "text",
           "text": "No module carries `@SupportedExtension`; webtools-http's `ExperimentalForInheritanceWebToolsApi` is the repository's one `@RequiresOptIn` marker."
         }
       ]
     },
     {
-      "key": "test-levels",
+      "id": "test-levels",
       "title": "Test levels",
       "sub": "434 classes",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "systems",
           "wide": true,
           "columns": [
-            {"key": "system", "text": "System"},
-            {"key": "gating", "text": "gating", "number": true},
-            {"key": "component", "text": "component", "number": true},
-            {"key": "integration", "text": "integration", "number": true},
-            {"key": "deterministic", "text": "deterministic", "number": true},
-            {"key": "e2e", "text": "e2e", "number": true},
-            {"key": "non-functional", "text": "non-functional", "number": true},
-            {"key": "uat", "text": "UAT", "number": true}
+            {"id": "system", "text": "System"},
+            {"id": "gating", "text": "gating", "number": true},
+            {"id": "component", "text": "component", "number": true},
+            {"id": "integration", "text": "integration", "number": true},
+            {"id": "deterministic", "text": "deterministic", "number": true},
+            {"id": "e2e", "text": "e2e", "number": true},
+            {"id": "non-functional", "text": "non-functional", "number": true},
+            {"id": "uat", "text": "UAT", "number": true}
           ],
           "rows": [
             {
-              "key": "udp",
+              "id": "udp",
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
@@ -1493,7 +1483,7 @@
               ]
             },
             {
-              "key": "scraping-archived",
+              "id": "scraping-archived",
               "system": "webtools-scraping",
               "part": "sys:webtools-scraping",
               "cells": [
@@ -1508,7 +1498,7 @@
               ]
             },
             {
-              "key": "browser-archived",
+              "id": "browser-archived",
               "system": "webtools-browser",
               "part": "sys:webtools-browser",
               "cells": [
@@ -1523,7 +1513,7 @@
               ]
             },
             {
-              "key": "build",
+              "id": "build",
               "system": "gradle-build",
               "cells": [
                 {"text": "build", "head": true},
@@ -1537,7 +1527,7 @@
               ]
             },
             {
-              "key": "http",
+              "id": "http",
               "system": "webtools-http",
               "cells": [
                 {"text": "http", "head": true},
@@ -1551,7 +1541,7 @@
               ]
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "system": "webtools-feeds",
               "cells": [
                 {"text": "feeds", "head": true},
@@ -1565,7 +1555,7 @@
               ]
             },
             {
-              "key": "common",
+              "id": "common",
               "system": "webtools-common",
               "planned": true,
               "part": "sys:webtools-common",
@@ -1574,23 +1564,23 @@
           ]
         },
         {
-          "key": "counted-from-testing-level-packages",
+          "id": "counted-from-testing-level-packages",
           "kind": "text",
           "text": "Counted from the `testing.<level>` packages; webtools-udp also has 4 untagged `testing/support` helpers, build-logic 11 harness classes and webtools-http 32 (its URL corpus and generator, the policy's bypass vectors, literal generator, registry rows and test support, a stub resolver, the transport's child JVM, fake call, manual clock, TLS and log helpers, the cache's five, the budget's six and the facades' four) and webtools-feeds 21 (its prolog and link vectors, model fixtures, the fetcher's fakes and dispatchers, and the hostile documents with their child-JVM launcher) there, beside two abstract contracts, conformance and hardening, that its Rome classes run; webtools-http's and webtools-feeds' run on the JVM only, 50 of its classes on its OkHttp transport, 47 on its call budget, 36 on its call facades, 36 on its URL policy and DSL marker, 33 on its response cache and 25 on its test fixtures. webtools-browser's UAT class is `@Disabled` (needs Chrome). {gap|No test report is committed.}"
         }
       ]
     },
     {
-      "key": "compatibility-versioning",
+      "id": "compatibility-versioning",
       "title": "Compatibility & versioning",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "systems",
           "rows": [
             {
-              "key": "udp",
+              "id": "udp",
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
@@ -1598,7 +1588,7 @@
               ]
             },
             {
-              "key": "scraping-archived",
+              "id": "scraping-archived",
               "system": "webtools-scraping",
               "part": "sys:webtools-scraping",
               "cells": [
@@ -1607,13 +1597,13 @@
               ]
             },
             {
-              "key": "browser-archived",
+              "id": "browser-archived",
               "system": "webtools-browser",
               "part": "sys:webtools-browser",
               "cells": [{"text": "browser {archived|⊟ archived}", "head": true}, "`1.0.0a` (Central `1.0.0`), Java 11 bytecode. Legacy, as scraping."]
             },
             {
-              "key": "build",
+              "id": "build",
               "system": "gradle-build",
               "cells": [
                 {"text": "build", "head": true},
@@ -1621,7 +1611,7 @@
               ]
             },
             {
-              "key": "http",
+              "id": "http",
               "system": "webtools-http",
               "cells": [
                 {"text": "http", "head": true},
@@ -1629,7 +1619,7 @@
               ]
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "system": "webtools-feeds",
               "cells": [
                 {"text": "feeds", "head": true},
@@ -1637,7 +1627,7 @@
               ]
             },
             {
-              "key": "common",
+              "id": "common",
               "system": "webtools-common",
               "planned": true,
               "part": "sys:webtools-common",
@@ -1646,23 +1636,23 @@
           ]
         },
         {
-          "key": "only-webtools-http-webtools-feeds",
+          "id": "only-webtools-http-webtools-feeds",
           "kind": "text",
           "text": "{gap|Only webtools-http and webtools-feeds keep an ABI dump; the three JVM modules' APIs are not checked by the build.}"
         }
       ]
     },
     {
-      "key": "thread-safety",
+      "id": "thread-safety",
       "title": "Thread safety",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "systems",
           "rows": [
             {
-              "key": "udp",
+              "id": "udp",
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
@@ -1670,7 +1660,7 @@
               ]
             },
             {
-              "key": "scraping-archived",
+              "id": "scraping-archived",
               "system": "webtools-scraping",
               "part": "sys:webtools-scraping",
               "cells": [
@@ -1679,7 +1669,7 @@
               ]
             },
             {
-              "key": "browser-archived",
+              "id": "browser-archived",
               "system": "webtools-browser",
               "part": "sys:webtools-browser",
               "cells": [
@@ -1688,7 +1678,7 @@
               ]
             },
             {
-              "key": "build",
+              "id": "build",
               "system": "gradle-build",
               "cells": [
                 {"text": "build", "head": true},
@@ -1696,7 +1686,7 @@
               ]
             },
             {
-              "key": "http",
+              "id": "http",
               "system": "webtools-http",
               "cells": [
                 {"text": "http", "head": true},
@@ -1704,7 +1694,7 @@
               ]
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "system": "webtools-feeds",
               "cells": [
                 {"text": "feeds", "head": true},
@@ -1712,7 +1702,7 @@
               ]
             },
             {
-              "key": "common",
+              "id": "common",
               "system": "webtools-common",
               "planned": true,
               "part": "sys:webtools-common",
@@ -1723,16 +1713,16 @@
       ]
     },
     {
-      "key": "resources-to-close",
+      "id": "resources-to-close",
       "title": "Resources to close",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "systems",
           "rows": [
             {
-              "key": "udp",
+              "id": "udp",
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
@@ -1740,7 +1730,7 @@
               ]
             },
             {
-              "key": "scraping-archived",
+              "id": "scraping-archived",
               "system": "webtools-scraping",
               "part": "sys:webtools-scraping",
               "cells": [
@@ -1749,7 +1739,7 @@
               ]
             },
             {
-              "key": "browser-archived",
+              "id": "browser-archived",
               "system": "webtools-browser",
               "part": "sys:webtools-browser",
               "cells": [
@@ -1758,12 +1748,12 @@
               ]
             },
             {
-              "key": "build",
+              "id": "build",
               "system": "gradle-build",
               "cells": [{"text": "build", "head": true}, "nothing a consumer holds; the TestKit home (about 910 MB) stays between runs until `clean`"]
             },
             {
-              "key": "http",
+              "id": "http",
               "system": "webtools-http",
               "cells": [
                 {"text": "http", "head": true},
@@ -1771,7 +1761,7 @@
               ]
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "system": "webtools-feeds",
               "cells": [
                 {"text": "feeds", "head": true},
@@ -1779,7 +1769,7 @@
               ]
             },
             {
-              "key": "common",
+              "id": "common",
               "system": "webtools-common",
               "planned": true,
               "part": "sys:webtools-common",
@@ -1790,22 +1780,22 @@
       ]
     },
     {
-      "key": "on-your-classpath",
+      "id": "on-your-classpath",
       "title": "On your classpath",
       "sub": "from the Central POMs",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "systems",
           "rows": [
             {
-              "key": "udp",
+              "id": "udp",
               "system": "webtools-udp",
               "cells": [{"text": "udp", "head": true}, "compile: `slf4j-api:2.0.13`, `kotlin-stdlib:2.2.0`. Nothing else; bring an slf4j backend."]
             },
             {
-              "key": "scraping-archived",
+              "id": "scraping-archived",
               "system": "webtools-scraping",
               "part": "sys:webtools-scraping",
               "cells": [
@@ -1814,13 +1804,13 @@
               ]
             },
             {
-              "key": "browser-archived",
+              "id": "browser-archived",
               "system": "webtools-browser",
               "part": "sys:webtools-browser",
               "cells": [{"text": "browser {archived|⊟ archived}", "head": true}, "compile: the same two; runtime: `selenium-java:4.48.0` and its tree"]
             },
             {
-              "key": "build",
+              "id": "build",
               "system": "gradle-build",
               "cells": [
                 {"text": "build", "head": true},
@@ -1828,7 +1818,7 @@
               ]
             },
             {
-              "key": "http",
+              "id": "http",
               "system": "webtools-http",
               "cells": [
                 {"text": "http", "head": true},
@@ -1836,7 +1826,7 @@
               ]
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "system": "webtools-feeds",
               "cells": [
                 {"text": "feeds", "head": true},
@@ -1844,7 +1834,7 @@
               ]
             },
             {
-              "key": "common",
+              "id": "common",
               "system": "webtools-common",
               "planned": true,
               "part": "sys:webtools-common",
@@ -1853,28 +1843,28 @@
           ]
         },
         {
-          "key": "what-build-makes-at-346a09a",
+          "id": "what-build-makes-at-346a09a",
           "kind": "text",
           "text": "What the build makes at 346a09a (webtools-udp 2.0.1a, the archived two's 1.0.0a, webtools-http 1.0.0a and webtools-feeds 1.0.0) is Java 11 bytecode whose variants declare `org.gradle.jvm.version` 11; so are webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0 on Central, and the releases on Central before them are Java 23 bytecode declaring 23."
         }
       ]
     },
     {
-      "key": "process-wide-effects",
+      "id": "process-wide-effects",
       "title": "Process-wide effects",
       "body": [
         {
-          "key": "table",
+          "id": "table",
           "kind": "table",
           "use": "systems",
           "rows": [
             {
-              "key": "udp",
+              "id": "udp",
               "system": "webtools-udp",
               "cells": [{"text": "udp", "head": true}, "A server binds the fixed UDP port 9998: one server per host at a time."]
             },
             {
-              "key": "scraping-archived",
+              "id": "scraping-archived",
               "system": "webtools-scraping",
               "part": "sys:webtools-scraping",
               "cells": [
@@ -1883,7 +1873,7 @@
               ]
             },
             {
-              "key": "browser-archived",
+              "id": "browser-archived",
               "system": "webtools-browser",
               "part": "sys:webtools-browser",
               "cells": [
@@ -1891,9 +1881,9 @@
                 "Each capture starts chromedriver and Chrome, writes two temp files, and blocks the caller for `pageSettleMillis`."
               ]
             },
-            {"key": "build", "system": "gradle-build", "cells": [{"text": "build", "head": true}, "none at runtime"]},
+            {"id": "build", "system": "gradle-build", "cells": [{"text": "build", "head": true}, "none at runtime"]},
             {
-              "key": "http",
+              "id": "http",
               "system": "webtools-http",
               "cells": [
                 {"text": "http", "head": true},
@@ -1901,7 +1891,7 @@
               ]
             },
             {
-              "key": "feeds",
+              "id": "feeds",
               "system": "webtools-feeds",
               "cells": [
                 {"text": "feeds", "head": true},
@@ -1909,7 +1899,7 @@
               ]
             },
             {
-              "key": "common",
+              "id": "common",
               "system": "webtools-common",
               "planned": true,
               "part": "sys:webtools-common",
@@ -1922,134 +1912,134 @@
   ],
   "context": [
     {
-      "key": "roadmap",
+      "id": "roadmap",
       "title": "Roadmap",
       "sub": "1 item · 11 issues · 2026-12-22",
       "body": [
         {
-          "key": "roadmap",
+          "id": "roadmap",
           "kind": "roadmap",
           "rows": [
             {
-              "key": "webtools-55",
+              "id": "webtools-55",
               "issue": 55,
               "repo": "SpartanLaboratories/WebTools",
               "title": "HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes",
               "board": true,
               "note": "tracking issue · sub-issues in landing order · 11 of 11 landed",
-              "badges": [{"key": "closed", "text": "closed"}],
+              "badges": [{"id": "closed", "text": "closed"}],
               "holds": [
                 {
-                  "key": "issues",
+                  "id": "issues",
                   "kind": "issues",
                   "rows": [
                     {
-                      "key": "webtools-61",
+                      "id": "webtools-61",
                       "issue": 61,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "Build: move shared configuration into an included `build-logic` build with convention plugins and package-selected level tasks",
                       "board": true,
                       "note": "landed in 1e27071",
-                      "badges": [{"key": "build", "text": "build", "system": "gradle-build"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "build", "text": "build", "system": "gradle-build"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-47",
+                      "id": "webtools-47",
                       "issue": 47,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-udp 2.0.0 ships Java 23 bytecode but README claims JDK 11+",
                       "board": true,
                       "note": "java-floor; all three artifacts · landed in 3949b52",
                       "badges": [
-                        {"key": "build", "text": "build", "system": "gradle-build"},
-                        {"key": "bug", "text": "▲ bug", "kind": "bug"},
-                        {"key": "closed", "text": "closed"}
+                        {"id": "build", "text": "build", "system": "gradle-build"},
+                        {"id": "bug", "text": "▲ bug", "kind": "bug"},
+                        {"id": "closed", "text": "closed"}
                       ]
                     },
                     {
-                      "key": "webtools-62",
+                      "id": "webtools-62",
                       "issue": 62,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: module skeleton, opt-in marker, failure model, request/response types, transport and wall-clock ports, logging seam and the check-only `js` compile",
                       "board": true,
                       "note": "http-core · landed in 7de8207",
-                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-63",
+                      "id": "webtools-63",
                       "issue": 63,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: published test-fixtures variant with the fake transport, virtual clock, `.http` fixtures, recorder and the publication check",
                       "board": true,
                       "note": "test-support · landed in 4fcc6e0",
-                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-64",
+                      "id": "webtools-64",
                       "issue": 64,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: outbound-URL policies `Trusted`/`Untrusted`, `TransportSettings` and the common address classifier",
                       "board": true,
                       "note": "url-policy · landed in 53965c8",
-                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-65",
+                      "id": "webtools-65",
                       "issue": 65,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `OkHttpTransport` with manual redirects, the one-exchange guard, the resolver and socket guards, and the loopback test factories",
                       "board": true,
                       "note": "okhttp-transport · landed in e8f0a88",
-                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-66",
+                      "id": "webtools-66",
                       "issue": 66,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `ResponseCache` port and `CaffeineResponseCache` default",
                       "board": true,
                       "note": "response-cache · landed in 8122af7",
-                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-67",
+                      "id": "webtools-67",
                       "issue": 67,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `CallBudget` port, `WindowedCallBudget`, rate signals, the persistence and observer seams and their fakes",
                       "board": true,
                       "note": "call-budget · landed in 5f221ce",
-                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-68",
+                      "id": "webtools-68",
                       "issue": 68,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
                       "board": true,
                       "note": "call-facades · landed in 0374c8d",
-                      "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-69",
+                      "id": "webtools-69",
                       "issue": 69,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "webtools-feeds: RSS/Atom parser port with the Rome default, hardening suite, and a conditional-GET fetcher over `UrlFetcher`",
                       "board": true,
                       "note": "feeds · landed in 20d4546",
-                      "badges": [{"key": "feeds", "text": "feeds", "system": "webtools-feeds"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "feeds", "text": "feeds", "system": "webtools-feeds"}, {"id": "closed", "text": "closed"}]
                     },
                     {
-                      "key": "webtools-70",
+                      "id": "webtools-70",
                       "issue": 70,
                       "repo": "SpartanLaboratories/WebTools",
                       "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
                       "board": true,
                       "note": "the architecture document and the README · landed in c40ff34",
-                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                      "badges": [{"id": "docs", "text": "docs"}, {"id": "closed", "text": "closed"}]
                     }
                   ]
                 },
                 {
-                  "key": "landing-order-61-47-62",
+                  "id": "landing-order-61-47-62",
                   "kind": "text",
                   "text": "Landing order 61 → 47 → 62 → 63 → \\{64 → 65, 66, 67\\} → 68 → 69 → 70 (architecture §11); all have landed.",
                   "role": "more"
@@ -2061,208 +2051,208 @@
       ]
     },
     {
-      "key": "unscheduled-issues",
+      "id": "unscheduled-issues",
       "title": "Unscheduled issues",
       "sub": "26 open · 2026-12-22",
       "body": [
         {
-          "key": "issues",
+          "id": "issues",
           "kind": "issues",
           "rows": [
             {
-              "key": "webtools-116",
+              "id": "webtools-116",
               "issue": 116,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Record the system type and adoption state of each system",
-              "badges": [{"key": "no-system", "text": "no system"}, {"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "no-system", "text": "no system"}, {"id": "untyped", "text": "untyped"}]
             },
             {
-              "key": "webtools-113",
+              "id": "webtools-113",
               "issue": 113,
               "repo": "SpartanLaboratories/WebTools",
               "title": "A 19.8 MB chromedriver.exe is tracked in the repository and nothing uses it",
-              "badges": [{"key": "no-system", "text": "no system"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "no-system", "text": "no system"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-111",
+              "id": "webtools-111",
               "issue": 111,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp tests: captureLogsOf exposes logback's unsynchronised event list while listener threads append to it",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-110",
+              "id": "webtools-110",
               "issue": 110,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Client handshake() accepts the first datagram that arrives, whatever its source",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-109",
+              "id": "webtools-109",
               "issue": 109,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Group imports as the Commenting page sets out",
-              "badges": [{"key": "every-module", "text": "every module"}, {"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "every-module", "text": "every module"}, {"id": "untyped", "text": "untyped"}]
             },
             {
-              "key": "webtools-108",
+              "id": "webtools-108",
               "issue": 108,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Keep dependency and plugin versions in a version catalog",
-              "badges": [{"key": "build", "text": "build", "system": "gradle-build"}, {"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "build", "text": "build", "system": "gradle-build"}, {"id": "untyped", "text": "untyped"}]
             },
             {
-              "key": "webtools-107",
+              "id": "webtools-107",
               "issue": 107,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Split each multiplatform library into a core module and device-family modules",
               "badges": [
-                {"key": "http", "text": "http", "system": "webtools-http"},
-                {"key": "feeds", "text": "feeds", "system": "webtools-feeds"},
-                {"key": "untyped", "text": "untyped"}
+                {"id": "http", "text": "http", "system": "webtools-http"},
+                {"id": "feeds", "text": "feeds", "system": "webtools-feeds"},
+                {"id": "untyped", "text": "untyped"}
               ]
             },
             {
-              "key": "webtools-106",
+              "id": "webtools-106",
               "issue": 106,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Log through kotlin-logging instead of slf4j directly",
-              "badges": [{"key": "every-module", "text": "every module"}, {"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "every-module", "text": "every module"}, {"id": "untyped", "text": "untyped"}]
             },
             {
-              "key": "webtools-105",
+              "id": "webtools-105",
               "issue": 105,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
               "badges": [
-                {"key": "http", "text": "http", "system": "webtools-http"},
-                {"key": "feeds", "text": "feeds", "system": "webtools-feeds"},
-                {"key": "untyped", "text": "untyped"}
+                {"id": "http", "text": "http", "system": "webtools-http"},
+                {"id": "feeds", "text": "feeds", "system": "webtools-feeds"},
+                {"id": "untyped", "text": "untyped"}
               ]
             },
             {
-              "key": "webtools-104",
+              "id": "webtools-104",
               "issue": 104,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp: add an ABI dump and explicit-API mode, as webtools-http and webtools-feeds have",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "untyped", "text": "untyped"}]
             },
             {
-              "key": "webtools-101",
+              "id": "webtools-101",
               "issue": 101,
               "repo": "SpartanLaboratories/WebTools",
               "title": "pages.yml grants pages: write and id-token: write to the build job that runs Gradle",
-              "badges": [{"key": "no-system", "text": "no system"}, {"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "no-system", "text": "no system"}, {"id": "untyped", "text": "untyped"}]
             },
             {
-              "key": "webtools-93",
+              "id": "webtools-93",
               "issue": 93,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-http: `Url.redacted()` shows the path, so a secret carried in a URL's path is logged",
-              "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "enhancement", "text": "enhancement"}]
+              "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "enhancement", "text": "enhancement"}]
             },
             {
-              "key": "webtools-91",
+              "id": "webtools-91",
               "issue": 91,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-http: save a hard window when a server reading or a clock step raises its count",
-              "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-87",
+              "id": "webtools-87",
               "issue": 87,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-http: UrlParseLinearTimeNonFunctionalTest exceeds its 100x bound when the level test tasks run in parallel",
-              "badges": [{"key": "http", "text": "http", "system": "webtools-http"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "http", "text": "http", "system": "webtools-http"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-81",
+              "id": "webtools-81",
               "issue": 81,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-localhook: local authenticated callback server",
-              "badges": [{"key": "no-system-yet", "text": "no system yet"}, {"key": "feature", "text": "feature"}]
+              "badges": [{"id": "no-system-yet", "text": "no system yet"}, {"id": "feature", "text": "feature"}]
             },
             {
-              "key": "webtools-80",
+              "id": "webtools-80",
               "issue": 80,
               "repo": "SpartanLaboratories/WebTools",
               "title": "docs: generalise the machine-local JAVA_HOME path in #47's final-implementation.md",
-              "badges": [{"key": "no-system", "text": "no system"}, {"key": "docs", "text": "docs"}]
+              "badges": [{"id": "no-system", "text": "no system"}, {"id": "docs", "text": "docs"}]
             },
             {
-              "key": "webtools-58",
+              "id": "webtools-58",
               "issue": 58,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Repository practices: CI, CONTRIBUTING.md, CHANGELOG.md, release tags, and the foojay resolver for Gradle 9",
-              "badges": [{"key": "build", "text": "build", "system": "gradle-build"}, {"key": "docs-enhancement", "text": "docs · enhancement"}]
+              "badges": [{"id": "build", "text": "build", "system": "gradle-build"}, {"id": "docs-enhancement", "text": "docs · enhancement"}]
             },
             {
-              "key": "webtools-57",
+              "id": "webtools-57",
               "issue": 57,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Server answers handshakes from unverified source addresses with no rate limit (reflection)",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-56",
+              "id": "webtools-56",
               "issue": 56,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Handshake from a registered origin gets REGISTERED 2 even when it names a different client",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-54",
+              "id": "webtools-54",
               "issue": 54,
               "repo": "SpartanLaboratories/WebTools",
               "title": "A throwing onClientConnect kills the server's listener thread",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-53",
+              "id": "webtools-53",
               "issue": 53,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Server accepts handshake names and credentials containing tabs, CR/LF or other non-space whitespace",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-52",
+              "id": "webtools-52",
               "issue": 52,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Client sends malformed or misparsed handshakes for an empty or whitespace-containing name or credential",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-50",
+              "id": "webtools-50",
               "issue": 50,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp: multiplatform protocol core and a datagram-transport seam for a future web client",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "feature", "text": "feature"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "feature", "text": "feature"}]
             },
             {
-              "key": "webtools-49",
+              "id": "webtools-49",
               "issue": 49,
               "repo": "SpartanLaboratories/WebTools",
               "title": "Handshake registration orphaned when the REGISTERED send fails",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-48",
+              "id": "webtools-48",
               "issue": 48,
               "repo": "SpartanLaboratories/WebTools",
               "title": "MultiConnectionUDPServer.stop() blocks ~1 s joining the listener before closing the socket",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "bug", "text": "▲ bug", "kind": "bug"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
             },
             {
-              "key": "webtools-41",
+              "id": "webtools-41",
               "issue": 41,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
-              "badges": [{"key": "udp", "text": "udp", "system": "webtools-udp"}, {"key": "untyped", "text": "untyped"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "untyped", "text": "untyped"}]
             }
           ]
         },
         {
-          "key": "archived-webtools-scraping-webtools-browser",
+          "id": "archived-webtools-scraping-webtools-browser",
           "kind": "text",
           "text": "Of the archived webtools-scraping and webtools-browser, only the issues on every module touch them ([#106](issue:106), [#109](issue:109)).",
           "role": "more"
@@ -2270,41 +2260,41 @@
       ]
     },
     {
-      "key": "plans-documents",
+      "id": "plans-documents",
       "title": "Plans and documents",
       "body": [
         {
-          "key": "documents",
+          "id": "documents",
           "kind": "documents",
           "items": [
             {
-              "key": "55-architecture-consequences-planned-systems",
+              "id": "55-architecture-consequences-planned-systems",
               "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) · [consequences](file:docs/plans/55-http-client-stack/consequences.md) — the planned systems drawn dashed here, and the decomposition into #61, #47, #62–#70"
             },
             {
-              "key": "webtools-http-architecture-http-stack",
+              "id": "webtools-http-architecture-http-stack",
               "text": "[webtools-http architecture](file:docs/webtools-http-architecture.md) — the HTTP stack as built, `webtools-http` and `webtools-feeds`: modules, components, the call path, where each outbound-URL check runs, the failure model, threads, closing, logging, stability tiers, test support, known limitations"
             },
             {
-              "key": "webtools-udp-architecture-components-threads",
+              "id": "webtools-udp-architecture-components-threads",
               "text": "[webtools-udp architecture](file:docs/webtools-udp-architecture.md) — components, threads, locks, lifecycles · [protocol](file:docs/webtools-udp-protocol.md) — the wire reference"
             },
             {
-              "key": "15-split-into-three-modules",
+              "id": "15-split-into-three-modules",
               "text": "[#15 split into three modules](file:docs/plans/15-split-into-three-modules/) — the plan that made the three artifacts and the Gradle build as it stands"
             },
             {
-              "key": "system-boards-webtools-udp-webtools",
+              "id": "system-boards-webtools-udp-webtools",
               "text": "System boards: [webtools-udp](at:docs/dashboards/webtools-udp) · [webtools-http](at:docs/dashboards/webtools-http), which binds its parts: [webtools-http-core](at:docs/dashboards/webtools-http-core), the common core · [webtools-http-url-policy](at:docs/dashboards/webtools-http-url-policy), the outbound-URL policy · [webtools-http-transport](at:docs/dashboards/webtools-http-transport), the OkHttp transport · [webtools-http-cache](at:docs/dashboards/webtools-http-cache), the response cache · [webtools-http-budget](at:docs/dashboards/webtools-http-budget), the call budget · [webtools-http-facades](at:docs/dashboards/webtools-http-facades), the call facades · [webtools-http-test-fixtures](at:docs/dashboards/webtools-http-test-fixtures), the published test fixtures · [webtools-feeds](at:docs/dashboards/webtools-feeds) · [Gradle build](at:docs/dashboards/gradle-build), with its part on a board of its own: [check-only js modules](at:docs/dashboards/js-commoncheck)"
             },
             {
-              "key": "repository-work-board-every-planning",
+              "id": "repository-work-board-every-planning",
               "text": "[Repository work board](work-board:) — every planning and development run, grouped by tracking issue · issue boards: [#39](issue:39) issue board — client origin screening, gap to as built · [#99](issue:99) issue board — Dokka and the 1.0.0 preparation, gap to as built · [#55](issue:55) tracking board — the eleven units of the HTTP client stack, in landing order · [#69](issue:69) issue board — feeds, gap to as built · [#68](issue:68) issue board — call-facades, gap to as built · [#67](issue:67) issue board — call-budget, gap to as built · [#66](issue:66) issue board — response-cache, gap to as built · [#65](issue:65) issue board — okhttp-transport, gap to as built · [#64](issue:64) issue board — url-policy, gap to as built · [#63](issue:63) issue board — test-support, gap to as built · [#62](issue:62) issue board — http-core, gap to as built · [#61](issue:61) issue board — build-logic, gap to as built · [#47 issue board](at:docs/plans/55-http-client-stack/47-java-23-bytecode) — the Java 11 floor, gap to as built · [#38 issue board](at:docs/plans/38-handshake-empty-name) — the malformed `Iam` refusal, gap to as built; how to read them in [`docs/plans/README.md`](file:docs/plans/README.md)"
             },
-            {"key": "webtools-udp-plans-1-3", "text": "webtools-udp plans: #1, #3, #5, #8–#14, #34, #38, #39, #40 under [`docs/plans/`](file:docs/plans/)"},
-            {"key": "readme-artifacts-install-components-build", "text": "[README](file:README.md) — artifacts, install, components, build and test"},
+            {"id": "webtools-udp-plans-1-3", "text": "webtools-udp plans: #1, #3, #5, #8–#14, #34, #38, #39, #40 under [`docs/plans/`](file:docs/plans/)"},
+            {"id": "readme-artifacts-install-components-build", "text": "[README](file:README.md) — artifacts, install, components, build and test"},
             {
-              "key": "systems-json-registry-this-board",
+              "id": "systems-json-registry-this-board",
               "text": "[`systems.json`](file:docs/dashboards/systems.json) — the registry this board is built from · [`workspace.dsl`](file:docs/dashboards/workspace.dsl) — the C4 model in the C4 tab"
             }
           ]
@@ -2339,19 +2329,19 @@
   },
   "divergences": [
     {
-      "key": "guarantees-one-row-per-top",
+      "id": "guarantees-one-row-per-top",
       "text": "Guarantees: one row per top-level system; a part of a system is covered by its parent's row. Removal argued: a built part's guarantees are what its parent's row states, and a planned part's row would only repeat nothing built yet (footer item 4)."
     },
     {
-      "key": "optional-tab-dependencies-what-each",
+      "id": "optional-tab-dependencies-what-each",
       "text": "Optional tab Dependencies: what each published artifact puts on a consumer's classpath, api vs implementation, from the build files and the Central POMs (footer item 5)."
     },
     {
-      "key": "optional-tab-environment-what-host",
+      "id": "optional-tab-environment-what-host",
       "text": "Optional tab Environment: what the host must provide, one row per system, with its legend (footer item 5)."
     },
     {
-      "key": "optional-tab-trust-boundaries-where",
+      "id": "optional-tab-trust-boundaries-where",
       "text": "Optional tab Trust boundaries: where untrusted input enters each system and what checks it, with its legend; the Lifecycles legend also names the systems its rows carry (footer item 5)."
     }
   ],
