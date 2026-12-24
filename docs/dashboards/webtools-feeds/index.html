@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="template" content="system/template/system.html">
-<title>webtools-feeds</title>
+<meta name="template" content="templates/state/system.html">
+<title>State board</title>
 <script>/* the theme switch's choice (GUIDANCE.md §1, Themes) and the inspector switch's (§6, "The inspector switch"), applied before the first paint; none chosen: the system setting, the inspector shown */try{var t=localStorage.getItem("dashboards-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("dashboards-inspector")==="hidden")document.documentElement.dataset.inspector="hidden"}catch(e){}</script>
 <style>
 /* Layout: header band → KPI strip → tabbed stage with a sticky side inspector → guarantee cards → Context cards → provenance footer.
@@ -689,51 +689,22 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 </head>
 <body>
 <div class="page">
-<header>
-  <div class="crumbs"><a href="../index.html">WebTools</a> › webtools-feeds</div>
-  <h1>webtools-feeds</h1>
-  <p class="function">RSS 0.90 to 2.0, RSS 1.0 and Atom 0.3 and 1.0 behind a hardened parser port, and a stateless conditional GET to fetch them. <code>FeedFetcher</code> sends a <code>GET</code> through <code>UrlFetcher</code> with <code>Accept</code> and the validators the caller stored, exactly as held; a <code>200</code> or <code>203</code> is parsed into <code>Fetched</code>, a <code>304</code> to a conditional request is <code>NotModified</code>, and both carry the validators to store next, the final URL and any permanent move. The caller keeps every piece of state: the validators, the subscription URL, polling and which entries are new. A parse takes one of the fetcher's parse permits and runs on its <code>parseDispatcher</code>, and cannot be cancelled. <code>RomeFeedParser</code>, the supplied parser, refuses a DOCTYPE and any prolog it cannot read the way the parser reads it before any parser runs, then reads the document with Rome over a SAX parser of its own, bounding depth, attributes, elements and namespace URIs in the same pass, and builds a model whose entry ids are never blank and never change.</p>
-  <div class="chips">
-    <span class="chip" id="chip-version" hidden></span>
-    <span class="chip"><span class="ck">platform</span> <b>Kotlin Multiplatform</b> · <code>commonMain</code>, compiled for <code>js</code> by the check module · <code>jvmMain</code> with Rome</span>
-    <span class="chip"><span class="ck">artifacts</span> <b>webtools-feeds</b> · <code>webtools-feeds-jvm</code> for Maven</span>
-    <span class="chip"><span class="ck">visibility</span> <b>internal · org</b></span>
-    <span class="chip" id="chip-asis" hidden></span>
-    <span class="chip" id="chip-written" hidden></span>
-    <span class="chip model"><span class="ck">C4 model</span> <b>workspace.dsl</b> · <span id="dsl-stats">…</span></span>
-  </div>
-</header>
+<template data-content="header"></template>
+<template data-content="figures"></template>
 
-<section class="kpis" aria-label="Key figures">
-  <div class="kpi-tile"><div class="l">Source</div><div class="v">39 files</div><div class="s">2,543 lines · <code>commonMain</code> 30 (2,151) · <code>jvmMain</code> 9 (375) · the check module's <code>js</code> actuals 1 (17) · package <code>com.spartanlabs.webtools.feeds</code></div></div>
-  <div class="kpi-tile"><div class="l">Types</div><div class="v">15 public</div><div class="s">14 in <code>commonMain</code>, 1 in <code>jvmMain</code>; 8 factory functions; 4 builders, 4 failure leaves, 2 fetch leaves nested · 16 internal or private</div></div>
-  <div class="kpi-tile"><div class="l">Threads</div><div class="v">0 of its own</div><div class="s">a fetch runs on its caller's coroutine, a parse on <code>parseDispatcher</code>; the owned transport's daemon pool is the transport's; <code>close()</code> from any thread</div></div>
-  <div class="kpi-tile"><div class="l">Public API</div><div class="v">321 dump lines</div><div class="s">38 classes in <code>api/webtools-feeds.api</code> · no constructor of the model, the limits, the configuration or the fetcher · 2 seams gated Experimental</div></div>
-  <div class="kpi-tile"><div class="l">Tests</div><div class="v">50 classes</div><div class="s">328 tests across 5 testing levels · 23 classes in <code>commonTest</code>, 27 in <code>jvmTest</code>, all run on the JVM</div></div>
-  <div class="kpi-tile"><div class="l">Open issues</div><div class="v">6</div><div class="s">all unscheduled · 1 enhancement · 1 docs · enhancement · 4 untyped</div></div>
-</section>
-
-<div class="tabs" role="tablist" aria-label="Views">
-  <button class="tab" role="tab" id="t-structure" aria-controls="p-structure" aria-selected="true">Structure</button>
-  <button class="tab model" role="tab" id="t-c4" aria-controls="p-c4" aria-selected="false">C4 model</button>
-  <button class="tab" role="tab" id="t-threads" aria-controls="p-threads" aria-selected="false">Threads</button>
-  <button class="tab" role="tab" id="t-datagrams" aria-controls="p-datagrams" aria-selected="false">Fetch and parse path</button>
-  <button class="tab" role="tab" id="t-reliable" aria-controls="p-reliable" aria-selected="false">Parse hand-off</button>
-  <button class="tab" role="tab" id="t-lifecycles" aria-controls="p-lifecycles" aria-selected="false">Lifecycles</button>
-</div>
+<div class="tabs" role="tablist" aria-label="Views"><template data-content="tabs"></template></div>
 
 <div class="stage">
 <div>
   <section class="view" role="tabpanel" id="p-structure" aria-labelledby="t-structure">
-    <h2>Component map</h2>
-    <p class="lede">Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.</p>
-    <svg id="svg-structure" viewBox="0 0 1000 790" role="img" aria-label="Component map of webtools-feeds"></svg>
-    <div class="legend"><span><i class="pub srv"></i>public · FeedFetcher</span><span><i class="srv"></i>internal · FeedFetcher</span><span><i class="pub cli"></i>public · RomeFeedParser</span><span><i class="cli"></i>internal · RomeFeedParser</span><span><i class="pub wir"></i>public · the port and the model</span><span><i class="wir"></i>internal · the port and the model</span></div>
+    <template data-content="structure-head"></template>
+    <template data-content="structure-map"></template>
+    <template data-content="structure-legend"></template>
   </section>
 
   <section class="view" role="tabpanel" id="p-c4" aria-labelledby="t-c4" hidden>
     <h2>C4 model <small style="font:11px var(--mono);color:var(--muted);font-weight:400">rendered from workspace.dsl at load</small></h2>
-    <p class="lede">Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.</p>
+    <template data-content="c4-lede"></template>
     <div class="c4wrap">
       <nav class="ladder" id="c4-ladder" aria-label="C4 levels"></nav>
       <div class="c4main">
@@ -746,169 +717,1947 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   </section>
 
   <section class="view" role="tabpanel" id="p-threads" aria-labelledby="t-threads" hidden>
-    <h2>Thread inventory</h2>
-    <p class="lede">The module starts no thread: every row is a caller's, a dispatcher's or a composed part's. Click one for what runs there.</p>
-    <div class="threads">
-      <div class="tside"><h3>FeedFetcher · on its callers</h3>
-        <div class="thread server" data-t="the fetching coroutine" tabindex="0" role="button"><span class="n">the fetching coroutine</span><span class="pill eager">the caller's</span><span class="r">the closed check, the request, <code>UrlFetcher.fetch</code>, the status verdict, the wait for a parse permit and the log line</span></div>
-        <div class="thread server" data-t="the closing thread" tabindex="0" role="button"><span class="n">the closing thread</span><span class="pill eager">any thread</span><span class="r"><code>close()</code>: the closed flag, then the owned <code>UrlFetcher</code></span></div>
-      </div>
-      <div class="tside"><h3>RomeFeedParser · where a parse runs</h3>
-        <div class="thread client" data-t="a parseDispatcher thread" tabindex="0" role="button"><span class="n">a <code>parseDispatcher</code> thread</span><span class="pill cond">only for a 200 or 203</span><span class="r">one parse of a fetch: the prolog scan, Rome under the limits and the conversion</span></div>
-        <div class="thread client" data-t="a direct caller's thread" tabindex="0" role="button"><span class="n">a direct caller's thread</span><span class="pill cond">only when called directly</span><span class="r"><code>parse(input)</code> called outside a fetcher, on whatever thread calls it</span></div>
-      </div>
-      <div class="tside"><h3>Composed · webtools-http</h3>
-        <div class="thread wire" data-t="the owned transport's dispatcher" tabindex="0" role="button"><span class="n">the owned transport's dispatcher</span><span class="pill lazy">daemon · on demand</span><span class="r">the <code>OkHttpTransport</code> under an owned <code>UrlFetcher</code>: DNS, connect, the write and the body read</span></div>
-      </div>
-    </div>
-    <div class="legend"><span><i class="bs"></i>FeedFetcher</span><span><i class="bc"></i>RomeFeedParser</span><span><i class="bw"></i>composed from webtools-http</span><span><span class="pill eager">the caller's</span>runs where the caller calls</span><span><span class="pill lazy">on demand</span>a thread started when a request needs one</span><span><span class="pill cond">only …</span>only under a condition</span><span><i class="dot"></i>does the work (table below)</span></div>
-    <h2 style="margin-top:16px">Who runs what</h2>
-    <p class="lede">Every member of <code>FeedFetcher</code> and <code>RomeFeedParser</code> may be called concurrently from any thread.</p>
-    <div class="scroll"><table class="matrix">
-      <thead><tr><th>Work</th><th>The fetching coroutine</th><th>A parseDispatcher thread</th><th>A direct caller's thread</th><th>Any thread</th><th>The owned transport's dispatcher</th></tr></thead>
-      <tbody>
-        <tr><td>The closed check, the conditional headers, <code>UrlFetcher.fetch</code> up to its response, the status verdict and the validators</td><td><span class="dot"></span></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td>The wait for a parse permit, and the return after the parse; the <code>DEBUG</code> and <code>WARN</code> lines</td><td><span class="dot"></span></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td>A fetch's parse: <code>FeedParser.parse</code>, non-suspending and not cancellable</td><td></td><td><span class="dot"></span></td><td></td><td></td><td></td></tr>
-        <tr><td><code>RomeFeedParser.parse</code> called outside a fetcher</td><td></td><td></td><td><span class="dot"></span></td><td></td><td></td></tr>
-        <tr><td><code>close()</code>, the factories and the configuration's check</td><td></td><td></td><td></td><td><span class="dot"></span></td><td></td></tr>
-        <tr><td>Every blocking step of a request through an owned <code>OkHttpTransport</code></td><td></td><td></td><td></td><td></td><td><span class="dot"></span></td></tr>
-      </tbody>
-    </table></div>
+    <template data-content="threads-head"></template>
+    <template data-content="threads-groups"></template>
+    <template data-content="threads-legend"></template>
+    <template data-content="threads-after"></template>
   </section>
 
   <section class="view" role="tabpanel" id="p-datagrams" aria-labelledby="t-datagrams" hidden>
-    <h2>How a fetch and a document are decided</h2>
-    <p class="lede">Pick a variant and its inputs; the steps that settle it light up.</p>
+    <template data-content="datagrams-head"></template>
     <div class="ctl" id="flow-ctl"></div>
     <p class="outcome" id="outcome"></p>
-    <svg id="svg-flow" viewBox="0 0 980 580" role="img" aria-label="Decision paths of FeedFetcher.fetch and RomeFeedParser.parse"></svg>
-    <!-- generated from the flow on screen: its shapes, the outcome levels its ends use (status colours, each with its label), lit and faded, planned -->
+    <template data-content="datagrams-path"></template>
+    <!-- generated from the flow on screen: its shapes, the status its ends take (each status colour with its glyph and its level's word), lit and faded, planned -->
     <div class="legend" id="flow-key"></div>
   </section>
 
   <section class="view" role="tabpanel" id="p-reliable" aria-labelledby="t-reliable" hidden>
-    <h2>One fetch whose parse hands off</h2>
-    <p class="lede">A <code>200</code> is parsed while the caller is cancelled. Step through it, or click any message.</p>
+    <template data-content="reliable-head"></template>
     <div class="ctl">
       <button class="btn" id="seq-prev">‹ prev</button>
       <button class="btn" id="seq-next">next ›</button>
       <button class="btn" id="seq-play" aria-pressed="false">play</button>
       <span id="seq-pos" style="font:12px var(--mono);color:var(--muted)"></span>
     </div>
-    <svg id="svg-seq" viewBox="0 0 1000 600" role="img" aria-label="The parse hand-off of one fetch, sequence diagram"></svg>
+    <template data-content="reliable-steps"></template>
     <!-- generated: the lifeline owners present (their side's hue, as on Structure and Threads), the line encodings, planned -->
     <div class="legend" id="seq-key"></div>
   </section>
 
   <section class="view" role="tabpanel" id="p-lifecycles" aria-labelledby="t-lifecycles" hidden>
-    <h2>Lifecycles and rules</h2>
-    <p class="lede">A fetcher's life, the order of one fetch and of one parse, the caller's polling cycle, and the rules the module holds to.</p>
-    <div class="lgrid">
-      <div class="card"><h3>A <code>FeedFetcher</code>'s life <small>the owning factory on the JVM</small></h3>
-        <ol class="steps"><li class="ph1">the configuration is checked first: <code>maxConcurrentParses</code> at least 1, an <code>accept</code> that is a sendable, non-blank header value; a refusal throws <code>IllegalArgumentException</code> with a constant message and builds nothing</li><li class="ph1"><code>FeedFetcher.untrusted(userAgent) { }</code> builds and owns <code>UrlFetcher(userAgent, OutboundUrlPolicy.untrusted())</code>, or the caller's own <code>Untrusted</code> policy; the common factory takes a <code>UrlFetcher</code> the caller owns; one <code>INFO</code> line names the parser's and the dispatcher's kinds, the concurrency and what it owns</li><li class="ph2"><code>fetch</code> from any number of coroutines</li><li class="ph3"><code>close()</code>: one caller wins the closed flag, the owned <code>UrlFetcher</code> is closed (a failure logged at <code>DEBUG</code>), one <code>INFO</code> line</li><li class="ph3">a fetch that starts after <code>close()</code> returns <code>Closed("feed fetcher")</code>; one already past the check may meet the <code>UrlFetcher</code>'s <code>Closed("fetcher")</code> or the transport's <code>Closed("transport")</code></li></ol>
-        <div class="callout"><b>Never what it was handed:</b> a <code>UrlFetcher</code> the caller built stays the caller's to close.</div></div>
-      <div class="card"><h3>One fetch, in order <small><code>FeedFetcher.fetch</code></small></h3>
-        <ol class="steps"><li class="ph1">closed? then a <code>GET</code> with <code>Accept</code>, and <code>If-None-Match</code> and <code>If-Modified-Since</code> exactly as held</li><li class="ph2"><code>UrlFetcher.fetch</code> with the caller's per-fetch block: the policy's pre-check, one budget permit, one request; any failure returned unchanged, the same instance</li><li class="ph2">the status: <code>200</code> or <code>203</code> parsed; a <code>304</code> to a conditional request <code>NotModified</code>; anything else <code>UpstreamError</code></li><li class="ph2">a parse permit, then the parse on <code>parseDispatcher</code>; a throw, or a failure that is not an <code>HttpFailure</code>, becomes <code>DecodeFailure</code></li><li class="ph3">one <code>DEBUG</code> line with the origin, the outcome, the status, the bytes, the entries and the times; a <code>WARN</code> for a refused document</li></ol>
-        <div class="callout"><b>A header counts once:</b> a validator appears in the result only when exactly one line of its name is present.</div></div>
-      <div class="card"><h3>One parse, in order <small><code>RomeFeedParser.parse</code></small></h3>
-        <ol class="steps"><li class="ph1">the prolog scan, before any parser: byte-order marks skipped, three readings within 64 KiB each, the worst outcome kept</li><li class="ph2">Rome's <code>XmlReader</code>, opened the way the scan reads the prolog</li><li class="ph2">a SAX parser of its own: DOCTYPE and external entities off, the depth and attribute limits set, a handler counting elements and distinct namespace URIs</li><li class="ph2">the entries counted before any is converted: more than <code>maxEntries</code> is <code>LimitExceeded(Entries)</code></li><li class="ph3">the conversion: the id, link and text rules, categories and enclosures cut to their limits, every value built through its factory</li></ol>
-        <div class="callout"><b>Two locks on a DOCTYPE:</b> the scan refuses it, and the SAX parser's own ban would refuse it again.</div></div>
-      <div class="card"><h3>The caller's polling cycle <small>what the fetcher keeps: nothing</small></h3>
-        <ol class="steps"><li class="ph1">the first poll sends <code>FeedValidators.None</code>, an unconditional request</li><li class="ph2">after every response, store <code>validators</code> first; drop them when <code>finalUrl</code> changes, as a validator from one server must not reach another</li><li class="ph2">adopt <code>permanentlyMovedTo</code> only when the chain's first request was <code>https</code>, or after the same value on several polls</li><li class="ph3">new entries are those whose <code>id</code> has not been seen, never decided by date</li></ol>
-        <div class="callout"><b>A permanent move is a fact, not an instruction:</b> it is the target of the leading run of <code>301</code> and <code>308</code> hops, so a <code>302</code> at the head moves nothing.</div></div>
-      <div class="card ph2"><h3>Rules the module holds to</h3>
-        <div class="callout"><b>A parse cannot be cancelled.</b> It holds its permit until it returns; a cancelled caller sees its cancellation when the parse returns, and a caller cancelled while it waits for a permit starts no parse.</div>
-        <div class="callout"><b>Validators are sent verbatim.</b> A date is never reprinted and a tag never normalised; a value that breaks a rule becomes <code>null</code>, never truncated.</div>
-        <div class="callout"><b>A URL is printed as its origin:</b> scheme, host and port, never the path or the query; no header value, body or document content is printed.</div>
-        <div class="callout"><b>An entry's id never changes:</b> the guid or Atom id, else the link as written, else a digest prefixed <code>webtools-feeds:v1:</code>; a new algorithm would carry a new prefix.</div></div>
-    </div>
-    <div class="legend"><span><i class="ph1"></i>start · construction, the first checks</span><span><i class="ph2"></i>run · steady state and its rules</span><span><i class="ph3"></i>stop · close, a fetch's or a parse's end</span></div>
+    <template data-content="lifecycles-head"></template>
+    <template data-content="lifecycles-cards"></template>
+    <template data-content="lifecycles-legend"></template>
   </section>
+
+<template data-content="own-tabs"></template>
 </div>
 
 <aside class="inspector" id="inspector" aria-live="polite">
-  <h2>Inspector</h2>
-  <div id="insp-body"><p>Select a component, C4 element, thread, decision or sequence step to see its details here.</p></div>
+  <div class="insp-head"><h2>Inspector</h2><button class="hide-button" id="inspector-hide" type="button" aria-controls="inspector" aria-label="Hide the inspector"><svg class="hide-eye" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M1.5 8s2.4-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.4 4.5-6.5 4.5S1.5 8 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 2.5l11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="hide-word">Hide</span></button></div>
+  <div id="insp-body"><p>Select a component, a C4 element, a thread, a decision or a sequence step to see its details here.</p></div>
 </aside>
 </div>
 
 <section class="guarantees" aria-label="Guarantees">
   <h2>Guarantees</h2>
-  <div class="guarantee-cards">
-    <div class="guarantee-card"><h3>Failure model</h3>
-      <ul><li><code>fetch</code> returns <code>Result&lt;FeedFetch&gt;</code>: <code>Fetched</code> or <code>NotModified</code>, or a failure: every failure of the <code>UrlFetcher</code> unchanged (<code>RefusedByPolicy</code>, <code>RateLimited</code>, <code>BudgetExhausted</code>, the transport's), <code>UpstreamError</code> for any status that is not a feed, a <code>FeedFailure</code> leaf, <code>DecodeFailure</code> for a parser that throws, <code>Closed("feed fetcher")</code> after <code>close()</code>.</li><li><code>parse</code> returns <code>Result&lt;Feed&gt;</code> and never throws for a bad document: <code>NotAFeed</code>, <code>Malformed</code>, <code>Refused</code> or <code>LimitExceeded</code>, each a constant message with no cause.</li><li>Thrown, not returned: <code>IllegalArgumentException</code> from a factory or a builder, with a constant message; the caller's <code>CancellationException</code>; an <code>Error</code>. Retried inside: nothing.</li><li><span class="gap">A fetch racing <code>close()</code> may return <code>Closed</code> under the <code>UrlFetcher</code>'s or the transport's component name; match <code>HttpFailure.Closed</code>.</span></li></ul></div>
-    <div class="guarantee-card"><h3>Extension points</h3>
-      <ul><li><code>FeedParser</code> — a parser of your own, passed as <code>parser</code> in the factory's lambda; implementing it needs <code>@OptIn(ExperimentalForInheritanceWebToolsApi::class)</code> <span class="badge">Experimental</span></li><li><code>FeedFailure</code> — subclassing needs the same opt-in <span class="badge">Experimental</span>; its four leaves have public constructors, so a parser of your own creates them <span class="badge">Stable Core</span></li><li><code>parseDispatcher</code>, <code>maxConcurrentParses</code>, <code>accept</code> and <code>FeedLimits</code> are settings, not seams; <code>RomeFeedParser</code> is final <span class="badge">Stable Core</span></li><li><code>NotAFeedReason</code>, <code>FeedRefusal</code> and <code>FeedLimit</code> may gain constants in a feature release: keep an <code>else</code>. <span class="gap">The ABI dump does not record the opt-in gate, so no check guards it.</span></li></ul></div>
-    <div class="guarantee-card"><h3>Test levels <small>50 classes</small></h3>
-      <div class="bars" role="table" aria-label="Test classes per testing level">
-        <span class="lbl">gating</span><span class="trk"><span class="fil" style="width:8%"></span></span><span class="val">2</span>
-        <span class="lbl">component</span><span class="trk"><span class="fil" style="width:100%"></span></span><span class="val">25</span>
-        <span class="lbl">integration</span><span class="trk"><span class="fil" style="width:8%"></span></span><span class="val">2</span>
-        <span class="lbl">deterministic</span><span class="trk"><span class="fil" style="width:60%"></span></span><span class="val">15</span>
-        <span class="lbl">non-functional</span><span class="trk"><span class="fil" style="width:24%"></span></span><span class="val">6</span>
-      </div>
-      <p>328 tests in <code>com.spartanlabs.testing.&lt;level&gt;.webtools.feeds</code>: gating 9, component 157, integration 12, deterministic 97, non-functional 53; 327 pass and one is skipped. Two abstract contracts, conformance and hardening, run 39 tests each through <code>RomeFeedParser</code>; 18 hardening cases each start a child JVM at <code>-Xmx128m</code> with two concurrent parses. The test reports: <code>webtools-feeds/build/reports/tests/</code>. <span class="gap">No e2e or UAT class. The JDK 11 test is skipped where no JDK 11 is set; measured on Windows 11 with JDK 23.0.2 only.</span></p></div>
-    <div class="guarantee-card"><h3>Compatibility &amp; versioning</h3>
-      <ul><li><code>webtools-feeds</code> <code>1.0.0</code>, on Maven Central since 2026-11-09, its first release. Its javadoc jar holds the Dokka reference.</li><li>Checked: the ABI dump <code>api/webtools-feeds.api</code>, 321 lines with no Rome, JDOM, SAX or slf4j type, by <code>apiCheck</code> in <code>check</code>; <code>verifyJavaFloor</code> holds the module's jars and Rome's, JDOM's and <code>rome-utils</code>' classes to Java 11; the common code compiles for <code>js</code>.</li><li>Stable Core changes only in a major; an Experimental seam may change in a minor.</li><li><span class="gap">An entry's digest id hashes what the parser produced: a Rome upgrade, another parser or another <code>maxIdChars</code> can change it.</span></li></ul></div>
-    <div class="guarantee-card"><h3>Thread safety</h3>
-      <ul><li>Every member of <code>FeedFetcher</code> may be called concurrently from any thread and coroutine; its closed flag is a completed <code>Job</code>, so <code>close()</code> runs once.</li><li><code>RomeFeedParser</code> is immutable and thread-safe: every parse builds its own reader, input, builder and SAX parser. A <code>FeedParser</code> of your own must be thread-safe too.</li><li><code>Feed</code>, <code>FeedEntry</code>, <code>FeedEnclosure</code>, <code>FeedLimits</code>, <code>FeedValidators</code> and <code>FeedFetch</code> are immutable; <code>FeedInput</code> copies its bytes in and out.</li><li>Confined: <code>FeedFetcherConfig</code> and the builders, each reachable only inside its lambda.</li></ul></div>
-    <div class="guarantee-card"><h3>Resources to close</h3>
-      <ul><li><code>FeedFetcher</code> is <code>AutoCloseable</code>: <code>close()</code> is idempotent, non-suspending, never throws and safe from any thread.</li><li>It closes the <code>UrlFetcher</code> only when <code>FeedFetcher.untrusted</code> built it, which closes its transport; a parse already running is not interrupted.</li><li><code>RomeFeedParser</code> holds nothing to close.</li><li><span class="gap">JDOM's process-wide namespace cache never evicts: a parse adds at most <code>maxNamespaceUris</code> (64) new URIs to it.</span></li></ul></div>
-    <div class="guarantee-card"><h3>On your classpath</h3>
-      <ul><li><code>io.github.spartanlaboratories:webtools-feeds:1.0.0</code> (<code>webtools-feeds-jvm</code> for a Maven build), on Maven Central.</li><li><code>webtools-http</code> — api: its types are in the feeds API, and through it <code>kotlinx-coroutines-core</code> 1.10.2.</li><li>At runtime only: <code>com.rometools:rome</code> 2.1.0 with <code>rome-utils</code> 2.1.0 and <code>jdom2</code> 2.0.6.1, and <code>slf4j-api</code> 2.0.13; no Rome, JDOM, SAX or slf4j type is in a public signature.</li><li>Who consumes it: other repositories of this organization only (visibility internal · org).</li></ul></div>
-    <div class="guarantee-card"><h3>Hardening and memory</h3>
-      <ul><li>A DOCTYPE, an encoding outside the set the parser reads, a prolog over 64 KiB and a prolog that decodes two ways are refused before any parser runs; external entities, DTDs and includes are never resolved.</li><li>Bounded in the same pass: depth 256, 100 attributes per element, 100,000 elements, 64 distinct namespace URIs; at most 1,000 entries; each value can only be tightened.</li><li>About 128 MB of heap headroom covers the default two concurrent parses of one fetcher; it grows with the sum of every fetcher's <code>maxConcurrentParses</code>.</li><li><span class="gap">The limits rest on sampled feeds, and a legitimate document beyond one fails; the scan's decoder rule was measured on JDK 23.0.2 only, and no JDK 11 runtime has run the parser.</span></li></ul></div>
-    <div class="guarantee-card"><h3>Logging and secrets</h3>
-      <ul><li>One logger, <code>com.spartanlabs.webtools.feeds.FeedFetcher</code>: <code>INFO</code> on creation and close, one <code>DEBUG</code> line per fetch, a <code>WARN</code> for a refused document; the parser logs nothing of its own.</li><li>A URL is printed as scheme, host and port; never a header value, a body, document content or a validator, and <code>toString()</code> prints presence and counts.</li><li><span class="gap">The <code>UrlFetcher</code> it composes, and the transport under it, print a URL with its path: a secret carried in a feed URL's path appears in their lines.</span></li></ul></div>
-  </div>
+  <div class="guarantee-cards"><template data-content="guarantees"></template></div>
 </section>
 
 <section class="context">
   <h2>Context</h2>
-  <div class="cards">
-    <div class="card"><h3>Roadmap <small>1 item · 2026-11-29</small></h3>
-      <ol class="roadmap">
-        <li><div class="ri"><a href="https://github.com/SpartanLaboratories/WebTools/issues/55" target="_blank" rel="noopener">#55</a><span><a data-board="55">HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes</a> <small>tracking issue</small> <span class="chainprog" data-landed="11" data-total="11"><span data-unit="done">Shared build logic</span><span data-unit="done">Java 11 floor (#47)</span><span data-unit="done">webtools-http common core</span><span data-unit="done">Published test fixtures</span><span data-unit="done">Outbound-URL policy</span><span data-unit="done">OkHttp transport</span><span data-unit="done">Response cache</span><span data-unit="done">Call budget</span><span data-unit="done">Call facades</span><span data-unit="done">webtools-feeds</span><span data-unit="done">HTTP-stack documentation</span></span></span><span class="tags"><span class="badge">closed</span></span></div>
-          <ul class="issues">
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/69" target="_blank" rel="noopener">#69</a><span><a data-board="69">webtools-feeds: RSS/Atom parser port with the Rome default, hardening suite, and a conditional-GET fetcher over <code>UrlFetcher</code></a> <small>unit 10 · this board's system · landed in 20d4546</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/70" target="_blank" rel="noopener">#70</a><span><a data-board="70">Docs: evergreen <code>docs/webtools-http-architecture.md</code> and the README's HTTP-stack and feeds sections</a> <small>unit 11 · landed in c40ff34: the fetch path, the hardening layers and the module's limitations in the stack's architecture document</small></span><span class="tags"><span class="badge">docs</span><span class="badge">closed</span></span></li>
-          </ul>
-          <p class="more">9 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #63 the test fixtures, #64 the URL policy, #65 the transport, #66 the cache, #67 the call budget, #68 the call facades.</p></li>
-      </ol></div>
-    <div class="card"><h3>Unscheduled issues <small>6 open · 2026-11-29</small></h3>
-      <ul class="issues">
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/109" target="_blank" rel="noopener">#109</a><span><a data-board="109">Group imports as the Commenting page sets out</a> <small>every Kotlin file, this module's included</small></span><span class="tags"><span class="badge">untyped</span><span class="badge">open</span></span></li>
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/107" target="_blank" rel="noopener">#107</a><span><a data-board="107">Split each multiplatform library into a core module and device-family modules</a> <small>this module would become <code>webtools-feeds-core</code> and a <code>-desktop</code> module, each its own artifact</small></span><span class="tags"><span class="badge">untyped</span><span class="badge">open</span></span></li>
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/106" target="_blank" rel="noopener">#106</a><span><a data-board="106">Log through kotlin-logging instead of slf4j directly</a> <small>its JVM log seam, <code>Log.jvm.kt</code>, calls slf4j directly</small></span><span class="tags"><span class="badge">untyped</span><span class="badge">open</span></span></li>
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/105" target="_blank" rel="noopener">#105</a><span><a data-board="105">Nothing checks that the inheritance-gated types keep their opt-in gate</a> <small>two of its types carry the subclass gate: <code>FeedFailure</code>, <code>FeedParser</code></small></span><span class="tags"><span class="badge">untyped</span><span class="badge">open</span></span></li>
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/93" target="_blank" rel="noopener">#93</a><span><a data-board="93">webtools-http: <code>Url.redacted()</code> shows the path, so a secret carried in a URL's path is logged</a> <small>the gap the Logging and secrets card states</small></span><span class="tags"><span class="badge">enhancement</span><span class="badge">open</span></span></li>
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/58" target="_blank" rel="noopener">#58</a><span><a data-board="58">Repository practices: CI, CONTRIBUTING.md, CHANGELOG.md, release tags, and the foojay resolver for Gradle 9</a> <small>the CI build and test jobs that would run the JDK 11 test and the suites on Linux and macOS; <code>ci.yml</code> has only the <code>docs</code> job today</small></span><span class="tags"><span class="badge">docs</span><span class="badge">enhancement</span><span class="badge">open</span></span></li>
-      </ul></div>
-    <div class="card"><h3>Plans and documents</h3>
-      <ul class="docs">
-        <li>Issue boards that amended this system: <a data-issue="99">#99</a> Dokka and the 1.0.0 preparation · <a data-issue="69">#69</a> feeds — gap, options, verdict and as built · <a data-issue="55">#55</a> the tracking board, the eleven units in landing order</li>
-        <li><a href="../../plans/55-http-client-stack/69-feeds/plan.md">#69 plan</a> · <a href="../../plans/55-http-client-stack/69-feeds/final-implementation.md">as built</a> — what was built, the deviations, the measurements · <a href="../../plans/55-http-client-stack/69-feeds/consequences.md">consequences</a> — the published artifact, the follow-ups and the known gaps · <a href="../../plans/55-http-client-stack/69-feeds/research/README.md">research</a></li>
-        <li><a href="../../webtools-http-architecture.md">webtools-http architecture</a> — the stack as built, this module included: §4.5 the fetch path and the four hardening layers, §6 the failure model, §7 the parse on <code>parseDispatcher</code>, §8 closing, §9 logging, §13 the known limitations</li>
-        <li><a href="../../plans/55-http-client-stack/architecture.md">#55 architecture</a> — §6.10 feeds, §9 extension and stability, §11 the decomposition · <a href="../../plans/55-http-client-stack/consequences.md">#55 consequences</a></li>
-        <li><a href="../../../README.md">README</a> — the <code>webtools-feeds</code> row, the install line and the "Feeds" section</li>
-        <li><code>workspace.dsl</code> — the C4 model beside this board; the C4 tab is rendered from it · what it composes: <code>UrlFetcher</code> on the <a href="../webtools-http-facades/index.html">call facades</a> board, inside <a href="../webtools-http/index.html">webtools-http</a> · its check module on the <a href="../gradle-build/index.html">Gradle build</a> board</li>
-        <li><a data-workboard>Repository work board</a> — every planning and development run in the repository</li>
-      </ul></div>
-  </div>
+  <div class="cards"><template data-content="context"></template></div>
 </section>
 
-<footer>Corresponds to <code>workspace.dsl</code>. Code is authoritative on any conflict.<!-- Divergences from the system-board template (2026-11-07, the board's first writing at feat/issue-69-feeds 25678cf):
-     None in the template parts: the board's CSS, tab set, script before MODEL and renderer are the template's. What it fills in:
-     1. The core tabs are named for what they show: "Fetch and parse path" (the decision path: a fetch and a document, two variants) and "Parse hand-off" (the sequence: one fetch whose parse takes a permit and moves to parseDispatcher while the caller is cancelled).
-     2. The Threads tab says the module starts no thread and lists the fetching coroutine, the closing thread, the parse's two possible threads and an owned transport's dispatcher.
-     3. The three sides are FeedFetcher with its configuration, factories, outcome and validators; RomeFeedParser with the prolog scan and the Rome adapter; and the port and the model the two share.
-     4. Two more guarantee cards: "Hardening and memory" states what is refused and bounded and the heap figure, with the limits' and the JDK 11 gaps; "Logging and secrets" states the logger and what is never printed, with the path gap.
-     Nothing is removed.
-     Refreshed at docs/issue-70-http-architecture-docs 45aa548 (2026-11-07): the source lines recounted (KDoc and comments since the first writing), the Context
-     brought to the tracker, the stack's architecture document linked. -->
-</footer>
+<footer><template data-content="footer"></template></footer>
 </div>
+
+<!-- The board's content: a verbatim copy of content.json beside the board (scripts/embed.js content.json index.html content), from which
+     everything the page says that its other blocks do not hold is drawn (system/RULES.md §2, "The content of a board, as data"). -->
+<script type="application/json" id="content">
+{
+  "schema": "state-board/1",
+  "kind": "system",
+  "key": "webtools-feeds",
+  "header": {
+    "trail": "[WebTools](at:docs/dashboards) › webtools-feeds",
+    "name": "webtools-feeds",
+    "function": "RSS 0.90 to 2.0, RSS 1.0 and Atom 0.3 and 1.0 behind a hardened parser port, and a stateless conditional GET to fetch them. `FeedFetcher` sends a `GET` through `UrlFetcher` with `Accept` and the validators the caller stored, exactly as held; a `200` or `203` is parsed into `Fetched`, a `304` to a conditional request is `NotModified`, and both carry the validators to store next, the final URL and any permanent move. The caller keeps every piece of state: the validators, the subscription URL, polling and which entries are new. A parse takes one of the fetcher's parse permits and runs on its `parseDispatcher`, and cannot be cancelled. `RomeFeedParser`, the supplied parser, refuses a DOCTYPE and any prolog it cannot read the way the parser reads it before any parser runs, then reads the document with Rome over a SAX parser of its own, bounding depth, attributes, elements and namespace URIs in the same pass, and builds a model whose entry ids are never blank and never change.",
+    "chips": [
+      {"from": "version"},
+      {"key": "platform", "label": "platform", "value": "**Kotlin Multiplatform** · `commonMain`, compiled for `js` by the check module · `jvmMain` with Rome"},
+      {"key": "artifacts", "label": "artifacts", "value": "**webtools-feeds** · `webtools-feeds-jvm` for Maven"},
+      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"from": "asis"},
+      {"from": "written"},
+      {"from": "model"}
+    ]
+  },
+  "figures": [
+    {
+      "key": "source",
+      "label": "Source",
+      "value": "39 files",
+      "note": "2,543 lines · `commonMain` 30 (2,151) · `jvmMain` 9 (375) · the check module's `js` actuals 1 (17) · package `com.spartanlabs.webtools.feeds`"
+    },
+    {
+      "key": "types",
+      "label": "Types",
+      "value": "15 public",
+      "note": "14 in `commonMain`, 1 in `jvmMain`; 8 factory functions; 4 builders, 4 failure leaves, 2 fetch leaves nested · 16 internal or private"
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "value": "0 of its own",
+      "note": "a fetch runs on its caller's coroutine, a parse on `parseDispatcher`; the owned transport's daemon pool is the transport's; `close()` from any thread"
+    },
+    {
+      "key": "public-api",
+      "label": "Public API",
+      "value": "321 dump lines",
+      "note": "38 classes in `api/webtools-feeds.api` · no constructor of the model, the limits, the configuration or the fetcher · 2 seams gated Experimental"
+    },
+    {
+      "key": "tests",
+      "label": "Tests",
+      "value": "50 classes",
+      "note": "328 tests across 5 testing levels · 23 classes in `commonTest`, 27 in `jvmTest`, all run on the JVM"
+    },
+    {"key": "open-issues", "label": "Open issues", "value": "6", "note": "all unscheduled · 1 enhancement · 1 docs · enhancement · 4 untyped"}
+  ],
+  "sides": {
+    "server": "FeedFetcher · the conditional GET",
+    "client": "RomeFeedParser · the hardened parser",
+    "wire": "the port and the model · common",
+    "consumer": "the consumer's code",
+    "external": "composed or run: UrlFetcher, a dispatcher, Rome"
+  },
+  "tabs": [
+    {
+      "key": "structure",
+      "label": "Structure",
+      "title": "Component map",
+      "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
+      "alt": "Component map of webtools-feeds",
+      "map": {
+        "h": 790,
+        "lanes": [
+          {"key": "feedfetcher-conditional-get", "text": "FEEDFETCHER · the conditional GET", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"key": "romefeedparser-hardened-parser", "text": "ROMEFEEDPARSER · the hardened parser", "at": {"x": 960, "y": 44}, "align": "end"},
+          {"key": "port-model-common", "text": "THE PORT AND THE MODEL · common", "at": {"x": 960, "y": 492}, "align": "end"}
+        ],
+        "notes": [
+          {
+            "key": "composed-each-on-its-own",
+            "at": {"x": 40, "y": 762},
+            "lines": [
+              "Composed, each on its own board: webtools-http's UrlFetcher (the pre-check, the budget, the transport) and its Url, requests, responses and HttpFailure.",
+              "Rome 2.1.0 and JDOM run only inside RomeFeedParser; no Rome, JDOM, SAX or slf4j type is in the public API."
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "fetcherBox",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 40,
+            "y": 56,
+            "w": 450,
+            "h": 420,
+            "t": "FeedFetcher and what it is built from",
+            "s": "commonMain · two jvmMain factories · Stable Core · no opt-in",
+            "d": {
+              "role": "Fetches feeds with a stateless conditional GET over a UrlFetcher and hands each 200 or 203 to a parser. Everything public here is final; the fetcher and its configuration are built by factories over internal constructors, so the ABI dump records no constructor for either.",
+              "vis": "public · part of webtools-feeds",
+              "files": []
+            }
+          },
+          {
+            "id": "fetcherConfig",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 96,
+            "w": 205,
+            "h": 52,
+            "t": "FeedFetcherConfig",
+            "s": ["parser · parseDispatcher", "maxConcurrentParses 2 · accept"],
+            "d": {
+              "role": "The receiver of the factories' lambda: the parser (the platform's default, RomeFeedParser() on the JVM), the dispatcher parses run on (Dispatchers.Default), how many parses of this fetcher run at once (2, at least 1) and the Accept value (the two feed types, RSS 1.0 at 0.9, the XML types at 0.8 and a wildcard at 0.1). Checked when the factory runs, before anything is built; a refusal is IllegalArgumentException with a constant message. Not thread-safe: use it only inside the lambda.",
+              "vis": "public · final class · @WebToolsDsl · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcherConfig.kt"]
+            }
+          },
+          {
+            "id": "fetcherCommon",
+            "side": "server",
+            "vis": "pub",
+            "x": 269,
+            "y": 96,
+            "w": 205,
+            "h": 52,
+            "t": "FeedFetcher(urlFetcher) { }",
+            "s": ["common · the caller owns", "the UrlFetcher and its budget"],
+            "d": {
+              "role": "The common factory over a UrlFetcher the caller owns: the fetcher never closes it. Fetchers that share one budget are built over UrlFetchers built with it.",
+              "vis": "public · factory function · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"]
+            }
+          },
+          {
+            "id": "fetcherOwning",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 156,
+            "w": 418,
+            "h": 44,
+            "t": "FeedFetcher.untrusted(userAgent) · (userAgent, policy)",
+            "s": "JVM · builds and owns an Untrusted UrlFetcher",
+            "d": {
+              "role": "The owning factories for feed URLs an administrator supplies: the configuration's check first, so a refusal builds nothing, then UrlFetcher(userAgent, policy) with OutboundUrlPolicy.untrusted() or the caller's own Untrusted policy, and so an owned OkHttpTransport with a 2 MiB decoded-body cap, 3 redirects and no https-to-http hop. The fetcher closes it.",
+              "vis": "public · extension factories on the companion · jvmMain · Stable Core",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcherOwning.kt"]
+            }
+          },
+          {
+            "id": "fetcherClass",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 56,
+            "y": 210,
+            "w": 418,
+            "h": 150,
+            "t": "FeedFetcher",
+            "s": "final · AutoCloseable · every member concurrent",
+            "d": {
+              "role": "The fetcher: fetch, close and a toString() that names the parser's kind, the concurrency, what it owns and whether it is closed. Its closed flag is a completed Job; its INFO line on creation names the parser's and the dispatcher's kinds, maxConcurrentParses and whether it owns its UrlFetcher.",
+              "vis": "public · final class over an internal constructor · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"],
+              "threads": ["the fetching coroutine", "the closing thread"]
+            }
+          },
+          {
+            "id": "fetch",
+            "side": "server",
+            "vis": "pub",
+            "x": 72,
+            "y": 246,
+            "w": 190,
+            "h": 44,
+            "t": "fetch(url[, validators]) { }",
+            "s": "Result<FeedFetch>",
+            "d": {
+              "role": "Closed(\"feed fetcher\") after close(); otherwise one GET with Accept and the validators exactly as held, through UrlFetcher.fetch with the caller's per-fetch block (cost, lane, maxWait). A failure of the UrlFetcher is returned unchanged, the same instance. Without validators the request is unconditional, so a 304 is an UpstreamError.",
+              "vis": "public · suspend · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"],
+              "threads": ["the fetching coroutine"]
+            }
+          },
+          {
+            "id": "fetcherClose",
+            "side": "server",
+            "vis": "pub",
+            "x": 270,
+            "y": 246,
+            "w": 188,
+            "h": 44,
+            "t": "close()",
+            "s": "the UrlFetcher, if it built it",
+            "d": {
+              "role": "Closes the UrlFetcher only when an owning factory built it; idempotent, non-suspending, never throws, safe from any thread. A failure of that close is logged at DEBUG with its class name. A parse already running is not interrupted.",
+              "vis": "public · AutoCloseable · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"],
+              "threads": ["the closing thread"]
+            }
+          },
+          {
+            "id": "parsed",
+            "side": "server",
+            "vis": "int",
+            "x": 72,
+            "y": 298,
+            "w": 386,
+            "h": 50,
+            "t": "parsed · runParser",
+            "s": ["a parse permit, then withContext(parseDispatcher)", "a throw or a foreign failure → DecodeFailure"],
+            "d": {
+              "role": "Builds the FeedInput from the body, the Content-Type and the final URL, takes one of maxConcurrentParses permits and runs the parse on parseDispatcher, timed for the log line. The parse cannot be interrupted, so the permit is held until it returns and a cancelled caller sees its cancellation then; a caller cancelled while it waits for a permit starts no parse. An exception thrown out of parse, or a failure that is not an HttpFailure, becomes DecodeFailure; an Error propagates.",
+              "vis": "internal",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"],
+              "threads": ["the fetching coroutine", "a parseDispatcher thread"]
+            }
+          },
+          {
+            "id": "fetchResult",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 370,
+            "w": 205,
+            "h": 48,
+            "t": "FeedFetch",
+            "s": ["sealed · Fetched · NotModified", "finalUrl · permanentlyMovedTo"],
+            "d": {
+              "role": "The outcome of a successful fetch, a closed set, so a when needs no else. Fetched carries the parsed feed and the response's validators; NotModified the sent validators, each replaced by one the 304 carried. Both carry the URL the response came from and the target of the leading run of 301 and 308 hops, or null. Equality on every field; toString() prints counts, presence and URLs as their origin.",
+              "vis": "public · sealed interface · two final leaves · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetch.kt"]
+            }
+          },
+          {
+            "id": "validators",
+            "side": "server",
+            "vis": "pub",
+            "x": 269,
+            "y": 370,
+            "w": 205,
+            "h": 48,
+            "t": "FeedValidators",
+            "s": ["etag · lastModified, verbatim", "None · the same rules on load"],
+            "d": {
+              "role": "The ETag and Last-Modified of the last response, held verbatim and held to the same rules whether read from a response or loaded from storage: trimmed of SP and HTAB, at most 256 and 64 characters, U+0020 to U+007E only, an ETag never *; a value that breaks a rule becomes null, never truncated, and a date is never parsed. toString() prints presence, never a value.",
+              "vis": "public · final class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedValidators.kt"]
+            }
+          },
+          {
+            "id": "headers",
+            "side": "server",
+            "vis": "int",
+            "x": 56,
+            "y": 426,
+            "w": 134,
+            "h": 40,
+            "t": "ConditionalHeaders",
+            "s": "validators sent verbatim",
+            "d": {
+              "role": "requestHeaders: Accept, then If-None-Match and If-Modified-Since when known, each exactly as held. validatorsOf: from a 200 or 203, a header counts only when exactly one line of that name is present. refreshedBy: from a 304, each header it carries exactly once replaces its counterpart.",
+              "vis": "internal functions",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/ConditionalHeaders.kt"],
+              "threads": ["the fetching coroutine"]
+            }
+          },
+          {
+            "id": "verdict",
+            "side": "server",
+            "vis": "int",
+            "x": 198,
+            "y": 426,
+            "w": 134,
+            "h": 40,
+            "t": "statusVerdictOf",
+            "s": "200, 203 · 304 · other",
+            "d": {
+              "role": "200 and 203 are parsed; a 304 to a request that carried a validator is not modified; every other status, a 304 to an unconditional request, 204, 205, 206 and 226 included, is an upstream error: none of those is the complete representation of a plain GET.",
+              "vis": "internal function",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/ResponseVerdict.kt"]
+            }
+          },
+          {
+            "id": "move",
+            "side": "server",
+            "vis": "int",
+            "x": 340,
+            "y": 426,
+            "w": 134,
+            "h": 40,
+            "t": "permanentMoveOf",
+            "s": "the leading 301/308 run",
+            "d": {
+              "role": "The target of the last hop of the leading run of 301 and 308 hops, or null when there is none or it is the requested URL. A 302 at the head of the chain moves nothing: a permanent move is a fact about the chain, not an instruction.",
+              "vis": "internal function",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/PermanentMove.kt"]
+            }
+          },
+          {
+            "id": "parserBox",
+            "side": "client",
+            "vis": "pub",
+            "container": true,
+            "x": 520,
+            "y": 56,
+            "w": 440,
+            "h": 390,
+            "t": "RomeFeedParser and what it runs",
+            "s": "jvmMain · the prolog scan in commonMain · Stable Core, no opt-in",
+            "d": {
+              "role": "The supplied FeedParser: RSS 0.90 to 2.0, RSS 1.0 and Atom 0.3 and 1.0 over Rome 2.1.0. No Rome type is part of its API.",
+              "vis": "public · part of webtools-feeds",
+              "files": []
+            }
+          },
+          {
+            "id": "romeParser",
+            "side": "client",
+            "vis": "pub",
+            "x": 536,
+            "y": 96,
+            "w": 408,
+            "h": 52,
+            "t": "RomeFeedParser(limits) · RomeFeedParser()",
+            "s": ["final · immutable · thread-safe", "scan → Rome under the limits → conversion"],
+            "d": {
+              "role": "parse(input): the prolog scan, then Rome with a SAX parser of its own under the structural limits, then the conversion under the remaining FeedLimits. Never throws for a bad document; an exception out of the module's own conversion, a defect, propagates. A parse is CPU-bound and cannot be cancelled; it logs nothing of its own.",
+              "vis": "public · final class · implements FeedParser · Stable Core",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeFeedParser.kt"],
+              "threads": ["a parseDispatcher thread", "a direct caller's thread"]
+            }
+          },
+          {
+            "id": "prologScan",
+            "side": "client",
+            "vis": "int",
+            "x": 536,
+            "y": 158,
+            "w": 200,
+            "h": 52,
+            "t": "PrologScan",
+            "s": ["commonMain · three readings", "within 64 KiB · total"],
+            "d": {
+              "role": "Finds a DOCTYPE in the bytes before any parser runs, reading the prolog every way the parser could read it: the leading byte-order marks skipped, an ASCII-compatible, a UTF-16BE and a UTF-16LE reading within 64 KiB each, and the worst outcome kept. Only NoDoctype lets a parser run; Empty, NotMarkup and an HTML document are NotAFeed, an ill-formed prolog Malformed, a DOCTYPE or an unreadable prolog Refused.",
+              "vis": "internal object · commonMain",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/PrologScan.kt", "commonMain/kotlin/com/spartanlabs/webtools/feeds/PrologScanFailure.kt"],
+              "threads": ["a parseDispatcher thread"]
+            }
+          },
+          {
+            "id": "xmlReader",
+            "side": "client",
+            "vis": "int",
+            "x": 744,
+            "y": 158,
+            "w": 200,
+            "h": 52,
+            "t": "openXmlReader",
+            "s": ["Rome's XmlReader, opened", "the way the scan reads"],
+            "d": {
+              "role": "Drops ASCII white space before the first <, opens a UTF-16 document without the header and anything else with it, retried once without the header when it names a charset the JDK does not know; UTF-8 is the fallback.",
+              "vis": "internal functions",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeXmlReader.kt"],
+              "threads": ["a parseDispatcher thread"]
+            }
+          },
+          {
+            "id": "wireInput",
+            "side": "client",
+            "vis": "int",
+            "x": 536,
+            "y": 220,
+            "w": 200,
+            "h": 52,
+            "t": "HardenedWireFeedInput",
+            "s": ["a SAX parser of its own per parse", "DOCTYPE and entities off"],
+            "d": {
+              "role": "Rome's input with a SAX parser built fresh for every parse, never JDOM's process-wide factory: the DOCTYPE ban and the three entity features set directly, entities not expanded, an empty entity resolver, and the JDK's maxElementDepth and elementAttributeLimit from FeedLimits under their URL names, which the JDK 11 parser recognises.",
+              "vis": "internal class",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeWireInput.kt"],
+              "threads": ["a parseDispatcher thread"]
+            }
+          },
+          {
+            "id": "counting",
+            "side": "client",
+            "vis": "int",
+            "x": 744,
+            "y": 220,
+            "w": 200,
+            "h": 52,
+            "t": "CountingSaxHandler",
+            "s": ["elements · distinct namespace URIs", "aborts past a bound"],
+            "d": {
+              "role": "Counts every element and every distinct namespace URI and aborts the parse with LimitReached as soon as a bound is passed, before the element is built or JDOM's process-wide namespace cache takes the URI over the bound. One instance per build.",
+              "vis": "internal class",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/feeds/CountingSaxHandler.kt"],
+              "threads": ["a parseDispatcher thread"]
+            }
+          },
+          {
+            "id": "mapping",
+            "side": "client",
+            "vis": "int",
+            "x": 536,
+            "y": 282,
+            "w": 200,
+            "h": 52,
+            "t": "inRomeRegion · toFeedFailure",
+            "s": ["by type and JAXP code", "the one broad catch"],
+            "d": {
+              "role": "Runs the Rome region and maps what it throws, never by a message's wording: Rome's own Invalid document to NotAFeed(UnknownFormat), a LimitReached in the cause chain to its limit, the JDK's depth and attribute codes to LimitExceeded, the DOCTYPE feature to Refused(Doctype), anything else to Malformed. A StackOverflowError becomes LimitExceeded(Depth); every other Error propagates.",
+              "vis": "internal functions",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeFailureMapping.kt"],
+              "threads": ["a parseDispatcher thread"]
+            }
+          },
+          {
+            "id": "conversion",
+            "side": "client",
+            "vis": "int",
+            "x": 744,
+            "y": 282,
+            "w": 200,
+            "h": 52,
+            "t": "readWithRome · toFeed",
+            "s": ["entries counted first", "then the model, under the limits"],
+            "d": {
+              "role": "Reads the document through the XmlReader recipe and the hardened build, then counts the entries before any is converted: more than maxEntries is LimitExceeded(Entries). The conversion applies the id, link and text rules and keeps at most maxCategoriesPerEntry and maxEnclosuresPerEntry.",
+              "vis": "internal functions",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeConversion.kt"],
+              "threads": ["a parseDispatcher thread"]
+            }
+          },
+          {
+            "id": "defaultParser",
+            "side": "client",
+            "vis": "int",
+            "x": 536,
+            "y": 344,
+            "w": 408,
+            "h": 40,
+            "t": "defaultFeedParser()",
+            "s": "RomeFeedParser() on the JVM · a js actual that reads nothing",
+            "d": {
+              "role": "The value of FeedFetcherConfig.parser when none is set: an expect function, RomeFeedParser() on the JVM. The check module's js actual returns NotAFeed(UnknownFormat) for every document, as no parser exists for js.",
+              "vis": "internal expect · actuals",
+              "files": [
+                "commonMain/kotlin/com/spartanlabs/webtools/feeds/DefaultFeedParser.kt",
+                "jvmMain/kotlin/com/spartanlabs/webtools/feeds/DefaultFeedParser.jvm.kt"
+              ]
+            }
+          },
+          {
+            "id": "shared",
+            "side": "wire",
+            "vis": "pub",
+            "container": true,
+            "x": 40,
+            "y": 500,
+            "w": 920,
+            "h": 236,
+            "t": "The parser port and the model",
+            "s": "commonMain · compiled for js by the check module",
+            "d": {
+              "role": "What the fetcher and every parser share: the port, its input and limits, the model a parser builds and the failures it returns, with the rules and helpers behind them.",
+              "vis": "public and internal · commonMain",
+              "files": []
+            }
+          },
+          {
+            "id": "parserPort",
+            "side": "wire",
+            "vis": "pub",
+            "x": 56,
+            "y": 540,
+            "w": 215,
+            "h": 52,
+            "t": "FeedParser",
+            "s": ["parse(input): Result<Feed>", "Experimental to implement"],
+            "d": {
+              "role": "The parser port. An implementation is thread-safe and never suspends, never throws for a bad document, refuses every DOCTYPE before it reads further, honours every FeedLimits member, builds every value through the factories and bounds its own CPU: the fetcher cannot interrupt a parse.",
+              "vis": "public · interface · @SubclassOptInRequired(ExperimentalForInheritanceWebToolsApi) · calling it Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedParser.kt"]
+            }
+          },
+          {
+            "id": "input",
+            "side": "wire",
+            "vis": "pub",
+            "x": 279,
+            "y": 540,
+            "w": 215,
+            "h": 52,
+            "t": "FeedInput",
+            "s": ["the document, copied in and out", "contentType · baseUrl"],
+            "d": {
+              "role": "One document for a parser: its bytes, copied in and returned as a fresh copy by document(), the response's Content-Type and the URL it came from, the base for relative links. toString() prints the size and presence, never the content.",
+              "vis": "public · final class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedInput.kt"]
+            }
+          },
+          {
+            "id": "limits",
+            "side": "wire",
+            "vis": "pub",
+            "x": 502,
+            "y": 540,
+            "w": 215,
+            "h": 52,
+            "t": "FeedLimits",
+            "s": ["ten bounds, only tightened", "FeedLimits { } · (from) { }"],
+            "d": {
+              "role": "The bounds a parser applies: maxEntries 1,000, maxTextChars 262,144, maxIdChars 2,048, maxLinkChars 8,000, maxCategoriesPerEntry 32, maxEnclosuresPerEntry 8, maxDepth 256, maxAttributesPerElement 100, maxElements 100,000, maxNamespaceUris 64. A value above its default or below its floor is refused, naming the property, never the value.",
+              "vis": "public · final class over an internal constructor · two factories · Builder · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedLimits.kt"]
+            }
+          },
+          {
+            "id": "failure",
+            "side": "wire",
+            "vis": "pub",
+            "x": 725,
+            "y": 540,
+            "w": 219,
+            "h": 52,
+            "t": "FeedFailure",
+            "s": ["NotAFeed · Malformed", "Refused · LimitExceeded"],
+            "d": {
+              "role": "A failure of the document under HttpFailure. Subclassing the group needs the opt-in; the four leaves are final with public constructors. Every message is constant text plus a reason's name, never content, a header or a URL, and a leaf never carries a cause. Equality is identity.",
+              "vis": "public · abstract class · @SubclassOptInRequired · final leaves Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFailure.kt"]
+            }
+          },
+          {
+            "id": "feed",
+            "side": "wire",
+            "vis": "pub",
+            "x": 56,
+            "y": 602,
+            "w": 215,
+            "h": 52,
+            "t": "Feed",
+            "s": ["title · link · description", "entries in document order"],
+            "d": {
+              "role": "A parsed feed: its channel fields and its entries in document order. Built by Feed { } over an internal constructor; immutable; equality on every field; toString() prints counts and presence, never text.",
+              "vis": "public · final class · factory · Builder · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/Feed.kt"]
+            }
+          },
+          {
+            "id": "entry",
+            "side": "wire",
+            "vis": "pub",
+            "x": 279,
+            "y": 602,
+            "w": 215,
+            "h": 52,
+            "t": "FeedEntry",
+            "s": ["a never-blank, frozen id", "links absolute or null"],
+            "d": {
+              "role": "One entry: id, title, link, summary, content, author, the published and updated dates in epoch milliseconds, categories and enclosures. The id is never blank; a link is a canonical absolute http or https link or null; summary and content are untrusted markup; dates are for display.",
+              "vis": "public · final class · factory FeedEntry(id) { } · Builder · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedEntry.kt"]
+            }
+          },
+          {
+            "id": "enclosure",
+            "side": "wire",
+            "vis": "pub",
+            "x": 502,
+            "y": 602,
+            "w": 215,
+            "h": 52,
+            "t": "FeedEnclosure",
+            "s": ["url · mimeType", "lengthBytes, positive or null"],
+            "d": {
+              "role": "A media file an entry points at: its URL, which passed the link rule, its type and its length, known only when positive.",
+              "vis": "public · final class · factory · Builder · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedEnclosure.kt"]
+            }
+          },
+          {
+            "id": "reasons",
+            "side": "wire",
+            "vis": "pub",
+            "x": 725,
+            "y": 602,
+            "w": 219,
+            "h": 52,
+            "t": "the reasons",
+            "s": ["NotAFeedReason · FeedRefusal", "FeedLimit · open constants"],
+            "d": {
+              "role": "Why a document is not a feed (Html, Empty, NotXml, UnknownFormat), why it was refused (Doctype, UnsupportedEncoding, PrologTooLong, AmbiguousProlog) and which limit it exceeded (Entries, Depth, Attributes, Elements, NamespaceUris). Open constants classes: equal by name, and a set may gain constants in a feature release.",
+              "vis": "public · final classes with private constructors · Stable Core",
+              "files": [
+                "commonMain/kotlin/com/spartanlabs/webtools/feeds/NotAFeedReason.kt",
+                "commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedRefusal.kt",
+                "commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedLimit.kt"
+              ]
+            }
+          },
+          {
+            "id": "identity",
+            "side": "wire",
+            "vis": "int",
+            "x": 56,
+            "y": 664,
+            "w": 215,
+            "h": 52,
+            "t": "EntryIdentity · Sha256",
+            "s": ["guid, else link, else", "a webtools-feeds:v1: digest"],
+            "d": {
+              "role": "The id rule: the guid or Atom id trimmed, when not blank and within maxIdChars; else the link; else the digest, webtools-feeds:v1: and the first 16 bytes of a SHA-256 over a fixed domain string and the entry's fields, 50 characters. A pure SHA-256 of the module's own, the same on the JVM and js.",
+              "vis": "internal functions",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/EntryIdentity.kt", "commonMain/kotlin/com/spartanlabs/webtools/feeds/Sha256.kt"]
+            }
+          },
+          {
+            "id": "links",
+            "side": "wire",
+            "vis": "int",
+            "x": 279,
+            "y": 664,
+            "w": 215,
+            "h": 52,
+            "t": "LinkRules",
+            "s": ["RFC 3986 resolution", "http and https only"],
+            "d": {
+              "role": "The link rule: trimmed of C0 controls and spaces, refused with a forbidden character or a scheme other than http or https, resolved against the base by RFC 3986 section 5.2 in linear time, and null when it fails or exceeds maxLinkChars.",
+              "vis": "internal functions",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/LinkRules.kt"]
+            }
+          },
+          {
+            "id": "text",
+            "side": "wire",
+            "vis": "int",
+            "x": 502,
+            "y": 664,
+            "w": 215,
+            "h": 52,
+            "t": "TextRules",
+            "s": ["trim · blank is absent", "cut, never inside a pair"],
+            "d": {
+              "role": "Text trimmed of ASCII white space, blank treated as absent and cut to maxTextChars without splitting a surrogate pair; an enclosure length known only when positive; a date kept only inside the years 1 to 9999.",
+              "vis": "internal functions",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/feeds/TextRules.kt"]
+            }
+          },
+          {
+            "id": "support",
+            "side": "wire",
+            "vis": "int",
+            "x": 725,
+            "y": 664,
+            "w": 219,
+            "h": 52,
+            "t": "Log · catchNonFatal · origin()",
+            "s": ["the module's own copies", "URLs printed as their origin"],
+            "d": {
+              "role": "The module's copies of webtools-http's internal logging seam (slf4j on the JVM, a no-op on js), its non-fatal catch and flatMap, as internal stops at the module; origin(), which prints a URL as scheme, host and port only; the constant messages.",
+              "vis": "internal",
+              "files": [
+                "commonMain/kotlin/com/spartanlabs/webtools/feeds/Log.kt",
+                "commonMain/kotlin/com/spartanlabs/webtools/feeds/NonFatal.kt",
+                "commonMain/kotlin/com/spartanlabs/webtools/feeds/UrlOrigin.kt",
+                "commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedMessages.kt"
+              ]
+            }
+          }
+        ]
+      },
+      "legend": [
+        {"key": "public-feedfetcher", "mark": {"side": "server", "visibility": "public"}, "text": "public · FeedFetcher"},
+        {"key": "internal-feedfetcher", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · FeedFetcher"},
+        {"key": "public-romefeedparser", "mark": {"side": "client", "visibility": "public"}, "text": "public · RomeFeedParser"},
+        {"key": "internal-romefeedparser", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · RomeFeedParser"},
+        {"key": "public-port-model", "mark": {"side": "wire", "visibility": "public"}, "text": "public · the port and the model"},
+        {"key": "internal-port-model", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · the port and the model"}
+      ]
+    },
+    {
+      "key": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "fetcherBox": "webtools.feeds.fetcher",
+        "fetcherConfig": "webtools.feeds.fetcherConfig",
+        "fetcherCommon": "webtools.feeds.fetcher",
+        "fetcherOwning": "webtools.feeds.fetcherOwning",
+        "fetcherClass": "webtools.feeds.fetcher",
+        "fetch": "webtools.feeds.fetcher",
+        "fetcherClose": "webtools.feeds.fetcher",
+        "parsed": "webtools.feeds.fetcher",
+        "fetchResult": "webtools.feeds.fetchResult",
+        "validators": "webtools.feeds.validators",
+        "headers": "webtools.feeds.conditional",
+        "verdict": "webtools.feeds.conditional",
+        "move": "webtools.feeds.conditional",
+        "parserBox": "webtools.feeds.romeParser",
+        "romeParser": "webtools.feeds.romeParser",
+        "prologScan": "webtools.feeds.prologScan",
+        "xmlReader": "webtools.feeds.romeAdapter",
+        "wireInput": "webtools.feeds.romeAdapter",
+        "counting": "webtools.feeds.romeAdapter",
+        "mapping": "webtools.feeds.romeMapping",
+        "conversion": "webtools.feeds.romeMapping",
+        "defaultParser": "webtools.feeds.defaultParser",
+        "shared": "webtools.feeds",
+        "parserPort": "webtools.feeds.parserPort",
+        "input": "webtools.feeds.input",
+        "limits": "webtools.feeds.limits",
+        "failure": "webtools.feeds.failure",
+        "feed": "webtools.feeds.feedModel",
+        "entry": "webtools.feeds.feedModel",
+        "enclosure": "webtools.feeds.feedModel",
+        "reasons": "webtools.feeds.failure",
+        "identity": "webtools.feeds.entryRules",
+        "links": "webtools.feeds.entryRules",
+        "text": "webtools.feeds.entryRules",
+        "support": "webtools.feeds.support"
+      }
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "title": "Thread inventory",
+      "lede": "The module starts no thread: every row is a caller's, a dispatcher's or a composed part's. Click one for what runs there.",
+      "groups": [
+        {"key": "feedfetcher-on-its-callers", "title": "FeedFetcher · on its callers", "threads": ["the fetching coroutine", "the closing thread"]},
+        {
+          "key": "romefeedparser-where-parse-runs",
+          "title": "RomeFeedParser · where a parse runs",
+          "threads": ["a parseDispatcher thread", "a direct caller's thread"]
+        },
+        {"key": "composed-webtools-http", "title": "Composed · webtools-http", "threads": ["the owned transport's dispatcher"]}
+      ],
+      "threads": [
+        {
+          "name": "the fetching coroutine",
+          "side": "server",
+          "kind": "the caller's coroutine",
+          "daemon": false,
+          "created": "by the caller: the module starts nothing",
+          "runs": "fetch: the closed check, the request with the conditional headers, UrlFetcher.fetch up to its response, the status verdict and the validators, the wait for a parse permit, and after the parse the DEBUG line.",
+          "sends": [],
+          "note": "A cancelled caller waiting for a permit throws at once and starts no parse; one whose parse is running sees its cancellation when the parse returns.",
+          "start": {"kind": "eager", "word": "the caller's"},
+          "short": "the closed check, the request, `UrlFetcher.fetch`, the status verdict, the wait for a parse permit and the log line"
+        },
+        {
+          "name": "the closing thread",
+          "side": "server",
+          "kind": "any thread",
+          "daemon": false,
+          "created": "by the caller",
+          "runs": "close(): the closed flag's one winner, then the owned UrlFetcher's close and one INFO line.",
+          "sends": [],
+          "note": "Non-suspending and never throws; a failed close of the UrlFetcher is logged at DEBUG.",
+          "start": {"kind": "eager", "word": "any thread"},
+          "short": "`close()`: the closed flag, then the owned `UrlFetcher`"
+        },
+        {
+          "name": "a parseDispatcher thread",
+          "side": "client",
+          "kind": "a dispatcher's thread",
+          "daemon": true,
+          "created": "by parseDispatcher, only when a 200 or 203 is parsed: Dispatchers.Default's daemon workers unless the configuration sets another dispatcher",
+          "runs": "one parse: the prolog scan, Rome over a SAX parser of its own under the structural limits, and the conversion.",
+          "sends": [],
+          "note": "CPU-bound and not cancellable: a dispatcher that must stay responsive is the wrong one. At most maxConcurrentParses of one fetcher's parses run at once.",
+          "start": {"kind": "cond", "word": "only for a 200 or 203"},
+          "short": "one parse of a fetch: the prolog scan, Rome under the limits and the conversion",
+          "shown": "a `parseDispatcher` thread"
+        },
+        {
+          "name": "a direct caller's thread",
+          "side": "client",
+          "kind": "the caller's thread",
+          "daemon": false,
+          "created": "by whoever calls RomeFeedParser.parse outside a fetcher",
+          "runs": "the same parse, on that thread.",
+          "sends": [],
+          "note": "RomeFeedParser is immutable and thread-safe, so parses may run on any number of threads at once.",
+          "start": {"kind": "cond", "word": "only when called directly"},
+          "short": "`parse(input)` called outside a fetcher, on whatever thread calls it"
+        },
+        {
+          "name": "the owned transport's dispatcher",
+          "side": "wire",
+          "kind": "daemon · on demand",
+          "daemon": true,
+          "created": "by the pool of the OkHttpTransport under a UrlFetcher that FeedFetcher.untrusted built",
+          "runs": "every blocking step of a request: DNS and connect under the policy's guards, the write, the redirect decision and the capped body read.",
+          "sends": [],
+          "note": "The transport's board has these threads in full; a fetcher over the caller's UrlFetcher uses whatever that one composes.",
+          "start": {"kind": "lazy", "word": "daemon · on demand"},
+          "short": "the `OkHttpTransport` under an owned `UrlFetcher`: DNS, connect, the write and the body read"
+        }
+      ],
+      "after": [
+        {
+          "key": "who-runs-what",
+          "title": "Who runs what",
+          "lede": "Every member of `FeedFetcher` and `RomeFeedParser` may be called concurrently from any thread.",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "matrix",
+              "wide": true,
+              "columns": [
+                {"key": "work", "text": "Work"},
+                {"key": "fetching-coroutine", "text": "The fetching coroutine"},
+                {"key": "parsedispatcher-thread", "text": "A parseDispatcher thread"},
+                {"key": "direct-caller-s-thread", "text": "A direct caller's thread"},
+                {"key": "any-thread", "text": "Any thread"},
+                {"key": "owned-transport-s-dispatcher", "text": "The owned transport's dispatcher"}
+              ],
+              "rows": [
+                {
+                  "key": "closed-check-conditional-headers-urlfetcher",
+                  "cells": [
+                    "The closed check, the conditional headers, `UrlFetcher.fetch` up to its response, the status verdict and the validators",
+                    "{dot}",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                },
+                {
+                  "key": "wait-for-parse-permit-return",
+                  "cells": ["The wait for a parse permit, and the return after the parse; the `DEBUG` and `WARN` lines", "{dot}", "", "", "", ""]
+                },
+                {
+                  "key": "fetch-s-parse-feedparser-parse",
+                  "cells": ["A fetch's parse: `FeedParser.parse`, non-suspending and not cancellable", "", "{dot}", "", "", ""]
+                },
+                {"key": "romefeedparser-parse-called-outside-fetcher", "cells": ["`RomeFeedParser.parse` called outside a fetcher", "", "", "{dot}", "", ""]},
+                {"key": "close-factories-configuration-s-check", "cells": ["`close()`, the factories and the configuration's check", "", "", "", "{dot}", ""]},
+                {
+                  "key": "every-blocking-step-request-through",
+                  "cells": ["Every blocking step of a request through an owned `OkHttpTransport`", "", "", "", "", "{dot}"]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "feedfetcher", "mark": {"thread": "server"}, "text": "FeedFetcher"},
+        {"key": "romefeedparser", "mark": {"thread": "client"}, "text": "RomeFeedParser"},
+        {"key": "composed-from-webtools-http", "mark": {"thread": "wire"}, "text": "composed from webtools-http"},
+        {"key": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
+        {"key": "thread-started-when-request-needs", "mark": {"start": "lazy", "word": "on demand"}, "text": "a thread started when a request needs one"},
+        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+      ]
+    },
+    {
+      "key": "datagrams",
+      "label": "Fetch and parse path",
+      "title": "How a fetch and a document are decided",
+      "lede": "Pick a variant and its inputs; the steps that settle it light up.",
+      "alt": "Decision paths of FeedFetcher.fetch and RomeFeedParser.parse",
+      "flows": [
+        {
+          "key": "fetch",
+          "label": "a fetch",
+          "kicker": "FETCH PATH",
+          "runsOn": "the fetching coroutine, the parse on parseDispatcher",
+          "foot": "FeedFetcher.fetch, as built: the closed check, one GET through UrlFetcher, the status verdict, then a parse under a permit",
+          "controls": [
+            {"key": "closed", "label": "Fetcher", "def": "open", "options": [["open", "open"], ["closed", "closed"]]},
+            {"key": "url", "label": "UrlFetcher", "def": "response", "options": [["response", "returns a response"], ["fails", "returns a failure"]]},
+            {"key": "status", "label": "Status", "def": "ok", "options": [["ok", "200 or 203"], ["304", "304"], ["other", "another status"]]},
+            {"key": "cond", "label": "Validators", "def": "held", "options": [["held", "at least one held"], ["none", "none"]]},
+            {
+              "key": "parse",
+              "label": "The parser",
+              "def": "feed",
+              "options": [["feed", "returns a feed"], ["refused", "refuses the document"], ["fails", "another FeedFailure"], ["throws", "throws"]]
+            }
+          ],
+          "names": {"open": "fetch(url, validators) { }", "closed": "fetch after close()"},
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["fetch(url,", "validators)"]},
+            "CLS": {"c": 1, "r": 0, "k": "d", "t": ["fetcher", "closed?"]},
+            "CLOSED": {"c": 1, "r": 1, "k": "t", "lvl": "CLOSED", "t": ["Closed(\"feed", "fetcher\")"]},
+            "GET": {"c": 2, "r": 0, "k": "p", "t": ["GET · Accept ·", "validators verbatim"]},
+            "URL": {"c": 3, "r": 0, "k": "d", "t": ["UrlFetcher", "responds?"]},
+            "PASS": {"c": 3, "r": 1, "k": "t", "lvl": "FAILS", "t": ["its failure,", "unchanged"]},
+            "ST": {"c": 4, "r": 0, "k": "d", "t": ["200 or", "203?"]},
+            "N304": {"c": 4, "r": 1, "k": "d", "t": ["a 304 to a", "conditional GET?"]},
+            "NM": {"c": 5, "r": 1, "k": "t", "lvl": "DELIVER", "t": ["NotModified ·", "validators refreshed"]},
+            "UE": {"c": 4, "r": 2, "k": "t", "lvl": "FAILS", "t": ["UpstreamError ·", "status, headers, body"]},
+            "PERMIT": {"c": 5, "r": 0, "k": "p", "t": ["a parse permit ·", "parseDispatcher"]},
+            "PARSE": {"c": 6, "r": 0, "k": "d", "t": ["the parse", "returns?"]},
+            "FETCHED": {"c": 6, "r": 1, "k": "t", "lvl": "DELIVER", "t": ["Fetched · feed,", "validators"]},
+            "REF": {"c": 6, "r": 2, "k": "t", "lvl": "WARN", "t": ["Refused ·", "one WARN line"]},
+            "FF": {"c": 5, "r": 2, "k": "t", "lvl": "FAILS", "t": ["the FeedFailure", "leaf"]},
+            "DF": {"c": 6, "r": 3, "k": "t", "lvl": "FAILS", "t": ["DecodeFailure ·", "the cause kept"]}
+          },
+          "edges": [
+            ["IN", "CLS"],
+            ["CLS", "CLOSED", "yes"],
+            ["CLS", "GET", "no"],
+            ["GET", "URL"],
+            ["URL", "PASS", "no"],
+            ["URL", "ST", "yes"],
+            ["ST", "PERMIT", "yes"],
+            ["ST", "N304", "no"],
+            ["N304", "NM", "yes"],
+            ["N304", "UE", "no"],
+            ["PERMIT", "PARSE"],
+            ["PARSE", "FETCHED", "feed"],
+            ["PARSE", "REF", "refused"],
+            ["PARSE", "FF", "failure"],
+            ["PARSE", "DF", "throws"]
+          ],
+          "paths": [
+            {
+              "key": "open-response-ok-feed",
+              "when": {"closed": "open", "url": "response", "status": "ok", "parse": "feed"},
+              "path": ["IN", "CLS", "GET", "URL", "ST", "PERMIT", "PARSE", "FETCHED"],
+              "outcome": "FeedFetch.Fetched with the parsed feed and the response's validators (a header counting only when exactly one line of it is present), the final URL and any permanent move. One DEBUG line with the origin, the status, the bytes, the entries and the times.",
+              "irrelevant": ["cond"]
+            },
+            {
+              "key": "open-response-ok-refused",
+              "when": {"closed": "open", "url": "response", "status": "ok", "parse": "refused"},
+              "path": ["IN", "CLS", "GET", "URL", "ST", "PERMIT", "PARSE", "REF"],
+              "outcome": "FeedFailure.Refused with its reason: a DOCTYPE, an unsupported encoding, a prolog over 64 KiB or one that decodes two ways. One WARN line with the reason and the origin, then the DEBUG line.",
+              "irrelevant": ["cond"]
+            },
+            {
+              "key": "open-response-ok-fails",
+              "when": {"closed": "open", "url": "response", "status": "ok", "parse": "fails"},
+              "path": ["IN", "CLS", "GET", "URL", "ST", "PERMIT", "PARSE", "FF"],
+              "outcome": "The parser's FeedFailure leaf as it is: NotAFeed with its reason, Malformed or LimitExceeded with its limit.",
+              "irrelevant": ["cond"]
+            },
+            {
+              "key": "open-response-ok-throws",
+              "when": {"closed": "open", "url": "response", "status": "ok", "parse": "throws"},
+              "path": ["IN", "CLS", "GET", "URL", "ST", "PERMIT", "PARSE", "DF"],
+              "outcome": "An exception thrown out of parse, or a failure that is not an HttpFailure, becomes HttpFailure.DecodeFailure; an Error propagates and a cancellation is rethrown.",
+              "irrelevant": ["cond"]
+            },
+            {
+              "key": "open-response-304-held",
+              "when": {"closed": "open", "url": "response", "status": "304", "cond": "held"},
+              "path": ["IN", "CLS", "GET", "URL", "ST", "N304", "NM"],
+              "outcome": "FeedFetch.NotModified: the sent validators, each one the 304 carries exactly once replacing its counterpart, with the final URL and any permanent move. No parse.",
+              "irrelevant": ["parse"]
+            },
+            {
+              "key": "open-response-304-none",
+              "when": {"closed": "open", "url": "response", "status": "304", "cond": "none"},
+              "path": ["IN", "CLS", "GET", "URL", "ST", "N304", "UE"],
+              "outcome": "A 304 to an unconditional request cannot mean the stored copy is current: UpstreamError with the status, the headers and the body.",
+              "irrelevant": ["parse"]
+            },
+            {
+              "key": "open-response-other",
+              "when": {"closed": "open", "url": "response", "status": "other"},
+              "path": ["IN", "CLS", "GET", "URL", "ST", "N304", "UE"],
+              "outcome": "Any status but 200, 203 and a conditional 304, every other 2xx included: UpstreamError with the status, the headers and the body. Nothing is parsed.",
+              "irrelevant": ["parse"]
+            },
+            {
+              "key": "open-fails",
+              "when": {"closed": "open", "url": "fails"},
+              "path": ["IN", "CLS", "GET", "URL", "PASS"],
+              "outcome": "Every failure of the UrlFetcher is returned as the same instance: RefusedByPolicy, RateLimited, BudgetExhausted, a transport failure, or Closed from a UrlFetcher closed meanwhile. The fetch's DEBUG line names its class.",
+              "irrelevant": ["status", "cond", "parse"]
+            },
+            {
+              "key": "closed",
+              "when": {"closed": "closed"},
+              "path": ["IN", "CLS", "CLOSED"],
+              "outcome": "A fetch that starts after close() returns Result.failure(HttpFailure.Closed(\"feed fetcher\")): no request, no parse and no line logged.",
+              "irrelevant": ["url", "status", "cond", "parse"]
+            }
+          ]
+        },
+        {
+          "key": "parse",
+          "label": "a document",
+          "kicker": "PARSE PATH",
+          "runsOn": "a parseDispatcher thread, or a direct caller's",
+          "foot": "RomeFeedParser.parse, as built: the prolog scan before any parser, then Rome under the structural limits, then the entry count and the conversion",
+          "controls": [
+            {
+              "key": "prolog",
+              "label": "The prolog",
+              "def": "ok",
+              "options": [
+                ["ok", "markup, no DOCTYPE"],
+                ["doctype", "a DOCTYPE"],
+                ["unread", "an unreadable prolog"],
+                ["empty", "empty"],
+                ["notxml", "not XML"],
+                ["html", "a web page"],
+                ["ill", "ill-formed"]
+              ]
+            },
+            {
+              "key": "rome",
+              "label": "Rome reads",
+              "def": "feed",
+              "options": [["feed", "a feed"], ["limit", "past a structural limit"], ["unknown", "a root that is not a feed"], ["bad", "malformed XML"]]
+            },
+            {"key": "entries", "label": "Entries", "def": "within", "options": [["within", "within maxEntries"], ["more", "more than maxEntries"]]}
+          ],
+          "names": {
+            "ok": "a document",
+            "doctype": "a DOCTYPE",
+            "unread": "an unreadable prolog",
+            "empty": "an empty body",
+            "notxml": "not XML",
+            "html": "a web page",
+            "ill": "an ill-formed prolog"
+          },
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["parse(input)"]},
+            "SCAN": {"c": 1, "r": 0, "k": "d", "t": ["the prolog", "scan: no DOCTYPE?"]},
+            "REFD": {"c": 1, "r": 1, "k": "t", "lvl": "REFUSED", "t": ["Refused(Doctype or", "an encoding reason)"]},
+            "NAF": {"c": 1, "r": 2, "k": "t", "lvl": "NOT A FEED", "t": ["NotAFeed(Empty,", "NotXml or Html)"]},
+            "ILL": {"c": 1, "r": 3, "k": "t", "lvl": "MALFORMED", "t": ["Malformed"]},
+            "ROME": {"c": 2, "r": 0, "k": "p", "t": ["Rome · a SAX parser", "of its own · limits"]},
+            "READ": {"c": 3, "r": 0, "k": "d", "t": ["read without", "a failure?"]},
+            "LIM": {"c": 3, "r": 1, "k": "t", "lvl": "LIMIT", "t": ["LimitExceeded(Depth,", "Attributes, Elements…)"]},
+            "UNK": {"c": 3, "r": 2, "k": "t", "lvl": "NOT A FEED", "t": ["NotAFeed", "(UnknownFormat)"]},
+            "MAL": {"c": 3, "r": 3, "k": "t", "lvl": "MALFORMED", "t": ["Malformed"]},
+            "COUNT": {"c": 4, "r": 0, "k": "d", "t": ["entries within", "maxEntries?"]},
+            "ENT": {"c": 4, "r": 1, "k": "t", "lvl": "LIMIT", "t": ["LimitExceeded", "(Entries)"]},
+            "CONV": {"c": 5, "r": 0, "k": "p", "t": ["the conversion ·", "the rules"]},
+            "FEED": {"c": 6, "r": 0, "k": "t", "lvl": "DELIVER", "t": ["Feed"]}
+          },
+          "edges": [
+            ["IN", "SCAN"],
+            ["SCAN", "REFD", "refused"],
+            ["SCAN", "NAF", "not a feed"],
+            ["SCAN", "ILL", "ill-formed"],
+            ["SCAN", "ROME", "yes"],
+            ["ROME", "READ"],
+            ["READ", "LIM", "limit"],
+            ["READ", "UNK", "not a feed"],
+            ["READ", "MAL", "malformed"],
+            ["READ", "COUNT", "yes"],
+            ["COUNT", "ENT", "no"],
+            ["COUNT", "CONV", "yes"],
+            ["CONV", "FEED"]
+          ],
+          "paths": [
+            {
+              "key": "ok-feed-within",
+              "when": {"prolog": "ok", "rome": "feed", "entries": "within"},
+              "path": ["IN", "SCAN", "ROME", "READ", "COUNT", "CONV", "FEED"],
+              "outcome": "A Feed: text trimmed and cut to maxTextChars, links resolved and kept only as absolute http or https, ids by the frozen rule, categories and enclosures cut to their limits.",
+              "irrelevant": []
+            },
+            {
+              "key": "ok-feed-more",
+              "when": {"prolog": "ok", "rome": "feed", "entries": "more"},
+              "path": ["IN", "SCAN", "ROME", "READ", "COUNT", "ENT"],
+              "outcome": "The entries are counted before any is converted: more than maxEntries, 1,000 by default, is LimitExceeded(Entries).",
+              "irrelevant": []
+            },
+            {
+              "key": "ok-limit",
+              "when": {"prolog": "ok", "rome": "limit"},
+              "path": ["IN", "SCAN", "ROME", "READ", "LIM"],
+              "outcome": "Passing maxDepth or maxAttributesPerElement stops the JDK parser; passing maxElements or maxNamespaceUris stops the counting handler, before the element is built or the URI reaches JDOM's cache: LimitExceeded with that limit.",
+              "irrelevant": ["entries"]
+            },
+            {
+              "key": "ok-unknown",
+              "when": {"prolog": "ok", "rome": "unknown"},
+              "path": ["IN", "SCAN", "ROME", "READ", "UNK"],
+              "outcome": "Well-formed XML whose root is not an RSS, RDF or Atom feed, reported by Rome as an invalid document: NotAFeed(UnknownFormat).",
+              "irrelevant": ["entries"]
+            },
+            {
+              "key": "ok-bad",
+              "when": {"prolog": "ok", "rome": "bad"},
+              "path": ["IN", "SCAN", "ROME", "READ", "MAL"],
+              "outcome": "Any other failure of the Rome region, XML-illegal control characters included: Malformed, with no message or cause kept.",
+              "irrelevant": ["entries"]
+            },
+            {
+              "key": "doctype",
+              "when": {"prolog": "doctype"},
+              "path": ["IN", "SCAN", "REFD"],
+              "outcome": "A DOCTYPE in any reading of the prolog, other than one named html: Refused(Doctype), before any parser runs. Rome's own DOCTYPE ban would refuse it again.",
+              "irrelevant": ["rome", "entries"]
+            },
+            {
+              "key": "unread",
+              "when": {"prolog": "unread"},
+              "path": ["IN", "SCAN", "REFD"],
+              "outcome": "UCS-4, EBCDIC or an encoding name off the scan's list is Refused(UnsupportedEncoding), a prolog that does not end within 64 KiB Refused(PrologTooLong), one a decoder could read differently Refused(AmbiguousProlog).",
+              "irrelevant": ["rome", "entries"]
+            },
+            {
+              "key": "empty",
+              "when": {"prolog": "empty"},
+              "path": ["IN", "SCAN", "NAF"],
+              "outcome": "Nothing but byte-order marks, white space, comments and processing instructions: NotAFeed(Empty).",
+              "irrelevant": ["rome", "entries"]
+            },
+            {
+              "key": "notxml",
+              "when": {"prolog": "notxml"},
+              "path": ["IN", "SCAN", "NAF"],
+              "outcome": "The first significant character is not <: NotAFeed(NotXml).",
+              "irrelevant": ["rome", "entries"]
+            },
+            {
+              "key": "html",
+              "when": {"prolog": "html"},
+              "path": ["IN", "SCAN", "NAF"],
+              "outcome": "A DOCTYPE named html or an unprefixed html root element: NotAFeed(Html).",
+              "irrelevant": ["rome", "entries"]
+            },
+            {
+              "key": "ill",
+              "when": {"prolog": "ill"},
+              "path": ["IN", "SCAN", "ILL"],
+              "outcome": "A prolog the scan finds ill-formed: Malformed, before any parser runs.",
+              "irrelevant": ["rome", "entries"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reliable",
+      "label": "Parse hand-off",
+      "title": "One fetch whose parse hands off",
+      "lede": "A `200` is parsed while the caller is cancelled. Step through it, or click any message.",
+      "alt": "The parse hand-off of one fetch, sequence diagram",
+      "sequence": {
+        "kicker": "PARSE HAND-OFF",
+        "lifelines": [
+          {"key": "caller", "n": "caller", "side": "consumer"},
+          {"key": "feedfetcher", "n": "FeedFetcher", "side": "server"},
+          {"key": "urlfetcher", "n": "UrlFetcher", "side": "external"},
+          {"key": "parse-permits", "n": "parse permits", "side": "server"},
+          {"key": "parsedispatcher", "n": "parseDispatcher", "side": "external"},
+          {"key": "romefeedparser", "n": "RomeFeedParser", "side": "client"}
+        ],
+        "steps": [
+          {
+            "key": "fetch-url-stored",
+            "from": "caller",
+            "to": "feedfetcher",
+            "label": "fetch(url, stored)",
+            "n": "The closed check passes. The request is a GET with Accept, If-None-Match and If-Modified-Since, the validators sent exactly as the caller stored them."
+          },
+          {
+            "key": "fetch-get-url-configure",
+            "from": "feedfetcher",
+            "to": "urlfetcher",
+            "label": "fetch(GET url) { configure }",
+            "n": "The policy's pre-check, one budget permit and one request; a failure here would be returned unchanged."
+          },
+          {
+            "key": "200-headers-body",
+            "from": "urlfetcher",
+            "to": "feedfetcher",
+            "label": "200 · headers · body",
+            "ret": true,
+            "n": "statusVerdictOf: a 200 or 203 is parsed. A 304 to this conditional request would be NotModified, with no parse."
+          },
+          {
+            "key": "feedinput-body-content-type-finalurl",
+            "from": "feedfetcher",
+            "to": "feedfetcher",
+            "label": "FeedInput(body, Content-Type, finalUrl)",
+            "self": true,
+            "n": "The body, the response's Content-Type and the URL the response came from, the base for relative links."
+          },
+          {
+            "key": "parses-withpermit",
+            "from": "feedfetcher",
+            "to": "parse-permits",
+            "label": "parses.withPermit { … }",
+            "n": "At most maxConcurrentParses parses of this fetcher run at once, 2 by default. A caller cancelled while it waits here throws at once and starts no parse."
+          },
+          {"key": "permit", "from": "parse-permits", "to": "feedfetcher", "label": "permit", "ret": true, "n": "Held until the parse returns."},
+          {
+            "key": "withcontext-parsedispatcher",
+            "from": "feedfetcher",
+            "to": "parsedispatcher",
+            "label": "withContext(parseDispatcher)",
+            "n": "The parse leaves the caller's dispatcher for parseDispatcher, Dispatchers.Default by default: it is CPU-bound."
+          },
+          {
+            "key": "parse-input",
+            "from": "parsedispatcher",
+            "to": "romefeedparser",
+            "label": "parse(input)",
+            "n": "Non-suspending and not cancellable: the prolog scan, Rome over a SAX parser of its own under the limits, the conversion. A throw would become DecodeFailure."
+          },
+          {
+            "key": "caller-is-cancelled",
+            "from": "caller",
+            "to": "feedfetcher",
+            "label": "the caller is cancelled",
+            "n": "Its job is cancelled while the parse runs. Nothing interrupts the parse: the cancellation waits on the caller's job."
+          },
+          {
+            "key": "result-feed",
+            "from": "romefeedparser",
+            "to": "parsedispatcher",
+            "label": "Result<Feed>",
+            "ret": true,
+            "n": "The parse runs to its end and returns; its time is measured for the log line."
+          },
+          {
+            "key": "withcontext-returns-cancelled",
+            "from": "parsedispatcher",
+            "to": "feedfetcher",
+            "label": "withContext returns: cancelled",
+            "ret": true,
+            "n": "Back on the caller's side, withContext sees the job cancelled and throws CancellationException; the parse's result is dropped."
+          },
+          {
+            "key": "permit-released",
+            "from": "feedfetcher",
+            "to": "parse-permits",
+            "label": "permit released",
+            "n": "withPermit releases the permit as the exception leaves it, so the next waiting parse can start."
+          },
+          {
+            "key": "cancellationexception",
+            "from": "feedfetcher",
+            "to": "caller",
+            "label": "CancellationException",
+            "ret": true,
+            "n": "The cancellation reaches the caller only now, after the parse; no fetch line is logged. Not cancelled, the caller gets Fetched(feed, validators, finalUrl, permanentlyMovedTo) and one DEBUG line."
+          }
+        ],
+        "phases": [
+          {"key": "fetch", "label": "FETCH", "from": "fetch-url-stored", "to": "200-headers-body"},
+          {"key": "hand-off", "label": "HAND-OFF", "from": "feedinput-body-content-type-finalurl", "to": "withcontext-parsedispatcher"},
+          {"key": "parse", "label": "PARSE", "from": "parse-input", "to": "result-feed"},
+          {"key": "return", "label": "RETURN", "from": "withcontext-returns-cancelled", "to": "cancellationexception"}
+        ]
+      }
+    },
+    {
+      "key": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles and rules",
+      "lede": "A fetcher's life, the order of one fetch and of one parse, the caller's polling cycle, and the rules the module holds to.",
+      "cards": [
+        {
+          "key": "feedfetcher-s-life",
+          "title": "A `FeedFetcher`'s life",
+          "sub": "the owning factory on the JVM",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "configuration-is-checked-first-maxconcurrentparses",
+                  "text": "the configuration is checked first: `maxConcurrentParses` at least 1, an `accept` that is a sendable, non-blank header value; a refusal throws `IllegalArgumentException` with a constant message and builds nothing",
+                  "phase": "start"
+                },
+                {
+                  "key": "feedfetcher-untrusted-useragent-builds-owns",
+                  "text": "`FeedFetcher.untrusted(userAgent) { }` builds and owns `UrlFetcher(userAgent, OutboundUrlPolicy.untrusted())`, or the caller's own `Untrusted` policy; the common factory takes a `UrlFetcher` the caller owns; one `INFO` line names the parser's and the dispatcher's kinds, the concurrency and what it owns",
+                  "phase": "start"
+                },
+                {"key": "fetch-from-any-number-coroutines", "text": "`fetch` from any number of coroutines", "phase": "run"},
+                {
+                  "key": "close-one-caller-wins-closed",
+                  "text": "`close()`: one caller wins the closed flag, the owned `UrlFetcher` is closed (a failure logged at `DEBUG`), one `INFO` line",
+                  "phase": "stop"
+                },
+                {
+                  "key": "fetch-that-starts-after-close",
+                  "text": "a fetch that starts after `close()` returns `Closed(\"feed fetcher\")`; one already past the check may meet the `UrlFetcher`'s `Closed(\"fetcher\")` or the transport's `Closed(\"transport\")`",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "never-what-it-was-handed",
+              "kind": "note",
+              "text": "**Never what it was handed:** a `UrlFetcher` the caller built stays the caller's to close."
+            }
+          ]
+        },
+        {
+          "key": "one-fetch-in-order",
+          "title": "One fetch, in order",
+          "sub": "`FeedFetcher.fetch`",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "closed-then-get-with-accept",
+                  "text": "closed? then a `GET` with `Accept`, and `If-None-Match` and `If-Modified-Since` exactly as held",
+                  "phase": "start"
+                },
+                {
+                  "key": "urlfetcher-fetch-with-caller-s",
+                  "text": "`UrlFetcher.fetch` with the caller's per-fetch block: the policy's pre-check, one budget permit, one request; any failure returned unchanged, the same instance",
+                  "phase": "run"
+                },
+                {
+                  "key": "status-200-or-203-parsed",
+                  "text": "the status: `200` or `203` parsed; a `304` to a conditional request `NotModified`; anything else `UpstreamError`",
+                  "phase": "run"
+                },
+                {
+                  "key": "parse-permit-then-parse-on",
+                  "text": "a parse permit, then the parse on `parseDispatcher`; a throw, or a failure that is not an `HttpFailure`, becomes `DecodeFailure`",
+                  "phase": "run"
+                },
+                {
+                  "key": "one-debug-line-with-origin",
+                  "text": "one `DEBUG` line with the origin, the outcome, the status, the bytes, the entries and the times; a `WARN` for a refused document",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "header-counts-once-validator-appears",
+              "kind": "note",
+              "text": "**A header counts once:** a validator appears in the result only when exactly one line of its name is present."
+            }
+          ]
+        },
+        {
+          "key": "one-parse-in-order",
+          "title": "One parse, in order",
+          "sub": "`RomeFeedParser.parse`",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "prolog-scan-before-any-parser",
+                  "text": "the prolog scan, before any parser: byte-order marks skipped, three readings within 64 KiB each, the worst outcome kept",
+                  "phase": "start"
+                },
+                {"key": "rome-s-xmlreader-opened-way", "text": "Rome's `XmlReader`, opened the way the scan reads the prolog", "phase": "run"},
+                {
+                  "key": "sax-parser-its-own-doctype",
+                  "text": "a SAX parser of its own: DOCTYPE and external entities off, the depth and attribute limits set, a handler counting elements and distinct namespace URIs",
+                  "phase": "run"
+                },
+                {
+                  "key": "entries-counted-before-any-is",
+                  "text": "the entries counted before any is converted: more than `maxEntries` is `LimitExceeded(Entries)`",
+                  "phase": "run"
+                },
+                {
+                  "key": "conversion-id-link-text-rules",
+                  "text": "the conversion: the id, link and text rules, categories and enclosures cut to their limits, every value built through its factory",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "two-locks-on-doctype-scan",
+              "kind": "note",
+              "text": "**Two locks on a DOCTYPE:** the scan refuses it, and the SAX parser's own ban would refuse it again."
+            }
+          ]
+        },
+        {
+          "key": "caller-s-polling-cycle",
+          "title": "The caller's polling cycle",
+          "sub": "what the fetcher keeps: nothing",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "first-poll-sends-feedvalidators-none",
+                  "text": "the first poll sends `FeedValidators.None`, an unconditional request",
+                  "phase": "start"
+                },
+                {
+                  "key": "after-every-response-store-validators",
+                  "text": "after every response, store `validators` first; drop them when `finalUrl` changes, as a validator from one server must not reach another",
+                  "phase": "run"
+                },
+                {
+                  "key": "adopt-permanentlymovedto-only-when-chain",
+                  "text": "adopt `permanentlyMovedTo` only when the chain's first request was `https`, or after the same value on several polls",
+                  "phase": "run"
+                },
+                {"key": "new-entries-are-those-whose", "text": "new entries are those whose `id` has not been seen, never decided by date", "phase": "stop"}
+              ]
+            },
+            {
+              "key": "permanent-move-is-fact-not",
+              "kind": "note",
+              "text": "**A permanent move is a fact, not an instruction:** it is the target of the leading run of `301` and `308` hops, so a `302` at the head moves nothing."
+            }
+          ]
+        },
+        {
+          "key": "rules-module-holds-to",
+          "title": "Rules the module holds to",
+          "phase": "run",
+          "body": [
+            {
+              "key": "parse-cannot-be-cancelled-it",
+              "kind": "note",
+              "text": "**A parse cannot be cancelled.** It holds its permit until it returns; a cancelled caller sees its cancellation when the parse returns, and a caller cancelled while it waits for a permit starts no parse."
+            },
+            {
+              "key": "validators-are-sent-verbatim-date",
+              "kind": "note",
+              "text": "**Validators are sent verbatim.** A date is never reprinted and a tag never normalised; a value that breaks a rule becomes `null`, never truncated."
+            },
+            {
+              "key": "url-is-printed-as-its",
+              "kind": "note",
+              "text": "**A URL is printed as its origin:** scheme, host and port, never the path or the query; no header value, body or document content is printed."
+            },
+            {
+              "key": "entry-s-id-never-changes",
+              "kind": "note",
+              "text": "**An entry's id never changes:** the guid or Atom id, else the link as written, else a digest prefixed `webtools-feeds:v1:`; a new algorithm would carry a new prefix."
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "start-construction-first-checks", "mark": {"phase": "start"}, "text": "start · construction, the first checks"},
+        {"key": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
+        {"key": "stop-close-fetch-s-or", "mark": {"phase": "stop"}, "text": "stop · close, a fetch's or a parse's end"}
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "key": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "fetch-returns-result-feedfetch-fetched",
+              "text": "`fetch` returns `Result<FeedFetch>`: `Fetched` or `NotModified`, or a failure: every failure of the `UrlFetcher` unchanged (`RefusedByPolicy`, `RateLimited`, `BudgetExhausted`, the transport's), `UpstreamError` for any status that is not a feed, a `FeedFailure` leaf, `DecodeFailure` for a parser that throws, `Closed(\"feed fetcher\")` after `close()`."
+            },
+            {
+              "key": "parse-returns-result-feed-never",
+              "text": "`parse` returns `Result<Feed>` and never throws for a bad document: `NotAFeed`, `Malformed`, `Refused` or `LimitExceeded`, each a constant message with no cause."
+            },
+            {
+              "key": "thrown-not-returned-illegalargumentexception-from",
+              "text": "Thrown, not returned: `IllegalArgumentException` from a factory or a builder, with a constant message; the caller's `CancellationException`; an `Error`. Retried inside: nothing."
+            },
+            {
+              "key": "fetch-racing-close-may-return",
+              "text": "{gap|A fetch racing `close()` may return `Closed` under the `UrlFetcher`'s or the transport's component name; match `HttpFailure.Closed`.}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "feedparser-parser-your-own-passed",
+              "text": "`FeedParser` — a parser of your own, passed as `parser` in the factory's lambda; implementing it needs `@OptIn(ExperimentalForInheritanceWebToolsApi::class)` {badge|Experimental}"
+            },
+            {
+              "key": "feedfailure-subclassing-needs-same-opt",
+              "text": "`FeedFailure` — subclassing needs the same opt-in {badge|Experimental}; its four leaves have public constructors, so a parser of your own creates them {badge|Stable Core}"
+            },
+            {
+              "key": "parsedispatcher-maxconcurrentparses-accept-feedlimits-are",
+              "text": "`parseDispatcher`, `maxConcurrentParses`, `accept` and `FeedLimits` are settings, not seams; `RomeFeedParser` is final {badge|Stable Core}"
+            },
+            {
+              "key": "notafeedreason-feedrefusal-feedlimit-may-gain",
+              "text": "`NotAFeedReason`, `FeedRefusal` and `FeedLimit` may gain constants in a feature release: keep an `else`. {gap|The ABI dump does not record the opt-in gate, so no check guards it.}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "test-levels",
+      "title": "Test levels",
+      "sub": "50 classes",
+      "body": [
+        {
+          "key": "bars",
+          "kind": "bars",
+          "label": "Test classes per testing level",
+          "rows": [
+            {"key": "gating", "name": "gating", "count": 2, "text": "2"},
+            {"key": "component", "name": "component", "count": 25, "text": "25"},
+            {"key": "integration", "name": "integration", "count": 2, "text": "2"},
+            {"key": "deterministic", "name": "deterministic", "count": 15, "text": "15"},
+            {"key": "non-functional", "name": "non-functional", "count": 6, "text": "6"}
+          ]
+        },
+        {
+          "key": "328-tests-in-com-spartanlabs",
+          "kind": "text",
+          "text": "328 tests in `com.spartanlabs.testing.<level>.webtools.feeds`: gating 9, component 157, integration 12, deterministic 97, non-functional 53; 327 pass and one is skipped. Two abstract contracts, conformance and hardening, run 39 tests each through `RomeFeedParser`; 18 hardening cases each start a child JVM at `-Xmx128m` with two concurrent parses. The test reports: `webtools-feeds/build/reports/tests/`. {gap|No e2e or UAT class. The JDK 11 test is skipped where no JDK 11 is set; measured on Windows 11 with JDK 23.0.2 only.}"
+        }
+      ]
+    },
+    {
+      "key": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "webtools-feeds-1-0-0",
+              "text": "`webtools-feeds` `1.0.0`, on Maven Central since 2026-11-09, its first release. Its javadoc jar holds the Dokka reference."
+            },
+            {
+              "key": "checked-abi-dump-api-webtools",
+              "text": "Checked: the ABI dump `api/webtools-feeds.api`, 321 lines with no Rome, JDOM, SAX or slf4j type, by `apiCheck` in `check`; `verifyJavaFloor` holds the module's jars and Rome's, JDOM's and `rome-utils`' classes to Java 11; the common code compiles for `js`."
+            },
+            {"key": "stable-core-changes-only-in", "text": "Stable Core changes only in a major; an Experimental seam may change in a minor."},
+            {
+              "key": "entry-s-digest-id-hashes",
+              "text": "{gap|An entry's digest id hashes what the parser produced: a Rome upgrade, another parser or another `maxIdChars` can change it.}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "every-member-feedfetcher-may-be",
+              "text": "Every member of `FeedFetcher` may be called concurrently from any thread and coroutine; its closed flag is a completed `Job`, so `close()` runs once."
+            },
+            {
+              "key": "romefeedparser-is-immutable-thread-safe",
+              "text": "`RomeFeedParser` is immutable and thread-safe: every parse builds its own reader, input, builder and SAX parser. A `FeedParser` of your own must be thread-safe too."
+            },
+            {
+              "key": "feed-feedentry-feedenclosure-feedlimits-feedvalidators",
+              "text": "`Feed`, `FeedEntry`, `FeedEnclosure`, `FeedLimits`, `FeedValidators` and `FeedFetch` are immutable; `FeedInput` copies its bytes in and out."
+            },
+            {
+              "key": "confined-feedfetcherconfig-builders-each-reachable",
+              "text": "Confined: `FeedFetcherConfig` and the builders, each reachable only inside its lambda."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "feedfetcher-is-autocloseable-close-is",
+              "text": "`FeedFetcher` is `AutoCloseable`: `close()` is idempotent, non-suspending, never throws and safe from any thread."
+            },
+            {
+              "key": "it-closes-urlfetcher-only-when",
+              "text": "It closes the `UrlFetcher` only when `FeedFetcher.untrusted` built it, which closes its transport; a parse already running is not interrupted."
+            },
+            {"key": "romefeedparser-holds-nothing-to-close", "text": "`RomeFeedParser` holds nothing to close."},
+            {
+              "key": "jdom-s-process-wide-namespace",
+              "text": "{gap|JDOM's process-wide namespace cache never evicts: a parse adds at most `maxNamespaceUris` (64) new URIs to it.}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "io-github-spartanlaboratories-webtools-feeds",
+              "text": "`io.github.spartanlaboratories:webtools-feeds:1.0.0` (`webtools-feeds-jvm` for a Maven build), on Maven Central."
+            },
+            {
+              "key": "webtools-http-api-its-types",
+              "text": "`webtools-http` — api: its types are in the feeds API, and through it `kotlinx-coroutines-core` 1.10.2."
+            },
+            {
+              "key": "at-runtime-only-com-rometools",
+              "text": "At runtime only: `com.rometools:rome` 2.1.0 with `rome-utils` 2.1.0 and `jdom2` 2.0.6.1, and `slf4j-api` 2.0.13; no Rome, JDOM, SAX or slf4j type is in a public signature."
+            },
+            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "hardening-memory",
+      "title": "Hardening and memory",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "doctype-encoding-outside-set-parser",
+              "text": "A DOCTYPE, an encoding outside the set the parser reads, a prolog over 64 KiB and a prolog that decodes two ways are refused before any parser runs; external entities, DTDs and includes are never resolved."
+            },
+            {
+              "key": "bounded-in-same-pass-depth",
+              "text": "Bounded in the same pass: depth 256, 100 attributes per element, 100,000 elements, 64 distinct namespace URIs; at most 1,000 entries; each value can only be tightened."
+            },
+            {
+              "key": "about-128-mb-heap-headroom",
+              "text": "About 128 MB of heap headroom covers the default two concurrent parses of one fetcher; it grows with the sum of every fetcher's `maxConcurrentParses`."
+            },
+            {
+              "key": "limits-rest-on-sampled-feeds",
+              "text": "{gap|The limits rest on sampled feeds, and a legitimate document beyond one fails; the scan's decoder rule was measured on JDK 23.0.2 only, and no JDK 11 runtime has run the parser.}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "logging-secrets",
+      "title": "Logging and secrets",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "one-logger-com-spartanlabs-webtools",
+              "text": "One logger, `com.spartanlabs.webtools.feeds.FeedFetcher`: `INFO` on creation and close, one `DEBUG` line per fetch, a `WARN` for a refused document; the parser logs nothing of its own."
+            },
+            {
+              "key": "url-is-printed-as-scheme",
+              "text": "A URL is printed as scheme, host and port; never a header value, a body, document content or a validator, and `toString()` prints presence and counts."
+            },
+            {
+              "key": "urlfetcher-it-composes-transport-under",
+              "text": "{gap|The `UrlFetcher` it composes, and the transport under it, print a URL with its path: a secret carried in a feed URL's path appears in their lines.}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "key": "roadmap",
+      "title": "Roadmap",
+      "sub": "1 item · 2026-11-29",
+      "body": [
+        {
+          "key": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "key": "webtools-55",
+              "issue": 55,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
+              "chain": {
+                "landed": 11,
+                "total": 11,
+                "units": [
+                  {"name": "Shared build logic", "state": "done"},
+                  {"name": "Java 11 floor (#47)", "state": "done"},
+                  {"name": "webtools-http common core", "state": "done"},
+                  {"name": "Published test fixtures", "state": "done"},
+                  {"name": "Outbound-URL policy", "state": "done"},
+                  {"name": "OkHttp transport", "state": "done"},
+                  {"name": "Response cache", "state": "done"},
+                  {"name": "Call budget", "state": "done"},
+                  {"name": "Call facades", "state": "done"},
+                  {"name": "webtools-feeds", "state": "done"},
+                  {"name": "HTTP-stack documentation", "state": "done"}
+                ]
+              },
+              "badges": [{"key": "closed", "text": "closed"}],
+              "holds": [
+                {
+                  "key": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "key": "webtools-69",
+                      "issue": 69,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-feeds: RSS/Atom parser port with the Rome default, hardening suite, and a conditional-GET fetcher over `UrlFetcher`",
+                      "board": true,
+                      "note": "unit 10 · this board's system · landed in 20d4546",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-70",
+                      "issue": 70,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
+                      "board": true,
+                      "note": "unit 11 · landed in c40ff34: the fetch path, the hardening layers and the module's limitations in the stack's architecture document",
+                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                    }
+                  ]
+                },
+                {
+                  "key": "9-more-its-issues-touch",
+                  "kind": "text",
+                  "text": "9 more of its issues touch other systems: #61 and #47 the build, #62 the common core, #63 the test fixtures, #64 the URL policy, #65 the transport, #66 the cache, #67 the call budget, #68 the call facades.",
+                  "role": "more"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "6 open · 2026-11-29",
+      "body": [
+        {
+          "key": "issues",
+          "kind": "issues",
+          "rows": [
+            {
+              "key": "webtools-109",
+              "issue": 109,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Group imports as the Commenting page sets out",
+              "board": true,
+              "note": "every Kotlin file, this module's included",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-107",
+              "issue": 107,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Split each multiplatform library into a core module and device-family modules",
+              "board": true,
+              "note": "this module would become `webtools-feeds-core` and a `-desktop` module, each its own artifact",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-106",
+              "issue": 106,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Log through kotlin-logging instead of slf4j directly",
+              "board": true,
+              "note": "its JVM log seam, `Log.jvm.kt`, calls slf4j directly",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-105",
+              "issue": 105,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
+              "board": true,
+              "note": "two of its types carry the subclass gate: `FeedFailure`, `FeedParser`",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-93",
+              "issue": 93,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: `Url.redacted()` shows the path, so a secret carried in a URL's path is logged",
+              "board": true,
+              "note": "the gap the Logging and secrets card states",
+              "badges": [{"key": "enhancement", "text": "enhancement"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-58",
+              "issue": 58,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Repository practices: CI, CONTRIBUTING.md, CHANGELOG.md, release tags, and the foojay resolver for Gradle 9",
+              "board": true,
+              "note": "the CI build and test jobs that would run the JDK 11 test and the suites on Linux and macOS; `ci.yml` has only the `docs` job today",
+              "badges": [{"key": "docs", "text": "docs"}, {"key": "enhancement", "text": "enhancement"}, {"key": "open", "text": "open"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "key": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "key": "issue-boards-that-amended-this",
+              "text": "Issue boards that amended this system: [#99](issue:99) Dokka and the 1.0.0 preparation · [#69](issue:69) feeds — gap, options, verdict and as built · [#55](issue:55) the tracking board, the eleven units in landing order"
+            },
+            {
+              "key": "69-plan-as-built-what",
+              "text": "[#69 plan](file:docs/plans/55-http-client-stack/69-feeds/plan.md) · [as built](file:docs/plans/55-http-client-stack/69-feeds/final-implementation.md) — what was built, the deviations, the measurements · [consequences](file:docs/plans/55-http-client-stack/69-feeds/consequences.md) — the published artifact, the follow-ups and the known gaps · [research](file:docs/plans/55-http-client-stack/69-feeds/research/README.md)"
+            },
+            {
+              "key": "webtools-http-architecture-stack-as",
+              "text": "[webtools-http architecture](file:docs/webtools-http-architecture.md) — the stack as built, this module included: §4.5 the fetch path and the four hardening layers, §6 the failure model, §7 the parse on `parseDispatcher`, §8 closing, §9 logging, §13 the known limitations"
+            },
+            {
+              "key": "55-architecture-6-10-feeds",
+              "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.10 feeds, §9 extension and stability, §11 the decomposition · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
+            },
+            {
+              "key": "readme-webtools-feeds-row-install",
+              "text": "[README](file:README.md) — the `webtools-feeds` row, the install line and the \"Feeds\" section"
+            },
+            {
+              "key": "workspace-dsl-c4-model-beside",
+              "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · what it composes: `UrlFetcher` on the [call facades](at:docs/dashboards/webtools-http-facades) board, inside [webtools-http](at:docs/dashboards/webtools-http) · its check module on the [Gradle build](at:docs/dashboards/gradle-build) board"
+            },
+            {
+              "key": "repository-work-board-every-planning",
+              "text": "[Repository work board](work-board:) — every planning and development run in the repository"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `workspace.dsl`. Code is authoritative on any conflict.",
+  "hints": {
+    "structure": "Click a component for its role, source files, where it runs and its place in the C4 model.",
+    "threads": "Click a row for where it runs and what runs there."
+  },
+  "links": {
+    "repository": "https://github.com/SpartanLaboratories/WebTools",
+    "source": "https://github.com/SpartanLaboratories/WebTools/blob/master/webtools-feeds/src/",
+    "workBoard": "at:docs/plans",
+    "boards": {"55": "at:docs/plans/55-http-client-stack", "69": "at:docs/plans/55-http-client-stack/69-feeds", "99": "at:docs/plans/99-dokka-api-docs"}
+  },
+  "record": [
+    "Divergences from the system-board template (2026-11-07, the board's first writing at feat/issue-69-feeds 25678cf): None in the template parts: the board's CSS, tab set, script before MODEL and renderer are the template's. What it fills in: 1. The core tabs are named for what they show: \"Fetch and parse path\" (the decision path: a fetch and a document, two variants) and \"Parse hand-off\" (the sequence: one fetch whose parse takes a permit and moves to parseDispatcher while the caller is cancelled). 2. The Threads tab says the module starts no thread and lists the fetching coroutine, the closing thread, the parse's two possible threads and an owned transport's dispatcher. 3. The three sides are FeedFetcher with its configuration, factories, outcome and validators; RomeFeedParser with the prolog scan and the Rome adapter; and the port and the model the two share. 4. Two more guarantee cards: \"Hardening and memory\" states what is refused and bounded and the heap figure, with the limits' and the JDK 11 gaps; \"Logging and secrets\" states the logger and what is never printed, with the path gap. Nothing is removed. Refreshed at docs/issue-70-http-architecture-docs 45aa548 (2026-11-07): the source lines recounted (KDoc and comments since the first writing), the Context brought to the tracker, the stack's architecture document linked."
+  ]
+}
+</script>
 
 <!-- The board's state. A verbatim copy of state.json beside the board (scripts/embed.js state.json index.html state): its stamp, version and
      last amendment, which apply-state.js restamps on a feature branch and at the landing (system/RULES.md §10). -->
@@ -1244,8 +2993,8 @@ const CONTENT=(()=>{ const e=document.getElementById("content"), none={slots:{},
 function localizeTimes(root){ (root||document).querySelectorAll("time[datetime]").forEach(t=>{ const u=STAMP_RE.test(t.getAttribute("datetime"))&&utcIso(t.getAttribute("datetime")); if(!u||t.dataset.local) return;
   t.dataset.local="1"; t.title=`${u} (UTC)`; t.textContent=new Date(u).toLocaleString(undefined,LOCAL_FMT); }); }
 window.addEventListener("DOMContentLoaded",()=>localizeTimes());
-const REPO="https://github.com/SpartanLaboratories/WebTools";
-const SRC=REPO+"/blob/master/webtools-feeds/src/"; // fill: every d.files entry links under here
+const REPO=CONTENT.links.repository;
+const SRC=CONTENT.links.source; // fill: every d.files entry links under here
 const NS="http://www.w3.org/2000/svg";
 const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
 const txt=(p,x,y,lines,cls,anchor,dy)=>{const t=mk("text",{x,y,class:cls||"","text-anchor":anchor||"start"},p);(Array.isArray(lines)?lines:[lines]).forEach((l,i)=>{const s=mk("tspan",{x,dy:i?(dy||12):0},t);s.textContent=l;});return t;};
@@ -1259,7 +3008,7 @@ const flink=f=>SRC?`<a href="${SRC}${f}" target="_blank" rel="noopener">${f}</a>
    and the title opens the board, written <a data-board="N">title</a> by hand, plain text while the issue has none. A lone #n opens
    the board when one exists and the GitHub issue otherwise: ilink(n), or <a data-issue="N">#N</a> by hand. linkIssues() resolves
    the hand-written ones at load. */
-const BOARDS={"55":"../../plans/55-http-client-stack/dashboard.html","69":"../../plans/55-http-client-stack/69-feeds/dashboard.html","99":"../../plans/99-dokka-api-docs/dashboard.html"}; // fill: issue number → its issue board relative to this board, on this one line, e.g. {"38":"../../plans/38-slug/dashboard.html"}
+const BOARDS=CONTENT.links.boards; // fill: issue number → its issue board relative to this board, on this one line, e.g. {"38":"../../plans/38-slug/dashboard.html"}
 /* the newest board of each issue on this machine (plan/RULES.md §1, "The newest board on this machine"): docs/plans/.live/boards.js, beside the
    live marker, which board.js --live writes in every checkout; opened from disk, an issue's link opens it (a run in flight in a worktree,
    a landed issue's live view copy) before BOARDS, the boards as committed; a published copy has no marker */
@@ -1270,7 +3019,7 @@ const boardOf=n=>(LIVE_BOARDS&&LIVE_BOARDS.get(String(n)))||(Object.prototype.ha
    marker, docs/plans/.live/index.js, which board.js --live writes in each checkout. A link to the repository work board opens the live view when
    its marker loads (the board on this machine), else the committed one, else stays plain text: the hand-written
    <a data-workboard>repository work board</a>, and the Plans card's line the renderer adds when the board has none. */
-const WORK_BOARD={"committed":"../../plans/index.html","live":"../../plans/.live/index.js"}; // fill: the repository work board relative to this board, on this one line: {"committed": "../../plans/index.html" or null, "live": "../../plans/.live/index.js"}
+const WORK_BOARD=CONTENT.links.workBoard; // fill: the repository work board relative to this board, on this one line: {"committed": "../../plans/index.html" or null, "live": "../../plans/.live/index.js"}
 /* A live marker (plan/RULES.md §5): a script in the git-ignored docs/plans/.live/ that sets one key of window.DASHBOARDS_LIVE; cb gets
    its value, or null when the marker is not there (a published copy, another clone, no live view on this machine). */
 function liveMark(src,key,cb){ if(!src){ cb(null); return; } const sc=document.createElement("script"); sc.src=src+(src.includes("?")?"&":"?")+"t="+Date.now();
@@ -1312,169 +3061,7 @@ function arrowDefs(svg,id,color){ const d=mk("defs",{},svg); const m=mk("marker"
    What the renderers below draw: the map, the C4 elements its boxes are, the threads, the decision paths, the sequence and the board's own
    words, taken from the content block (system/content.schema.json says what each field is). */
 const MODEL = {
-  // The board's colour groups: server = FeedFetcher with its configuration, factories, outcome and validators (blue), client = RomeFeedParser with the
-  // prolog scan and the Rome adapter (purple), wire = the parser port and the model both share (teal); the consumer's code, and what the module composes or runs.
-  sides:{server:"FeedFetcher · the conditional GET",client:"RomeFeedParser · the hardened parser",wire:"the port and the model · common",consumer:"the consumer's code",external:"composed or run: UrlFetcher, a dispatcher, Rome"},
-  // Map node id → DSL element id.
-  c4:{fetcherBox:"webtools.feeds.fetcher",fetcherConfig:"webtools.feeds.fetcherConfig",fetcherCommon:"webtools.feeds.fetcher",fetcherOwning:"webtools.feeds.fetcherOwning",
-      fetcherClass:"webtools.feeds.fetcher",fetch:"webtools.feeds.fetcher",fetcherClose:"webtools.feeds.fetcher",parsed:"webtools.feeds.fetcher",
-      fetchResult:"webtools.feeds.fetchResult",validators:"webtools.feeds.validators",headers:"webtools.feeds.conditional",verdict:"webtools.feeds.conditional",move:"webtools.feeds.conditional",
-      parserBox:"webtools.feeds.romeParser",romeParser:"webtools.feeds.romeParser",prologScan:"webtools.feeds.prologScan",xmlReader:"webtools.feeds.romeAdapter",wireInput:"webtools.feeds.romeAdapter",
-      counting:"webtools.feeds.romeAdapter",mapping:"webtools.feeds.romeMapping",conversion:"webtools.feeds.romeMapping",defaultParser:"webtools.feeds.defaultParser",
-      shared:"webtools.feeds",parserPort:"webtools.feeds.parserPort",input:"webtools.feeds.input",limits:"webtools.feeds.limits",failure:"webtools.feeds.failure",
-      feed:"webtools.feeds.feedModel",entry:"webtools.feeds.feedModel",enclosure:"webtools.feeds.feedModel",reasons:"webtools.feeds.failure",
-      identity:"webtools.feeds.entryRules",links:"webtools.feeds.entryRules",text:"webtools.feeds.entryRules",support:"webtools.feeds.support"},
-  structure: {
-    h:790,
-    lanes:[["FEEDFETCHER · the conditional GET",40,44,"start"],["ROMEFEEDPARSER · the hardened parser",960,44,"end"],["THE PORT AND THE MODEL · common",960,492,"end"]],
-    notes:[{x:40,y:762,lines:["Composed, each on its own board: webtools-http's UrlFetcher (the pre-check, the budget, the transport) and its Url, requests, responses and HttpFailure.","Rome 2.1.0 and JDOM run only inside RomeFeedParser; no Rome, JDOM, SAX or slf4j type is in the public API."]}],
-    nodes:[
-      {id:"fetcherBox",side:"server",vis:"pub",container:true,x:40,y:56,w:450,h:420,t:"FeedFetcher and what it is built from",s:"commonMain · two jvmMain factories · Stable Core · no opt-in",
-        d:{role:"Fetches feeds with a stateless conditional GET over a UrlFetcher and hands each 200 or 203 to a parser. Everything public here is final; the fetcher and its configuration are built by factories over internal constructors, so the ABI dump records no constructor for either.",vis:"public · part of webtools-feeds",files:[]}},
-      {id:"fetcherConfig",side:"server",vis:"pub",x:56,y:96,w:205,h:52,t:"FeedFetcherConfig",s:["parser · parseDispatcher","maxConcurrentParses 2 · accept"],
-        d:{role:"The receiver of the factories' lambda: the parser (the platform's default, RomeFeedParser() on the JVM), the dispatcher parses run on (Dispatchers.Default), how many parses of this fetcher run at once (2, at least 1) and the Accept value (the two feed types, RSS 1.0 at 0.9, the XML types at 0.8 and a wildcard at 0.1). Checked when the factory runs, before anything is built; a refusal is IllegalArgumentException with a constant message. Not thread-safe: use it only inside the lambda.",vis:"public · final class · @WebToolsDsl · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcherConfig.kt"]}},
-      {id:"fetcherCommon",side:"server",vis:"pub",x:269,y:96,w:205,h:52,t:"FeedFetcher(urlFetcher) { }",s:["common · the caller owns","the UrlFetcher and its budget"],
-        d:{role:"The common factory over a UrlFetcher the caller owns: the fetcher never closes it. Fetchers that share one budget are built over UrlFetchers built with it.",vis:"public · factory function · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"]}},
-      {id:"fetcherOwning",side:"server",vis:"pub",x:56,y:156,w:418,h:44,t:"FeedFetcher.untrusted(userAgent) · (userAgent, policy)",s:"JVM · builds and owns an Untrusted UrlFetcher",
-        d:{role:"The owning factories for feed URLs an administrator supplies: the configuration's check first, so a refusal builds nothing, then UrlFetcher(userAgent, policy) with OutboundUrlPolicy.untrusted() or the caller's own Untrusted policy, and so an owned OkHttpTransport with a 2 MiB decoded-body cap, 3 redirects and no https-to-http hop. The fetcher closes it.",vis:"public · extension factories on the companion · jvmMain · Stable Core",files:["jvmMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcherOwning.kt"]}},
-      {id:"fetcherClass",side:"server",vis:"pub",container:true,x:56,y:210,w:418,h:150,t:"FeedFetcher",s:"final · AutoCloseable · every member concurrent",
-        d:{role:"The fetcher: fetch, close and a toString() that names the parser's kind, the concurrency, what it owns and whether it is closed. Its closed flag is a completed Job; its INFO line on creation names the parser's and the dispatcher's kinds, maxConcurrentParses and whether it owns its UrlFetcher.",vis:"public · final class over an internal constructor · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"],threads:["the fetching coroutine","the closing thread"]}},
-      {id:"fetch",side:"server",vis:"pub",x:72,y:246,w:190,h:44,t:"fetch(url[, validators]) { }",s:"Result<FeedFetch>",
-        d:{role:"Closed(\"feed fetcher\") after close(); otherwise one GET with Accept and the validators exactly as held, through UrlFetcher.fetch with the caller's per-fetch block (cost, lane, maxWait). A failure of the UrlFetcher is returned unchanged, the same instance. Without validators the request is unconditional, so a 304 is an UpstreamError.",vis:"public · suspend · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"],threads:["the fetching coroutine"]}},
-      {id:"fetcherClose",side:"server",vis:"pub",x:270,y:246,w:188,h:44,t:"close()",s:"the UrlFetcher, if it built it",
-        d:{role:"Closes the UrlFetcher only when an owning factory built it; idempotent, non-suspending, never throws, safe from any thread. A failure of that close is logged at DEBUG with its class name. A parse already running is not interrupted.",vis:"public · AutoCloseable · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"],threads:["the closing thread"]}},
-      {id:"parsed",side:"server",vis:"int",x:72,y:298,w:386,h:50,t:"parsed · runParser",s:["a parse permit, then withContext(parseDispatcher)","a throw or a foreign failure → DecodeFailure"],
-        d:{role:"Builds the FeedInput from the body, the Content-Type and the final URL, takes one of maxConcurrentParses permits and runs the parse on parseDispatcher, timed for the log line. The parse cannot be interrupted, so the permit is held until it returns and a cancelled caller sees its cancellation then; a caller cancelled while it waits for a permit starts no parse. An exception thrown out of parse, or a failure that is not an HttpFailure, becomes DecodeFailure; an Error propagates.",vis:"internal",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetcher.kt"],threads:["the fetching coroutine","a parseDispatcher thread"]}},
-      {id:"fetchResult",side:"server",vis:"pub",x:56,y:370,w:205,h:48,t:"FeedFetch",s:["sealed · Fetched · NotModified","finalUrl · permanentlyMovedTo"],
-        d:{role:"The outcome of a successful fetch, a closed set, so a when needs no else. Fetched carries the parsed feed and the response's validators; NotModified the sent validators, each replaced by one the 304 carried. Both carry the URL the response came from and the target of the leading run of 301 and 308 hops, or null. Equality on every field; toString() prints counts, presence and URLs as their origin.",vis:"public · sealed interface · two final leaves · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFetch.kt"]}},
-      {id:"validators",side:"server",vis:"pub",x:269,y:370,w:205,h:48,t:"FeedValidators",s:["etag · lastModified, verbatim","None · the same rules on load"],
-        d:{role:"The ETag and Last-Modified of the last response, held verbatim and held to the same rules whether read from a response or loaded from storage: trimmed of SP and HTAB, at most 256 and 64 characters, U+0020 to U+007E only, an ETag never *; a value that breaks a rule becomes null, never truncated, and a date is never parsed. toString() prints presence, never a value.",vis:"public · final class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedValidators.kt"]}},
-      {id:"headers",side:"server",vis:"int",x:56,y:426,w:134,h:40,t:"ConditionalHeaders",s:"validators sent verbatim",
-        d:{role:"requestHeaders: Accept, then If-None-Match and If-Modified-Since when known, each exactly as held. validatorsOf: from a 200 or 203, a header counts only when exactly one line of that name is present. refreshedBy: from a 304, each header it carries exactly once replaces its counterpart.",vis:"internal functions",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/ConditionalHeaders.kt"],threads:["the fetching coroutine"]}},
-      {id:"verdict",side:"server",vis:"int",x:198,y:426,w:134,h:40,t:"statusVerdictOf",s:"200, 203 · 304 · other",
-        d:{role:"200 and 203 are parsed; a 304 to a request that carried a validator is not modified; every other status, a 304 to an unconditional request, 204, 205, 206 and 226 included, is an upstream error: none of those is the complete representation of a plain GET.",vis:"internal function",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/ResponseVerdict.kt"]}},
-      {id:"move",side:"server",vis:"int",x:340,y:426,w:134,h:40,t:"permanentMoveOf",s:"the leading 301/308 run",
-        d:{role:"The target of the last hop of the leading run of 301 and 308 hops, or null when there is none or it is the requested URL. A 302 at the head of the chain moves nothing: a permanent move is a fact about the chain, not an instruction.",vis:"internal function",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/PermanentMove.kt"]}},
-      {id:"parserBox",side:"client",vis:"pub",container:true,x:520,y:56,w:440,h:390,t:"RomeFeedParser and what it runs",s:"jvmMain · the prolog scan in commonMain · Stable Core, no opt-in",
-        d:{role:"The supplied FeedParser: RSS 0.90 to 2.0, RSS 1.0 and Atom 0.3 and 1.0 over Rome 2.1.0. No Rome type is part of its API.",vis:"public · part of webtools-feeds",files:[]}},
-      {id:"romeParser",side:"client",vis:"pub",x:536,y:96,w:408,h:52,t:"RomeFeedParser(limits) · RomeFeedParser()",s:["final · immutable · thread-safe","scan → Rome under the limits → conversion"],
-        d:{role:"parse(input): the prolog scan, then Rome with a SAX parser of its own under the structural limits, then the conversion under the remaining FeedLimits. Never throws for a bad document; an exception out of the module's own conversion, a defect, propagates. A parse is CPU-bound and cannot be cancelled; it logs nothing of its own.",vis:"public · final class · implements FeedParser · Stable Core",files:["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeFeedParser.kt"],threads:["a parseDispatcher thread","a direct caller's thread"]}},
-      {id:"prologScan",side:"client",vis:"int",x:536,y:158,w:200,h:52,t:"PrologScan",s:["commonMain · three readings","within 64 KiB · total"],
-        d:{role:"Finds a DOCTYPE in the bytes before any parser runs, reading the prolog every way the parser could read it: the leading byte-order marks skipped, an ASCII-compatible, a UTF-16BE and a UTF-16LE reading within 64 KiB each, and the worst outcome kept. Only NoDoctype lets a parser run; Empty, NotMarkup and an HTML document are NotAFeed, an ill-formed prolog Malformed, a DOCTYPE or an unreadable prolog Refused.",vis:"internal object · commonMain",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/PrologScan.kt","commonMain/kotlin/com/spartanlabs/webtools/feeds/PrologScanFailure.kt"],threads:["a parseDispatcher thread"]}},
-      {id:"xmlReader",side:"client",vis:"int",x:744,y:158,w:200,h:52,t:"openXmlReader",s:["Rome's XmlReader, opened","the way the scan reads"],
-        d:{role:"Drops ASCII white space before the first <, opens a UTF-16 document without the header and anything else with it, retried once without the header when it names a charset the JDK does not know; UTF-8 is the fallback.",vis:"internal functions",files:["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeXmlReader.kt"],threads:["a parseDispatcher thread"]}},
-      {id:"wireInput",side:"client",vis:"int",x:536,y:220,w:200,h:52,t:"HardenedWireFeedInput",s:["a SAX parser of its own per parse","DOCTYPE and entities off"],
-        d:{role:"Rome's input with a SAX parser built fresh for every parse, never JDOM's process-wide factory: the DOCTYPE ban and the three entity features set directly, entities not expanded, an empty entity resolver, and the JDK's maxElementDepth and elementAttributeLimit from FeedLimits under their URL names, which the JDK 11 parser recognises.",vis:"internal class",files:["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeWireInput.kt"],threads:["a parseDispatcher thread"]}},
-      {id:"counting",side:"client",vis:"int",x:744,y:220,w:200,h:52,t:"CountingSaxHandler",s:["elements · distinct namespace URIs","aborts past a bound"],
-        d:{role:"Counts every element and every distinct namespace URI and aborts the parse with LimitReached as soon as a bound is passed, before the element is built or JDOM's process-wide namespace cache takes the URI over the bound. One instance per build.",vis:"internal class",files:["jvmMain/kotlin/com/spartanlabs/webtools/feeds/CountingSaxHandler.kt"],threads:["a parseDispatcher thread"]}},
-      {id:"mapping",side:"client",vis:"int",x:536,y:282,w:200,h:52,t:"inRomeRegion · toFeedFailure",s:["by type and JAXP code","the one broad catch"],
-        d:{role:"Runs the Rome region and maps what it throws, never by a message's wording: Rome's own Invalid document to NotAFeed(UnknownFormat), a LimitReached in the cause chain to its limit, the JDK's depth and attribute codes to LimitExceeded, the DOCTYPE feature to Refused(Doctype), anything else to Malformed. A StackOverflowError becomes LimitExceeded(Depth); every other Error propagates.",vis:"internal functions",files:["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeFailureMapping.kt"],threads:["a parseDispatcher thread"]}},
-      {id:"conversion",side:"client",vis:"int",x:744,y:282,w:200,h:52,t:"readWithRome · toFeed",s:["entries counted first","then the model, under the limits"],
-        d:{role:"Reads the document through the XmlReader recipe and the hardened build, then counts the entries before any is converted: more than maxEntries is LimitExceeded(Entries). The conversion applies the id, link and text rules and keeps at most maxCategoriesPerEntry and maxEnclosuresPerEntry.",vis:"internal functions",files:["jvmMain/kotlin/com/spartanlabs/webtools/feeds/RomeConversion.kt"],threads:["a parseDispatcher thread"]}},
-      {id:"defaultParser",side:"client",vis:"int",x:536,y:344,w:408,h:40,t:"defaultFeedParser()",s:"RomeFeedParser() on the JVM · a js actual that reads nothing",
-        d:{role:"The value of FeedFetcherConfig.parser when none is set: an expect function, RomeFeedParser() on the JVM. The check module's js actual returns NotAFeed(UnknownFormat) for every document, as no parser exists for js.",vis:"internal expect · actuals",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/DefaultFeedParser.kt","jvmMain/kotlin/com/spartanlabs/webtools/feeds/DefaultFeedParser.jvm.kt"]}},
-      {id:"shared",side:"wire",vis:"pub",container:true,x:40,y:500,w:920,h:236,t:"The parser port and the model",s:"commonMain · compiled for js by the check module",
-        d:{role:"What the fetcher and every parser share: the port, its input and limits, the model a parser builds and the failures it returns, with the rules and helpers behind them.",vis:"public and internal · commonMain",files:[]}},
-      {id:"parserPort",side:"wire",vis:"pub",x:56,y:540,w:215,h:52,t:"FeedParser",s:["parse(input): Result<Feed>","Experimental to implement"],
-        d:{role:"The parser port. An implementation is thread-safe and never suspends, never throws for a bad document, refuses every DOCTYPE before it reads further, honours every FeedLimits member, builds every value through the factories and bounds its own CPU: the fetcher cannot interrupt a parse.",vis:"public · interface · @SubclassOptInRequired(ExperimentalForInheritanceWebToolsApi) · calling it Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedParser.kt"]}},
-      {id:"input",side:"wire",vis:"pub",x:279,y:540,w:215,h:52,t:"FeedInput",s:["the document, copied in and out","contentType · baseUrl"],
-        d:{role:"One document for a parser: its bytes, copied in and returned as a fresh copy by document(), the response's Content-Type and the URL it came from, the base for relative links. toString() prints the size and presence, never the content.",vis:"public · final class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedInput.kt"]}},
-      {id:"limits",side:"wire",vis:"pub",x:502,y:540,w:215,h:52,t:"FeedLimits",s:["ten bounds, only tightened","FeedLimits { } · (from) { }"],
-        d:{role:"The bounds a parser applies: maxEntries 1,000, maxTextChars 262,144, maxIdChars 2,048, maxLinkChars 8,000, maxCategoriesPerEntry 32, maxEnclosuresPerEntry 8, maxDepth 256, maxAttributesPerElement 100, maxElements 100,000, maxNamespaceUris 64. A value above its default or below its floor is refused, naming the property, never the value.",vis:"public · final class over an internal constructor · two factories · Builder · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedLimits.kt"]}},
-      {id:"failure",side:"wire",vis:"pub",x:725,y:540,w:219,h:52,t:"FeedFailure",s:["NotAFeed · Malformed","Refused · LimitExceeded"],
-        d:{role:"A failure of the document under HttpFailure. Subclassing the group needs the opt-in; the four leaves are final with public constructors. Every message is constant text plus a reason's name, never content, a header or a URL, and a leaf never carries a cause. Equality is identity.",vis:"public · abstract class · @SubclassOptInRequired · final leaves Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedFailure.kt"]}},
-      {id:"feed",side:"wire",vis:"pub",x:56,y:602,w:215,h:52,t:"Feed",s:["title · link · description","entries in document order"],
-        d:{role:"A parsed feed: its channel fields and its entries in document order. Built by Feed { } over an internal constructor; immutable; equality on every field; toString() prints counts and presence, never text.",vis:"public · final class · factory · Builder · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/Feed.kt"]}},
-      {id:"entry",side:"wire",vis:"pub",x:279,y:602,w:215,h:52,t:"FeedEntry",s:["a never-blank, frozen id","links absolute or null"],
-        d:{role:"One entry: id, title, link, summary, content, author, the published and updated dates in epoch milliseconds, categories and enclosures. The id is never blank; a link is a canonical absolute http or https link or null; summary and content are untrusted markup; dates are for display.",vis:"public · final class · factory FeedEntry(id) { } · Builder · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedEntry.kt"]}},
-      {id:"enclosure",side:"wire",vis:"pub",x:502,y:602,w:215,h:52,t:"FeedEnclosure",s:["url · mimeType","lengthBytes, positive or null"],
-        d:{role:"A media file an entry points at: its URL, which passed the link rule, its type and its length, known only when positive.",vis:"public · final class · factory · Builder · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedEnclosure.kt"]}},
-      {id:"reasons",side:"wire",vis:"pub",x:725,y:602,w:219,h:52,t:"the reasons",s:["NotAFeedReason · FeedRefusal","FeedLimit · open constants"],
-        d:{role:"Why a document is not a feed (Html, Empty, NotXml, UnknownFormat), why it was refused (Doctype, UnsupportedEncoding, PrologTooLong, AmbiguousProlog) and which limit it exceeded (Entries, Depth, Attributes, Elements, NamespaceUris). Open constants classes: equal by name, and a set may gain constants in a feature release.",vis:"public · final classes with private constructors · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/NotAFeedReason.kt","commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedRefusal.kt","commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedLimit.kt"]}},
-      {id:"identity",side:"wire",vis:"int",x:56,y:664,w:215,h:52,t:"EntryIdentity · Sha256",s:["guid, else link, else","a webtools-feeds:v1: digest"],
-        d:{role:"The id rule: the guid or Atom id trimmed, when not blank and within maxIdChars; else the link; else the digest, webtools-feeds:v1: and the first 16 bytes of a SHA-256 over a fixed domain string and the entry's fields, 50 characters. A pure SHA-256 of the module's own, the same on the JVM and js.",vis:"internal functions",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/EntryIdentity.kt","commonMain/kotlin/com/spartanlabs/webtools/feeds/Sha256.kt"]}},
-      {id:"links",side:"wire",vis:"int",x:279,y:664,w:215,h:52,t:"LinkRules",s:["RFC 3986 resolution","http and https only"],
-        d:{role:"The link rule: trimmed of C0 controls and spaces, refused with a forbidden character or a scheme other than http or https, resolved against the base by RFC 3986 section 5.2 in linear time, and null when it fails or exceeds maxLinkChars.",vis:"internal functions",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/LinkRules.kt"]}},
-      {id:"text",side:"wire",vis:"int",x:502,y:664,w:215,h:52,t:"TextRules",s:["trim · blank is absent","cut, never inside a pair"],
-        d:{role:"Text trimmed of ASCII white space, blank treated as absent and cut to maxTextChars without splitting a surrogate pair; an enclosure length known only when positive; a date kept only inside the years 1 to 9999.",vis:"internal functions",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/TextRules.kt"]}},
-      {id:"support",side:"wire",vis:"int",x:725,y:664,w:219,h:52,t:"Log · catchNonFatal · origin()",s:["the module's own copies","URLs printed as their origin"],
-        d:{role:"The module's copies of webtools-http's internal logging seam (slf4j on the JVM, a no-op on js), its non-fatal catch and flatMap, as internal stops at the module; origin(), which prints a URL as scheme, host and port only; the constant messages.",vis:"internal",files:["commonMain/kotlin/com/spartanlabs/webtools/feeds/Log.kt","commonMain/kotlin/com/spartanlabs/webtools/feeds/NonFatal.kt","commonMain/kotlin/com/spartanlabs/webtools/feeds/UrlOrigin.kt","commonMain/kotlin/com/spartanlabs/webtools/feeds/FeedMessages.kt"]}}
-    ]
-  },
-  threads:{
-    "the fetching coroutine":{side:"server",kind:"the caller's coroutine",daemon:false,created:"by the caller: the module starts nothing",runs:"fetch: the closed check, the request with the conditional headers, UrlFetcher.fetch up to its response, the status verdict and the validators, the wait for a parse permit, and after the parse the DEBUG line.",sends:[],note:"A cancelled caller waiting for a permit throws at once and starts no parse; one whose parse is running sees its cancellation when the parse returns."},
-    "the closing thread":{side:"server",kind:"any thread",daemon:false,created:"by the caller",runs:"close(): the closed flag's one winner, then the owned UrlFetcher's close and one INFO line.",sends:[],note:"Non-suspending and never throws; a failed close of the UrlFetcher is logged at DEBUG."},
-    "a parseDispatcher thread":{side:"client",kind:"a dispatcher's thread",daemon:true,created:"by parseDispatcher, only when a 200 or 203 is parsed: Dispatchers.Default's daemon workers unless the configuration sets another dispatcher",runs:"one parse: the prolog scan, Rome over a SAX parser of its own under the structural limits, and the conversion.",sends:[],note:"CPU-bound and not cancellable: a dispatcher that must stay responsive is the wrong one. At most maxConcurrentParses of one fetcher's parses run at once."},
-    "a direct caller's thread":{side:"client",kind:"the caller's thread",daemon:false,created:"by whoever calls RomeFeedParser.parse outside a fetcher",runs:"the same parse, on that thread.",sends:[],note:"RomeFeedParser is immutable and thread-safe, so parses may run on any number of threads at once."},
-    "the owned transport's dispatcher":{side:"wire",kind:"daemon · on demand",daemon:true,created:"by the pool of the OkHttpTransport under a UrlFetcher that FeedFetcher.untrusted built",runs:"every blocking step of a request: DNS and connect under the policy's guards, the write, the redirect decision and the capped body read.",sends:[],note:"The transport's board has these threads in full; a fetcher over the caller's UrlFetcher uses whatever that one composes."}
-  },
-  flows:[
-    {id:"fetch",label:"a fetch",kicker:"FETCH PATH",runsOn:"the fetching coroutine, the parse on parseDispatcher",foot:"FeedFetcher.fetch, as built: the closed check, one GET through UrlFetcher, the status verdict, then a parse under a permit",
-     controls:[{key:"closed",label:"Fetcher",def:"open",options:[["open","open"],["closed","closed"]]},
-               {key:"url",label:"UrlFetcher",def:"response",options:[["response","returns a response"],["fails","returns a failure"]]},
-               {key:"status",label:"Status",def:"ok",options:[["ok","200 or 203"],["304","304"],["other","another status"]]},
-               {key:"cond",label:"Validators",def:"held",options:[["held","at least one held"],["none","none"]]},
-               {key:"parse",label:"The parser",def:"feed",options:[["feed","returns a feed"],["refused","refuses the document"],["fails","another FeedFailure"],["throws","throws"]]}],
-     names:{open:"fetch(url, validators) { }",closed:"fetch after close()"},
-     nodes:{IN:{c:0,r:0,k:"p",t:["fetch(url,","validators)"]},CLS:{c:1,r:0,k:"d",t:["fetcher","closed?"]},CLOSED:{c:1,r:1,k:"t",lvl:"CLOSED",t:["Closed(\"feed","fetcher\")"]},
-            GET:{c:2,r:0,k:"p",t:["GET · Accept ·","validators verbatim"]},URL:{c:3,r:0,k:"d",t:["UrlFetcher","responds?"]},PASS:{c:3,r:1,k:"t",lvl:"FAILS",t:["its failure,","unchanged"]},
-            ST:{c:4,r:0,k:"d",t:["200 or","203?"]},N304:{c:4,r:1,k:"d",t:["a 304 to a","conditional GET?"]},NM:{c:5,r:1,k:"t",lvl:"DELIVER",t:["NotModified ·","validators refreshed"]},UE:{c:4,r:2,k:"t",lvl:"FAILS",t:["UpstreamError ·","status, headers, body"]},
-            PERMIT:{c:5,r:0,k:"p",t:["a parse permit ·","parseDispatcher"]},PARSE:{c:6,r:0,k:"d",t:["the parse","returns?"]},FETCHED:{c:6,r:1,k:"t",lvl:"DELIVER",t:["Fetched · feed,","validators"]},
-            REF:{c:6,r:2,k:"t",lvl:"WARN",t:["Refused ·","one WARN line"]},FF:{c:5,r:2,k:"t",lvl:"FAILS",t:["the FeedFailure","leaf"]},DF:{c:6,r:3,k:"t",lvl:"FAILS",t:["DecodeFailure ·","the cause kept"]}},
-     edges:[["IN","CLS"],["CLS","CLOSED","yes"],["CLS","GET","no"],["GET","URL"],["URL","PASS","no"],["URL","ST","yes"],["ST","PERMIT","yes"],["ST","N304","no"],["N304","NM","yes"],["N304","UE","no"],
-            ["PERMIT","PARSE"],["PARSE","FETCHED","feed"],["PARSE","REF","refused"],["PARSE","FF","failure"],["PARSE","DF","throws"]],
-     rules(s){ const p=["IN","CLS"];
-       if(s.closed==="closed"){ p.push("CLOSED"); return {path:p,outcome:"A fetch that starts after close() returns Result.failure(HttpFailure.Closed(\"feed fetcher\")): no request, no parse and no line logged.",irrelevant:["url","status","cond","parse"]}; }
-       p.push("GET","URL"); if(s.url==="fails"){ p.push("PASS"); return {path:p,outcome:"Every failure of the UrlFetcher is returned as the same instance: RefusedByPolicy, RateLimited, BudgetExhausted, a transport failure, or Closed from a UrlFetcher closed meanwhile. The fetch's DEBUG line names its class.",irrelevant:["status","cond","parse"]}; }
-       p.push("ST"); if(s.status==="ok"){ p.push("PERMIT","PARSE");
-         if(s.parse==="feed"){ p.push("FETCHED"); return {path:p,outcome:"FeedFetch.Fetched with the parsed feed and the response's validators (a header counting only when exactly one line of it is present), the final URL and any permanent move. One DEBUG line with the origin, the status, the bytes, the entries and the times.",irrelevant:["cond"]}; }
-         if(s.parse==="refused"){ p.push("REF"); return {path:p,outcome:"FeedFailure.Refused with its reason: a DOCTYPE, an unsupported encoding, a prolog over 64 KiB or one that decodes two ways. One WARN line with the reason and the origin, then the DEBUG line.",irrelevant:["cond"]}; }
-         if(s.parse==="fails"){ p.push("FF"); return {path:p,outcome:"The parser's FeedFailure leaf as it is: NotAFeed with its reason, Malformed or LimitExceeded with its limit.",irrelevant:["cond"]}; }
-         p.push("DF"); return {path:p,outcome:"An exception thrown out of parse, or a failure that is not an HttpFailure, becomes HttpFailure.DecodeFailure; an Error propagates and a cancellation is rethrown.",irrelevant:["cond"]}; }
-       p.push("N304"); if(s.status==="304"&&s.cond==="held"){ p.push("NM"); return {path:p,outcome:"FeedFetch.NotModified: the sent validators, each one the 304 carries exactly once replacing its counterpart, with the final URL and any permanent move. No parse.",irrelevant:["parse"]}; }
-       p.push("UE"); return {path:p,outcome:s.status==="304"?"A 304 to an unconditional request cannot mean the stored copy is current: UpstreamError with the status, the headers and the body.":"Any status but 200, 203 and a conditional 304, every other 2xx included: UpstreamError with the status, the headers and the body. Nothing is parsed.",irrelevant:["parse"]}; }},
-    {id:"parse",label:"a document",kicker:"PARSE PATH",runsOn:"a parseDispatcher thread, or a direct caller's",foot:"RomeFeedParser.parse, as built: the prolog scan before any parser, then Rome under the structural limits, then the entry count and the conversion",
-     controls:[{key:"prolog",label:"The prolog",def:"ok",options:[["ok","markup, no DOCTYPE"],["doctype","a DOCTYPE"],["unread","an unreadable prolog"],["empty","empty"],["notxml","not XML"],["html","a web page"],["ill","ill-formed"]]},
-               {key:"rome",label:"Rome reads",def:"feed",options:[["feed","a feed"],["limit","past a structural limit"],["unknown","a root that is not a feed"],["bad","malformed XML"]]},
-               {key:"entries",label:"Entries",def:"within",options:[["within","within maxEntries"],["more","more than maxEntries"]]}],
-     names:{ok:"a document",doctype:"a DOCTYPE",unread:"an unreadable prolog",empty:"an empty body",notxml:"not XML",html:"a web page",ill:"an ill-formed prolog"},
-     nodes:{IN:{c:0,r:0,k:"p",t:["parse(input)"]},SCAN:{c:1,r:0,k:"d",t:["the prolog","scan: no DOCTYPE?"]},REFD:{c:1,r:1,k:"t",lvl:"REFUSED",t:["Refused(Doctype or","an encoding reason)"]},
-            NAF:{c:1,r:2,k:"t",lvl:"NOT A FEED",t:["NotAFeed(Empty,","NotXml or Html)"]},ILL:{c:1,r:3,k:"t",lvl:"MALFORMED",t:["Malformed"]},
-            ROME:{c:2,r:0,k:"p",t:["Rome · a SAX parser","of its own · limits"]},READ:{c:3,r:0,k:"d",t:["read without","a failure?"]},LIM:{c:3,r:1,k:"t",lvl:"LIMIT",t:["LimitExceeded(Depth,","Attributes, Elements…)"]},
-            UNK:{c:3,r:2,k:"t",lvl:"NOT A FEED",t:["NotAFeed","(UnknownFormat)"]},MAL:{c:3,r:3,k:"t",lvl:"MALFORMED",t:["Malformed"]},
-            COUNT:{c:4,r:0,k:"d",t:["entries within","maxEntries?"]},ENT:{c:4,r:1,k:"t",lvl:"LIMIT",t:["LimitExceeded","(Entries)"]},CONV:{c:5,r:0,k:"p",t:["the conversion ·","the rules"]},FEED:{c:6,r:0,k:"t",lvl:"DELIVER",t:["Feed"]}},
-     edges:[["IN","SCAN"],["SCAN","REFD","refused"],["SCAN","NAF","not a feed"],["SCAN","ILL","ill-formed"],["SCAN","ROME","yes"],["ROME","READ"],["READ","LIM","limit"],["READ","UNK","not a feed"],["READ","MAL","malformed"],["READ","COUNT","yes"],["COUNT","ENT","no"],["COUNT","CONV","yes"],["CONV","FEED"]],
-     rules(s){ const p=["IN","SCAN"];
-       if(s.prolog==="doctype"||s.prolog==="unread"){ p.push("REFD"); return {path:p,outcome:s.prolog==="doctype"?"A DOCTYPE in any reading of the prolog, other than one named html: Refused(Doctype), before any parser runs. Rome's own DOCTYPE ban would refuse it again.":"UCS-4, EBCDIC or an encoding name off the scan's list is Refused(UnsupportedEncoding), a prolog that does not end within 64 KiB Refused(PrologTooLong), one a decoder could read differently Refused(AmbiguousProlog).",irrelevant:["rome","entries"]}; }
-       if(["empty","notxml","html"].includes(s.prolog)){ p.push("NAF"); return {path:p,outcome:s.prolog==="empty"?"Nothing but byte-order marks, white space, comments and processing instructions: NotAFeed(Empty).":s.prolog==="notxml"?"The first significant character is not <: NotAFeed(NotXml).":"A DOCTYPE named html or an unprefixed html root element: NotAFeed(Html).",irrelevant:["rome","entries"]}; }
-       if(s.prolog==="ill"){ p.push("ILL"); return {path:p,outcome:"A prolog the scan finds ill-formed: Malformed, before any parser runs.",irrelevant:["rome","entries"]}; }
-       p.push("ROME","READ");
-       if(s.rome==="limit"){ p.push("LIM"); return {path:p,outcome:"Passing maxDepth or maxAttributesPerElement stops the JDK parser; passing maxElements or maxNamespaceUris stops the counting handler, before the element is built or the URI reaches JDOM's cache: LimitExceeded with that limit.",irrelevant:["entries"]}; }
-       if(s.rome==="unknown"){ p.push("UNK"); return {path:p,outcome:"Well-formed XML whose root is not an RSS, RDF or Atom feed, reported by Rome as an invalid document: NotAFeed(UnknownFormat).",irrelevant:["entries"]}; }
-       if(s.rome==="bad"){ p.push("MAL"); return {path:p,outcome:"Any other failure of the Rome region, XML-illegal control characters included: Malformed, with no message or cause kept.",irrelevant:["entries"]}; }
-       p.push("COUNT"); if(s.entries==="more"){ p.push("ENT"); return {path:p,outcome:"The entries are counted before any is converted: more than maxEntries, 1,000 by default, is LimitExceeded(Entries).",irrelevant:[]}; }
-       p.push("CONV","FEED"); return {path:p,outcome:"A Feed: text trimmed and cut to maxTextChars, links resolved and kept only as absolute http or https, ids by the frozen rule, categories and enclosures cut to their limits.",irrelevant:[]}; }}
-  ],
-  sequence:{
-    kicker:"PARSE HAND-OFF",
-    lifelines:[{n:"caller",side:"consumer"},{n:"FeedFetcher",side:"server"},{n:"UrlFetcher",side:"external"},{n:"parse permits",side:"server"},{n:"parseDispatcher",side:"external"},{n:"RomeFeedParser",side:"client"}],
-    phases:[["FETCH",0,2],["HAND-OFF",3,6],["PARSE",7,9],["RETURN",10,12]],
-    steps:[
-      {f:0,t:1,l:"fetch(url, stored)",n:"The closed check passes. The request is a GET with Accept, If-None-Match and If-Modified-Since, the validators sent exactly as the caller stored them."},
-      {f:1,t:2,l:"fetch(GET url) { configure }",n:"The policy's pre-check, one budget permit and one request; a failure here would be returned unchanged."},
-      {f:2,t:1,l:"200 · headers · body",ret:true,n:"statusVerdictOf: a 200 or 203 is parsed. A 304 to this conditional request would be NotModified, with no parse."},
-      {f:1,t:1,self:true,l:"FeedInput(body, Content-Type, finalUrl)",n:"The body, the response's Content-Type and the URL the response came from, the base for relative links."},
-      {f:1,t:3,l:"parses.withPermit { … }",n:"At most maxConcurrentParses parses of this fetcher run at once, 2 by default. A caller cancelled while it waits here throws at once and starts no parse."},
-      {f:3,t:1,l:"permit",ret:true,n:"Held until the parse returns."},
-      {f:1,t:4,l:"withContext(parseDispatcher)",n:"The parse leaves the caller's dispatcher for parseDispatcher, Dispatchers.Default by default: it is CPU-bound."},
-      {f:4,t:5,l:"parse(input)",n:"Non-suspending and not cancellable: the prolog scan, Rome over a SAX parser of its own under the limits, the conversion. A throw would become DecodeFailure."},
-      {f:0,t:1,l:"the caller is cancelled",n:"Its job is cancelled while the parse runs. Nothing interrupts the parse: the cancellation waits on the caller's job."},
-      {f:5,t:4,l:"Result<Feed>",ret:true,n:"The parse runs to its end and returns; its time is measured for the log line."},
-      {f:4,t:1,l:"withContext returns: cancelled",ret:true,n:"Back on the caller's side, withContext sees the job cancelled and throws CancellationException; the parse's result is dropped."},
-      {f:1,t:3,l:"permit released",n:"withPermit releases the permit as the exception leaves it, so the next waiting parse can start."},
-      {f:1,t:0,l:"CancellationException",ret:true,n:"The cancellation reaches the caller only now, after the parse; no fetch line is logged. Not cancelled, the caller gets Fetched(feed, validators, finalUrl, permanentlyMovedTo) and one DEBUG line."}
-    ]
-  }
+  ...CONTENT.model
 };
 
 /* =========================================================================
@@ -2698,7 +4285,7 @@ addDisplayPlaces();
 
 /* ---------- Tabs ---------- */
 const tabs=[...document.querySelectorAll(".tab")];
-const DEFAULT_INSPECT={structure:"<p>Click a component for its role, source files, where it runs and its place in the C4 model.</p>",threads:"<p>Click a row for where it runs and what runs there.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each with its source.</p>"};
+const DEFAULT_INSPECT={structure:"<p>Click a component or a tag for its role, source files, threads and its place in the C4 model.</p>",threads:"<p>Click a thread for when it is created, what runs on it and what it sends.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each with its source.</p>",...CONTENT.hints};
 displayIdle(DEFAULT_INSPECT);
 function show(id){
   tabs.forEach(t=>{ const on=t.id===id; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute("aria-controls")).hidden=!on; });

@@ -1,0 +1,1015 @@
+{
+  "schema": "state-board/1",
+  "kind": "system",
+  "key": "js-commoncheck",
+  "header": {
+    "trail": "[WebTools](at:docs/dashboards) › [gradle-build](at:docs/dashboards/gradle-build) › js-commoncheck",
+    "name": "check-only js modules",
+    "function": "A part of the Gradle build: the `webtools.kotlin-common-check` convention plugin and the two modules that apply it, `webtools-http-commoncheck` and `webtools-feeds-commoncheck`, which compile `webtools-http`'s and `webtools-feeds`' `commonMain` again for `js` with no environment, so that a JVM API in common code, or an `expect` declaration with no `js` actual, fails `./gradlew build` and `check`; they publish nothing and run no tests.",
+    "chips": [
+      {"from": "version"},
+      {"key": "platform", "label": "platform", "value": "**Kotlin/JS** · klib, compile only"},
+      {"key": "part", "label": "part of", "value": "**Gradle build**"},
+      {"key": "kotlin-gradle-plugin", "label": "Kotlin Gradle plugin", "value": "**2.2.0**"},
+      {"key": "publishes", "label": "publishes", "value": "**nothing**"},
+      {"key": "visibility", "label": "visibility", "value": "**internal · repo** · the Gradle build's"},
+      {"from": "asis"},
+      {"from": "written"},
+      {"from": "model"}
+    ]
+  },
+  "figures": [
+    {"key": "source", "label": "Source", "value": "5 files", "note": "148 lines · the plugin script, two build files and two `JsActuals.kt`"},
+    {"key": "types", "label": "Types", "value": "0 public", "note": "3 private objects in the two `JsActuals.kt`"},
+    {"key": "modules", "label": "Modules", "value": "2", "note": "unpublished · `settings.gradle.kts` includes both"},
+    {"key": "js-actuals", "label": "js actuals", "value": "4 funs", "note": "one for each `expect` fun of the two `commonMain` trees, 2 each"},
+    {
+      "key": "tests",
+      "label": "Tests",
+      "value": "0 classes",
+      "note": "none in the part · build-logic's tests check its plugin: 2 classes, 8 tests, and a gating test its descriptor"
+    },
+    {"key": "open-issues", "label": "Open issues", "value": "4", "note": "4 untyped"}
+  ],
+  "sides": {
+    "server": "the plugin · build-logic",
+    "client": "the check modules",
+    "wire": "their js actuals",
+    "consumer": "the maintainer",
+    "external": "outside the part"
+  },
+  "tabs": [
+    {
+      "key": "structure",
+      "label": "Structure",
+      "title": "Component map",
+      "lede": "Nesting is ownership; the dotted boxes on the right are outside the part. Click a box for its role and files.",
+      "alt": "Component map of the check-only js modules",
+      "map": {
+        "h": 612,
+        "lanes": [
+          {"key": "build-logic-plugin", "text": "BUILD-LOGIC · THE PLUGIN", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"key": "check-modules", "text": "THE CHECK MODULES", "at": {"x": 40, "y": 232}, "align": "start"},
+          {"key": "outside-part", "text": "OUTSIDE THE PART", "at": {"x": 960, "y": 44}, "align": "end"}
+        ],
+        "notes": [
+          {
+            "key": "nothing-here-is-published-signed",
+            "at": {"x": 40, "y": 512},
+            "lines": [
+              "Nothing here is published, signed or tested: no ABI dump, no Java floor, no js test task, no Node.js.",
+              "The feeds module takes the http module's js output for the http types: no js artifact of webtools-http is published."
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "plugin",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 40,
+            "y": 56,
+            "w": 600,
+            "h": 150,
+            "t": "webtools.kotlin-common-check",
+            "s": "precompiled script plugin · applied by id, with no version",
+            "d": {
+              "role": "The convention plugin a check module applies. It applies the Kotlin multiplatform plugin and declares mavenCentral() itself, adds a js target with no environment and makes check depend on compileKotlinJs. It does not apply webtools.published-library, so a check module has no publishing plugin, no signing and no ABI dump, and it is no library plugin: no Java floor and no verifyJavaFloor, since a js target has no JVM class files.",
+              "vis": "public · plugin id",
+              "files": ["build-logic/src/main/kotlin/webtools.kotlin-common-check.gradle.kts"],
+              "threads": ["build-logic compile"]
+            }
+          },
+          {
+            "id": "mpp",
+            "side": "server",
+            "vis": "int",
+            "x": 60,
+            "y": 106,
+            "w": 170,
+            "h": 80,
+            "t": "multiplatform",
+            "s": ["kotlin multiplatform", "mavenCentral()"],
+            "d": {
+              "role": "plugins { id(\"org.jetbrains.kotlin.multiplatform\") } and repositories { mavenCentral() }: the plugin declares the repository itself, so a check module's dependencies resolve from Maven Central.",
+              "vis": "set by the plugin",
+              "files": ["build-logic/src/main/kotlin/webtools.kotlin-common-check.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "jsTarget",
+            "side": "server",
+            "vis": "int",
+            "x": 245,
+            "y": 106,
+            "w": 180,
+            "h": 80,
+            "t": "js()",
+            "s": ["no nodejs(), no browser()", "a klib, no test task"],
+            "d": {
+              "role": "kotlin { js() } with no environment, on purpose: nodejs() or browser() would create the js test task, which depends on the Node.js and Yarn set-up, npm install and the kotlin-js-store lock file even when disabled, and would apply the Kotlin Node.js root plugin to the root project. Without one the target compiles to a klib, has no test task and leaves the root project alone; the cost is one \"JS Environment Not Selected\" warning per configuration-cache miss.",
+              "vis": "set by the plugin",
+              "files": ["build-logic/src/main/kotlin/webtools.kotlin-common-check.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "checkDep",
+            "side": "server",
+            "vis": "int",
+            "x": 440,
+            "y": 106,
+            "w": 180,
+            "h": 80,
+            "t": "check → compileKotlinJs",
+            "s": ["else check would", "compile nothing"],
+            "d": {
+              "role": "tasks.named(\"check\") { dependsOn(\"compileKotlinJs\") }: compileKotlinJs belongs to assemble, through jsJar, and a module with no test source leaves check with nothing to run, so without this line check would pass without compiling anything.",
+              "vis": "set by the plugin",
+              "files": ["build-logic/src/main/kotlin/webtools.kotlin-common-check.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "httpModule",
+            "side": "client",
+            "vis": "int",
+            "container": true,
+            "x": 40,
+            "y": 244,
+            "w": 290,
+            "h": 230,
+            "t": "webtools-http-commoncheck",
+            "s": "build.gradle.kts · unpublished",
+            "d": {
+              "role": "Compiles webtools-http's commonMain for js. Its build file applies id(\"webtools.kotlin-common-check\"), adds ../webtools-http/src/commonMain/kotlin as a source directory of its commonMain, takes kotlinx-coroutines-core 1.10.2 as implementation (the same dependency as webtools-http's commonMain, kept in step by hand) and opts in to ExperimentalForInheritanceWebToolsApi on commonMain and jsMain.",
+              "vis": "internal · unpublished module",
+              "files": ["webtools-http-commoncheck/build.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "httpCfg",
+            "side": "client",
+            "vis": "int",
+            "x": 60,
+            "y": 296,
+            "w": 250,
+            "h": 70,
+            "t": "commonMain",
+            "s": ["webtools-http's, as a srcDir", "coroutines 1.10.2 · the opt-in"],
+            "d": {
+              "role": "kotlin.srcDir(\"../webtools-http/src/commonMain/kotlin\"), a path relative to the module with no project(...) access, so the configuration cache needs nothing from another project; implementation(\"org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2\"); languageSettings.optIn of the gate marker, which the jsMain line repeats and the js compile reads.",
+              "vis": "internal · the module's commonMain",
+              "files": ["webtools-http-commoncheck/build.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "httpActuals",
+            "side": "wire",
+            "vis": "int",
+            "x": 60,
+            "y": 386,
+            "w": 250,
+            "h": 70,
+            "t": "jsMain · JsActuals.kt",
+            "s": ["logger → NoOpLog", "epochMillisNow → Date.now()"],
+            "d": {
+              "role": "The js actuals of webtools-http's two expect funs: logger returns NoOpLog, a private object whose debug, info and warn do nothing, since nothing runs the js target; epochMillisNow returns kotlin.js.Date.now(), a Double of epoch milliseconds, as a Long.",
+              "vis": "internal actual funs · one private object",
+              "files": ["webtools-http-commoncheck/src/jsMain/kotlin/com/spartanlabs/webtools/http/JsActuals.kt"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "feedsModule",
+            "side": "client",
+            "vis": "int",
+            "container": true,
+            "x": 350,
+            "y": 244,
+            "w": 290,
+            "h": 230,
+            "t": "webtools-feeds-commoncheck",
+            "s": "build.gradle.kts · unpublished",
+            "d": {
+              "role": "Compiles webtools-feeds' commonMain for js. Its build file applies id(\"webtools.kotlin-common-check\"), adds ../webtools-feeds/src/commonMain/kotlin as a source directory of its commonMain, takes project(\":webtools-http-commoncheck\") for the webtools-http types (no js artifact of webtools-http is published) and kotlinx-coroutines-core 1.10.2 as implementation (the http check module's is not transitive), and opts in to the same gate marker on commonMain and jsMain.",
+              "vis": "internal · unpublished module",
+              "files": ["webtools-feeds-commoncheck/build.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "feedsCfg",
+            "side": "client",
+            "vis": "int",
+            "x": 370,
+            "y": 296,
+            "w": 250,
+            "h": 70,
+            "t": "commonMain",
+            "s": ["webtools-feeds', as a srcDir", "the http check module · coroutines"],
+            "d": {
+              "role": "kotlin.srcDir(\"../webtools-feeds/src/commonMain/kotlin\"); implementation(project(\":webtools-http-commoncheck\")) and implementation(\"org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2\"); the gate marker's opt-in, repeated on jsMain.",
+              "vis": "internal · the module's commonMain",
+              "files": ["webtools-feeds-commoncheck/build.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "feedsActuals",
+            "side": "wire",
+            "vis": "int",
+            "x": 370,
+            "y": 386,
+            "w": 250,
+            "h": 70,
+            "t": "jsMain · JsActuals.kt",
+            "s": ["logger → NoOpLog", "defaultFeedParser → NoParser"],
+            "d": {
+              "role": "The js actuals of webtools-feeds' two expect funs: logger returns NoOpLog, a private object whose debug, info and warn do nothing; defaultFeedParser returns NoParser, a private object whose parse fails every input with FeedFailure.NotAFeed(NotAFeedReason.UnknownFormat), since no parser exists for js.",
+              "vis": "internal actual funs · two private objects",
+              "files": ["webtools-feeds-commoncheck/src/jsMain/kotlin/com/spartanlabs/webtools/feeds/JsActuals.kt"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "build",
+            "side": "server",
+            "vis": "int",
+            "kind": "standalone",
+            "x": 680,
+            "y": 56,
+            "w": 280,
+            "h": 150,
+            "t": "Gradle build",
+            "s": ["settings.gradle.kts includes both modules", "build-logic compiles the plugin"],
+            "d": {
+              "role": "Outside the part, on its own board: settings.gradle.kts includes build-logic through pluginManagement and the seven modules, :webtools-http-commoncheck and :webtools-feeds-commoncheck among them; the included build-logic build compiles webtools.kotlin-common-check with the other convention plugins, and its own tests check the plugin on generated projects.",
+              "vis": "outside the part · the build it belongs to",
+              "files": ["settings.gradle.kts"],
+              "threads": ["Gradle daemon"]
+            }
+          },
+          {
+            "id": "httpCommon",
+            "side": "client",
+            "vis": "int",
+            "kind": "standalone",
+            "x": 680,
+            "y": 244,
+            "w": 280,
+            "h": 105,
+            "t": "webtools-http · commonMain",
+            "s": ["expect fun logger", "expect fun epochMillisNow"],
+            "d": {
+              "role": "Outside the part: webtools-http's common source, which its own build compiles for jvm() only and the http check module compiles again for js. Its two expect funs, both internal, are the ones the check module's jsMain gives actuals for.",
+              "vis": "outside the part · webtools-http",
+              "files": [
+                "webtools-http/src/commonMain/kotlin/com/spartanlabs/webtools/http/Log.kt",
+                "webtools-http/src/commonMain/kotlin/com/spartanlabs/webtools/http/EpochMillis.kt"
+              ],
+              "threads": []
+            }
+          },
+          {
+            "id": "feedsCommon",
+            "side": "client",
+            "vis": "int",
+            "kind": "standalone",
+            "x": 680,
+            "y": 369,
+            "w": 280,
+            "h": 105,
+            "t": "webtools-feeds · commonMain",
+            "s": ["expect fun logger", "expect fun defaultFeedParser"],
+            "d": {
+              "role": "Outside the part: webtools-feeds' common source, which its own build compiles for jvm() only and the feeds check module compiles again for js. Its two expect funs, both internal, are the ones the check module's jsMain gives actuals for.",
+              "vis": "outside the part · webtools-feeds",
+              "files": [
+                "webtools-feeds/src/commonMain/kotlin/com/spartanlabs/webtools/feeds/Log.kt",
+                "webtools-feeds/src/commonMain/kotlin/com/spartanlabs/webtools/feeds/DefaultFeedParser.kt"
+              ],
+              "threads": []
+            }
+          }
+        ]
+      },
+      "legend": [
+        {"key": "applied-by-id-plugin-in", "mark": {"side": "server", "visibility": "public"}, "text": "applied by id · the plugin, in build-logic"},
+        {"key": "what-plugin-sets", "mark": {"side": "server", "visibility": "internal"}, "text": "what the plugin sets"},
+        {"key": "internal-check-module", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · a check module"},
+        {"key": "internal-its-js-actuals", "mark": {"side": "wire", "visibility": "internal"}, "text": "internal · its js actuals"},
+        {
+          "key": "outside-part-build-that-includes",
+          "mark": {"shape": "standalone"},
+          "text": "outside the part: the build that includes it and the sources it compiles"
+        }
+      ]
+    },
+    {
+      "key": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "plugin": "webtools.jsCheck.plugin",
+        "httpModule": "webtools.jsCheck.httpModule",
+        "feedsModule": "webtools.jsCheck.feedsModule",
+        "httpActuals": "webtools.jsCheck.httpActuals",
+        "feedsActuals": "webtools.jsCheck.feedsActuals",
+        "build": "webtools.gradleBuild",
+        "httpCommon": "webtools.http",
+        "feedsCommon": "webtools.feeds"
+      }
+    },
+    {
+      "key": "threads",
+      "label": "Processes",
+      "title": "Processes",
+      "lede": "The part starts no thread and nothing runs its `js` output: its work is build tasks in a Gradle run. Click one for details.",
+      "groups": [
+        {"key": "build-run-gradlew", "title": "A build run · ./gradlew", "threads": ["Gradle daemon"]},
+        {"key": "build-logic-included-build", "title": "build-logic · included build", "threads": ["build-logic compile"]}
+      ],
+      "threads": [
+        {
+          "name": "Gradle daemon",
+          "side": "client",
+          "kind": "process",
+          "daemon": false,
+          "created": "by ./gradlew",
+          "runs": "configures both check modules and runs their compileKotlinJs tasks, the http module's js output before the feeds module's compile, which takes it.",
+          "sends": [],
+          "note": "Where the Kotlin compiler itself runs is the Kotlin Gradle plugin's default: the repository sets no compiler execution strategy, and gradle.properties sets only kotlin.code.style.",
+          "start": {"kind": "eager", "word": "./gradlew"},
+          "short": "configures both check modules and runs their `compileKotlinJs` tasks"
+        },
+        {
+          "name": "build-logic compile",
+          "side": "server",
+          "kind": "build step",
+          "daemon": false,
+          "created": "on the first run that requests a convention plugin, then cached",
+          "runs": "compiles webtools.kotlin-common-check with build-logic's other convention plugins.",
+          "sends": [],
+          "note": "In the same Gradle daemon: build-logic is an included build, not a process of its own.",
+          "start": {"kind": "lazy", "word": "first use"},
+          "short": "compiles `webtools.kotlin-common-check` with the other convention plugins, then cached"
+        }
+      ],
+      "after": [
+        {
+          "key": "which-task-does-what",
+          "title": "Which task does what",
+          "lede": "Read from the plugin and the two build files.",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "matrix",
+              "wide": true,
+              "columns": [
+                {"key": "work", "text": "Work"},
+                {"key": "gradle-daemon", "text": "Gradle daemon"},
+                {"key": "build-logic-compile", "text": "build-logic compile"}
+              ],
+              "rows": [
+                {"key": "compiling-webtools-kotlin-common-check", "cells": ["Compiling `webtools.kotlin-common-check`", "", "{dot}"]},
+                {
+                  "key": "configuring-check-module-multiplatform-plugin",
+                  "cells": ["Configuring a check module: the multiplatform plugin, `mavenCentral()`, `js()`, the source directory, the opt-in", "{dot}", ""]
+                },
+                {
+                  "key": "compilekotlinjs-sibling-s-commonmain-module",
+                  "cells": ["`compileKotlinJs`: the sibling's `commonMain` and the module's `jsMain` to a klib, in `check`", "{dot}", ""]
+                },
+                {
+                  "key": "js-test-node-js-yarn",
+                  "cells": ["A `js` test, Node.js, Yarn or npm", {"text": "none: `js()` has no environment, so there is no `js` test task", "span": 2}]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "build-run-check-modules", "mark": {"thread": "client"}, "text": "a build run · the check modules"},
+        {"key": "build-logic-plugin", "mark": {"thread": "server"}, "text": "build-logic · the plugin"},
+        {"key": "started-by-every-run", "mark": {"start": "eager", "word": "./gradlew"}, "text": "started by every run"},
+        {"key": "only-when-its-inputs-changed", "mark": {"start": "lazy", "word": "first use"}, "text": "only when its inputs changed"},
+        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+      ]
+    },
+    {
+      "key": "datagrams",
+      "label": "Accepted or not",
+      "title": "Is the common code accepted?",
+      "lede": "Pick a module, what its `commonMain` holds and the task; the path `compileKotlinJs` takes lights up.",
+      "alt": "Decision path: is the common code accepted",
+      "flows": [
+        {
+          "key": "accepted",
+          "label": "accepted or not",
+          "kicker": "ACCEPTED OR NOT",
+          "runsOn": "Gradle daemon",
+          "foot": "runs in the Gradle daemon, as the module's compileKotlinJs task, in check and build",
+          "controls": [
+            {"key": "module", "label": "Module", "def": "http", "options": [["http", "webtools-http-commoncheck"], ["feeds", "webtools-feeds-commoncheck"]]},
+            {
+              "key": "code",
+              "label": "Common code holds",
+              "def": "common",
+              "options": [["common", "common APIs only"], ["jvm", "a JVM API"], ["noactual", "an expect with no js actual"]]
+            }
+          ],
+          "names": {"http": "webtools-http-commoncheck", "feeds": "webtools-feeds-commoncheck"},
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["./gradlew build", "or check"]},
+            "DEP": {"c": 1, "r": 1, "k": "p", "t": ["the http module's", "js output first"]},
+            "CMP": {"c": 2, "r": 0, "k": "p", "t": ["compileKotlinJs", "commonMain + jsMain"]},
+            "Q": {"c": 3, "r": 0, "k": "d", "t": ["what does the", "common code hold?"]},
+            "OK": {"c": 4, "r": 0, "k": "t", "lvl": "PASSES", "t": ["klib written", "check passes"]},
+            "E1": {"c": 4, "r": 1, "k": "t", "lvl": "FAILS", "t": ["compile error:", "a JVM API"]},
+            "E2": {"c": 4, "r": 2, "k": "t", "lvl": "FAILS", "t": ["compile error:", "no js actual"]}
+          },
+          "edges": [
+            ["IN", "CMP", "http"],
+            ["IN", "DEP", "feeds"],
+            ["DEP", "CMP"],
+            ["CMP", "Q"],
+            ["Q", "OK", "common only"],
+            ["Q", "E1", "java.*"],
+            ["Q", "E2", "no actual"]
+          ],
+          "paths": [
+            {
+              "key": "http-common",
+              "when": {"module": "http", "code": "common"},
+              "path": ["IN", "CMP", "Q", "OK"],
+              "outcome": "The http common code compiles for js with its two js actuals: the klib is written and check passes; nothing is published or run.",
+              "irrelevant": []
+            },
+            {
+              "key": "http-jvm",
+              "when": {"module": "http", "code": "jvm"},
+              "path": ["IN", "CMP", "Q", "E1"],
+              "outcome": "A JVM API in commonMain is no js API: compileKotlinJs stops with a compile error, so check and build fail.",
+              "irrelevant": []
+            },
+            {
+              "key": "http-noactual",
+              "when": {"module": "http", "code": "noactual"},
+              "path": ["IN", "CMP", "Q", "E2"],
+              "outcome": "An expect declaration with no js actual in the module's jsMain is a compile error: check and build fail.",
+              "irrelevant": []
+            },
+            {
+              "key": "feeds-common",
+              "when": {"module": "feeds", "code": "common"},
+              "path": ["IN", "DEP", "CMP", "Q", "OK"],
+              "outcome": "The feeds common code compiles for js against the http module's js output: the klib is written and check passes; nothing is published or run.",
+              "irrelevant": []
+            },
+            {
+              "key": "feeds-jvm",
+              "when": {"module": "feeds", "code": "jvm"},
+              "path": ["IN", "DEP", "CMP", "Q", "E1"],
+              "outcome": "A JVM API in commonMain is no js API: compileKotlinJs stops with a compile error, so check and build fail.",
+              "irrelevant": []
+            },
+            {
+              "key": "feeds-noactual",
+              "when": {"module": "feeds", "code": "noactual"},
+              "path": ["IN", "DEP", "CMP", "Q", "E2"],
+              "outcome": "An expect declaration with no js actual in the module's jsMain is a compile error: check and build fail.",
+              "irrelevant": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reliable",
+      "label": "A check run",
+      "title": "`./gradlew :webtools-feeds-commoncheck:check`",
+      "lede": "From the wrapper to the feeds module's `js` compile, through the http module's. Step through it, or click any message.",
+      "alt": "Sequence diagram of a check run",
+      "sequence": {
+        "kicker": "A CHECK RUN",
+        "lifelines": [
+          {"key": "maintainer", "n": "Maintainer", "side": "consumer"},
+          {"key": "gradle-build", "n": "Gradle build", "side": "external"},
+          {"key": "common-check-plugin", "n": "common-check plugin", "side": "server"},
+          {"key": "feeds-check-module", "n": "feeds check module", "side": "client"},
+          {"key": "http-check-module", "n": "http check module", "side": "client"},
+          {"key": "commonmain-sources", "n": "commonMain sources", "side": "external"}
+        ],
+        "steps": [
+          {
+            "key": "gradlew-webtools-feeds-commoncheck-check",
+            "from": "maintainer",
+            "to": "gradle-build",
+            "label": "./gradlew :webtools-feeds-commoncheck:check",
+            "n": "The wrapper starts Gradle on the settings, which include build-logic through pluginManagement and the seven modules."
+          },
+          {
+            "key": "compile-build-logic-on-first",
+            "from": "gradle-build",
+            "to": "common-check-plugin",
+            "label": "compile build-logic, on first use",
+            "n": "The included build-logic build compiles webtools.kotlin-common-check with the other convention plugins; the result is cached."
+          },
+          {
+            "key": "multiplatform-js-check-compilekotlinjs",
+            "from": "common-check-plugin",
+            "to": "feeds-check-module",
+            "label": "multiplatform · js() · check → compileKotlinJs",
+            "n": "The plugin applies org.jetbrains.kotlin.multiplatform, declares mavenCentral(), adds js() with no environment and makes check depend on compileKotlinJs; the module adds its srcDir, its dependencies and the opt-in."
+          },
+          {
+            "key": "needs-its-js-output",
+            "from": "feeds-check-module",
+            "to": "http-check-module",
+            "label": "needs its js output",
+            "n": "implementation(project(\":webtools-http-commoncheck\")): the webtools-http types the feeds common code uses come from the http check module's js output, since no js artifact of webtools-http is published."
+          },
+          {
+            "key": "compile-webtools-http-src-commonmain",
+            "from": "http-check-module",
+            "to": "commonmain-sources",
+            "label": "compile ../webtools-http/src/commonMain/kotlin",
+            "n": "For js, with its jsMain's JsActuals.kt: logger and epochMillisNow."
+          },
+          {
+            "key": "its-js-output",
+            "from": "http-check-module",
+            "to": "feeds-check-module",
+            "label": "its js output",
+            "ret": true,
+            "n": "The http check module's klib, for the feeds module's compile classpath."
+          },
+          {
+            "key": "compile-webtools-feeds-src-commonmain",
+            "from": "feeds-check-module",
+            "to": "commonmain-sources",
+            "label": "compile ../webtools-feeds/src/commonMain/kotlin",
+            "n": "For js, with its jsMain's JsActuals.kt: logger and defaultFeedParser."
+          },
+          {
+            "key": "check-passes-or-compile-error",
+            "from": "feeds-check-module",
+            "to": "maintainer",
+            "label": "check passes, or a compile error fails it",
+            "ret": true,
+            "n": "Nothing is published, signed, tested or run: there is no js test task and no Node.js."
+          }
+        ],
+        "phases": [
+          {"key": "configure", "label": "CONFIGURE", "from": "gradlew-webtools-feeds-commoncheck-check", "to": "multiplatform-js-check-compilekotlinjs"},
+          {"key": "compile", "label": "COMPILE", "from": "needs-its-js-output", "to": "compile-webtools-feeds-src-commonmain"},
+          {"key": "result", "label": "RESULT", "from": "check-passes-or-compile-error", "to": "check-passes-or-compile-error"}
+        ]
+      }
+    },
+    {
+      "key": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles and rules",
+      "lede": "How a check module is configured, what `check` runs, what a run leaves, and the rules its build files hold to.",
+      "cards": [
+        {
+          "key": "configuration-order",
+          "title": "Configuration order",
+          "sub": "every `./gradlew` run",
+          "phase": "start",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "settings-gradle-kts-includes-build",
+                  "text": "`settings.gradle.kts` includes `build-logic` through `pluginManagement`, then `:webtools-http-commoncheck` and `:webtools-feeds-commoncheck` among the seven modules"
+                },
+                {
+                  "key": "check-module-requests-id-webtools",
+                  "text": "a check module requests `id(\"webtools.kotlin-common-check\")`: build-logic compiles, then is cached"
+                },
+                {
+                  "key": "plugin-applies-org-jetbrains-kotlin",
+                  "text": "the plugin applies `org.jetbrains.kotlin.multiplatform`, declares `mavenCentral()` and adds `js()` with no environment"
+                },
+                {"key": "plugin-makes-check-depend-on", "text": "the plugin makes `check` depend on `compileKotlinJs`"},
+                {
+                  "key": "module-s-own-lines-sibling",
+                  "text": "the module's own lines: the sibling's `commonMain` as a relative `srcDir`, its dependencies, the opt-in on `commonMain` and `jsMain`"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "what-build-runs",
+          "title": "What a build runs",
+          "sub": "per check module",
+          "phase": "run",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "compilekotlinjs-sibling-s-commonmain-with",
+                  "text": "`compileKotlinJs`: the sibling's `commonMain` with the module's `jsMain`, to a klib"
+                },
+                {"key": "check-depends-on-it-assemble", "text": "`check` depends on it; `assemble` reaches it through `jsJar`"},
+                {"key": "feeds-module-s-compile-takes", "text": "the feeds module's compile takes the http module's `js` output for the http types"},
+                {"key": "siblings-commontest-is-not-compiled", "text": "the siblings' `commonTest` is not compiled here: their tests run on their `jvm` target"}
+              ]
+            },
+            {
+              "key": "no-environment-on-purpose-nodejs",
+              "kind": "note",
+              "text": "**No environment, on purpose.** `nodejs()` or `browser()` would create the `js` test task, which needs Node.js, Yarn, `npm install` and `kotlin-js-store/`, and would give the root project tasks of its own; without one the target compiles to a klib and has no test task."
+            }
+          ]
+        },
+        {
+          "key": "what-run-leaves",
+          "title": "What a run leaves",
+          "sub": "nothing to stop or close",
+          "phase": "stop",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {"key": "each-module-s-klib-in", "text": "each module's klib, in its own `build/`"},
+                {"key": "no-kotlin-js-store-no", "text": "no `kotlin-js-store/`, no Node.js or Yarn download, no task on the root project"},
+                {"key": "one-js-environment-not-selected", "text": "one \"JS Environment Not Selected\" warning per configuration-cache miss"}
+              ]
+            }
+          ]
+        },
+        {
+          "key": "rules-build-files-hold-to",
+          "title": "Rules the build files hold to",
+          "phase": "run",
+          "body": [
+            {
+              "key": "js-actual-for-every-expect",
+              "kind": "note",
+              "text": "**A `js` actual for every `expect`.** Each module's `jsMain` gives one for each `expect` fun of the directory it compiles: `logger` and `epochMillisNow` for `webtools-http`, `logger` and `defaultFeedParser` for `webtools-feeds`. One missing is a compile error."
+            },
+            {
+              "key": "no-project-access-to-sibling",
+              "kind": "note",
+              "text": "**No `project(...)` access to the sibling.** Its `commonMain` is a path relative to the check module, so the configuration cache needs nothing from another project; the feeds module's one project dependency is the http check module."
+            },
+            {
+              "key": "versions-kept-in-step-by",
+              "kind": "note",
+              "text": "**Versions kept in step by hand.** `kotlinx-coroutines-core:1.10.2` is written in each check module's build file and in `webtools-http`'s; the comments say to keep them in step, and no test or script compares them."
+            },
+            {
+              "key": "opt-in-in-module-not",
+              "kind": "note",
+              "text": "**The opt-in in the module, not the plugin.** Each module opts in to `com.spartanlabs.webtools.http.ExperimentalForInheritanceWebToolsApi` on `commonMain` and `jsMain`; the `jsMain` line is the one the `js` compile reads."
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "configure", "mark": {"phase": "start"}, "text": "configure"},
+        {"key": "compile-check-rules-that-hold", "mark": {"phase": "run"}, "text": "compile and check · the rules that hold"},
+        {"key": "what-run-leaves", "mark": {"phase": "stop"}, "text": "what a run leaves"}
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "key": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "jvm-api-in-sibling-s",
+              "text": "A JVM API in a sibling's `commonMain`, or an `expect` fun with no `js` actual in the module's `jsMain`, fails `compileKotlinJs`, so `check` and `./gradlew build` fail."
+            },
+            {"key": "nothing-is-retried-js-output", "text": "Nothing is retried, and the `js` output is never run, so nothing of it fails at run time."},
+            {
+              "key": "each-configuration-cache-miss-prints",
+              "text": "Each configuration-cache miss prints one \"JS Environment Not Selected\" warning, not a failure; the plugin's comment records that the Kotlin Gradle plugin says the omission will be an error in a future release, and that the plugin's TestKit check fails on that day."
+            },
+            {
+              "key": "feeds-actual-defaultfeedparser-fails-every",
+              "text": "The feeds actual `defaultFeedParser` fails every input with `FeedFailure.NotAFeed(UnknownFormat)`, the failure every parser gives for a body it cannot read."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "for-module-s-build-file",
+              "text": "For a module's build file: the plugin id `webtools.kotlin-common-check`, applied by id with no version."
+            },
+            {
+              "key": "check-module-adds-in-its",
+              "text": "A check module adds, in its own build file, the sibling's `commonMain` as a relative `srcDir`, that directory's dependencies and the sibling's opt-in on `commonMain` and `jsMain`, and in its `src/jsMain/kotlin` a `js` actual for every `expect` declaration there."
+            },
+            {"key": "unpublished-used-only-inside-this", "text": "Unpublished, used only inside this repository: no stability tier or opt-in marker applies."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "test-sets",
+      "title": "Test sets",
+      "sub": "0 classes in the part · 3 in build-logic",
+      "body": [
+        {
+          "key": "bars",
+          "kind": "bars",
+          "label": "Test classes per test set that check the plugin",
+          "rows": [
+            {"key": "gating", "name": "gating", "count": 1, "text": "1"},
+            {"key": "integration", "name": "integration", "count": 1, "text": "1"},
+            {"key": "nonfunctional", "name": "nonfunctional", "count": 1, "text": "1"}
+          ]
+        },
+        {
+          "key": "part-holds-no-test-siblings",
+          "kind": "text",
+          "text": "The part holds no test, and the siblings' `commonTest` is not compiled for `js`. Build-logic's tests check the plugin on generated projects: `CommonCheckPluginIntegrationTest`, 7 tests (the `js` compile in `build`, `check`'s dependency on it, a JVM API and a missing actual each failing it, no Node.js, Yarn or npm task and no lock store, no publishing, signing or Dokka task, no root task), and `CommonCheckConfigurationCacheReuseNonFunctionalTest`, 1 test (the second identical run reuses the configuration cache), both run on demand, through `./gradlew :build-logic:integrationTest` and `:build-logic:nonfunctionalTest`; and, in gating, `BuildLogicPluginsGatingTest`, whose descriptor test checks that the plugin's descriptor names its implementation class, with the other three convention plugins', run by `:build-logic:test`. None of them runs in `./gradlew build`. {gap|No test report is committed, and no test compiles the two real modules: `./gradlew build` does.}"
+        }
+      ]
+    },
+    {
+      "key": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "no-version-part-publishes-nothing",
+              "text": "No version: the part publishes nothing, with no publishing or signing plugin applied, so nothing outside this repository depends on its shape."
+            },
+            {
+              "key": "checked-no-abi-dump-plugin",
+              "text": "Checked: no ABI dump (the plugin does not apply the binary-compatibility validator) and no Java floor (a `js` target has no JVM class files)."
+            },
+            {
+              "key": "kotlin-gradle-plugin-2-2",
+              "text": "Kotlin Gradle plugin 2.2.0, from build-logic's plugin markers; `kotlinx-coroutines-core` 1.10.2, kept in step with `webtools-http`'s by hand."
+            },
+            {
+              "key": "no-deprecation-policy-used-only",
+              "text": "No deprecation policy: used only inside this repository. The plugin's comment names its fallback for the day the warning becomes an error: a `nodejs()` target whose test task is disabled, which downloads nothing but gives the root project about 18 tasks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "no-runtime-nothing-part-is",
+              "text": "No runtime: nothing of the part is on any module's runtime classpath, and its `js` output is never run."
+            },
+            {"key": "three-objects-in-two-jsactuals", "text": "The three objects in the two `JsActuals.kt` are private and hold no state."},
+            {"key": "plugin-registers-no-build-service", "text": "The plugin registers no build service and no lock; its tasks run as Gradle schedules them."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "nothing-part-holds-no-socket", "text": "Nothing: the part holds no socket, file or process."},
+            {
+              "key": "each-module-s-klib-stays",
+              "text": "Each module's klib stays in its own `build/` until `clean`; no `kotlin-js-store/` and no Node.js or Yarn installation is written."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "nothing-part-publishes-no-artifact",
+              "text": "Nothing: the part publishes no artifact, and its visibility, the Gradle build's, is internal · repo."
+            },
+            {
+              "key": "inside-build-each-check-module",
+              "text": "Inside the build, each check module takes `kotlinx-coroutines-core:1.10.2` as `implementation`; `webtools-feeds-commoncheck` also takes `project(\":webtools-http-commoncheck\")`, whose coroutines line is not transitive, hence its own."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "key": "roadmap",
+      "title": "Roadmap",
+      "sub": "1 item · 2026-11-29",
+      "body": [
+        {
+          "key": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "key": "webtools-55",
+              "issue": 55,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
+              "chain": {
+                "landed": 11,
+                "total": 11,
+                "units": [
+                  {"name": "Shared build logic", "state": "done"},
+                  {"name": "Java 11 floor (#47)", "state": "done"},
+                  {"name": "webtools-http common core", "state": "done"},
+                  {"name": "Published test fixtures", "state": "done"},
+                  {"name": "Outbound-URL policy", "state": "done"},
+                  {"name": "OkHttp transport", "state": "done"},
+                  {"name": "Response cache", "state": "done"},
+                  {"name": "Call budget", "state": "done"},
+                  {"name": "Call facades", "state": "done"},
+                  {"name": "webtools-feeds", "state": "done"},
+                  {"name": "HTTP-stack documentation", "state": "done"}
+                ]
+              },
+              "badges": [{"key": "closed", "text": "closed"}],
+              "holds": [
+                {
+                  "key": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "key": "webtools-62",
+                      "issue": 62,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: module skeleton, opt-in marker, failure model, request/response types, transport and wall-clock ports, logging seam and the check-only `js` compile",
+                      "board": true,
+                      "note": "unit 3 · landed in 7de8207: the plugin and `webtools-http-commoncheck`",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-69",
+                      "issue": 69,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-feeds: RSS/Atom parser port with the Rome default, hardening suite, and a conditional-GET fetcher over `UrlFetcher`",
+                      "board": true,
+                      "note": "unit 10 · landed in 20d4546: `webtools-feeds-commoncheck`",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    }
+                  ]
+                },
+                {
+                  "key": "9-more-its-issues-touch",
+                  "kind": "text",
+                  "text": "9 more of its issues touch other systems: #61 and #47 the Gradle build, #63 to #68 webtools-http, #70 the documentation.",
+                  "role": "more"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "4 open · 2026-11-29",
+      "body": [
+        {
+          "key": "issues",
+          "kind": "issues",
+          "rows": [
+            {
+              "key": "webtools-109",
+              "issue": 109,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Group imports as the Commenting page sets out",
+              "board": true,
+              "note": "`webtools-http-commoncheck`'s `JsActuals.kt` has one import",
+              "badges": [{"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-108",
+              "issue": 108,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Keep dependency and plugin versions in a version catalog",
+              "board": true,
+              "note": "each check module's build file writes `kotlinx-coroutines-core:1.10.2`",
+              "badges": [{"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-107",
+              "issue": 107,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Split each multiplatform library into a core module and device-family modules",
+              "board": true,
+              "note": "the check-only modules would then check the core modules",
+              "badges": [{"key": "untyped", "text": "untyped"}]
+            },
+            {
+              "key": "webtools-106",
+              "issue": 106,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Log through kotlin-logging instead of slf4j directly",
+              "board": true,
+              "note": "the logger could live in common code, in place of the seam whose `js` actuals the part holds",
+              "badges": [{"key": "untyped", "text": "untyped"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "key": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "key": "issue-boards-that-amended-this",
+              "text": "Issue boards that amended this part: [#69](issue:69) `webtools-feeds-commoncheck` · [#62](issue:62) the plugin and `webtools-http-commoncheck` · [#55](issue:55) the tracking board, the eleven units in landing order · all runs on the [repository work board](work-board:)"
+            },
+            {
+              "key": "62-plan-as-built-compile",
+              "text": "[#62 plan](file:docs/plans/55-http-client-stack/62-http-core/plan.md) · [as built](file:docs/plans/55-http-client-stack/62-http-core/final-implementation.md) — the compile proof, the plugin's TestKit runs · [impact](file:docs/plans/55-http-client-stack/62-http-core/impact.md) — what the build does more · [research](file:docs/plans/55-http-client-stack/62-http-core/research/common-check-plugin.md) — the `js` target's form"
+            },
+            {
+              "key": "69-plan-as-built-js",
+              "text": "[#69 plan](file:docs/plans/55-http-client-stack/69-feeds/plan.md) · [as built](file:docs/plans/55-http-client-stack/69-feeds/final-implementation.md) — the `js` compile of the feeds common code · [consequences](file:docs/plans/55-http-client-stack/69-feeds/consequences.md) — what `build` does more"
+            },
+            {
+              "key": "55-architecture-6-8-check",
+              "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.8 the check-only `js` modules"
+            },
+            {
+              "key": "readme-build-test-shared-build",
+              "text": "[README](file:README.md) — \"Build & test\" and \"Shared build logic\": the commands and the plugin ids"
+            },
+            {
+              "key": "workspace-dsl-c4-model-beside",
+              "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the build it is a part of: [Gradle build](at:docs/dashboards/gradle-build), with build-logic's tests of the plugin · the modules it compiles: [webtools-http](at:docs/dashboards/webtools-http), [webtools-feeds](at:docs/dashboards/webtools-feeds) · the [repository state board](at:docs/dashboards)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `workspace.dsl`. Code is authoritative on any conflict.",
+  "hints": {
+    "structure": "Click a component for its role, its source files, where it runs and its place in the C4 model.",
+    "threads": "Click a process or a build step for when it starts and what runs in it."
+  },
+  "links": {
+    "repository": "https://github.com/SpartanLaboratories/WebTools",
+    "source": "https://github.com/SpartanLaboratories/WebTools/blob/master/",
+    "workBoard": "at:docs/plans",
+    "boards": {"55": "at:docs/plans/55-http-client-stack", "62": "at:docs/plans/55-http-client-stack/62-http-core", "69": "at:docs/plans/55-http-client-stack/69-feeds"}
+  },
+  "record": [
+    "No divergence from the template. The core tabs are named for what they show (Processes, Accepted or not, A check run) and the KPI Tiles name a build part's facts (its modules and its js actuals) in place of threads and contracts: both are filled content (the header, the hand-written panels and MODEL), so the CSS, the tab ids and the renderer are the template's."
+  ]
+}

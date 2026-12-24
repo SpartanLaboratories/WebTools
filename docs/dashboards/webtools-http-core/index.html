@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="template" content="system/template/system.html">
-<title>webtools-http-core · WebTools</title>
+<meta name="template" content="templates/state/system.html">
+<title>State board</title>
 <script>/* the theme switch's choice (GUIDANCE.md §1, Themes) and the inspector switch's (§6, "The inspector switch"), applied before the first paint; none chosen: the system setting, the inspector shown */try{var t=localStorage.getItem("dashboards-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("dashboards-inspector")==="hidden")document.documentElement.dataset.inspector="hidden"}catch(e){}</script>
 <style>
 /* Layout: header band → KPI strip → tabbed stage with a sticky side inspector → guarantee cards → Context cards → provenance footer.
@@ -689,51 +689,22 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 </head>
 <body>
 <div class="page">
-<header>
-  <div class="crumbs"><a href="../index.html">WebTools</a> › <a href="../webtools-http/index.html">webtools-http</a> › webtools-http-core</div>
-  <h1>webtools-http-core</h1>
-  <p class="function">The common core of the suspend HTTP stack: the vocabulary every other part speaks. A canonical <code>Url</code> that parses like OkHttp's <code>HttpUrl</code> and is only ever stricter; immutable request and response values built by factories that refuse a broken developer-written value; a typed failure model, <code>HttpFailure</code> with its <code>TransportFailure</code> and <code>UpstreamFailure</code> groups, returned inside <code>Result</code>; the <code>HttpTransport</code> port with its eight-point contract and the <code>WallClock</code> port, which a consumer calls or, with the one opt-in marker, implements; the <code>WebToolsDsl</code> marker on every builder; and the internal logging seam and helpers the rest of the stack uses. All of it is common code, compiled for <code>js</code> by the check module, but two JVM actuals.</p>
-  <div class="chips">
-    <span class="chip" id="chip-version" hidden></span>
-    <span class="chip"><span class="ck">platform</span> <b>Kotlin Multiplatform</b> · <code>commonMain</code> · two <code>jvmMain</code> actuals · compiled for <code>js</code> by the check module</span>
-    <span class="chip"><span class="ck">ships in</span> <b>webtools-http</b> · its main artifact</span>
-    <span class="chip"><span class="ck">visibility</span> <b>internal · org</b></span>
-    <span class="chip" id="chip-asis" hidden></span>
-    <span class="chip" id="chip-written" hidden></span>
-    <span class="chip model"><span class="ck">C4 model</span> <b>workspace.dsl</b> · <span id="dsl-stats">…</span></span>
-  </div>
-</header>
+<template data-content="header"></template>
+<template data-content="figures"></template>
 
-<section class="kpis" aria-label="Key figures">
-  <div class="kpi-tile"><div class="l">Source</div><div class="v">27 files</div><div class="s">1,702 lines · <code>commonMain</code> 25 (1,685) · <code>jvmMain</code> 2 (17) · package <code>com.spartanlabs.webtools.http</code></div></div>
-  <div class="kpi-tile"><div class="l">Types</div><div class="v">37 public</div><div class="s">16 top-level · 21 nested: eleven transport leaves, two upstream leaves, three direct leaves, three builders, <code>HttpHeaders.Entry</code>, <code>WallClock.System</code> · 9 internal or private</div></div>
-  <div class="kpi-tile"><div class="l">Threads</div><div class="v">0 of its own</div><div class="s">everything runs on the caller's thread or coroutine; a transport moves its blocking I/O off it, as the port's contract says</div></div>
-  <div class="kpi-tile"><div class="l">Contracts</div><div class="v">5 gated types</div><div class="s"><code>HttpTransport</code>'s eight points · <code>WallClock</code> · <code>HttpFailure</code>, <code>TransportFailure</code>, <code>UpstreamFailure</code> · 1 opt-in marker · 1 DSL marker on 16 builders</div></div>
-  <div class="kpi-tile"><div class="l">Tests</div><div class="v">38 classes</div><div class="s">135 tests across 4 testing levels · 30 classes in <code>commonTest</code>, 8 in <code>jvmTest</code>, all run on the JVM</div></div>
-  <div class="kpi-tile"><div class="l">Open issues</div><div class="v">4</div><div class="s">all unscheduled · 1 bug · 1 enhancement · 2 untyped</div></div>
-</section>
-
-<div class="tabs" role="tablist" aria-label="Views">
-  <button class="tab" role="tab" id="t-structure" aria-controls="p-structure" aria-selected="true">Structure</button>
-  <button class="tab model" role="tab" id="t-c4" aria-controls="p-c4" aria-selected="false">C4 model</button>
-  <button class="tab" role="tab" id="t-threads" aria-controls="p-threads" aria-selected="false">Threads</button>
-  <button class="tab" role="tab" id="t-datagrams" aria-controls="p-datagrams" aria-selected="false">Parse and build</button>
-  <button class="tab" role="tab" id="t-reliable" aria-controls="p-reliable" aria-selected="false">Request</button>
-  <button class="tab" role="tab" id="t-lifecycles" aria-controls="p-lifecycles" aria-selected="false">Lifecycles</button>
-</div>
+<div class="tabs" role="tablist" aria-label="Views"><template data-content="tabs"></template></div>
 
 <div class="stage">
 <div>
   <section class="view" role="tabpanel" id="p-structure" aria-labelledby="t-structure">
-    <h2>Component map</h2>
-    <p class="lede">Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.</p>
-    <svg id="svg-structure" viewBox="0 0 1000 560" role="img" aria-label="Component map of webtools-http-core"></svg>
-    <div class="legend"><span><i class="pub srv"></i>public · values, failures, Url</span><span><i class="srv"></i>internal · the pipeline and helpers</span><span><i class="pub wir"></i>public · the seams and markers</span><span><i class="cli"></i>internal · the JVM actuals</span></div>
+    <template data-content="structure-head"></template>
+    <template data-content="structure-map"></template>
+    <template data-content="structure-legend"></template>
   </section>
 
   <section class="view" role="tabpanel" id="p-c4" aria-labelledby="t-c4" hidden>
     <h2>C4 model <small style="font:11px var(--mono);color:var(--muted);font-weight:400">rendered from workspace.dsl at load</small></h2>
-    <p class="lede">Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.</p>
+    <template data-content="c4-lede"></template>
     <div class="c4wrap">
       <nav class="ladder" id="c4-ladder" aria-label="C4 levels"></nav>
       <div class="c4main">
@@ -746,152 +717,1578 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   </section>
 
   <section class="view" role="tabpanel" id="p-threads" aria-labelledby="t-threads" hidden>
-    <h2>Thread inventory</h2>
-    <p class="lede">The core starts no thread. Click a row for what runs there.</p>
-    <div class="threads">
-      <div class="tside"><h3>The core · on the caller</h3>
-        <div class="thread server" data-t="the caller's thread or coroutine" tabindex="0" role="button"><span class="n">the caller's thread or coroutine</span><span class="pill eager">the caller's</span><span class="r">parsing, the factories and their builders, the clock read, the failure model, the log calls of whoever logs</span></div>
-      </div>
-      <div class="tside"><h3>The seams · where an implementation runs</h3>
-        <div class="thread wire" data-t="a transport's own threads" tabindex="0" role="button"><span class="n">a transport's own threads</span><span class="pill cond">only in an implementation</span><span class="r">the blocking I/O behind <code>execute</code>, which the contract keeps off the caller's thread</span></div>
-      </div>
-    </div>
-    <div class="legend"><span><i class="bs"></i>the core</span><span><i class="bw"></i>the seams</span><span><span class="pill eager">the caller's</span>runs where the caller calls</span><span><span class="pill cond">only …</span>only under a condition</span><span><i class="dot"></i>does the work (table below)</span></div>
-    <h2 style="margin-top:16px">Who runs what</h2>
-    <p class="lede"><code>HttpTransport</code>'s contract, points 7 and 8, decides the transport rows for every implementation.</p>
-    <div class="scroll"><table class="matrix">
-      <thead><tr><th>Work</th><th>The caller's thread or coroutine</th><th>A transport's own threads</th></tr></thead>
-      <tbody>
-        <tr><td><code>Url.parse</code>, <code>HttpMethod.of</code>, the factories and their builders</td><td><span class="dot"></span></td><td></td></tr>
-        <tr><td><code>WallClock.System.nowEpochMillis()</code>, <code>catchNonFatal</code>, <code>flatMap</code></td><td><span class="dot"></span></td><td></td></tr>
-        <tr><td>Entering <code>execute(request)</code>, a <code>suspend</code> call; concurrent calls are allowed; <code>close()</code></td><td><span class="dot"></span></td><td></td></tr>
-        <tr><td>The blocking I/O behind <code>execute</code>, on a dispatcher the implementation documents (contract point 8)</td><td></td><td><span class="dot"></span></td></tr>
-        <tr><td>A <code>Log</code> call: on the thread of the part that logs, through slf4j on the JVM</td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
-      </tbody>
-    </table></div>
+    <template data-content="threads-head"></template>
+    <template data-content="threads-groups"></template>
+    <template data-content="threads-legend"></template>
+    <template data-content="threads-after"></template>
   </section>
 
   <section class="view" role="tabpanel" id="p-datagrams" aria-labelledby="t-datagrams" hidden>
-    <h2>How <code>Url.parse</code> and the request factory decide</h2>
-    <p class="lede">Pick a variant and its inputs; the steps that settle it light up.</p>
+    <template data-content="datagrams-head"></template>
     <div class="ctl" id="flow-ctl"></div>
     <p class="outcome" id="outcome"></p>
-    <svg id="svg-flow" viewBox="0 0 980 580" role="img" aria-label="Decision paths of Url.parse and the HttpRequest factory"></svg>
-    <!-- generated from the flow on screen: its shapes, the outcome levels its ends use (status colours, each with its label), lit and faded, planned -->
+    <template data-content="datagrams-path"></template>
+    <!-- generated from the flow on screen: its shapes, the status its ends take (each status colour with its glyph and its level's word), lit and faded, planned -->
     <div class="legend" id="flow-key"></div>
   </section>
 
   <section class="view" role="tabpanel" id="p-reliable" aria-labelledby="t-reliable" hidden>
-    <h2>A request through the port</h2>
-    <p class="lede">A consumer parses a URL, builds a request and sends it through any <code>HttpTransport</code>. Step through it, or click any message.</p>
+    <template data-content="reliable-head"></template>
     <div class="ctl">
       <button class="btn" id="seq-prev">‹ prev</button>
       <button class="btn" id="seq-next">next ›</button>
       <button class="btn" id="seq-play" aria-pressed="false">play</button>
       <span id="seq-pos" style="font:12px var(--mono);color:var(--muted)"></span>
     </div>
-    <svg id="svg-seq" viewBox="0 0 1000 600" role="img" aria-label="A request through the transport port, sequence diagram"></svg>
+    <template data-content="reliable-steps"></template>
     <!-- generated: the lifeline owners present (their side's hue, as on Structure and Threads), the line encodings, planned -->
     <div class="legend" id="seq-key"></div>
   </section>
 
   <section class="view" role="tabpanel" id="p-lifecycles" aria-labelledby="t-lifecycles" hidden>
-    <h2>Lifecycles and rules</h2>
-    <p class="lede">A transport's life under the port's contract, how values are built, and the rules the core holds to.</p>
-    <div class="lgrid">
-      <div class="card"><h3>A transport's life <small><code>HttpTransport</code>'s contract</small></h3>
-        <ol class="steps"><li class="ph1">constructed by its implementation: the supplied <code>OkHttpTransport</code>, a fixture's <code>FakeHttpTransport</code>, or a consumer's own with the opt-in</li><li class="ph2"><code>execute(request)</code>: one request per hop, never a retry; the documented caps reported as their <code>TransportFailure</code>; concurrent calls allowed</li><li class="ph2">a status in 100..599 is a response, a <code>304</code> included; outside it, <code>Protocol</code>; a received entry the types cannot hold is dropped or sanitised, never failed</li><li class="ph3"><code>close()</code>: idempotent, non-suspending, never throws; the default does nothing</li><li class="ph3">after it, <code>execute</code> returns <code>HttpFailure.Closed("transport")</code></li></ol>
-        <div class="callout"><b>Cancellation is thrown,</b> never wrapped in a <code>Result</code>.</div></div>
-      <div class="card ph1"><h3>Building a value <small>the factories</small></h3>
-        <ol class="steps"><li><code>HttpHeaders { add(name, value) }</code>: names are RFC 9110 tokens, values hold no CR, LF or NUL</li><li><code>HttpRequest(method, url) { … }</code> refuses, in order: <code>CONNECT</code>, an unsendable value, a body on <code>GET</code>, <code>HEAD</code> or <code>TRACE</code>, a second content type</li><li><code>HttpResponse(status, url) { … }</code> takes 100..599; <code>RedirectHop</code> 300..399</li></ol>
-        <div class="callout"><b>A developer-written value throws</b> <code>IllegalArgumentException</code> at construction; text from outside the process returns <code>Result</code>.</div></div>
-      <div class="card"><h3>Parsing a URL <small><code>Url.parse</code></small></h3>
-        <ol class="steps"><li class="ph1">trim the ends, then scan for a backslash, whitespace, a control character or a lone surrogate</li><li class="ph2">the scheme, <code>http://</code> or <code>https://</code>; no user-info; the port, judged before the host</li><li class="ph2">the host: a name in a-z 0-9 - _ . within the DNS rules with no <code>xn--</code> label, or a bracketed IPv6 literal printed in RFC 5952 form</li><li class="ph3">the path and query canonicalised with <code>HttpUrl</code>'s encode sets; the fragment dropped</li></ol>
-        <div class="callout"><b>Pure and total:</b> no step throws; the first that fails decides the kind, and the message never echoes the input.</div></div>
-      <div class="card ph2"><h3>Rules the core holds to</h3>
-        <div class="callout"><b>Values are immutable.</b> Byte arrays are copied in and read back as copies, so a response shared by several callers cannot be changed by one. <code>Url</code>, <code>HttpMethod</code>, <code>HttpHeaders</code>, <code>RedirectHop</code> and the reasons compare by value; <code>HttpRequest</code>, <code>HttpResponse</code> and <code>RequestBody</code> by identity.</div>
-        <div class="callout"><b>Nothing prints a secret.</b> <code>toString()</code> shows names, the method or status, the redacted URL and sizes, never a header value or a body; a failure's message is constant text plus named non-sensitive fields.</div>
-        <div class="callout"><b>Common code stays common.</b> <code>webtools-http-commoncheck</code> compiles <code>commonMain</code> for <code>js</code> in <code>check</code>, with a no-op <code>Log</code> and <code>Date.now()</code>, so a JVM API there is a compile error.</div>
-        <div class="callout"><b>One DSL scope per block.</b> <code>@WebToolsDsl</code> marks the eleven builders a consumer's lambda receives, so inside a nested block an outer builder is reached only through its label.</div>
-        <div class="callout"><b>One opt-in marker.</b> Implementing a port or subclassing a failure group needs <code>@OptIn(ExperimentalForInheritanceWebToolsApi::class)</code>; calling, passing and matching need none.</div></div>
-    </div>
-    <div class="legend"><span><i class="ph1"></i>start · construction, the first step</span><span><i class="ph2"></i>run · steady state and its rules</span><span><i class="ph3"></i>stop · close, the last step</span></div>
+    <template data-content="lifecycles-head"></template>
+    <template data-content="lifecycles-cards"></template>
+    <template data-content="lifecycles-legend"></template>
   </section>
+
+<template data-content="own-tabs"></template>
 </div>
 
 <aside class="inspector" id="inspector" aria-live="polite">
-  <h2>Inspector</h2>
-  <div id="insp-body"><p>Select a component, C4 element, thread, decision or sequence step to see its details here.</p></div>
+  <div class="insp-head"><h2>Inspector</h2><button class="hide-button" id="inspector-hide" type="button" aria-controls="inspector" aria-label="Hide the inspector"><svg class="hide-eye" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M1.5 8s2.4-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.4 4.5-6.5 4.5S1.5 8 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 2.5l11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="hide-word">Hide</span></button></div>
+  <div id="insp-body"><p>Select a component, a C4 element, a thread, a decision or a sequence step to see its details here.</p></div>
 </aside>
 </div>
 
 <section class="guarantees" aria-label="Guarantees">
   <h2>Guarantees</h2>
-  <div class="guarantee-cards">
-    <div class="guarantee-card"><h3>Failure model</h3>
-      <ul><li><code>Url.parse</code> and <code>HttpMethod.of</code> return <code>Result.failure(IllegalArgumentException)</code> with a constant message that never echoes the input.</li><li>A port returns its <code>HttpFailure</code> inside the <code>Result</code>: a <code>TransportFailure</code> leaf (eleven), an <code>UpstreamFailure</code>, or a direct leaf: <code>Closed</code> after <code>close()</code>, <code>BudgetExhausted</code>, <code>DecodeFailure</code>.</li><li>Thrown, not returned: <code>IllegalArgumentException</code> from a factory given a broken developer-written value; cancellation.</li><li><code>catchNonFatal</code> turns an <code>Exception</code> other than a cancellation into a failure and lets an <code>Error</code> through; <code>catchNonFatalSuspend</code>, its counterpart around a suspending port call, also returns a cancellation as a failure while the calling coroutine is still active, and rethrows it once that coroutine is cancelled. Both are internal.</li><li>Retried inside: nothing; a transport sends one request per hop.</li></ul></div>
-    <div class="guarantee-card"><h3>Extension points</h3>
-      <ul><li><code>HttpTransport</code>, <code>WallClock</code> — implement <span class="badge">Experimental</span> behind <code>@OptIn(ExperimentalForInheritanceWebToolsApi::class)</code>; calling and passing them are Stable Core</li><li><code>HttpFailure</code>, <code>TransportFailure</code>, <code>UpstreamFailure</code> — subclass <span class="badge">Experimental</span>, the same marker; their leaves are final, with public constructors but <code>RateLimited</code>'s</li><li><code>WallClock.System</code> needs no opt-in; <code>RefusalReason</code> and <code>ExhaustedReason</code> may gain constants, so a <code>when</code> keeps an <code>else</code> <span class="badge">Stable Core</span></li><li>Every value type is final, built by its factory over an internal constructor; <code>WebToolsDsl</code> marks every builder; the marker itself is never removed <span class="badge">Stable Core</span></li></ul></div>
-    <div class="guarantee-card"><h3>Test levels <small>39 classes</small></h3>
-      <div class="bars" role="table" aria-label="Test classes per testing level">
-        <span class="lbl">gating</span><span class="trk"><span class="fil" style="width:19%"></span></span><span class="val">3</span>
-        <span class="lbl">component</span><span class="trk"><span class="fil" style="width:100%"></span></span><span class="val">16</span>
-        <span class="lbl">deterministic</span><span class="trk"><span class="fil" style="width:100%"></span></span><span class="val">16</span>
-        <span class="lbl">non-functional</span><span class="trk"><span class="fil" style="width:25%"></span></span><span class="val">4</span>
-      </div>
-      <p>141 tests in <code>com.spartanlabs.testing.&lt;level&gt;.webtools.http</code>: gating 8, component 76, deterministic 48, non-functional 9. Three differentials hold OkHttp 5.5.0 as the oracle for <code>Url</code>, its encoders and header names; the gating classes compile a consumer that names, passes and matches the gated types with no opt-in, and one that nests the builders, reaching an outer one through its label. The test report: <code>webtools-http/build/reports/tests/</code>. <span class="gap">No integration, e2e or UAT class; on <code>js</code> the code is compiled, never tested; three IDE items of the manual UAT pass were not performed.</span></p></div>
-    <div class="guarantee-card"><h3>Compatibility &amp; versioning</h3>
-      <ul><li>Ships in <code>webtools-http</code> <code>1.0.0a</code>, the module's own version over the root's <code>1.0.0</code>, set for the foreign-cancellation fix with no public API change: on Maven Central since 2026-12-22.</li><li>Checked: the module's ABI dump <code>api/webtools-http.api</code> (1,031 lines) by <code>apiCheck</code>, and the Java 11 floor by <code>verifyJavaFloor</code>, both in <code>check</code>. <span class="gap">The dump does not record <code>@SubclassOptInRequired</code>, and no permanent check proves the effect of <code>WebToolsDsl</code>.</span></li><li><code>WebToolsDsl</code> on the request, response and header builders tightens a consumer's source: a lambda that reaches an outer builder implicitly stops compiling. It shipped with <code>1.0.0</code>, the first release, so no published version came before it.</li><li>Experimental seams may change in a minor release; Stable Core changes only in a major.</li></ul></div>
-    <div class="guarantee-card"><h3>Thread safety</h3>
-      <ul><li>Safe to share: every value type, which is immutable, and <code>WallClock.System</code>, which is stateless.</li><li><code>HttpTransport.execute</code> may be called concurrently and is main-safe, by the contract every implementation meets. A <code>WallClock</code> implementation must be safe for concurrent calls and cheap.</li><li>Confined: a builder, reachable only inside its factory's lambda.</li></ul></div>
-    <div class="guarantee-card"><h3>Resources to close</h3>
-      <ul><li><code>HttpTransport</code> is <code>AutoCloseable</code>: <code>close()</code> is idempotent, non-suspending and never throws; the default does nothing. What an implementation frees is its own: see the transport's board.</li><li>No other type of the core holds a resource.</li></ul></div>
-    <div class="guarantee-card"><h3>On your classpath</h3>
-      <ul><li><code>org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2</code> — api, the module's one: a suspend API's runtime</li><li><code>kotlin-stdlib</code> 2.2.0 in compile scope</li><li>Runtime only: <code>slf4j-api</code> 2.0.13, behind the logging seam's JVM actual; no slf4j backend ships</li><li>Who consumes it: other repositories of this organization only (visibility internal · org).</li></ul></div>
-  </div>
+  <div class="guarantee-cards"><template data-content="guarantees"></template></div>
 </section>
 
 <section class="context">
   <h2>Context</h2>
-  <div class="cards">
-    <div class="card"><h3>Roadmap <small>1 item · 2026-12-22</small></h3>
-      <ol class="roadmap">
-        <li><div class="ri"><a href="https://github.com/SpartanLaboratories/WebTools/issues/55" target="_blank" rel="noopener">#55</a><span><a data-board="55">HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes</a> <small>tracking issue</small> <span class="chainprog" data-landed="11" data-total="11"><span data-unit="done">Shared build logic</span><span data-unit="done">Java 11 floor (#47)</span><span data-unit="done">webtools-http common core</span><span data-unit="done">Published test fixtures</span><span data-unit="done">Outbound-URL policy</span><span data-unit="done">OkHttp transport</span><span data-unit="done">Response cache</span><span data-unit="done">Call budget</span><span data-unit="done">Call facades</span><span data-unit="done">webtools-feeds</span><span data-unit="done">HTTP-stack documentation</span></span></span><span class="tags"><span class="badge">closed</span></span></div>
-          <ul class="issues">
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/62" target="_blank" rel="noopener">#62</a><span><a data-board="62">webtools-http: module skeleton, opt-in marker, failure model, request/response types, transport and wall-clock ports, logging seam and the check-only <code>js</code> compile</a> <small>unit 3 · this board's system · landed in 7de8207</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/64" target="_blank" rel="noopener">#64</a><span><a data-board="64">webtools-http: outbound-URL policies <code>Trusted</code>/<code>Untrusted</code>, <code>TransportSettings</code> and the common address classifier</a> <small>unit 5 · added <code>WebToolsDsl</code> and marked the builders · landed in 53965c8</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/68" target="_blank" rel="noopener">#68</a><span><a data-board="68">webtools-http: <code>UpstreamClient</code> and <code>UrlFetcher</code> composing cache, budget and transport</a> <small>unit 9 · creates <code>RateLimited</code> and uses the internal encoders; reworded <code>RateLimited</code>'s KDoc and the DSL marker's list · landed in 0374c8d</small></span><span class="tags"><span class="badge">closed</span></span></li>
-            <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/70" target="_blank" rel="noopener">#70</a><span><a data-board="70">Docs: evergreen <code>docs/webtools-http-architecture.md</code> and the README's HTTP-stack and feeds sections</a> <small>unit 11 · landed in c40ff34</small></span><span class="tags"><span class="badge">docs</span><span class="badge">closed</span></span></li>
-          </ul>
-          <p class="more">7 more of its issues touch other systems: #61 and #47 the build, #63 the test fixtures, #65 the transport, #66 the cache, #67 the call budget, #69 webtools-feeds.</p></li>
-      </ol></div>
-    <div class="card"><h3>Unscheduled issues <small>4 open · 2026-12-22</small></h3>
-      <ul class="issues">
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/106" target="_blank" rel="noopener">#106</a><span><a data-board="106">Log through kotlin-logging instead of slf4j directly</a> <small>its JVM log seam, <code>Log.jvm.kt</code>, calls slf4j directly</small></span><span class="tags"><span class="badge">untyped</span><span class="badge">open</span></span></li>
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/105" target="_blank" rel="noopener">#105</a><span><a data-board="105">Nothing checks that the inheritance-gated types keep their opt-in gate</a> <small>five of its types carry the subclass gate: <code>HttpFailure</code>, <code>HttpTransport</code>, <code>TransportFailure</code>, <code>UpstreamFailure</code>, <code>WallClock</code></small></span><span class="tags"><span class="badge">untyped</span><span class="badge">open</span></span></li>
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/93" target="_blank" rel="noopener">#93</a><span><a data-board="93">webtools-http: <code>Url.redacted()</code> shows the path, so a secret carried in a URL's path is logged</a> <small><code>Url.redacted()</code> hides the query and shows the path; the transport's and the facades' lines print through it</small></span><span class="tags"><span class="badge">enhancement</span><span class="badge">open</span></span></li>
-        <li><a href="https://github.com/SpartanLaboratories/WebTools/issues/87" target="_blank" rel="noopener">#87</a><span><a data-board="87">webtools-http: UrlParseLinearTimeNonFunctionalTest exceeds its 100x bound when the level test tasks run in parallel</a> <small>one failure in a forced concurrent run; it passes on its own</small></span><span class="tags"><span class="badge bug">▲ bug</span><span class="badge">open</span></span></li>
-      </ul></div>
-    <div class="card"><h3>Plans and documents</h3>
-      <ul class="docs">
-        <li>Issue boards that amended this system: <a data-issue="62">#62</a> http-core — gap, options, verdict and as built · <a data-issue="64">#64</a> url-policy — the DSL marker · <a data-issue="68">#68</a> call-facades — <code>RateLimited</code>'s KDoc and the DSL marker's list · <a data-issue="55">#55</a> the tracking board, the eleven units in landing order</li>
-        <li><a href="../../plans/55-http-client-stack/62-http-core/plan.md">#62 plan</a> · <a href="../../plans/55-http-client-stack/62-http-core/final-implementation.md">as built</a> — the compile proof, the differentials, every measurement · <a href="../../plans/55-http-client-stack/62-http-core/impact.md">impact</a> — what the later units build on · <a href="../../plans/55-http-client-stack/62-http-core/research/README.md">research</a></li>
-        <li><a href="../../plans/55-http-client-stack/architecture.md">#55 architecture</a> — §6.2 the common core, §6.9 the mechanism per type, §9 extension and stability · <a href="../../plans/55-http-client-stack/consequences.md">#55 consequences</a></li>
-        <li><a href="../../../README.md">README</a> — the <code>webtools-http</code> row and its install lines, at <code>1.0.0a</code></li>
-        <li><code>workspace.dsl</code> — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the <a href="../webtools-http/index.html">webtools-http</a> board · the parts built on it: <a href="../webtools-http-url-policy/index.html">URL policy</a>, <a href="../webtools-http-transport/index.html">OkHttp transport</a>, <a href="../webtools-http-cache/index.html">response cache</a>, <a href="../webtools-http-budget/index.html">call budget</a>, <a href="../webtools-http-facades/index.html">call facades</a>, <a href="../webtools-http-test-fixtures/index.html">test fixtures</a> · its check module: the <a href="../gradle-build/index.html">Gradle build</a> board</li>
-        <li><a data-workboard>Repository work board</a> — every planning and development run in the repository</li>
-      </ul></div>
-  </div>
+  <div class="cards"><template data-content="context"></template></div>
 </section>
 
-<footer>Corresponds to <code>workspace.dsl</code>. Code is authoritative on any conflict.<!-- Divergences from the system-board template (2026-11-05, the board's first writing at master 5f221ce):
-     None in the template parts: the board's CSS, tab set, script before MODEL and renderer are the template's. What it fills in:
-     1. The core tabs are named for what they show: "Parse and build" (the decision path: Url.parse and the HttpRequest factory, two variants) and "Request" (the sequence: a request through the transport port).
-     2. The Threads tab says the core starts no thread and lists the caller's thread and an implementation's own threads.
-     3. The three sides are the core's values, failures and Url with their internals, the seams and markers, and the two JVM actuals.
-     Nothing is removed. Refreshed at feat/issue-68-call-facades 806b489 (2026-11-06): RateLimited's producer and its retryAfter, the encoders' user and the DSL marker's sixteen builders, after the call facades changed only KDoc here; #68 and #93 in the Context. -->
-</footer>
+<footer><template data-content="footer"></template></footer>
 </div>
+
+<!-- The board's content: a verbatim copy of content.json beside the board (scripts/embed.js content.json index.html content), from which
+     everything the page says that its other blocks do not hold is drawn (system/RULES.md §2, "The content of a board, as data"). -->
+<script type="application/json" id="content">
+{
+  "schema": "state-board/1",
+  "kind": "system",
+  "key": "webtools-http-core",
+  "header": {
+    "trail": "[WebTools](at:docs/dashboards) › [webtools-http](at:docs/dashboards/webtools-http) › webtools-http-core",
+    "name": "webtools-http-core",
+    "function": "The common core of the suspend HTTP stack: the vocabulary every other part speaks. A canonical `Url` that parses like OkHttp's `HttpUrl` and is only ever stricter; immutable request and response values built by factories that refuse a broken developer-written value; a typed failure model, `HttpFailure` with its `TransportFailure` and `UpstreamFailure` groups, returned inside `Result`; the `HttpTransport` port with its eight-point contract and the `WallClock` port, which a consumer calls or, with the one opt-in marker, implements; the `WebToolsDsl` marker on every builder; and the internal logging seam and helpers the rest of the stack uses. All of it is common code, compiled for `js` by the check module, but two JVM actuals.",
+    "chips": [
+      {"from": "version"},
+      {
+        "key": "platform",
+        "label": "platform",
+        "value": "**Kotlin Multiplatform** · `commonMain` · two `jvmMain` actuals · compiled for `js` by the check module"
+      },
+      {"key": "ships-in", "label": "ships in", "value": "**webtools-http** · its main artifact"},
+      {"key": "visibility", "label": "visibility", "value": "**internal · org**"},
+      {"from": "asis"},
+      {"from": "written"},
+      {"from": "model"}
+    ]
+  },
+  "figures": [
+    {
+      "key": "source",
+      "label": "Source",
+      "value": "27 files",
+      "note": "1,702 lines · `commonMain` 25 (1,685) · `jvmMain` 2 (17) · package `com.spartanlabs.webtools.http`"
+    },
+    {
+      "key": "types",
+      "label": "Types",
+      "value": "37 public",
+      "note": "16 top-level · 21 nested: eleven transport leaves, two upstream leaves, three direct leaves, three builders, `HttpHeaders.Entry`, `WallClock.System` · 9 internal or private"
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "value": "0 of its own",
+      "note": "everything runs on the caller's thread or coroutine; a transport moves its blocking I/O off it, as the port's contract says"
+    },
+    {
+      "key": "contracts",
+      "label": "Contracts",
+      "value": "5 gated types",
+      "note": "`HttpTransport`'s eight points · `WallClock` · `HttpFailure`, `TransportFailure`, `UpstreamFailure` · 1 opt-in marker · 1 DSL marker on 16 builders"
+    },
+    {
+      "key": "tests",
+      "label": "Tests",
+      "value": "38 classes",
+      "note": "135 tests across 4 testing levels · 30 classes in `commonTest`, 8 in `jvmTest`, all run on the JVM"
+    },
+    {"key": "open-issues", "label": "Open issues", "value": "4", "note": "all unscheduled · 1 bug · 1 enhancement · 2 untyped"}
+  ],
+  "sides": {
+    "server": "the core · commonMain",
+    "client": "the JVM actuals · jvmMain",
+    "wire": "the seams and markers · commonMain",
+    "consumer": "the consumer's code",
+    "external": "outside the core: an implementation of a port, the rest of the stack"
+  },
+  "tabs": [
+    {
+      "key": "structure",
+      "label": "Structure",
+      "title": "Component map",
+      "lede": "Nesting is ownership. Click a box for its role, files and threads, and its place in the C4 model.",
+      "alt": "Component map of webtools-http-core",
+      "map": {
+        "h": 560,
+        "lanes": [
+          {"key": "core-commonmain", "text": "THE CORE · commonMain", "at": {"x": 40, "y": 44}, "align": "start"},
+          {"key": "seams-gated-ports-markers", "text": "THE SEAMS · gated ports and markers", "at": {"x": 960, "y": 44}, "align": "end"},
+          {"key": "jvm-actuals-jvmmain", "text": "JVM ACTUALS · jvmMain", "at": {"x": 960, "y": 292}, "align": "end"}
+        ],
+        "notes": [
+          {
+            "key": "compiled-for-js-in-check",
+            "at": {"x": 40, "y": 524},
+            "lines": [
+              "Compiled for js in check by webtools-http-commoncheck, a part of the Gradle build, which supplies a no-op Log and Date.now();",
+              "the policy, the transport, the cache, the call budget and the test fixtures are built on this core, each on its own board."
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "core",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 40,
+            "y": 56,
+            "w": 640,
+            "h": 440,
+            "t": "webtools-http-core",
+            "s": "package com.spartanlabs.webtools.http · explicitApi() · in webtools-http 1.0.0a",
+            "d": {
+              "role": "The common core of the HTTP stack: one flat package where internal does the hiding. Built on webtools.kotlin-multiplatform-library with one jvm() target at the Java 11 floor; kotlinx-coroutines-core 1.10.2 is the module's one api dependency. The opt-in is a language setting of commonMain and jvmMain in the module's build file, so the test source sets and the fixtures stay a consumer without it.",
+              "vis": "public · part of webtools-http",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/"],
+              "threads": ["the caller's thread or coroutine"]
+            }
+          },
+          {
+            "id": "failures",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 56,
+            "y": 96,
+            "w": 608,
+            "h": 124,
+            "t": "HttpFailure",
+            "s": "abstract · gated · the Result payload of every port",
+            "d": {
+              "role": "The root of the failure model, an Exception subclassed only with the opt-in; catching, matching and reading are Stable Core. Every message is the type's constant text plus named non-sensitive fields; a cause is kept for diagnostics only. Match the groups you care about and keep an else.",
+              "vis": "public · abstract class · Experimental (subclass)",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/HttpFailure.kt"]
+            }
+          },
+          {
+            "id": "tf",
+            "side": "server",
+            "vis": "pub",
+            "x": 72,
+            "y": 136,
+            "w": 284,
+            "h": 68,
+            "t": "TransportFailure",
+            "s": ["11 final leaves: Timeout · ConnectFailed", "DnsFailed · TlsFailed · Protocol · Io", "InvalidRequest · RefusedByPolicy · 3 more"],
+            "d": {
+              "role": "What a transport reports: a gated group with eleven final leaves, each with a public constructor a seam implementer can call. RefusedByPolicy carries a RefusalReason; BodyTooLarge its limit and declared size; TooManyRedirects its limit; RetryRefused a refused second exchange.",
+              "vis": "public · abstract class · Experimental (subclass)",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/TransportFailure.kt"]
+            }
+          },
+          {
+            "id": "uf",
+            "side": "server",
+            "vis": "pub",
+            "x": 364,
+            "y": 136,
+            "w": 148,
+            "h": 68,
+            "t": "UpstreamFailure",
+            "s": ["status · RateLimited", "UpstreamError"],
+            "d": {
+              "role": "What the server answered: RateLimited(status, retryAfter), whose constructor is internal because only the call facades create it, its retryAfter the longer of the server's Retry-After and the time the budget stays paused, measured when the failure was created, zero when neither named a wait; and UpstreamError(status, headers, body), which keeps headers and body as copies and never prints them.",
+              "vis": "public · abstract class · Experimental (subclass)",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamFailure.kt"]
+            }
+          },
+          {
+            "id": "leaves",
+            "side": "server",
+            "vis": "pub",
+            "x": 520,
+            "y": 136,
+            "w": 132,
+            "h": 68,
+            "t": "Direct leaves",
+            "s": ["Closed", "BudgetExhausted", "DecodeFailure"],
+            "d": {
+              "role": "Final leaves of HttpFailure itself: Closed(component) after a component is closed, BudgetExhausted(wait, reason, window) with an ExhaustedReason, DecodeFailure(cause).",
+              "vis": "public · final classes · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/HttpFailure.kt"]
+            }
+          },
+          {
+            "id": "req",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 232,
+            "w": 148,
+            "h": 46,
+            "t": "HttpRequest",
+            "s": ["factory · Builder", "identity equality"],
+            "d": {
+              "role": "An immutable request: method, URL, headers and an optional body. The factory refuses, in this order, CONNECT, an unsendable header value, a body on GET, HEAD or TRACE, and a body's content type beside a Content-Type header, with IllegalArgumentException. toString() never prints a value or the body.",
+              "vis": "public · final class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/HttpRequest.kt"],
+              "threads": ["the caller's thread or coroutine"]
+            }
+          },
+          {
+            "id": "resp",
+            "side": "server",
+            "vis": "pub",
+            "x": 212,
+            "y": 232,
+            "w": 148,
+            "h": 46,
+            "t": "HttpResponse",
+            "s": ["status 100..599 · redirects", "body copied in and out"],
+            "d": {
+              "role": "An immutable response: status, URL, headers, the redirect chain and the body, both copied in and read back as copies, so a response shared by several callers cannot be changed by one of them. Identity equality.",
+              "vis": "public · final class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/HttpResponse.kt"]
+            }
+          },
+          {
+            "id": "headers",
+            "side": "server",
+            "vis": "pub",
+            "x": 368,
+            "y": 232,
+            "w": 140,
+            "h": 46,
+            "t": "HttpHeaders",
+            "s": ["ordered · token names", "sensitive entries"],
+            "d": {
+              "role": "An immutable, ordered list of entries. Names are RFC 9110 tokens, values hold no CR, LF or NUL; lookup folds ASCII letters only. Entry.isSensitive is true when flagged or for Authorization, Proxy-Authorization, Cookie and Set-Cookie; addSensitive only marks an entry, and toString() prints names only.",
+              "vis": "public · final class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/HttpHeaders.kt"]
+            }
+          },
+          {
+            "id": "method",
+            "side": "server",
+            "vis": "pub",
+            "x": 516,
+            "y": 232,
+            "w": 148,
+            "h": 46,
+            "t": "HttpMethod",
+            "s": ["of(name): Result", "7 constants"],
+            "d": {
+              "role": "An RFC 9110 token, compared case-sensitively. of(name) returns a constant for its exact name, a new instance for any other token, and a failure with a constant message otherwise.",
+              "vis": "public · final class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/HttpMethod.kt"]
+            }
+          },
+          {
+            "id": "body",
+            "side": "server",
+            "vis": "pub",
+            "x": 56,
+            "y": 286,
+            "w": 148,
+            "h": 38,
+            "t": "RequestBody",
+            "s": "bytes · media type or null",
+            "d": {
+              "role": "A request body: its bytes, copied, and an optional RFC 9110 media type. A frozen-shape public constructor; identity equality.",
+              "vis": "public · final class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/RequestBody.kt"]
+            }
+          },
+          {
+            "id": "hop",
+            "side": "server",
+            "vis": "pub",
+            "x": 212,
+            "y": 286,
+            "w": 148,
+            "h": 38,
+            "t": "RedirectHop",
+            "s": "requested URL · 3xx status",
+            "d": {
+              "role": "One followed redirect: the URL requested and the 300..399 status it answered with; value equality, redacted toString().",
+              "vis": "public · final class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/RedirectHop.kt"]
+            }
+          },
+          {
+            "id": "reasons",
+            "side": "server",
+            "vis": "pub",
+            "x": 368,
+            "y": 286,
+            "w": 296,
+            "h": 38,
+            "t": "RefusalReason · ExhaustedReason",
+            "s": "open constants classes · 9 and 4 constants",
+            "d": {
+              "role": "Why a policy refused (Scheme, UserInfo, HostForm, ReservedName, DeniedAddress, Port, HostNotPinned, InsecureRedirect, SensitiveHeader) and why a budget is exhausted (Window, Paused, CostExceedsLimit, QueueFull). Equal by name; a when over them keeps an else.",
+              "vis": "public · final classes · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/RefusalReason.kt", "commonMain/kotlin/com/spartanlabs/webtools/http/ExhaustedReason.kt"]
+            }
+          },
+          {
+            "id": "url",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 56,
+            "y": 334,
+            "w": 608,
+            "h": 86,
+            "t": "Url",
+            "s": "parse(text): Result<Url> · toString() the full URL · redacted() for logs",
+            "d": {
+              "role": "A canonical http or https URL. parse rewrites text exactly as OkHttp 5.5.0's HttpUrl does for ASCII hosts and is only ever stricter; equality and hash are on the canonical text. There is no builder: a URL is assembled as text, then parsed. A failure is a Result of an IllegalArgumentException with a constant message.",
+              "vis": "public · final class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/Url.kt"],
+              "threads": ["the caller's thread or coroutine"]
+            }
+          },
+          {
+            "id": "parsing",
+            "side": "server",
+            "vis": "int",
+            "x": 72,
+            "y": 372,
+            "w": 184,
+            "h": 38,
+            "t": "UrlParsing",
+            "s": "trim · scan · scheme · authority · port",
+            "d": {
+              "role": "The parse pipeline: pure steps joined with flatMap, none throwing; the first failing step decides the kind. The port is judged before the host.",
+              "vis": "internal",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UrlParsing.kt"]
+            }
+          },
+          {
+            "id": "host",
+            "side": "server",
+            "vis": "int",
+            "x": 264,
+            "y": 372,
+            "w": 130,
+            "h": 38,
+            "t": "UrlHost",
+            "s": "names · IPv6 · RFC 5952",
+            "d": {
+              "role": "Host canonicalisation: a name in a-z 0-9 - _ . within the DNS length rules and with no xn-- label, or a bracketed IPv6 literal printed in RFC 5952 form; digits-and-dots hosts stay as written.",
+              "vis": "internal",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UrlHost.kt"]
+            }
+          },
+          {
+            "id": "enc",
+            "side": "server",
+            "vis": "int",
+            "x": 402,
+            "y": 372,
+            "w": 130,
+            "h": 38,
+            "t": "UrlEncoding",
+            "s": "path · query · encoders",
+            "d": {
+              "role": "The path and query canonicalisers with HttpUrl's encode sets, and the internal encodePathSegment and encodeQueryComponent the call facades assemble a call's URL with.",
+              "vis": "internal",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UrlEncoding.kt"]
+            }
+          },
+          {
+            "id": "problem",
+            "side": "server",
+            "vis": "int",
+            "x": 540,
+            "y": 372,
+            "w": 112,
+            "h": 38,
+            "t": "UrlProblem",
+            "s": "11 kinds",
+            "d": {
+              "role": "The kinds of failure and their constant messages, carried by the internal UrlParseException that tests read.",
+              "vis": "internal",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/UrlProblem.kt"]
+            }
+          },
+          {
+            "id": "syntax",
+            "side": "server",
+            "vis": "int",
+            "x": 56,
+            "y": 432,
+            "w": 150,
+            "h": 48,
+            "t": "HttpSyntax",
+            "s": ["token · value rules", "media type · sanitiser"],
+            "d": {
+              "role": "The shared predicates the value types use, the fixtures' .http codec reuses through the association, and the transport reuses: the token rule, the container and sendable value rules, the media type, the ASCII-only fold and the received-value sanitiser.",
+              "vis": "internal · object",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/HttpSyntax.kt"]
+            }
+          },
+          {
+            "id": "log",
+            "side": "server",
+            "vis": "int",
+            "x": 214,
+            "y": 432,
+            "w": 150,
+            "h": 48,
+            "t": "Log seam",
+            "s": ["expect logger(name)", "debug · info · warn"],
+            "d": {
+              "role": "An internal logging seam with {} placeholders; a trailing Throwable is the exception. OkHttpTransport, the resolver guard, CaffeineResponseCache and WindowedCallBudget log through it, each keeping headers, bodies, credentials, addresses and values out of its lines.",
+              "vis": "internal · interface · expect",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/Log.kt"],
+              "threads": ["the caller's thread or coroutine", "a transport's own threads"]
+            }
+          },
+          {
+            "id": "helpers",
+            "side": "server",
+            "vis": "int",
+            "x": 372,
+            "y": 432,
+            "w": 140,
+            "h": 48,
+            "t": "Helpers",
+            "s": ["flatMap", "catchNonFatal"],
+            "d": {
+              "role": "A third copy of Result.flatMap, whose header names the other two; catchNonFatal turns an Exception other than CancellationException into a failure and lets an Error through; catchNonFatalSuspend, its counterpart around a suspending port call, returns a CancellationException as a failure too while the calling coroutine is still active. The cache's loader runner, the transport's hops and the facades' dispatch use them.",
+              "vis": "internal · inline functions",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/ResultExtensions.kt", "commonMain/kotlin/com/spartanlabs/webtools/http/NonFatal.kt"],
+              "threads": ["the caller's thread or coroutine"]
+            }
+          },
+          {
+            "id": "epoch",
+            "side": "server",
+            "vis": "int",
+            "x": 520,
+            "y": 432,
+            "w": 144,
+            "h": 48,
+            "t": "epochMillisNow",
+            "s": ["expect · read by", "WallClock.System"],
+            "d": {
+              "role": "The platform's wall clock, as an internal expect function with one actual per target.",
+              "vis": "internal · expect",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/EpochMillis.kt"]
+            }
+          },
+          {
+            "id": "seams",
+            "side": "wire",
+            "vis": "pub",
+            "container": true,
+            "x": 690,
+            "y": 56,
+            "w": 270,
+            "h": 222,
+            "t": "Seams and markers",
+            "s": "implement with the opt-in · call without",
+            "d": {
+              "role": "What a consumer implements, calls or meets in its builders: the one opt-in marker, the two gated ports and the DSL marker.",
+              "vis": "public · Experimental (implement); calling Stable Core",
+              "files": [
+                "commonMain/kotlin/com/spartanlabs/webtools/http/ExperimentalForInheritanceWebToolsApi.kt",
+                "commonMain/kotlin/com/spartanlabs/webtools/http/HttpTransport.kt",
+                "commonMain/kotlin/com/spartanlabs/webtools/http/WallClock.kt",
+                "commonMain/kotlin/com/spartanlabs/webtools/http/WebToolsDsl.kt"
+              ]
+            }
+          },
+          {
+            "id": "marker",
+            "side": "wire",
+            "vis": "pub",
+            "x": 704,
+            "y": 94,
+            "w": 242,
+            "h": 36,
+            "t": "ExperimentalForInheritanceWebToolsApi",
+            "s": "@RequiresOptIn(ERROR) · never removed",
+            "d": {
+              "role": "Marks the seams whose implementation or subclassing is Experimental. Applied only through @SubclassOptInRequired on the twelve gated types (five here, the cache's port and the budget's six) and @OptIn in an implementer. Its message is one string literal, so the module's own errors carry it.",
+              "vis": "public · annotation class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/ExperimentalForInheritanceWebToolsApi.kt"]
+            }
+          },
+          {
+            "id": "transport",
+            "side": "wire",
+            "vis": "pub",
+            "x": 704,
+            "y": 136,
+            "w": 242,
+            "h": 36,
+            "t": "HttpTransport",
+            "s": "suspend execute · close() · 8 points",
+            "d": {
+              "role": "The seam between the stack and the network: execute(request): Result<HttpResponse>, and close(), empty by default. Its KDoc states an eight-point contract: one request per hop and no retry; the documented caps; a 304 a response, a status outside 100..599 Protocol; received entries sanitised, not failed; cancellation thrown; Closed after an idempotent close(); concurrent calls allowed; main-safe. OkHttpTransport is the supplied implementation; the fixtures' FakeHttpTransport and the recorder's decorator implement it for tests.",
+              "vis": "public · interface · AutoCloseable · Experimental (implement)",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/HttpTransport.kt"],
+              "threads": ["the caller's thread or coroutine", "a transport's own threads"]
+            }
+          },
+          {
+            "id": "clock",
+            "side": "wire",
+            "vis": "pub",
+            "x": 704,
+            "y": 178,
+            "w": 242,
+            "h": 36,
+            "t": "WallClock · System",
+            "s": "nowEpochMillis · may step backwards",
+            "d": {
+              "role": "Wall-clock milliseconds since the epoch; may step backwards. WallClock.System, nested, final and stateless, reads epochMillisNow() and needs no opt-in. An implementation must be safe for concurrent calls and cheap; the call budget reads it beside its time source, and the fixtures' VirtualClock implements it.",
+              "vis": "public · interface · Experimental (implement); System Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/WallClock.kt"],
+              "threads": ["the caller's thread or coroutine"]
+            }
+          },
+          {
+            "id": "dsl",
+            "side": "wire",
+            "vis": "pub",
+            "x": 704,
+            "y": 220,
+            "w": 242,
+            "h": 36,
+            "t": "WebToolsDsl",
+            "s": "@DslMarker on the 11 builders",
+            "d": {
+              "role": "The module's DSL marker, on the header, request and response builders here and on the settings, policy, cache-policy, Caffeine-cache, rate-window, rate-signals and windowed-budget builders of the other parts and the endpoint, call, fetch, client and fetcher builders of the call facades, sixteen in all: inside a nested block only the innermost builder is an implicit receiver, and an outer one is reached through its label. Its retention is the default, RUNTIME on the JVM.",
+              "vis": "public · annotation class · Stable Core",
+              "files": ["commonMain/kotlin/com/spartanlabs/webtools/http/WebToolsDsl.kt"]
+            }
+          },
+          {
+            "id": "jvm",
+            "side": "client",
+            "vis": "int",
+            "container": true,
+            "x": 690,
+            "y": 302,
+            "w": 270,
+            "h": 96,
+            "t": "jvmMain",
+            "s": "the core's two JVM actuals",
+            "d": {
+              "role": "The jvm() target's actuals of the core's two expect declarations, compiled to Java 11 bytecode.",
+              "vis": "internal · source set",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/Log.jvm.kt", "jvmMain/kotlin/com/spartanlabs/webtools/http/EpochMillis.jvm.kt"]
+            }
+          },
+          {
+            "id": "logJvm",
+            "side": "client",
+            "vis": "int",
+            "x": 704,
+            "y": 340,
+            "w": 116,
+            "h": 42,
+            "t": "Log.jvm.kt",
+            "s": "slf4j",
+            "d": {
+              "role": "The JVM actual of logger(name), wrapping slf4j's LoggerFactory; a trailing Throwable argument is the exception, as slf4j reads it.",
+              "vis": "internal · actual",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/Log.jvm.kt"]
+            }
+          },
+          {
+            "id": "epochJvm",
+            "side": "client",
+            "vis": "int",
+            "x": 828,
+            "y": 340,
+            "w": 118,
+            "h": 42,
+            "t": "EpochMillis.jvm.kt",
+            "s": "currentTimeMillis()",
+            "d": {
+              "role": "The JVM actual of epochMillisNow(): System.currentTimeMillis().",
+              "vis": "internal · actual",
+              "files": ["jvmMain/kotlin/com/spartanlabs/webtools/http/EpochMillis.jvm.kt"]
+            }
+          }
+        ]
+      },
+      "legend": [
+        {"key": "public-values-failures-url", "mark": {"side": "server", "visibility": "public"}, "text": "public · values, failures, Url"},
+        {"key": "internal-pipeline-helpers", "mark": {"side": "server", "visibility": "internal"}, "text": "internal · the pipeline and helpers"},
+        {"key": "public-seams-markers", "mark": {"side": "wire", "visibility": "public"}, "text": "public · the seams and markers"},
+        {"key": "internal-jvm-actuals", "mark": {"side": "client", "visibility": "internal"}, "text": "internal · the JVM actuals"}
+      ]
+    },
+    {
+      "key": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "core": "webtools.core",
+        "failures": "webtools.core.failures",
+        "tf": "webtools.core.failures",
+        "uf": "webtools.core.failures",
+        "leaves": "webtools.core.failures",
+        "req": "webtools.core.values",
+        "resp": "webtools.core.values",
+        "headers": "webtools.core.values",
+        "method": "webtools.core.values",
+        "body": "webtools.core.values",
+        "hop": "webtools.core.values",
+        "reasons": "webtools.core.reasons",
+        "url": "webtools.core.url",
+        "parsing": "webtools.core.pipeline",
+        "host": "webtools.core.pipeline",
+        "enc": "webtools.core.pipeline",
+        "problem": "webtools.core.pipeline",
+        "syntax": "webtools.core.syntax",
+        "log": "webtools.core.log",
+        "helpers": "webtools.core.helpers",
+        "epoch": "webtools.core.helpers",
+        "seams": "webtools.core",
+        "marker": "webtools.core.marker",
+        "transport": "webtools.core.transport",
+        "clock": "webtools.core.clock",
+        "dsl": "webtools.core.dsl",
+        "jvm": "webtools.core.actuals",
+        "logJvm": "webtools.core.actuals",
+        "epochJvm": "webtools.core.actuals"
+      }
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "title": "Thread inventory",
+      "lede": "The core starts no thread. Click a row for what runs there.",
+      "groups": [
+        {"key": "core-on-caller", "title": "The core · on the caller", "threads": ["the caller's thread or coroutine"]},
+        {"key": "seams-where-implementation-runs", "title": "The seams · where an implementation runs", "threads": ["a transport's own threads"]}
+      ],
+      "threads": [
+        {
+          "name": "the caller's thread or coroutine",
+          "side": "server",
+          "kind": "the caller's",
+          "daemon": false,
+          "created": "never by the core: every call runs where the caller makes it",
+          "runs": "Url.parse, HttpMethod.of, the factories and their builders, WallClock.System.nowEpochMillis(), catchNonFatal and flatMap, and the entry into a transport's suspend execute(request) and its close().",
+          "sends": [],
+          "note": "The core creates no thread, scope or timer.",
+          "start": {"kind": "eager", "word": "the caller's"},
+          "short": "parsing, the factories and their builders, the clock read, the failure model, the log calls of whoever logs"
+        },
+        {
+          "name": "a transport's own threads",
+          "side": "wire",
+          "kind": "an implementation's",
+          "daemon": false,
+          "created": "by an implementation of HttpTransport, never by the core: OkHttpTransport's daemon dispatcher is the supplied one",
+          "runs": "the blocking I/O behind execute: the contract's point 8 makes execute main-safe, so an implementation moves it off the caller's thread and documents which dispatcher it uses.",
+          "sends": [],
+          "note": "Whether these threads are daemons is the implementation's: OkHttpTransport's are.",
+          "start": {"kind": "cond", "word": "only in an implementation"},
+          "short": "the blocking I/O behind `execute`, which the contract keeps off the caller's thread"
+        }
+      ],
+      "after": [
+        {
+          "key": "who-runs-what",
+          "title": "Who runs what",
+          "lede": "`HttpTransport`'s contract, points 7 and 8, decides the transport rows for every implementation.",
+          "body": [
+            {
+              "key": "table",
+              "kind": "table",
+              "use": "matrix",
+              "wide": true,
+              "columns": [
+                {"key": "work", "text": "Work"},
+                {"key": "caller-s-thread-or-coroutine", "text": "The caller's thread or coroutine"},
+                {"key": "transport-s-own-threads", "text": "A transport's own threads"}
+              ],
+              "rows": [
+                {"key": "url-parse-httpmethod-factories-their", "cells": ["`Url.parse`, `HttpMethod.of`, the factories and their builders", "{dot}", ""]},
+                {
+                  "key": "wallclock-system-nowepochmillis-catchnonfatal-flatmap",
+                  "cells": ["`WallClock.System.nowEpochMillis()`, `catchNonFatal`, `flatMap`", "{dot}", ""]
+                },
+                {
+                  "key": "entering-execute-request-suspend-call",
+                  "cells": ["Entering `execute(request)`, a `suspend` call; concurrent calls are allowed; `close()`", "{dot}", ""]
+                },
+                {
+                  "key": "blocking-i-o-behind-execute",
+                  "cells": ["The blocking I/O behind `execute`, on a dispatcher the implementation documents (contract point 8)", "", "{dot}"]
+                },
+                {"key": "log-call-on-thread-part", "cells": ["A `Log` call: on the thread of the part that logs, through slf4j on the JVM", "{dot}", "{dot}"]}
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "core", "mark": {"thread": "server"}, "text": "the core"},
+        {"key": "seams", "mark": {"thread": "wire"}, "text": "the seams"},
+        {"key": "runs-where-caller-calls", "mark": {"start": "eager", "word": "the caller's"}, "text": "runs where the caller calls"},
+        {"key": "only-under-condition", "mark": {"start": "cond", "word": "only …"}, "text": "only under a condition"},
+        {"key": "does-work-table-below", "mark": {"shape": "dot"}, "text": "does the work (table below)"}
+      ]
+    },
+    {
+      "key": "datagrams",
+      "label": "Parse and build",
+      "title": "How `Url.parse` and the request factory decide",
+      "lede": "Pick a variant and its inputs; the steps that settle it light up.",
+      "alt": "Decision paths of Url.parse and the HttpRequest factory",
+      "flows": [
+        {
+          "key": "parse",
+          "label": "Url.parse",
+          "kicker": "URL PARSE",
+          "runsOn": "the caller's thread or coroutine",
+          "foot": "runs on the caller's thread · pure, never throws",
+          "controls": [
+            {
+              "key": "text",
+              "label": "Text",
+              "def": "ok",
+              "options": [
+                ["ok", "https://Example.com/a/../b?q"],
+                ["empty", "   (blank)"],
+                ["chars", "http://h/a b"],
+                ["scheme", "ftp://h/"],
+                ["user", "http://u@h/"],
+                ["port", "http://h:0/"],
+                ["host", "http://[1:2:3:4:5:6:7::8]/"],
+                ["idn", "http://xn--abc/"]
+              ]
+            }
+          ],
+          "names": {
+            "ok": "https://Example.com/a/../b?q",
+            "empty": "blank text",
+            "chars": "a space inside",
+            "scheme": "another scheme",
+            "user": "user-info",
+            "port": "port 0",
+            "host": "a malformed IPv6 literal",
+            "idn": "an xn-- label"
+          },
+          "nodes": {
+            "TRIM": {"c": 0, "r": 0, "k": "d", "t": ["text left after", "trimming the ends?"]},
+            "SCAN": {"c": 1, "r": 0, "k": "d", "t": ["no \\, space, control", "or lone surrogate?"]},
+            "SCHEME": {"c": 2, "r": 0, "k": "d", "t": ["http:// or", "https:// ?"]},
+            "AUTH": {"c": 3, "r": 0, "k": "d", "t": ["no @ in", "the authority?"]},
+            "PORT": {"c": 4, "r": 0, "k": "d", "t": ["port 1..65535,", "or none?"]},
+            "HOST": {"c": 5, "r": 0, "k": "d", "t": ["host a valid name", "or IPv6 literal?"]},
+            "ASM": {"c": 6, "r": 0, "k": "p", "t": ["canonical path", "and query; no #"]},
+            "OK": {"c": 6, "r": 1, "k": "t", "lvl": "DELIVER", "t": ["Result.success", "(Url)"]},
+            "F0": {"c": 0, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["Empty"]},
+            "F1": {"c": 1, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["Backslash · White-", "spaceOrControl · …"]},
+            "F2": {"c": 2, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["Scheme"]},
+            "F3": {"c": 3, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["UserInfo"]},
+            "F4": {"c": 4, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["Port"]},
+            "F5": {"c": 5, "r": 1, "k": "t", "lvl": "REFUSE", "t": ["Host · HostEncoding", "· HostIdn"]}
+          },
+          "edges": [
+            ["TRIM", "SCAN", "yes"],
+            ["SCAN", "SCHEME", "yes"],
+            ["SCHEME", "AUTH", "yes"],
+            ["AUTH", "PORT", "yes"],
+            ["PORT", "HOST", "yes"],
+            ["HOST", "ASM", "yes"],
+            ["ASM", "OK"],
+            ["TRIM", "F0", "no"],
+            ["SCAN", "F1", "no"],
+            ["SCHEME", "F2", "no"],
+            ["AUTH", "F3", "no"],
+            ["PORT", "F4", "no"],
+            ["HOST", "F5", "no"]
+          ],
+          "paths": [
+            {
+              "key": "ok",
+              "when": {"text": "ok"},
+              "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "PORT", "HOST", "ASM", "OK"],
+              "outcome": "Result.success: https://example.com/b?q — the host lower-cased and the dot segments resolved; the default port is implied.",
+              "irrelevant": []
+            },
+            {
+              "key": "empty",
+              "when": {"text": "empty"},
+              "path": ["TRIM", "F0"],
+              "outcome": "Result.failure(IllegalArgumentException): \"The URL is empty.\" The message never echoes the input.",
+              "irrelevant": []
+            },
+            {
+              "key": "chars",
+              "when": {"text": "chars"},
+              "path": ["TRIM", "SCAN", "F1"],
+              "outcome": "Result.failure(IllegalArgumentException): \"The URL contains whitespace or a control character.\" The message never echoes the input.",
+              "irrelevant": []
+            },
+            {
+              "key": "scheme",
+              "when": {"text": "scheme"},
+              "path": ["TRIM", "SCAN", "SCHEME", "F2"],
+              "outcome": "Result.failure(IllegalArgumentException): \"The URL must begin with http:// or https://.\" The message never echoes the input.",
+              "irrelevant": []
+            },
+            {
+              "key": "user",
+              "when": {"text": "user"},
+              "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "F3"],
+              "outcome": "Result.failure(IllegalArgumentException): \"The URL contains user-info.\" The message never echoes the input.",
+              "irrelevant": []
+            },
+            {
+              "key": "port",
+              "when": {"text": "port"},
+              "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "PORT", "F4"],
+              "outcome": "Result.failure(IllegalArgumentException): \"The URL port must be a number from 1 to 65535.\" The message never echoes the input.",
+              "irrelevant": []
+            },
+            {
+              "key": "host",
+              "when": {"text": "host"},
+              "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "PORT", "HOST", "F5"],
+              "outcome": "Result.failure(IllegalArgumentException): \"The URL host is not a valid host name or IP address literal.\" The message never echoes the input.",
+              "irrelevant": []
+            },
+            {
+              "key": "idn",
+              "when": {"text": "idn"},
+              "path": ["TRIM", "SCAN", "SCHEME", "AUTH", "PORT", "HOST", "F5"],
+              "outcome": "Result.failure(IllegalArgumentException): \"The URL host contains an internationalised (xn--) label.\" The message never echoes the input.",
+              "irrelevant": []
+            }
+          ]
+        },
+        {
+          "key": "request",
+          "label": "HttpRequest(method, url) { }",
+          "kicker": "REQUEST FACTORY",
+          "runsOn": "the caller's thread or coroutine",
+          "foot": "the factory's checks, in the order the code makes them · a developer-written value throws",
+          "controls": [
+            {"key": "method", "label": "Method", "def": "post", "options": [["post", "POST"], ["get", "GET, HEAD or TRACE"], ["connect", "CONNECT"]]},
+            {"key": "value", "label": "A header value", "def": "ok", "options": [["ok", "visible ASCII, space or tab"], ["bad", "another character, say é"]]},
+            {"key": "body", "label": "Body", "def": "none", "options": [["none", "none"], ["some", "a body"]]},
+            {"key": "ct", "label": "Content type", "def": "one", "options": [["one", "at most one"], ["two", "the body's and a Content-Type header"]]}
+          ],
+          "names": {"post": "HttpRequest(HttpMethod.Post, url)", "get": "HttpRequest(HttpMethod.Get, url)", "connect": "HttpRequest(HttpMethod.of(\"CONNECT\"), url)"},
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["the builder's", "headers and body"]},
+            "C1": {"c": 1, "r": 0, "k": "d", "t": ["not", "CONNECT?"]},
+            "C2": {"c": 2, "r": 0, "k": "d", "t": ["every value", "sendable?"]},
+            "C3": {"c": 3, "r": 0, "k": "d", "t": ["no body, or a", "method with one?"]},
+            "C4": {"c": 4, "r": 0, "k": "d", "t": ["one content", "type at most?"]},
+            "OK": {"c": 5, "r": 0, "k": "t", "lvl": "DELIVER", "t": ["the request,", "immutable"]},
+            "T1": {"c": 1, "r": 1, "k": "t", "lvl": "THROW", "t": ["IllegalArgument-", "Exception"]},
+            "T2": {"c": 2, "r": 1, "k": "t", "lvl": "THROW", "t": ["IllegalArgument-", "Exception"]},
+            "T3": {"c": 3, "r": 1, "k": "t", "lvl": "THROW", "t": ["IllegalArgument-", "Exception"]},
+            "T4": {"c": 4, "r": 1, "k": "t", "lvl": "THROW", "t": ["IllegalArgument-", "Exception"]}
+          },
+          "edges": [
+            ["IN", "C1"],
+            ["C1", "C2", "yes"],
+            ["C2", "C3", "yes"],
+            ["C3", "C4", "yes"],
+            ["C4", "OK", "yes"],
+            ["C1", "T1", "no"],
+            ["C2", "T2", "no"],
+            ["C3", "T3", "no"],
+            ["C4", "T4", "no"]
+          ],
+          "paths": [
+            {
+              "key": "post-get-ok-none",
+              "when": {"method": ["post", "get"], "value": "ok", "body": "none"},
+              "path": ["IN", "C1", "C2", "C3", "C4", "OK"],
+              "outcome": "The request: immutable, identity equality; its toString() prints the method, the redacted URL, the header names and the body's size, never a value or the body.",
+              "irrelevant": ["ct"]
+            },
+            {
+              "key": "post-ok-some-one",
+              "when": {"method": "post", "value": "ok", "body": "some", "ct": "one"},
+              "path": ["IN", "C1", "C2", "C3", "C4", "OK"],
+              "outcome": "The request: immutable, identity equality; its toString() prints the method, the redacted URL, the header names and the body's size, never a value or the body.",
+              "irrelevant": []
+            },
+            {
+              "key": "post-ok-some-two",
+              "when": {"method": "post", "value": "ok", "body": "some", "ct": "two"},
+              "path": ["IN", "C1", "C2", "C3", "C4", "T4"],
+              "outcome": "Throws IllegalArgumentException: a request with a body content type must not also set a Content-Type header.",
+              "irrelevant": []
+            },
+            {
+              "key": "post-get-bad",
+              "when": {"method": ["post", "get"], "value": "bad"},
+              "path": ["IN", "C1", "C2", "T2"],
+              "outcome": "Throws IllegalArgumentException naming the header, never its value: a value must be visible ASCII, space or tab to be sent. HttpHeaders itself refuses only CR, LF and NUL, so such a value builds a header set and fails here.",
+              "irrelevant": ["body", "ct"]
+            },
+            {
+              "key": "get-ok-some",
+              "when": {"method": "get", "value": "ok", "body": "some"},
+              "path": ["IN", "C1", "C2", "C3", "T3"],
+              "outcome": "Throws IllegalArgumentException(\"A GET request must not have a body\"), and the same for HEAD and TRACE.",
+              "irrelevant": ["ct"]
+            },
+            {
+              "key": "connect",
+              "when": {"method": "connect"},
+              "path": ["IN", "C1", "T1"],
+              "outcome": "Throws IllegalArgumentException(\"A CONNECT request is not supported\"): the first check.",
+              "irrelevant": ["value", "body", "ct"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reliable",
+      "label": "Request",
+      "title": "A request through the port",
+      "lede": "A consumer parses a URL, builds a request and sends it through any `HttpTransport`. Step through it, or click any message.",
+      "alt": "A request through the transport port, sequence diagram",
+      "sequence": {
+        "kicker": "REQUEST",
+        "lifelines": [
+          {"key": "consumer-code", "n": "consumer code", "side": "consumer"},
+          {"key": "url", "n": "Url", "side": "server"},
+          {"key": "httprequest-httpheaders", "n": "HttpRequest · HttpHeaders", "side": "server"},
+          {"key": "httptransport", "n": "HttpTransport", "side": "wire"},
+          {"key": "implementation", "n": "an implementation", "side": "external"},
+          {"key": "httpfailure", "n": "HttpFailure", "side": "server"}
+        ],
+        "steps": [
+          {
+            "key": "url-parse-text",
+            "from": "consumer-code",
+            "to": "url",
+            "label": "Url.parse(text)",
+            "n": "Canonical as OkHttp's HttpUrl for ASCII hosts, only ever stricter; pure, on the caller's thread."
+          },
+          {
+            "key": "result-url",
+            "from": "url",
+            "to": "consumer-code",
+            "label": "Result<Url>",
+            "ret": true,
+            "n": "A failure is an IllegalArgumentException with a constant message that never echoes the text."
+          },
+          {
+            "key": "httprequest-httpmethod-get-url-headers",
+            "from": "consumer-code",
+            "to": "httprequest-httpheaders",
+            "label": "HttpRequest(HttpMethod.Get, url) { headers = HttpHeaders { … } }",
+            "n": "Names must be RFC 9110 tokens and values free of CR, LF and NUL; the request factory then refuses CONNECT, an unsendable value, a body on GET, HEAD or TRACE and a second content type."
+          },
+          {
+            "key": "request-or-illegalargumentexception",
+            "from": "httprequest-httpheaders",
+            "to": "consumer-code",
+            "label": "the request, or IllegalArgumentException",
+            "ret": true,
+            "n": "A broken developer-written value throws at construction: a programmer error, never a Result."
+          },
+          {
+            "key": "execute-request",
+            "from": "consumer-code",
+            "to": "httptransport",
+            "label": "execute(request)",
+            "n": "A suspend call through the port; concurrent calls are allowed and the call is main-safe."
+          },
+          {
+            "key": "one-request-per-hop",
+            "from": "httptransport",
+            "to": "implementation",
+            "label": "one request per hop",
+            "n": "Whatever implements the port (OkHttpTransport, a fixture's fake, a consumer's own with the opt-in) sends one request per hop and never retries."
+          },
+          {
+            "key": "status-headers-body",
+            "from": "implementation",
+            "to": "httptransport",
+            "label": "status · headers · body",
+            "ret": true,
+            "n": "A name that is not a token is dropped and CR, LF and NUL in a value become SP: handled, never failed."
+          },
+          {
+            "key": "result-httpresponse",
+            "from": "httptransport",
+            "to": "consumer-code",
+            "label": "Result<HttpResponse>",
+            "ret": true,
+            "n": "Any status in 100..599 is a response, a 304 included; a status outside it is Result.failure(TransportFailure.Protocol). Cancellation is thrown, never wrapped."
+          },
+          {
+            "key": "when-failure-is-transportfailure-timeout",
+            "from": "consumer-code",
+            "to": "httpfailure",
+            "label": "when (failure) { is TransportFailure.Timeout -> …; else -> … }",
+            "n": "Matching the failure model needs no opt-in; the groups may gain leaves, so a when keeps an else."
+          },
+          {
+            "key": "close",
+            "from": "consumer-code",
+            "to": "httptransport",
+            "label": "close()",
+            "n": "Idempotent, non-suspending, never throws; the port's default does nothing."
+          },
+          {
+            "key": "later-execute-closed-transport",
+            "from": "httptransport",
+            "to": "consumer-code",
+            "label": "later execute → Closed(\"transport\")",
+            "ret": true,
+            "n": "After close(), execute returns Result.failure(HttpFailure.Closed(\"transport\"))."
+          }
+        ],
+        "phases": [
+          {"key": "build", "label": "BUILD", "from": "url-parse-text", "to": "request-or-illegalargumentexception"},
+          {"key": "send", "label": "SEND", "from": "execute-request", "to": "when-failure-is-transportfailure-timeout"},
+          {"key": "close", "label": "CLOSE", "from": "close", "to": "later-execute-closed-transport"}
+        ]
+      }
+    },
+    {
+      "key": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles and rules",
+      "lede": "A transport's life under the port's contract, how values are built, and the rules the core holds to.",
+      "cards": [
+        {
+          "key": "transport-s-life",
+          "title": "A transport's life",
+          "sub": "`HttpTransport`'s contract",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "constructed-by-its-implementation-supplied",
+                  "text": "constructed by its implementation: the supplied `OkHttpTransport`, a fixture's `FakeHttpTransport`, or a consumer's own with the opt-in",
+                  "phase": "start"
+                },
+                {
+                  "key": "execute-request-one-request-per",
+                  "text": "`execute(request)`: one request per hop, never a retry; the documented caps reported as their `TransportFailure`; concurrent calls allowed",
+                  "phase": "run"
+                },
+                {
+                  "key": "status-in-100-599-is",
+                  "text": "a status in 100..599 is a response, a `304` included; outside it, `Protocol`; a received entry the types cannot hold is dropped or sanitised, never failed",
+                  "phase": "run"
+                },
+                {
+                  "key": "close-idempotent-non-suspending-never",
+                  "text": "`close()`: idempotent, non-suspending, never throws; the default does nothing",
+                  "phase": "stop"
+                },
+                {"key": "after-it-execute-returns-httpfailure", "text": "after it, `execute` returns `HttpFailure.Closed(\"transport\")`", "phase": "stop"}
+              ]
+            },
+            {"key": "cancellation-is-thrown-never-wrapped", "kind": "note", "text": "**Cancellation is thrown,** never wrapped in a `Result`."}
+          ]
+        },
+        {
+          "key": "building-value",
+          "title": "Building a value",
+          "sub": "the factories",
+          "phase": "start",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "httpheaders-add-name-value-names",
+                  "text": "`HttpHeaders { add(name, value) }`: names are RFC 9110 tokens, values hold no CR, LF or NUL"
+                },
+                {
+                  "key": "httprequest-method-url-refuses-in",
+                  "text": "`HttpRequest(method, url) { … }` refuses, in order: `CONNECT`, an unsendable value, a body on `GET`, `HEAD` or `TRACE`, a second content type"
+                },
+                {"key": "httpresponse-status-url-takes-100", "text": "`HttpResponse(status, url) { … }` takes 100..599; `RedirectHop` 300..399"}
+              ]
+            },
+            {
+              "key": "developer-written-value-throws-illegalargumentexception",
+              "kind": "note",
+              "text": "**A developer-written value throws** `IllegalArgumentException` at construction; text from outside the process returns `Result`."
+            }
+          ]
+        },
+        {
+          "key": "parsing-url",
+          "title": "Parsing a URL",
+          "sub": "`Url.parse`",
+          "body": [
+            {
+              "key": "steps",
+              "kind": "steps",
+              "items": [
+                {
+                  "key": "trim-ends-then-scan-for",
+                  "text": "trim the ends, then scan for a backslash, whitespace, a control character or a lone surrogate",
+                  "phase": "start"
+                },
+                {
+                  "key": "scheme-http-or-https-no",
+                  "text": "the scheme, `http://` or `https://`; no user-info; the port, judged before the host",
+                  "phase": "run"
+                },
+                {
+                  "key": "host-name-in-z-0",
+                  "text": "the host: a name in a-z 0-9 - _ . within the DNS rules with no `xn--` label, or a bracketed IPv6 literal printed in RFC 5952 form",
+                  "phase": "run"
+                },
+                {
+                  "key": "path-query-canonicalised-with-httpurl",
+                  "text": "the path and query canonicalised with `HttpUrl`'s encode sets; the fragment dropped",
+                  "phase": "stop"
+                }
+              ]
+            },
+            {
+              "key": "pure-total-no-step-throws",
+              "kind": "note",
+              "text": "**Pure and total:** no step throws; the first that fails decides the kind, and the message never echoes the input."
+            }
+          ]
+        },
+        {
+          "key": "rules-core-holds-to",
+          "title": "Rules the core holds to",
+          "phase": "run",
+          "body": [
+            {
+              "key": "values-are-immutable-byte-arrays",
+              "kind": "note",
+              "text": "**Values are immutable.** Byte arrays are copied in and read back as copies, so a response shared by several callers cannot be changed by one. `Url`, `HttpMethod`, `HttpHeaders`, `RedirectHop` and the reasons compare by value; `HttpRequest`, `HttpResponse` and `RequestBody` by identity."
+            },
+            {
+              "key": "nothing-prints-secret-tostring-shows",
+              "kind": "note",
+              "text": "**Nothing prints a secret.** `toString()` shows names, the method or status, the redacted URL and sizes, never a header value or a body; a failure's message is constant text plus named non-sensitive fields."
+            },
+            {
+              "key": "common-code-stays-common-webtools",
+              "kind": "note",
+              "text": "**Common code stays common.** `webtools-http-commoncheck` compiles `commonMain` for `js` in `check`, with a no-op `Log` and `Date.now()`, so a JVM API there is a compile error."
+            },
+            {
+              "key": "one-dsl-scope-per-block",
+              "kind": "note",
+              "text": "**One DSL scope per block.** `@WebToolsDsl` marks the eleven builders a consumer's lambda receives, so inside a nested block an outer builder is reached only through its label."
+            },
+            {
+              "key": "one-opt-in-marker-implementing",
+              "kind": "note",
+              "text": "**One opt-in marker.** Implementing a port or subclassing a failure group needs `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; calling, passing and matching need none."
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"key": "start-construction-first-step", "mark": {"phase": "start"}, "text": "start · construction, the first step"},
+        {"key": "run-steady-state-its-rules", "mark": {"phase": "run"}, "text": "run · steady state and its rules"},
+        {"key": "stop-close-last-step", "mark": {"phase": "stop"}, "text": "stop · close, the last step"}
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "key": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "url-parse-httpmethod-return-result",
+              "text": "`Url.parse` and `HttpMethod.of` return `Result.failure(IllegalArgumentException)` with a constant message that never echoes the input."
+            },
+            {
+              "key": "port-returns-its-httpfailure-inside",
+              "text": "A port returns its `HttpFailure` inside the `Result`: a `TransportFailure` leaf (eleven), an `UpstreamFailure`, or a direct leaf: `Closed` after `close()`, `BudgetExhausted`, `DecodeFailure`."
+            },
+            {
+              "key": "thrown-not-returned-illegalargumentexception-from",
+              "text": "Thrown, not returned: `IllegalArgumentException` from a factory given a broken developer-written value; cancellation."
+            },
+            {
+              "key": "catchnonfatal-turns-exception-other-than",
+              "text": "`catchNonFatal` turns an `Exception` other than a cancellation into a failure and lets an `Error` through; `catchNonFatalSuspend`, its counterpart around a suspending port call, also returns a cancellation as a failure while the calling coroutine is still active, and rethrows it once that coroutine is cancelled. Both are internal."
+            },
+            {"key": "retried-inside-nothing-transport-sends", "text": "Retried inside: nothing; a transport sends one request per hop."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "httptransport-wallclock-implement-experimental-behind",
+              "text": "`HttpTransport`, `WallClock` — implement {badge|Experimental} behind `@OptIn(ExperimentalForInheritanceWebToolsApi::class)`; calling and passing them are Stable Core"
+            },
+            {
+              "key": "httpfailure-transportfailure-upstreamfailure-subclass-experimental",
+              "text": "`HttpFailure`, `TransportFailure`, `UpstreamFailure` — subclass {badge|Experimental}, the same marker; their leaves are final, with public constructors but `RateLimited`'s"
+            },
+            {
+              "key": "wallclock-system-needs-no-opt",
+              "text": "`WallClock.System` needs no opt-in; `RefusalReason` and `ExhaustedReason` may gain constants, so a `when` keeps an `else` {badge|Stable Core}"
+            },
+            {
+              "key": "every-value-type-is-final",
+              "text": "Every value type is final, built by its factory over an internal constructor; `WebToolsDsl` marks every builder; the marker itself is never removed {badge|Stable Core}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "test-levels",
+      "title": "Test levels",
+      "sub": "39 classes",
+      "body": [
+        {
+          "key": "bars",
+          "kind": "bars",
+          "label": "Test classes per testing level",
+          "rows": [
+            {"key": "gating", "name": "gating", "count": 3, "text": "3"},
+            {"key": "component", "name": "component", "count": 16, "text": "16"},
+            {"key": "deterministic", "name": "deterministic", "count": 16, "text": "16"},
+            {"key": "non-functional", "name": "non-functional", "count": 4, "text": "4"}
+          ]
+        },
+        {
+          "key": "141-tests-in-com-spartanlabs",
+          "kind": "text",
+          "text": "141 tests in `com.spartanlabs.testing.<level>.webtools.http`: gating 8, component 76, deterministic 48, non-functional 9. Three differentials hold OkHttp 5.5.0 as the oracle for `Url`, its encoders and header names; the gating classes compile a consumer that names, passes and matches the gated types with no opt-in, and one that nests the builders, reaching an outer one through its label. The test report: `webtools-http/build/reports/tests/`. {gap|No integration, e2e or UAT class; on `js` the code is compiled, never tested; three IDE items of the manual UAT pass were not performed.}"
+        }
+      ]
+    },
+    {
+      "key": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "ships-in-webtools-http-1",
+              "text": "Ships in `webtools-http` `1.0.0a`, the module's own version over the root's `1.0.0`, set for the foreign-cancellation fix with no public API change: on Maven Central since 2026-12-22."
+            },
+            {
+              "key": "checked-module-s-abi-dump",
+              "text": "Checked: the module's ABI dump `api/webtools-http.api` (1,031 lines) by `apiCheck`, and the Java 11 floor by `verifyJavaFloor`, both in `check`. {gap|The dump does not record `@SubclassOptInRequired`, and no permanent check proves the effect of `WebToolsDsl`.}"
+            },
+            {
+              "key": "webtoolsdsl-on-request-response-header",
+              "text": "`WebToolsDsl` on the request, response and header builders tightens a consumer's source: a lambda that reaches an outer builder implicitly stops compiling. It shipped with `1.0.0`, the first release, so no published version came before it."
+            },
+            {"key": "experimental-seams-may-change-in", "text": "Experimental seams may change in a minor release; Stable Core changes only in a major."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {"key": "safe-to-share-every-value", "text": "Safe to share: every value type, which is immutable, and `WallClock.System`, which is stateless."},
+            {
+              "key": "httptransport-execute-may-be-called",
+              "text": "`HttpTransport.execute` may be called concurrently and is main-safe, by the contract every implementation meets. A `WallClock` implementation must be safe for concurrent calls and cheap."
+            },
+            {"key": "confined-builder-reachable-only-inside", "text": "Confined: a builder, reachable only inside its factory's lambda."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "httptransport-is-autocloseable-close-is",
+              "text": "`HttpTransport` is `AutoCloseable`: `close()` is idempotent, non-suspending and never throws; the default does nothing. What an implementation frees is its own: see the transport's board."
+            },
+            {"key": "no-other-type-core-holds", "text": "No other type of the core holds a resource."}
+          ]
+        }
+      ]
+    },
+    {
+      "key": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "key": "list",
+          "kind": "list",
+          "items": [
+            {
+              "key": "org-jetbrains-kotlinx-kotlinx-coroutines",
+              "text": "`org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2` — api, the module's one: a suspend API's runtime"
+            },
+            {"key": "kotlin-stdlib-2-2-0", "text": "`kotlin-stdlib` 2.2.0 in compile scope"},
+            {"key": "runtime-only-slf4j-api-2", "text": "Runtime only: `slf4j-api` 2.0.13, behind the logging seam's JVM actual; no slf4j backend ships"},
+            {"key": "who-consumes-it-other-repositories", "text": "Who consumes it: other repositories of this organization only (visibility internal · org)."}
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "key": "roadmap",
+      "title": "Roadmap",
+      "sub": "1 item · 2026-12-22",
+      "body": [
+        {
+          "key": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "key": "webtools-55",
+              "issue": 55,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "[HTTP client stack for BotTools: suspend transport, outbound-URL guard, response cache, call budget and test fakes](board:55) {small|tracking issue}",
+              "chain": {
+                "landed": 11,
+                "total": 11,
+                "units": [
+                  {"name": "Shared build logic", "state": "done"},
+                  {"name": "Java 11 floor (#47)", "state": "done"},
+                  {"name": "webtools-http common core", "state": "done"},
+                  {"name": "Published test fixtures", "state": "done"},
+                  {"name": "Outbound-URL policy", "state": "done"},
+                  {"name": "OkHttp transport", "state": "done"},
+                  {"name": "Response cache", "state": "done"},
+                  {"name": "Call budget", "state": "done"},
+                  {"name": "Call facades", "state": "done"},
+                  {"name": "webtools-feeds", "state": "done"},
+                  {"name": "HTTP-stack documentation", "state": "done"}
+                ]
+              },
+              "badges": [{"key": "closed", "text": "closed"}],
+              "holds": [
+                {
+                  "key": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "key": "webtools-62",
+                      "issue": 62,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: module skeleton, opt-in marker, failure model, request/response types, transport and wall-clock ports, logging seam and the check-only `js` compile",
+                      "board": true,
+                      "note": "unit 3 · this board's system · landed in 7de8207",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-64",
+                      "issue": 64,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: outbound-URL policies `Trusted`/`Untrusted`, `TransportSettings` and the common address classifier",
+                      "board": true,
+                      "note": "unit 5 · added `WebToolsDsl` and marked the builders · landed in 53965c8",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-68",
+                      "issue": 68,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "webtools-http: `UpstreamClient` and `UrlFetcher` composing cache, budget and transport",
+                      "board": true,
+                      "note": "unit 9 · creates `RateLimited` and uses the internal encoders; reworded `RateLimited`'s KDoc and the DSL marker's list · landed in 0374c8d",
+                      "badges": [{"key": "closed", "text": "closed"}]
+                    },
+                    {
+                      "key": "webtools-70",
+                      "issue": 70,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Docs: evergreen `docs/webtools-http-architecture.md` and the README's HTTP-stack and feeds sections",
+                      "board": true,
+                      "note": "unit 11 · landed in c40ff34",
+                      "badges": [{"key": "docs", "text": "docs"}, {"key": "closed", "text": "closed"}]
+                    }
+                  ]
+                },
+                {
+                  "key": "7-more-its-issues-touch",
+                  "kind": "text",
+                  "text": "7 more of its issues touch other systems: #61 and #47 the build, #63 the test fixtures, #65 the transport, #66 the cache, #67 the call budget, #69 webtools-feeds.",
+                  "role": "more"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "4 open · 2026-12-22",
+      "body": [
+        {
+          "key": "issues",
+          "kind": "issues",
+          "rows": [
+            {
+              "key": "webtools-106",
+              "issue": 106,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Log through kotlin-logging instead of slf4j directly",
+              "board": true,
+              "note": "its JVM log seam, `Log.jvm.kt`, calls slf4j directly",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-105",
+              "issue": 105,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
+              "board": true,
+              "note": "five of its types carry the subclass gate: `HttpFailure`, `HttpTransport`, `TransportFailure`, `UpstreamFailure`, `WallClock`",
+              "badges": [{"key": "untyped", "text": "untyped"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-93",
+              "issue": 93,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: `Url.redacted()` shows the path, so a secret carried in a URL's path is logged",
+              "board": true,
+              "note": "`Url.redacted()` hides the query and shows the path; the transport's and the facades' lines print through it",
+              "badges": [{"key": "enhancement", "text": "enhancement"}, {"key": "open", "text": "open"}]
+            },
+            {
+              "key": "webtools-87",
+              "issue": 87,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-http: UrlParseLinearTimeNonFunctionalTest exceeds its 100x bound when the level test tasks run in parallel",
+              "board": true,
+              "note": "one failure in a forced concurrent run; it passes on its own",
+              "badges": [{"key": "bug", "text": "▲ bug", "kind": "bug"}, {"key": "open", "text": "open"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "key": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "key": "issue-boards-that-amended-this",
+              "text": "Issue boards that amended this system: [#62](issue:62) http-core — gap, options, verdict and as built · [#64](issue:64) url-policy — the DSL marker · [#68](issue:68) call-facades — `RateLimited`'s KDoc and the DSL marker's list · [#55](issue:55) the tracking board, the eleven units in landing order"
+            },
+            {
+              "key": "62-plan-as-built-compile",
+              "text": "[#62 plan](file:docs/plans/55-http-client-stack/62-http-core/plan.md) · [as built](file:docs/plans/55-http-client-stack/62-http-core/final-implementation.md) — the compile proof, the differentials, every measurement · [impact](file:docs/plans/55-http-client-stack/62-http-core/impact.md) — what the later units build on · [research](file:docs/plans/55-http-client-stack/62-http-core/research/README.md)"
+            },
+            {
+              "key": "55-architecture-6-2-common",
+              "text": "[#55 architecture](file:docs/plans/55-http-client-stack/architecture.md) — §6.2 the common core, §6.9 the mechanism per type, §9 extension and stability · [#55 consequences](file:docs/plans/55-http-client-stack/consequences.md)"
+            },
+            {"key": "readme-webtools-http-row-its", "text": "[README](file:README.md) — the `webtools-http` row and its install lines, at `1.0.0a`"},
+            {
+              "key": "workspace-dsl-c4-model-beside",
+              "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it · the module it ships in: the [webtools-http](at:docs/dashboards/webtools-http) board · the parts built on it: [URL policy](at:docs/dashboards/webtools-http-url-policy), [OkHttp transport](at:docs/dashboards/webtools-http-transport), [response cache](at:docs/dashboards/webtools-http-cache), [call budget](at:docs/dashboards/webtools-http-budget), [call facades](at:docs/dashboards/webtools-http-facades), [test fixtures](at:docs/dashboards/webtools-http-test-fixtures) · its check module: the [Gradle build](at:docs/dashboards/gradle-build) board"
+            },
+            {
+              "key": "repository-work-board-every-planning",
+              "text": "[Repository work board](work-board:) — every planning and development run in the repository"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `workspace.dsl`. Code is authoritative on any conflict.",
+  "hints": {
+    "structure": "Click a component for its role, source files, where it runs and its place in the C4 model.",
+    "threads": "Click a row for where it runs and what runs there.",
+    "lifecycles": "The lifecycle facts are on the cards themselves, each read from the KDoc and the code."
+  },
+  "links": {
+    "repository": "https://github.com/SpartanLaboratories/WebTools",
+    "source": "https://github.com/SpartanLaboratories/WebTools/blob/master/webtools-http/src/",
+    "workBoard": "at:docs/plans",
+    "boards": {
+      "55": "at:docs/plans/55-http-client-stack",
+      "62": "at:docs/plans/55-http-client-stack/62-http-core",
+      "64": "at:docs/plans/55-http-client-stack/64-url-policy",
+      "68": "at:docs/plans/55-http-client-stack/68-call-facades"
+    }
+  },
+  "record": [
+    "Divergences from the system-board template (2026-11-05, the board's first writing at master 5f221ce): None in the template parts: the board's CSS, tab set, script before MODEL and renderer are the template's. What it fills in: 1. The core tabs are named for what they show: \"Parse and build\" (the decision path: Url.parse and the HttpRequest factory, two variants) and \"Request\" (the sequence: a request through the transport port). 2. The Threads tab says the core starts no thread and lists the caller's thread and an implementation's own threads. 3. The three sides are the core's values, failures and Url with their internals, the seams and markers, and the two JVM actuals. Nothing is removed. Refreshed at feat/issue-68-call-facades 806b489 (2026-11-06): RateLimited's producer and its retryAfter, the encoders' user and the DSL marker's sixteen builders, after the call facades changed only KDoc here; #68 and #93 in the Context."
+  ]
+}
+</script>
 
 <!-- The board's state. A verbatim copy of state.json beside the board (scripts/embed.js state.json index.html state): its stamp, version and
      last amendment, which apply-state.js restamps on a feature branch and at the landing (system/RULES.md §10). -->
@@ -1226,8 +2623,8 @@ const CONTENT=(()=>{ const e=document.getElementById("content"), none={slots:{},
 function localizeTimes(root){ (root||document).querySelectorAll("time[datetime]").forEach(t=>{ const u=STAMP_RE.test(t.getAttribute("datetime"))&&utcIso(t.getAttribute("datetime")); if(!u||t.dataset.local) return;
   t.dataset.local="1"; t.title=`${u} (UTC)`; t.textContent=new Date(u).toLocaleString(undefined,LOCAL_FMT); }); }
 window.addEventListener("DOMContentLoaded",()=>localizeTimes());
-const REPO="https://github.com/SpartanLaboratories/WebTools";
-const SRC=REPO+"/blob/master/webtools-http/src/"; // fill: every d.files entry links under here
+const REPO=CONTENT.links.repository;
+const SRC=CONTENT.links.source; // fill: every d.files entry links under here
 const NS="http://www.w3.org/2000/svg";
 const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
 const txt=(p,x,y,lines,cls,anchor,dy)=>{const t=mk("text",{x,y,class:cls||"","text-anchor":anchor||"start"},p);(Array.isArray(lines)?lines:[lines]).forEach((l,i)=>{const s=mk("tspan",{x,dy:i?(dy||12):0},t);s.textContent=l;});return t;};
@@ -1241,7 +2638,7 @@ const flink=f=>SRC?`<a href="${SRC}${f}" target="_blank" rel="noopener">${f}</a>
    and the title opens the board, written <a data-board="N">title</a> by hand, plain text while the issue has none. A lone #n opens
    the board when one exists and the GitHub issue otherwise: ilink(n), or <a data-issue="N">#N</a> by hand. linkIssues() resolves
    the hand-written ones at load. */
-const BOARDS={"55":"../../plans/55-http-client-stack/dashboard.html","62":"../../plans/55-http-client-stack/62-http-core/dashboard.html","64":"../../plans/55-http-client-stack/64-url-policy/dashboard.html","68":"../../plans/55-http-client-stack/68-call-facades/dashboard.html"}; // fill: issue number → its issue board relative to this board, on this one line, e.g. {"38":"../../plans/38-slug/dashboard.html"}
+const BOARDS=CONTENT.links.boards; // fill: issue number → its issue board relative to this board, on this one line, e.g. {"38":"../../plans/38-slug/dashboard.html"}
 /* the newest board of each issue on this machine (plan/RULES.md §1, "The newest board on this machine"): docs/plans/.live/boards.js, beside the
    live marker, which board.js --live writes in every checkout; opened from disk, an issue's link opens it (a run in flight in a worktree,
    a landed issue's live view copy) before BOARDS, the boards as committed; a published copy has no marker */
@@ -1252,7 +2649,7 @@ const boardOf=n=>(LIVE_BOARDS&&LIVE_BOARDS.get(String(n)))||(Object.prototype.ha
    marker, docs/plans/.live/index.js, which board.js --live writes in each checkout. A link to the repository work board opens the live view when
    its marker loads (the board on this machine), else the committed one, else stays plain text: the hand-written
    <a data-workboard>repository work board</a>, and the Plans card's line the renderer adds when the board has none. */
-const WORK_BOARD={"committed":"../../plans/index.html","live":"../../plans/.live/index.js"}; // fill: the repository work board relative to this board, on this one line: {"committed": "../../plans/index.html" or null, "live": "../../plans/.live/index.js"}
+const WORK_BOARD=CONTENT.links.workBoard; // fill: the repository work board relative to this board, on this one line: {"committed": "../../plans/index.html" or null, "live": "../../plans/.live/index.js"}
 /* A live marker (plan/RULES.md §5): a script in the git-ignored docs/plans/.live/ that sets one key of window.DASHBOARDS_LIVE; cb gets
    its value, or null when the marker is not there (a published copy, another clone, no live view on this machine). */
 function liveMark(src,key,cb){ if(!src){ cb(null); return; } const sc=document.createElement("script"); sc.src=src+(src.includes("?")?"&":"?")+"t="+Date.now();
@@ -1294,156 +2691,7 @@ function arrowDefs(svg,id,color){ const d=mk("defs",{},svg); const m=mk("marker"
    What the renderers below draw: the map, the C4 elements its boxes are, the threads, the decision paths, the sequence and the board's own
    words, taken from the content block (system/content.schema.json says what each field is). */
 const MODEL = {
-  // The board's colour groups: server = the core's values, failure model and Url with their internals (blue), wire = the seams and markers a
-  // consumer calls, implements or meets in its builders (teal), client = the two JVM actuals (purple); the consumer's code, and what lies outside the core.
-  sides:{server:"the core · commonMain",client:"the JVM actuals · jvmMain",wire:"the seams and markers · commonMain",consumer:"the consumer's code",external:"outside the core: an implementation of a port, the rest of the stack"},
-  // Map node id → DSL element id.
-  c4:{core:"webtools.core",failures:"webtools.core.failures",tf:"webtools.core.failures",uf:"webtools.core.failures",leaves:"webtools.core.failures",
-      req:"webtools.core.values",resp:"webtools.core.values",headers:"webtools.core.values",method:"webtools.core.values",body:"webtools.core.values",hop:"webtools.core.values",reasons:"webtools.core.reasons",
-      url:"webtools.core.url",parsing:"webtools.core.pipeline",host:"webtools.core.pipeline",enc:"webtools.core.pipeline",problem:"webtools.core.pipeline",
-      syntax:"webtools.core.syntax",log:"webtools.core.log",helpers:"webtools.core.helpers",epoch:"webtools.core.helpers",
-      seams:"webtools.core",marker:"webtools.core.marker",transport:"webtools.core.transport",clock:"webtools.core.clock",dsl:"webtools.core.dsl",
-      jvm:"webtools.core.actuals",logJvm:"webtools.core.actuals",epochJvm:"webtools.core.actuals"},
-  structure: {
-    h:560,
-    lanes:[["THE CORE · commonMain",40,44,"start"],["THE SEAMS · gated ports and markers",960,44,"end"],["JVM ACTUALS · jvmMain",960,292,"end"]],
-    notes:[{x:40,y:524,lines:["Compiled for js in check by webtools-http-commoncheck, a part of the Gradle build, which supplies a no-op Log and Date.now();","the policy, the transport, the cache, the call budget and the test fixtures are built on this core, each on its own board."]}],
-    nodes:[
-      {id:"core",side:"server",vis:"pub",container:true,x:40,y:56,w:640,h:440,t:"webtools-http-core",s:"package com.spartanlabs.webtools.http · explicitApi() · in webtools-http 1.0.0a",
-        d:{role:"The common core of the HTTP stack: one flat package where internal does the hiding. Built on webtools.kotlin-multiplatform-library with one jvm() target at the Java 11 floor; kotlinx-coroutines-core 1.10.2 is the module's one api dependency. The opt-in is a language setting of commonMain and jvmMain in the module's build file, so the test source sets and the fixtures stay a consumer without it.",vis:"public · part of webtools-http",files:["commonMain/kotlin/com/spartanlabs/webtools/http/"],threads:["the caller's thread or coroutine"]}},
-      {id:"failures",side:"server",vis:"pub",container:true,x:56,y:96,w:608,h:124,t:"HttpFailure",s:"abstract · gated · the Result payload of every port",
-        d:{role:"The root of the failure model, an Exception subclassed only with the opt-in; catching, matching and reading are Stable Core. Every message is the type's constant text plus named non-sensitive fields; a cause is kept for diagnostics only. Match the groups you care about and keep an else.",vis:"public · abstract class · Experimental (subclass)",files:["commonMain/kotlin/com/spartanlabs/webtools/http/HttpFailure.kt"]}},
-      {id:"tf",side:"server",vis:"pub",x:72,y:136,w:284,h:68,t:"TransportFailure",s:["11 final leaves: Timeout · ConnectFailed","DnsFailed · TlsFailed · Protocol · Io","InvalidRequest · RefusedByPolicy · 3 more"],
-        d:{role:"What a transport reports: a gated group with eleven final leaves, each with a public constructor a seam implementer can call. RefusedByPolicy carries a RefusalReason; BodyTooLarge its limit and declared size; TooManyRedirects its limit; RetryRefused a refused second exchange.",vis:"public · abstract class · Experimental (subclass)",files:["commonMain/kotlin/com/spartanlabs/webtools/http/TransportFailure.kt"]}},
-      {id:"uf",side:"server",vis:"pub",x:364,y:136,w:148,h:68,t:"UpstreamFailure",s:["status · RateLimited","UpstreamError"],
-        d:{role:"What the server answered: RateLimited(status, retryAfter), whose constructor is internal because only the call facades create it, its retryAfter the longer of the server's Retry-After and the time the budget stays paused, measured when the failure was created, zero when neither named a wait; and UpstreamError(status, headers, body), which keeps headers and body as copies and never prints them.",vis:"public · abstract class · Experimental (subclass)",files:["commonMain/kotlin/com/spartanlabs/webtools/http/UpstreamFailure.kt"]}},
-      {id:"leaves",side:"server",vis:"pub",x:520,y:136,w:132,h:68,t:"Direct leaves",s:["Closed","BudgetExhausted","DecodeFailure"],
-        d:{role:"Final leaves of HttpFailure itself: Closed(component) after a component is closed, BudgetExhausted(wait, reason, window) with an ExhaustedReason, DecodeFailure(cause).",vis:"public · final classes · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/HttpFailure.kt"]}},
-      {id:"req",side:"server",vis:"pub",x:56,y:232,w:148,h:46,t:"HttpRequest",s:["factory · Builder","identity equality"],
-        d:{role:"An immutable request: method, URL, headers and an optional body. The factory refuses, in this order, CONNECT, an unsendable header value, a body on GET, HEAD or TRACE, and a body's content type beside a Content-Type header, with IllegalArgumentException. toString() never prints a value or the body.",vis:"public · final class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/HttpRequest.kt"],threads:["the caller's thread or coroutine"]}},
-      {id:"resp",side:"server",vis:"pub",x:212,y:232,w:148,h:46,t:"HttpResponse",s:["status 100..599 · redirects","body copied in and out"],
-        d:{role:"An immutable response: status, URL, headers, the redirect chain and the body, both copied in and read back as copies, so a response shared by several callers cannot be changed by one of them. Identity equality.",vis:"public · final class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/HttpResponse.kt"]}},
-      {id:"headers",side:"server",vis:"pub",x:368,y:232,w:140,h:46,t:"HttpHeaders",s:["ordered · token names","sensitive entries"],
-        d:{role:"An immutable, ordered list of entries. Names are RFC 9110 tokens, values hold no CR, LF or NUL; lookup folds ASCII letters only. Entry.isSensitive is true when flagged or for Authorization, Proxy-Authorization, Cookie and Set-Cookie; addSensitive only marks an entry, and toString() prints names only.",vis:"public · final class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/HttpHeaders.kt"]}},
-      {id:"method",side:"server",vis:"pub",x:516,y:232,w:148,h:46,t:"HttpMethod",s:["of(name): Result","7 constants"],
-        d:{role:"An RFC 9110 token, compared case-sensitively. of(name) returns a constant for its exact name, a new instance for any other token, and a failure with a constant message otherwise.",vis:"public · final class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/HttpMethod.kt"]}},
-      {id:"body",side:"server",vis:"pub",x:56,y:286,w:148,h:38,t:"RequestBody",s:"bytes · media type or null",
-        d:{role:"A request body: its bytes, copied, and an optional RFC 9110 media type. A frozen-shape public constructor; identity equality.",vis:"public · final class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/RequestBody.kt"]}},
-      {id:"hop",side:"server",vis:"pub",x:212,y:286,w:148,h:38,t:"RedirectHop",s:"requested URL · 3xx status",
-        d:{role:"One followed redirect: the URL requested and the 300..399 status it answered with; value equality, redacted toString().",vis:"public · final class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/RedirectHop.kt"]}},
-      {id:"reasons",side:"server",vis:"pub",x:368,y:286,w:296,h:38,t:"RefusalReason · ExhaustedReason",s:"open constants classes · 9 and 4 constants",
-        d:{role:"Why a policy refused (Scheme, UserInfo, HostForm, ReservedName, DeniedAddress, Port, HostNotPinned, InsecureRedirect, SensitiveHeader) and why a budget is exhausted (Window, Paused, CostExceedsLimit, QueueFull). Equal by name; a when over them keeps an else.",vis:"public · final classes · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/RefusalReason.kt","commonMain/kotlin/com/spartanlabs/webtools/http/ExhaustedReason.kt"]}},
-      {id:"url",side:"server",vis:"pub",container:true,x:56,y:334,w:608,h:86,t:"Url",s:"parse(text): Result<Url> · toString() the full URL · redacted() for logs",
-        d:{role:"A canonical http or https URL. parse rewrites text exactly as OkHttp 5.5.0's HttpUrl does for ASCII hosts and is only ever stricter; equality and hash are on the canonical text. There is no builder: a URL is assembled as text, then parsed. A failure is a Result of an IllegalArgumentException with a constant message.",vis:"public · final class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/Url.kt"],threads:["the caller's thread or coroutine"]}},
-      {id:"parsing",side:"server",vis:"int",x:72,y:372,w:184,h:38,t:"UrlParsing",s:"trim · scan · scheme · authority · port",
-        d:{role:"The parse pipeline: pure steps joined with flatMap, none throwing; the first failing step decides the kind. The port is judged before the host.",vis:"internal",files:["commonMain/kotlin/com/spartanlabs/webtools/http/UrlParsing.kt"]}},
-      {id:"host",side:"server",vis:"int",x:264,y:372,w:130,h:38,t:"UrlHost",s:"names · IPv6 · RFC 5952",
-        d:{role:"Host canonicalisation: a name in a-z 0-9 - _ . within the DNS length rules and with no xn-- label, or a bracketed IPv6 literal printed in RFC 5952 form; digits-and-dots hosts stay as written.",vis:"internal",files:["commonMain/kotlin/com/spartanlabs/webtools/http/UrlHost.kt"]}},
-      {id:"enc",side:"server",vis:"int",x:402,y:372,w:130,h:38,t:"UrlEncoding",s:"path · query · encoders",
-        d:{role:"The path and query canonicalisers with HttpUrl's encode sets, and the internal encodePathSegment and encodeQueryComponent the call facades assemble a call's URL with.",vis:"internal",files:["commonMain/kotlin/com/spartanlabs/webtools/http/UrlEncoding.kt"]}},
-      {id:"problem",side:"server",vis:"int",x:540,y:372,w:112,h:38,t:"UrlProblem",s:"11 kinds",
-        d:{role:"The kinds of failure and their constant messages, carried by the internal UrlParseException that tests read.",vis:"internal",files:["commonMain/kotlin/com/spartanlabs/webtools/http/UrlProblem.kt"]}},
-      {id:"syntax",side:"server",vis:"int",x:56,y:432,w:150,h:48,t:"HttpSyntax",s:["token · value rules","media type · sanitiser"],
-        d:{role:"The shared predicates the value types use, the fixtures' .http codec reuses through the association, and the transport reuses: the token rule, the container and sendable value rules, the media type, the ASCII-only fold and the received-value sanitiser.",vis:"internal · object",files:["commonMain/kotlin/com/spartanlabs/webtools/http/HttpSyntax.kt"]}},
-      {id:"log",side:"server",vis:"int",x:214,y:432,w:150,h:48,t:"Log seam",s:["expect logger(name)","debug · info · warn"],
-        d:{role:"An internal logging seam with {} placeholders; a trailing Throwable is the exception. OkHttpTransport, the resolver guard, CaffeineResponseCache and WindowedCallBudget log through it, each keeping headers, bodies, credentials, addresses and values out of its lines.",vis:"internal · interface · expect",files:["commonMain/kotlin/com/spartanlabs/webtools/http/Log.kt"],threads:["the caller's thread or coroutine","a transport's own threads"]}},
-      {id:"helpers",side:"server",vis:"int",x:372,y:432,w:140,h:48,t:"Helpers",s:["flatMap","catchNonFatal"],
-        d:{role:"A third copy of Result.flatMap, whose header names the other two; catchNonFatal turns an Exception other than CancellationException into a failure and lets an Error through; catchNonFatalSuspend, its counterpart around a suspending port call, returns a CancellationException as a failure too while the calling coroutine is still active. The cache's loader runner, the transport's hops and the facades' dispatch use them.",vis:"internal · inline functions",files:["commonMain/kotlin/com/spartanlabs/webtools/http/ResultExtensions.kt","commonMain/kotlin/com/spartanlabs/webtools/http/NonFatal.kt"],threads:["the caller's thread or coroutine"]}},
-      {id:"epoch",side:"server",vis:"int",x:520,y:432,w:144,h:48,t:"epochMillisNow",s:["expect · read by","WallClock.System"],
-        d:{role:"The platform's wall clock, as an internal expect function with one actual per target.",vis:"internal · expect",files:["commonMain/kotlin/com/spartanlabs/webtools/http/EpochMillis.kt"]}},
-      {id:"seams",side:"wire",vis:"pub",container:true,x:690,y:56,w:270,h:222,t:"Seams and markers",s:"implement with the opt-in · call without",
-        d:{role:"What a consumer implements, calls or meets in its builders: the one opt-in marker, the two gated ports and the DSL marker.",vis:"public · Experimental (implement); calling Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/ExperimentalForInheritanceWebToolsApi.kt","commonMain/kotlin/com/spartanlabs/webtools/http/HttpTransport.kt","commonMain/kotlin/com/spartanlabs/webtools/http/WallClock.kt","commonMain/kotlin/com/spartanlabs/webtools/http/WebToolsDsl.kt"]}},
-      {id:"marker",side:"wire",vis:"pub",x:704,y:94,w:242,h:36,t:"ExperimentalForInheritanceWebToolsApi",s:"@RequiresOptIn(ERROR) · never removed",
-        d:{role:"Marks the seams whose implementation or subclassing is Experimental. Applied only through @SubclassOptInRequired on the twelve gated types (five here, the cache's port and the budget's six) and @OptIn in an implementer. Its message is one string literal, so the module's own errors carry it.",vis:"public · annotation class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/ExperimentalForInheritanceWebToolsApi.kt"]}},
-      {id:"transport",side:"wire",vis:"pub",x:704,y:136,w:242,h:36,t:"HttpTransport",s:"suspend execute · close() · 8 points",
-        d:{role:"The seam between the stack and the network: execute(request): Result<HttpResponse>, and close(), empty by default. Its KDoc states an eight-point contract: one request per hop and no retry; the documented caps; a 304 a response, a status outside 100..599 Protocol; received entries sanitised, not failed; cancellation thrown; Closed after an idempotent close(); concurrent calls allowed; main-safe. OkHttpTransport is the supplied implementation; the fixtures' FakeHttpTransport and the recorder's decorator implement it for tests.",vis:"public · interface · AutoCloseable · Experimental (implement)",files:["commonMain/kotlin/com/spartanlabs/webtools/http/HttpTransport.kt"],threads:["the caller's thread or coroutine","a transport's own threads"]}},
-      {id:"clock",side:"wire",vis:"pub",x:704,y:178,w:242,h:36,t:"WallClock · System",s:"nowEpochMillis · may step backwards",
-        d:{role:"Wall-clock milliseconds since the epoch; may step backwards. WallClock.System, nested, final and stateless, reads epochMillisNow() and needs no opt-in. An implementation must be safe for concurrent calls and cheap; the call budget reads it beside its time source, and the fixtures' VirtualClock implements it.",vis:"public · interface · Experimental (implement); System Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/WallClock.kt"],threads:["the caller's thread or coroutine"]}},
-      {id:"dsl",side:"wire",vis:"pub",x:704,y:220,w:242,h:36,t:"WebToolsDsl",s:"@DslMarker on the 11 builders",
-        d:{role:"The module's DSL marker, on the header, request and response builders here and on the settings, policy, cache-policy, Caffeine-cache, rate-window, rate-signals and windowed-budget builders of the other parts and the endpoint, call, fetch, client and fetcher builders of the call facades, sixteen in all: inside a nested block only the innermost builder is an implicit receiver, and an outer one is reached through its label. Its retention is the default, RUNTIME on the JVM.",vis:"public · annotation class · Stable Core",files:["commonMain/kotlin/com/spartanlabs/webtools/http/WebToolsDsl.kt"]}},
-      {id:"jvm",side:"client",vis:"int",container:true,x:690,y:302,w:270,h:96,t:"jvmMain",s:"the core's two JVM actuals",
-        d:{role:"The jvm() target's actuals of the core's two expect declarations, compiled to Java 11 bytecode.",vis:"internal · source set",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/Log.jvm.kt","jvmMain/kotlin/com/spartanlabs/webtools/http/EpochMillis.jvm.kt"]}},
-      {id:"logJvm",side:"client",vis:"int",x:704,y:340,w:116,h:42,t:"Log.jvm.kt",s:"slf4j",
-        d:{role:"The JVM actual of logger(name), wrapping slf4j's LoggerFactory; a trailing Throwable argument is the exception, as slf4j reads it.",vis:"internal · actual",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/Log.jvm.kt"]}},
-      {id:"epochJvm",side:"client",vis:"int",x:828,y:340,w:118,h:42,t:"EpochMillis.jvm.kt",s:"currentTimeMillis()",
-        d:{role:"The JVM actual of epochMillisNow(): System.currentTimeMillis().",vis:"internal · actual",files:["jvmMain/kotlin/com/spartanlabs/webtools/http/EpochMillis.jvm.kt"]}}
-    ]
-  },
-  threads:{
-    "the caller's thread or coroutine":{side:"server",kind:"the caller's",daemon:false,created:"never by the core: every call runs where the caller makes it",runs:"Url.parse, HttpMethod.of, the factories and their builders, WallClock.System.nowEpochMillis(), catchNonFatal and flatMap, and the entry into a transport's suspend execute(request) and its close().",sends:[],note:"The core creates no thread, scope or timer."},
-    "a transport's own threads":{side:"wire",kind:"an implementation's",daemon:false,created:"by an implementation of HttpTransport, never by the core: OkHttpTransport's daemon dispatcher is the supplied one",runs:"the blocking I/O behind execute: the contract's point 8 makes execute main-safe, so an implementation moves it off the caller's thread and documents which dispatcher it uses.",sends:[],note:"Whether these threads are daemons is the implementation's: OkHttpTransport's are."}
-  },
-  flows:[
-    {id:"parse",label:"Url.parse",kicker:"URL PARSE",runsOn:"the caller's thread or coroutine",foot:"runs on the caller's thread · pure, never throws",
-     controls:[{key:"text",label:"Text",def:"ok",options:[["ok","https://Example.com/a/../b?q"],["empty","   (blank)"],["chars","http://h/a b"],["scheme","ftp://h/"],["user","http://u@h/"],["port","http://h:0/"],["host","http://[1:2:3:4:5:6:7::8]/"],["idn","http://xn--abc/"]]}],
-     names:{ok:"https://Example.com/a/../b?q",empty:"blank text",chars:"a space inside",scheme:"another scheme",user:"user-info",port:"port 0",host:"a malformed IPv6 literal",idn:"an xn-- label"},
-     nodes:{
-      TRIM:{c:0,r:0,k:"d",t:["text left after","trimming the ends?"]},
-      SCAN:{c:1,r:0,k:"d",t:["no \\, space, control","or lone surrogate?"]},
-      SCHEME:{c:2,r:0,k:"d",t:["http:// or","https:// ?"]},
-      AUTH:{c:3,r:0,k:"d",t:["no @ in","the authority?"]},
-      PORT:{c:4,r:0,k:"d",t:["port 1..65535,","or none?"]},
-      HOST:{c:5,r:0,k:"d",t:["host a valid name","or IPv6 literal?"]},
-      ASM:{c:6,r:0,k:"p",t:["canonical path","and query; no #"]},
-      OK:{c:6,r:1,k:"t",lvl:"DELIVER",t:["Result.success","(Url)"]},
-      F0:{c:0,r:1,k:"t",lvl:"REFUSE",t:["Empty"]},
-      F1:{c:1,r:1,k:"t",lvl:"REFUSE",t:["Backslash · White-","spaceOrControl · …"]},
-      F2:{c:2,r:1,k:"t",lvl:"REFUSE",t:["Scheme"]},
-      F3:{c:3,r:1,k:"t",lvl:"REFUSE",t:["UserInfo"]},
-      F4:{c:4,r:1,k:"t",lvl:"REFUSE",t:["Port"]},
-      F5:{c:5,r:1,k:"t",lvl:"REFUSE",t:["Host · HostEncoding","· HostIdn"]}},
-     edges:[["TRIM","SCAN","yes"],["SCAN","SCHEME","yes"],["SCHEME","AUTH","yes"],["AUTH","PORT","yes"],["PORT","HOST","yes"],["HOST","ASM","yes"],["ASM","OK"],
-            ["TRIM","F0","no"],["SCAN","F1","no"],["SCHEME","F2","no"],["AUTH","F3","no"],["PORT","F4","no"],["HOST","F5","no"]],
-     rules(s){ const steps=["TRIM","SCAN","SCHEME","AUTH","PORT","HOST"], fail={empty:0,chars:1,scheme:2,user:3,port:4,host:5,idn:5}[s.text];
-       const msg=["The URL is empty.","The URL contains whitespace or a control character.","The URL must begin with http:// or https://.","The URL contains user-info.","The URL port must be a number from 1 to 65535.",s.text==="idn"?"The URL host contains an internationalised (xn--) label.":"The URL host is not a valid host name or IP address literal."];
-       if(fail==null) return {path:[...steps,"ASM","OK"],outcome:"Result.success: https://example.com/b?q — the host lower-cased and the dot segments resolved; the default port is implied.",irrelevant:[]};
-       return {path:[...steps.slice(0,fail+1),"F"+fail],outcome:`Result.failure(IllegalArgumentException): "${msg[fail]}" The message never echoes the input.`,irrelevant:[]}; }},
-    {id:"request",label:"HttpRequest(method, url) { }",kicker:"REQUEST FACTORY",runsOn:"the caller's thread or coroutine",foot:"the factory's checks, in the order the code makes them · a developer-written value throws",
-     controls:[{key:"method",label:"Method",def:"post",options:[["post","POST"],["get","GET, HEAD or TRACE"],["connect","CONNECT"]]},
-               {key:"value",label:"A header value",def:"ok",options:[["ok","visible ASCII, space or tab"],["bad","another character, say é"]]},
-               {key:"body",label:"Body",def:"none",options:[["none","none"],["some","a body"]]},
-               {key:"ct",label:"Content type",def:"one",options:[["one","at most one"],["two","the body's and a Content-Type header"]]}],
-     names:{post:"HttpRequest(HttpMethod.Post, url)",get:"HttpRequest(HttpMethod.Get, url)",connect:"HttpRequest(HttpMethod.of(\"CONNECT\"), url)"},
-     nodes:{
-      IN:{c:0,r:0,k:"p",t:["the builder's","headers and body"]},
-      C1:{c:1,r:0,k:"d",t:["not","CONNECT?"]},
-      C2:{c:2,r:0,k:"d",t:["every value","sendable?"]},
-      C3:{c:3,r:0,k:"d",t:["no body, or a","method with one?"]},
-      C4:{c:4,r:0,k:"d",t:["one content","type at most?"]},
-      OK:{c:5,r:0,k:"t",lvl:"DELIVER",t:["the request,","immutable"]},
-      T1:{c:1,r:1,k:"t",lvl:"THROW",t:["IllegalArgument-","Exception"]},
-      T2:{c:2,r:1,k:"t",lvl:"THROW",t:["IllegalArgument-","Exception"]},
-      T3:{c:3,r:1,k:"t",lvl:"THROW",t:["IllegalArgument-","Exception"]},
-      T4:{c:4,r:1,k:"t",lvl:"THROW",t:["IllegalArgument-","Exception"]}},
-     edges:[["IN","C1"],["C1","C2","yes"],["C2","C3","yes"],["C3","C4","yes"],["C4","OK","yes"],["C1","T1","no"],["C2","T2","no"],["C3","T3","no"],["C4","T4","no"]],
-     rules(s){ const p=["IN","C1"], R=(outcome,irrelevant)=>({path:p,outcome,irrelevant:irrelevant||[]});
-       if(s.method==="connect"){ p.push("T1"); return R("Throws IllegalArgumentException(\"A CONNECT request is not supported\"): the first check.",["value","body","ct"]); }
-       p.push("C2");
-       if(s.value==="bad"){ p.push("T2"); return R("Throws IllegalArgumentException naming the header, never its value: a value must be visible ASCII, space or tab to be sent. HttpHeaders itself refuses only CR, LF and NUL, so such a value builds a header set and fails here.",["body","ct"]); }
-       p.push("C3");
-       if(s.body==="some"&&s.method==="get"){ p.push("T3"); return R("Throws IllegalArgumentException(\"A GET request must not have a body\"), and the same for HEAD and TRACE.",["ct"]); }
-       p.push("C4");
-       if(s.body==="some"&&s.ct==="two"){ p.push("T4"); return R("Throws IllegalArgumentException: a request with a body content type must not also set a Content-Type header."); }
-       p.push("OK"); return R("The request: immutable, identity equality; its toString() prints the method, the redacted URL, the header names and the body's size, never a value or the body.",s.body==="none"?["ct"]:[]); }}
-  ],
-  sequence:{
-    kicker:"REQUEST",
-    lifelines:[{n:"consumer code",side:"consumer"},{n:"Url",side:"server"},{n:"HttpRequest · HttpHeaders",side:"server"},{n:"HttpTransport",side:"wire"},{n:"an implementation",side:"external"},{n:"HttpFailure",side:"server"}],
-    phases:[["BUILD",0,3],["SEND",4,8],["CLOSE",9,10]],
-    steps:[
-      {f:0,t:1,l:"Url.parse(text)",n:"Canonical as OkHttp's HttpUrl for ASCII hosts, only ever stricter; pure, on the caller's thread."},
-      {f:1,t:0,l:"Result<Url>",ret:true,n:"A failure is an IllegalArgumentException with a constant message that never echoes the text."},
-      {f:0,t:2,l:"HttpRequest(HttpMethod.Get, url) { headers = HttpHeaders { … } }",n:"Names must be RFC 9110 tokens and values free of CR, LF and NUL; the request factory then refuses CONNECT, an unsendable value, a body on GET, HEAD or TRACE and a second content type."},
-      {f:2,t:0,l:"the request, or IllegalArgumentException",ret:true,n:"A broken developer-written value throws at construction: a programmer error, never a Result."},
-      {f:0,t:3,l:"execute(request)",n:"A suspend call through the port; concurrent calls are allowed and the call is main-safe."},
-      {f:3,t:4,l:"one request per hop",n:"Whatever implements the port (OkHttpTransport, a fixture's fake, a consumer's own with the opt-in) sends one request per hop and never retries."},
-      {f:4,t:3,l:"status · headers · body",ret:true,n:"A name that is not a token is dropped and CR, LF and NUL in a value become SP: handled, never failed."},
-      {f:3,t:0,l:"Result<HttpResponse>",ret:true,n:"Any status in 100..599 is a response, a 304 included; a status outside it is Result.failure(TransportFailure.Protocol). Cancellation is thrown, never wrapped."},
-      {f:0,t:5,l:"when (failure) { is TransportFailure.Timeout -> …; else -> … }",n:"Matching the failure model needs no opt-in; the groups may gain leaves, so a when keeps an else."},
-      {f:0,t:3,l:"close()",n:"Idempotent, non-suspending, never throws; the port's default does nothing."},
-      {f:3,t:0,l:"later execute → Closed(\"transport\")",ret:true,n:"After close(), execute returns Result.failure(HttpFailure.Closed(\"transport\"))."}
-    ]
-  }
+  ...CONTENT.model
 };
 
 /* =========================================================================
@@ -2667,7 +3915,7 @@ addDisplayPlaces();
 
 /* ---------- Tabs ---------- */
 const tabs=[...document.querySelectorAll(".tab")];
-const DEFAULT_INSPECT={structure:"<p>Click a component for its role, source files, where it runs and its place in the C4 model.</p>",threads:"<p>Click a row for where it runs and what runs there.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each read from the KDoc and the code.</p>"};
+const DEFAULT_INSPECT={structure:"<p>Click a component or a tag for its role, source files, threads and its place in the C4 model.</p>",threads:"<p>Click a thread for when it is created, what runs on it and what it sends.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each with its source.</p>",...CONTENT.hints};
 displayIdle(DEFAULT_INSPECT);
 function show(id){
   tabs.forEach(t=>{ const on=t.id===id; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute("aria-controls")).hidden=!on; });
