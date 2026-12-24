@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The Spartan Laboratories logo is the redrawn one, on the project site and in the API reference.
+
 ## [1.0.0a] - 2026-12-22
 
 ### Fixed
