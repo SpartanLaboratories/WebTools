@@ -3,11 +3,11 @@ window.dashboardLive&&window.dashboardLive("board",
 {
   "schema": "work-board/1",
   "repo": "SpartanLaboratories/WebTools",
-  "generated": "2026-12-25T08:33:33Z",
+  "generated": "2026-12-25T19:49:56Z",
   "asOf": "2026-12-25",
   "tree": {
-    "ref": "master",
-    "sha": "bf50b40"
+    "ref": "feat/issue-41-rate-bound-drop-warnings",
+    "sha": "1e86e9b"
   },
   "links": {
     "repoBoard": "../dashboards/index.html",
@@ -367,18 +367,78 @@ window.dashboardLive&&window.dashboardLive("board",
       "blocks": [],
       "board": "41-rate-bound-drop-warnings/dashboard.html",
       "folder": "41-rate-bound-drop-warnings/",
-      "branch": null,
+      "branch": "feat/issue-41-rate-bound-drop-warnings",
       "system": "webtools-udp",
-      "step": "research",
-      "detail": "Writing the questions that need evidence from outside this codebase.",
-      "since": "2026-12-25T08:23:44Z",
-      "updated": "2026-12-25T08:23:44Z",
-      "qa": [],
+      "step": "document",
+      "detail": "Document: 6 of 7 stages done; Document commit current.",
+      "since": "2026-12-25T18:33:22Z",
+      "updated": "2026-12-25T19:49:41Z",
+      "qa": [
+        {
+          "pass": 1,
+          "verdict": "changes-requested",
+          "date": "2026-12-25",
+          "at": "2026-12-25T17:51:59Z",
+          "findings": {
+            "test": 13,
+            "code": 3
+          },
+          "severity": {
+            "minor": 4,
+            "other": 12
+          },
+          "route": "remediation",
+          "note": "All 684 automated tests of the module passed. Two faults in rare conditions: the timer's thread is released before its count is written, so a blocked log target gathers one waiting thread per window; and a log target that throws while the limit closes loses the remaining counts. The other findings are missing or timing-dependent tests around late timers, closing during warnings and the shared limit.",
+          "report": "build/reports/tests/index.html",
+          "reportCopy": "41-rate-bound-drop-warnings/ca070e8d/tests/index.html"
+        },
+        {
+          "pass": 2,
+          "verdict": "changes-requested",
+          "date": "2026-12-25",
+          "at": "2026-12-25T18:15:33Z",
+          "findings": {
+            "test": 2,
+            "code": 2
+          },
+          "severity": {
+            "minor": 0,
+            "other": 4
+          },
+          "route": "remediation",
+          "note": "All 697 automated tests passed, and five repeats of the timing and contention classes were clean. Both earlier faults are fixed. Left: the test of the timer's one thread seldom catches the old order; no test covers a timer task that throws; the timer's shutdown comment says a due task is dropped, though it still runs; and the return comment of stopListening promises that the open count was written, which it no longer reports.",
+          "report": "build/reports/tests/index.html",
+          "reportCopy": "41-rate-bound-drop-warnings/949b5d33/tests/index.html"
+        },
+        {
+          "pass": 3,
+          "verdict": "changes-requested",
+          "date": "2026-12-25",
+          "at": "2026-12-25T18:32:49Z",
+          "findings": {
+            "test": 0,
+            "code": 1
+          },
+          "severity": {
+            "minor": 1,
+            "other": 0
+          },
+          "route": "on-the-spot",
+          "note": "All 698 automated tests passed and no fault was found in the code or the tests. The one finding: the as-built record did not list five reworded comments in the server's source.",
+          "report": "build/reports/tests/index.html",
+          "reportCopy": "41-rate-bound-drop-warnings/dda89436/tests/index.html",
+          "inPlace": "fixed"
+        }
+      ],
       "qaMax": 3,
-      "status": "planning",
+      "status": "building",
       "fixOf": null,
       "landed": null,
-      "reconciliation": null,
+      "reconciliation": {
+        "state": "planned",
+        "landed": null,
+        "total": null
+      },
       "active": true,
       "systemName": "webtools-udp",
       "run": {
@@ -387,7 +447,7 @@ window.dashboardLive&&window.dashboardLive("board",
             "step": "interview",
             "label": "Interview · visit 1",
             "family": "planning",
-            "shade": 50,
+            "shade": 33,
             "from": "2026-12-25T02:14:13Z",
             "to": "2026-12-25T02:16:49Z",
             "ms": 156000
@@ -396,7 +456,7 @@ window.dashboardLive&&window.dashboardLive("board",
             "step": "interview",
             "label": "Interview · visit 2",
             "family": "planning",
-            "shade": 50,
+            "shade": 33,
             "from": "2026-12-25T02:50:03Z",
             "to": "2026-12-25T03:05:57Z",
             "ms": 954000
@@ -405,19 +465,141 @@ window.dashboardLive&&window.dashboardLive("board",
             "step": "interview",
             "label": "Interview · visit 3",
             "family": "planning",
-            "shade": 50,
+            "shade": 33,
             "from": "2026-12-25T08:15:47Z",
             "to": "2026-12-25T08:23:44Z",
             "ms": 477000
+          },
+          {
+            "step": "research",
+            "label": "Research",
+            "family": "planning",
+            "shade": 67,
+            "from": "2026-12-25T08:23:44Z",
+            "to": "2026-12-25T09:12:08Z",
+            "ms": 2904000
+          },
+          {
+            "step": "plan",
+            "label": "Plan",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-12-25T09:12:08Z",
+            "to": "2026-12-25T17:19:26Z",
+            "ms": 29238000
+          },
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-12-25T17:19:26Z",
+            "to": "2026-12-25T17:21:45Z",
+            "ms": 139000
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-12-25T17:21:45Z",
+            "to": "2026-12-25T17:39:32Z",
+            "ms": 1067000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-12-25T17:39:32Z",
+            "to": "2026-12-25T17:51:59Z",
+            "ms": 747000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-12-25T17:51:59Z",
+            "to": "2026-12-25T18:02:00Z",
+            "ms": 601000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 2",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-12-25T18:02:00Z",
+            "to": "2026-12-25T18:15:33Z",
+            "ms": 813000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction of Quality Review 2",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-12-25T18:15:33Z",
+            "to": "2026-12-25T18:21:34Z",
+            "ms": 361000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 3",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-12-25T18:21:34Z",
+            "to": "2026-12-25T18:32:49Z",
+            "ms": 675000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction of Quality Review 3",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-12-25T18:32:49Z",
+            "to": "2026-12-25T18:33:22Z",
+            "ms": 33000
           }
         ],
-        "activeMs": 1587000,
+        "activeMs": 38165000,
         "untimed": 1,
         "rows": 7,
         "asBuilt": {
-          "pending": 7
+          "amended": 3,
+          "as-planned": 4
         },
-        "qa": [],
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-12-25T17:51:59Z",
+            "findings": {
+              "test": 13,
+              "code": 3
+            },
+            "route": "remediation"
+          },
+          {
+            "pass": 2,
+            "verdict": "changes-requested",
+            "at": "2026-12-25T18:15:33Z",
+            "findings": {
+              "test": 2,
+              "code": 2
+            },
+            "route": "remediation"
+          },
+          {
+            "pass": 3,
+            "verdict": "changes-requested",
+            "at": "2026-12-25T18:32:49Z",
+            "findings": {
+              "test": 0,
+              "code": 1
+            },
+            "route": "on-the-spot"
+          }
+        ],
         "sized": "2026-12-25T02:14:13Z",
         "merged": null
       },
@@ -2925,46 +3107,63 @@ window.dashboardLive&&window.dashboardLive("board",
   "roadmap": [],
   "unscheduled": [
     {
+      "issue": 131,
+      "title": "verifyJavaFloor skips versioned classes that Java 11 loads",
+      "labels": [],
+      "created": "2026-12-25",
+      "system": "gradle-build"
+    },
+    {
+      "issue": 130,
+      "title": "webtools-udp: bound the per-handshake INFO logs on the server",
+      "labels": [],
+      "created": "2026-12-25",
+      "system": "webtools-udp"
+    },
+    {
       "issue": 129,
       "title": "Move the multiplatform modules onto the build framework",
       "labels": [],
       "created": "2026-12-25",
-      "system": null
+      "system": "gradle-build"
     },
     {
       "issue": 128,
       "title": "Move the JVM modules onto the build framework",
       "labels": [],
       "created": "2026-12-25",
-      "system": null
+      "system": "gradle-build"
     },
     {
       "issue": 126,
       "title": "The Dokka theme leaves the version row black in the API reference's header on narrow screens",
       "labels": [],
       "created": "2026-12-24",
-      "system": null
+      "system": null,
+      "unassigned": true
     },
     {
       "issue": 124,
       "title": "The word \"SPARTAN\" in the current logo cannot be read on the site's and the API reference's dark headers",
       "labels": [],
       "created": "2026-12-24",
-      "system": null
+      "system": null,
+      "unassigned": true
     },
     {
       "issue": 122,
       "title": "The published POM's SCM connection uses git://, which GitHub no longer serves",
       "labels": [],
       "created": "2026-12-23",
-      "system": null
+      "system": "gradle-build"
     },
     {
       "issue": 116,
       "title": "Record the system type and adoption state of each system",
       "labels": [],
       "created": "2026-12-13",
-      "system": null
+      "system": null,
+      "unassigned": true
     },
     {
       "issue": 113,
@@ -2973,7 +3172,8 @@ window.dashboardLive&&window.dashboardLive("board",
         "type: bug"
       ],
       "created": "2026-11-30",
-      "system": null
+      "system": null,
+      "unassigned": true
     },
     {
       "issue": 111,

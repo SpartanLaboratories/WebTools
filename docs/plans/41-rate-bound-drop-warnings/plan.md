@@ -5,8 +5,8 @@
 - **Branch:** `feat/issue-41-rate-bound-drop-warnings`, cut from `origin/master` at `bf50b40`.
 - **Plans:** the implementation of the limit, its wiring, its one setting, its tests and its documents.
 - **Related documents:** [research](research/README.md) and [consequences](consequences.md).
-- **Status:** planning only.
-- **Version:** `webtools-udp/build.gradle.kts` gets its version and comment line when the change lands.
+- **Status:** built. The as-built record, with every deviation from this plan, is [`final-implementation.md`](final-implementation.md).
+- **Version:** `2.1.0`, set with its comment line in `webtools-udp/build.gradle.kts`.
 
 Line numbers are those of the sources before this change.
 
@@ -69,7 +69,7 @@ Line numbers are those of the sources before this change.
 - The warnings for a throwing application handler: `HandshakeCoordinator.kt:433`, `:437`, `:486`; `MultiConnectionUDPClient.kt:468`; `UDPSendReceiveServer.kt:145`.
 - The client's warning for a failed receive (`MultiConnectionUDPClient.kt:662`). It reports the socket, not a datagram.
 - Every other WARN that File-by-file changes does not list.
-- INFO and ERROR lines.
+- INFO and ERROR lines. A sender can also repeat some INFO lines ([#130](https://github.com/SpartanLaboratories/WebTools/issues/130)).
 - Counts per sender, or a sender's address in the count line.
 - Limiting the server's handshake replies ([#57](https://github.com/SpartanLaboratories/WebTools/issues/57)).
 - The move to kotlin-logging ([#106](https://github.com/SpartanLaboratories/WebTools/issues/106)).
@@ -1528,5 +1528,5 @@ Order: S1, S2, S3, S4, S5.
 
 Follow-ups, none of them part of this change:
 
-- INFO lines that a sender can also repeat: a handshake from a registered origin (`HandshakeCoordinator.kt:339`), a refused one (`:368`), and one from a new address each time (`:381`, `:394`). No issue yet.
+- INFO lines that a sender can also repeat: a handshake from a registered origin (`HandshakeCoordinator.kt:339`), a refused one (`:368`), and one from a new address each time (`:381`, `:394`). Tracked as [#130](https://github.com/SpartanLaboratories/WebTools/issues/130), "webtools-udp: bound the per-handshake INFO logs on the server".
 - [#106](https://github.com/SpartanLaboratories/WebTools/issues/106) will change how `warn` is called.
