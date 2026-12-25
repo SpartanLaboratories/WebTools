@@ -25,7 +25,7 @@ API reference and project site: <https://spartanlaboratories.github.io/WebTools/
 
 ```kotlin
 dependencies {
-    implementation("io.github.spartanlaboratories:webtools-udp:2.0.1a")
+    implementation("io.github.spartanlaboratories:webtools-udp:2.1.0")
     // and/or
     implementation("io.github.spartanlaboratories:webtools-scraping:1.0.0")
     implementation("io.github.spartanlaboratories:webtools-browser:1.0.0")
@@ -37,8 +37,8 @@ dependencies {
 ```
 
 Requires JDK 11 or newer (`webtools-scraping` and `webtools-browser` 1.0.0: JDK 23 or newer). Built with Kotlin 2.2.
-Gradle sorts `webtools-udp` `2.0.1a` below `2.0.1` and `webtools-http` `1.0.0a` below `1.0.0`, so request either
-`strictly` if another dependency asks for the plain version, as `webtools-feeds` 1.0.0 does for `webtools-http`.
+Gradle sorts `webtools-http` `1.0.0a` below `1.0.0`, so request it `strictly` if another dependency asks for the
+plain version, as `webtools-feeds` 1.0.0 does.
 
 `webtools-http` is a Kotlin Multiplatform module that publishes `webtools-http` and `webtools-http-jvm`;
 a Gradle build resolves the right one itself, a Maven build depends on `webtools-http-jvm`. Its `okhttp-jvm`
@@ -451,9 +451,15 @@ it — application payloads carry 2 bytes of framing overhead (`0x90` + channel)
 
 ### Repeated warnings
 
-A datagram that is dropped, refused or truncated, or that makes `admit` throw, is logged as a warning, and whoever sends
-the datagrams decides how often that happens. Each `MultiConnectionUDPServer`, `MultiConnectionUDPClient` and
-`UDPSendReceiveServer` therefore limits these warnings, per kind of warning and never per sender:
+Whoever sends the datagrams decides how often a warning about them repeats. Each class therefore limits these warnings,
+per kind of warning and never per sender:
+
+- `MultiConnectionUDPServer`: a datagram that is dropped or truncated, a malformed `Iam` that is refused, an `admit` that
+  throws, and a datagram the server failed to handle.
+- `MultiConnectionUDPClient`: a datagram that is dropped or truncated.
+- `UDPSendReceiveServer`: a datagram that is truncated.
+
+The limit works like this:
 
 - The first warning of a kind is written in full at WARN.
 - Further ones of that kind inside the window are written in full at DEBUG and counted.
@@ -461,8 +467,8 @@ the datagrams decides how often that happens. Each `MultiConnectionUDPServer`, `
   `Repeated warning "Unhandled datagram type": 5321 more in the last 10.0s, logged at DEBUG only`.
 - After a window in which nothing was held back, the next one is written in full again.
 
-The window is 10 seconds. The `repeatedWarningWindowMillis` constructor parameter changes it, and `0` writes every
-warning in full:
+Each class has a constructor that takes the window as `repeatedWarningWindowMillis` (protected on the server), and the
+constructors without it use 10 seconds. `0` writes every warning in full:
 
 ```kotlin
 val server = object : MultiConnectionUDPServer(

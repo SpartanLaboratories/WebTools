@@ -7,11 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The Spartan Laboratories logo is the redrawn one, on the project site and in the API reference.
+
+## [webtools-udp 2.1.0] - 2026-12-25
+
 ### Added
 
-- `webtools-udp`: `MultiConnectionUDPServer`, `MultiConnectionUDPClient` and `UDPSendReceiveServer` take an optional
-  `repeatedWarningWindowMillis` constructor parameter, the window of the new limit on repeated warnings. It defaults to
-  `MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS` (10 seconds),
+- `webtools-udp`: `MultiConnectionUDPServer`, `MultiConnectionUDPClient` and `UDPSendReceiveServer` each have a new
+  constructor that takes `repeatedWarningWindowMillis`, the window of the new limit on repeated warnings (protected on the
+  server). The constructors without it use `MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS` (10 seconds),
   `MultiConnectionUDPServer.DISABLED_REPEATED_WARNING_WINDOW` (`0`) writes every warning in full, and a negative value
   throws `IllegalArgumentException`. Every earlier constructor form stays (Issue #41).
 
@@ -23,7 +29,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `admit` and the server's warning for a datagram it failed to handle. It is on by default, so a log holds fewer WARN
   lines, and anything that counts them or alerts on their number sees fewer. Drops, replies and delivery are unchanged
   (Issue #41).
-- The Spartan Laboratories logo is the redrawn one, on the project site and in the API reference.
 
 ## [1.0.0a] - 2026-12-22
 

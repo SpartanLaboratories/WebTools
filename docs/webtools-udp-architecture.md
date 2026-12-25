@@ -44,15 +44,15 @@ document directly.
 | `ReliableRetransmitBuffer`, `ReliableReorderBuffer`, `ReliableRtoEstimator`, `ReliableWireFormat`, `SerialSequence` | internal | The engine's parts: the in-flight window, the receive reorder window, the private RTO estimator, the `0xA0`/`0xA1` codec, RFC 1982 arithmetic |
 | `LinkQualityTracker`, `Rtt`, `KeepAlive`, `Liveness`, `HandshakeProtocol` | internal | The probe's estimator, RTT/RTO maths, keepalive and idle-sweep timing rules, `Iam` parsing |
 | `UnreliableConnectionChannel`, `UnsupportedUdpChannel`, `ReliableConnectionChannel` | internal | The `UdpChannel` implementations behind `Connection.channel` |
-| `RepeatedWarningLimit` | internal | Bounds the warnings that incoming datagrams can repeat: the first of a kind in full, further ones in its window at DEBUG, then one count |
+| `RepeatedWarningLimit` | internal | Bounds the warnings that incoming datagrams can repeat: the first of a kind in full, further ones in its window at DEBUG, then one count. Senders, and values in a message, are not kept apart, because a sender controls both |
 | `WarningKind` / `DatagramWarning` / `HandshakeDefect` | internal | The fixed list of warning kinds the limit counts by |
-| `OneShotSchedule` / `OneShotScheduler` | internal | The run-once timer seam behind the count, on one daemon thread that exists only while a count is open |
+| `OneShotSchedule` / `OneShotScheduler` | internal | The run-once timer seam behind the count, so that the limit can be tested without a real timer. It runs on one daemon thread that exists only while a count is open. `PeriodicSchedule` does not fit: it repeats, it is keyed by a peer, and its thread stays until it is shut down |
 
 Ownership: the server owns one `HandshakeCoordinator`, which owns
 `Registrations` (0..N `Registration`s); each `Registration` may own one
 `ReliableChannelEngine` and one `LinkQualityTracker`. A client owns at most
 one of each for its single server session
-(`MultiConnectionUDPServer.kt:328`, `Registrations.kt:50,87`). The server owns one
+(`MultiConnectionUDPServer.kt:326`, `Registrations.kt:50,87`). The server owns one
 `RepeatedWarningLimit`, shared by its listener loop, `CommonChannel`, the
 coordinator and every engine. A client owns one, shared with its engine.
 `UDPSendReceiveServer` has its own (§10). Each limit owns one `OneShotScheduler`.
@@ -146,8 +146,9 @@ The two "channel byte 0x00?" decisions are the channel-byte guard's (Issue
 the registration lookup. The reliable check sits after the `reg == null`
 check and before `reliableEngineFor`.
 
-Every WARN in this chart, and each of the client's, is written through the limit
-on repeated warnings (`RepeatedWarningLimit`).
+Every WARN in this chart, and each of the client's for a dropped or truncated
+datagram, is written through the limit on repeated warnings
+(`RepeatedWarningLimit`).
 
 Client differences, in prose (flowcharts have no note syntax):
 - The client's loop runs on `mcupc-listener`.
@@ -278,8 +279,8 @@ and `listenSocket`) with no handshake and no registration — there is no
 `Connection` to key a `ReliableChannelEngine` or a retransmit schedule to.
 Giving it one would mean standing up a second, parallel reliability stack
 for a primitive nobody builds a session on. Source:
-`UDPSendReceiveServer.kt:38-46`.
+`UDPSendReceiveServer.kt:34-42`.
 
-It has a `RepeatedWarningLimit` of its own, for its one warning (the truncated
-datagram), with a `udpsrs-warnings` daemon thread that exists only while a count
+It has a `RepeatedWarningLimit` of its own, for its truncated-datagram
+warning, with a `udpsrs-warnings` daemon thread that exists only while a count
 is open. `stopListening()` writes an open count.
