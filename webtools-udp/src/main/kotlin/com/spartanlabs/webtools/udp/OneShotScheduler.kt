@@ -4,9 +4,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
 /**
- * The seam [RepeatedWarningLimit] needs onto a task that runs once, so that the limit can be tested
- * without a real timer. [PeriodicSchedule] does not fit: it repeats, it is keyed by a peer, and its
- * thread stays until it is shut down.
+ * The seam through which [RepeatedWarningLimit] runs a task once, after a delay.
  */
 internal interface OneShotSchedule {
     /**
@@ -35,7 +33,10 @@ internal interface OneShotSchedule {
 internal class OneShotScheduler(private val threadName: String) : OneShotSchedule {
     private var executor: ScheduledThreadPoolExecutor? = null
 
-    /** How many tasks have been scheduled and have not finished yet, a running one included. */
+    /**
+     * How many tasks have been scheduled and have not finished yet, a running one included. Tasks that
+     * [shutdown] drops stay counted, which has no effect: the thread is already released by then.
+     */
     private var unfinished = 0
 
     private var shutDown = false
@@ -45,7 +46,7 @@ internal class OneShotScheduler(private val threadName: String) : OneShotSchedul
         check(!shutDown) { "one-shot scheduler already shut down" }
         executor().schedule({ try { task() } finally { finished() } }, delayNanos, TimeUnit.NANOSECONDS)
         unfinished++
-    }.onFailure { if (unfinished == 0) releaseThread() }
+    }.onFailure { if (unfinished == 0) releaseThread() } // a failed schedule must not leave an idle thread
 
     @Synchronized
     override fun shutdown() {

@@ -56,8 +56,8 @@ internal class CommonChannel(port: Int, private val warningLimit: RepeatedWarnin
     /**
      * Blocks until a datagram arrives, then decodes it.
      * @param buffer a caller-owned, reused receive buffer
-     * @return the decoded [Inbound], or [Result.failure] on a
-     * [java.net.SocketException] (socket closed) or a decode failure
+     * @return the decoded [Inbound], or [Result.failure] with what the socket's receive
+     * raised: a [java.net.SocketException] once it is closed, or another [java.io.IOException]
      */
     fun receive(buffer: ByteArray): Result<Inbound> = runCatching {
         val packet = DatagramPacket(buffer, buffer.size)
@@ -77,7 +77,7 @@ internal class CommonChannel(port: Int, private val warningLimit: RepeatedWarnin
         // text is now consulted only for the unframed `Iam` handshake bootstrap
         // (HandshakeCoordinator.classify) - every post-REGISTERED datagram is
         // routed off the DatagramType tag in bytes[0], not off this string.
-        val text = String(bytes, Charsets.UTF_8).trim() // unchanged semantics
+        val text = String(bytes, Charsets.UTF_8).trim()
         Inbound(origin, bytes, text)
     }.onFailure { log.trace("receive() failed: {}", it.message) }
 

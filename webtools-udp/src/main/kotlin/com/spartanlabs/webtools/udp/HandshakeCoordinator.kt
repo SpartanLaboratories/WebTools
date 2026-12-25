@@ -5,7 +5,7 @@ import java.net.InetSocketAddress
 
 /**
  * The heart of [MultiConnectionUDPServer], with the socket pulled out behind
- * injected collaborators so it can be tested with no real I/O. It is four things
+ * injected collaborators so it can be tested with no real I/O. It is seven things
  * at once:
  *
  * - the **handshake state machine** - an unframed `Iam` line is parsed once and
@@ -73,7 +73,7 @@ import java.net.InetSocketAddress
  * @param onDisconnect invoked when a registered connection stops being
  * addressable (`TIMEOUT` / `SUPERSEDED` / `TERMINATED`); called inline, so it is
  * expected to marshal onto the dispatch executor itself
- * @param idleTimeoutMillis idle threshold in milliseconds; `0` (the default)
+ * @param idleTimeoutMillis idle threshold in milliseconds; `0`
  * disables liveness tracking entirely - no per-datagram refresh, no sweep
  * @param keepAliveSchedule the timer seam backing [scheduleKeepAlive] /
  * [cancelKeepAlive]; a [PeriodicScheduler] in production, a fake in tests
@@ -409,7 +409,8 @@ internal class HandshakeCoordinator(
                 .onFailure { log.warn("Failed to terminate superseded connection '{}'", name, it) }
         }
         val connection = newConnection(name, origin, this)
-        // FIXME(#49): registers before the REGISTERED 2 send; a failed send orphans the registration.
+        // FIXME(#49): registers before the REGISTERED 2 send. If that send fails, the origin stays registered but
+        // onRegistered never runs, not even when the client repeats its Iam. The handshake must complete then too.
         registrations.add(Registration(connection))
         log.info("Registered connection '{}' for {}", name, origin)
         return send(HandshakeProtocol.REGISTERED_DATAGRAM, origin).map { onRegistered(connection) }
@@ -542,13 +543,9 @@ internal class HandshakeCoordinator(
     }
 
     override fun scheduleProbe(peer: InetSocketAddress, intervalMillis: Long): Result<Unit> {
-        // Floor check duplicated verbatim in MultiConnectionUDPClient.startProbe (Issue #34) rather
-        // than extracted - see docs/plans/34-probe-cadence/architecture.md §6.1. It must run before
-        // any state is touched: writing probeIntervalMillis first would let a rejected call switch
-        // off loss aging on a probe that is already running. The floor lives on TransportWireFormat,
-        // not PeriodicSchedule, because scheduleTick is shared with the 50 ms retransmit tick, and not
-        // on KeepAlive, which held the old poll-division clamp this floor replaces but is
-        // scheduling-cadence policy, not a probe-protocol constant.
+        // The floor check runs before any state is touched: writing probeIntervalMillis first would let a
+        // rejected call switch off loss aging on a probe that is already running. MultiConnectionUDPClient.startProbe
+        // makes the same check; keep the two alike.
         return runCatching {
             require(intervalMillis >= TransportWireFormat.MIN_PROBE_INTERVAL_MILLIS) {
                 "intervalMillis must be >= ${TransportWireFormat.MIN_PROBE_INTERVAL_MILLIS}, was $intervalMillis"

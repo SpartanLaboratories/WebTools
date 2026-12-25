@@ -80,9 +80,9 @@ interface Connection {
      * this connection's data as an `0x90` unreliable datagram; any payload bytes
      * are delivered intact - there is no reserved first byte.
      *
-     * The delivered copy is at most 65507 bytes (the maximum UDP payload over
-     * IPv4); an inbound datagram larger than that is delivered truncated to that
-     * length, not rejected.
+     * An inbound datagram larger than the server's `receiveBufferBytes` (by default
+     * 65507, the maximum UDP payload over IPv4) is delivered truncated to it, not
+     * rejected, so the delivered copy is never longer.
      *
      * The default implementation is a lossy UTF-8 round-trip over [actuate];
      * [UDPConnection] overrides it to deliver the datagram bytes verbatim.
@@ -188,8 +188,7 @@ interface Connection {
      * The default implementation returns [Result.failure] - only the production
      * [UDPConnection] supports a scheduled keepalive.
      *
-     * @param intervalMillis output-idle time before a keepalive is sent; must be > 0.
-     * Defaults to [TransportWireFormat.DEFAULT_KEEPALIVE_INTERVAL_MILLIS] (20 s).
+     * @param intervalMillis output-idle time before a keepalive is sent; must be > 0
      * @return [Result.success] once armed, or the failure that prevented it
      */
     fun startKeepAlive(intervalMillis: Long): Result<Unit> =

@@ -17,7 +17,8 @@ import java.net.SocketException
  *
  * ### Maximum payload
  * A received datagram is decoded whole up to **65507 bytes** (the maximum UDP
- * payload over IPv4, and the default [receiveBufferBytes]). A datagram larger
+ * payload over IPv4, and the default [receiveBufferBytes]), and the text is then
+ * trimmed of leading and trailing whitespace. A datagram larger
  * than the configured buffer is delivered **truncated, not rejected** (a warning is
  * logged; see "Repeated warnings"). For real-network use keep frames under the path MTU (**~1200 bytes**)
  * to avoid IP fragmentation and the loss it brings.
@@ -30,11 +31,6 @@ import java.net.SocketException
  * exists only while such a count is open. A window of `0` writes every warning in full; a negative
  * one throws [IllegalArgumentException] before a port is bound.
  *
- * @param targetAddress the address messages sent via [send] are delivered to
- * @param sendPort the port on [targetAddress] that messages sent via [send] are delivered to
- * @param listenPort the local port this server binds to receive incoming datagrams
- * @param receiveBufferBytes size of the datagram receive buffer, 512..65507; defaults to 65507
- *
  * ### No [DeliveryMode] / [UdpChannel] surface, by design
  * This type deliberately has no reliable-ordered channel, and never will. It is a
  * standalone **two-socket** primitive (`sendSocket` plus a separately-bound
@@ -45,8 +41,12 @@ import java.net.SocketException
  * reliability stack for a primitive nobody builds a session on. See
  * `docs/webtools-udp-architecture.md` for the full reasoning.
  *
- * @param repeatedWarningWindowMillis the window for repeated warnings in milliseconds; defaults to
- * [MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], `0` turns the limit off
+ * @param targetAddress the address messages sent via [send] are delivered to
+ * @param sendPort the port on [targetAddress] that messages sent via [send] are delivered to
+ * @param listenPort the local port this server binds to receive incoming datagrams
+ * @param receiveBufferBytes size of the datagram receive buffer, 512..65507; defaults to 65507
+ * @param repeatedWarningWindowMillis the window for repeated warnings in milliseconds; a constructor
+ * without it uses [MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], `0` turns the limit off
  */
 class UDPSendReceiveServer
 /**
@@ -121,7 +121,8 @@ constructor(
      * Sends raw bytes to [targetAddress]:[sendPort].
      * @param byteArray the payload to send
      * @return [Result.success] if the datagram was handed to the socket, or
-     * [Result.failure] holding the [java.io.IOException] that prevented it
+     * [Result.failure] holding what prevented it: a [java.io.IOException], or an
+     * [IllegalArgumentException] if [sendPort] is out of range
      */
     fun send(byteArray: ByteArray): Result<Unit> {
         log.trace("Sending {} byte(s) to {}:{}", byteArray.size, targetAddress, sendPort)
@@ -140,8 +141,8 @@ constructor(
 
     /**
      * Starts a background thread that blocks on [listenSocket]'s receive, decoding
-     * each incoming datagram as a UTF-8 string and passing it to [onMessage] along
-     * with the sender's address.
+     * each incoming datagram as a UTF-8 string and passing it, trimmed of leading and
+     * trailing whitespace, to [onMessage] along with the sender's address.
      *
      * @param onMessage invoked on the listener thread for every datagram received
      * @return [Result.success] once the listener thread is running, or
@@ -201,9 +202,11 @@ constructor(
 
     /**
      * Signals the background listener loop to stop, closes [listenSocket], interrupting any in-progress
-     * blocking `receive()` call, and writes any open count of repeated warnings. From then on each warning
-     * is written in full.
-     * @return [Result.success] if the listen socket was released, or the failure that prevented it
+     * blocking `receive()` call, writes any open count of repeated warnings and ends the `udpsrs-warnings`
+     * thread that writes them (once a count it is already writing is out). From then on each warning is
+     * written in full.
+     * @return [Result.success] if the listen socket was released, or the failure that prevented it; a lost
+     * warning count is not reported
      */
     fun stopListening(): Result<Unit> {
         log.info("Stopping listener on port {}", listenPort)
@@ -216,8 +219,9 @@ constructor(
     }
 
     /**
-     * Stops listening (which writes any open count of repeated warnings), closes both the
-     * send and listen sockets, and waits (up to [LISTENER_JOIN_TIMEOUT_MILLIS]) for the listener thread to terminate.
+     * Stops listening (which writes any open count of repeated warnings and ends the thread that
+     * writes them, see [stopListening]), closes both the send and listen sockets, and waits (up to
+     * [LISTENER_JOIN_TIMEOUT_MILLIS]) for the listener thread to terminate.
      *
      * Both sockets are released even if one of the steps fails, so a partial
      * failure never leaks a bound port.

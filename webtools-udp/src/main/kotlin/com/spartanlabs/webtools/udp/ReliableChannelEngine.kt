@@ -151,15 +151,11 @@ internal class ReliableChannelEngine(
 
     /**
      * Resends every in-flight entry whose RTO has elapsed (at most
-     * [MAX_RETRANSMITS_PER_TICK] per call), each piggybacking the current
-     * ack/bitfield and clearing [ackPending]. Otherwise, if there is inbound
-     * data to acknowledge (the §3.6 delayed-ack guard - RFC 1122 §4.2.3.2),
-     * sends one standalone `0xA1` instead and clears [ackPending] - the
-     * standalone-ack timer coalesced onto the retransmit tick (design doc
-     * OD-2), rather than a dedicated faster ack-delay timer. If neither is
-     * true, an idle channel's tick does nothing at all. Shaped as `() -> Unit`
-     * so [MultiConnectionUDPClient] / [HandshakeCoordinator] can hand this
-     * straight to a [PeriodicSchedule.scheduleTick].
+     * [MAX_RETRANSMITS_PER_TICK] per call), each carrying the current
+     * ack/bitfield, and clears [ackPending]. With nothing to resend but inbound
+     * data still to acknowledge, sends one standalone `0xA1` instead and clears
+     * [ackPending]. With neither, it sends nothing. [MultiConnectionUDPClient]
+     * and [HandshakeCoordinator] hand it to [PeriodicSchedule.scheduleTick].
      */
     @Synchronized
     fun onRetransmitTick() {
@@ -193,22 +189,13 @@ internal class ReliableChannelEngine(
         private const val SENTINEL_ACK = 0xFFFF
         private const val SENTINEL_ACK_BITFIELD = 0
 
-        /**
-         * The retransmit/standalone-ack tick cadence: fast enough to bound
-         * retransmit lateness at 25% of the 200 ms RTO floor, cheap enough
-         * (with the §3.6 ack guard) that an idle channel's tick costs nothing
-         * measurable. `internal` per OD-5 - implementation tuning, not contract.
-         */
+        /** How often [onRetransmitTick] runs, in milliseconds. Retransmissions and standalone acks wait for it. */
+        // Also how late a retransmission can be: 25% of the 200 ms RTO floor. A longer tick slows recovery from loss.
         const val DEFAULT_RETRANSMIT_TICK_MILLIS = 50L
 
-        /**
-         * The most in-flight entries [onRetransmitTick] will retransmit in one
-         * call: a burst-size ceiling (not congestion control, D9 stands) that
-         * bounds how long one tick can hold the engine's lock - and therefore
-         * how long it can stall the listener thread sharing that lock via
-         * [onInboundDatagram] - against a black-holed peer with a full window.
-         * `internal` per OD-5 - implementation tuning, not contract.
-         */
+        /** The most in-flight entries one [onRetransmitTick] call resends; the rest wait for the next tick. */
+        // Bounds how long one tick holds the engine's lock, which the listener thread needs in onInboundDatagram.
+        // A larger value can stall that thread longer when a peer with a full window stops answering.
         const val MAX_RETRANSMITS_PER_TICK = 32
     }
 }

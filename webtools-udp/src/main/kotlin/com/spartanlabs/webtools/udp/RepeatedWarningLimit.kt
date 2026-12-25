@@ -16,9 +16,8 @@ import kotlin.time.DurationUnit
  * - After a window in which nothing was held back, the next warning is written in full again.
  *
  * One object serves one [MultiConnectionUDPServer], [MultiConnectionUDPClient] or
- * [UDPSendReceiveServer]. It never keeps apart senders, or values in a message, because a sender
- * controls both. It decides how a warning is written and nothing else: the caller still drops,
- * replies and delivers as before.
+ * [UDPSendReceiveServer]. It counts all senders, and all values in a message, together. It decides how a
+ * warning is written and nothing else: the caller still drops, replies and delivers as before.
  *
  * ```mermaid
  * sequenceDiagram
@@ -70,15 +69,13 @@ internal class RepeatedWarningLimit(
 
     /**
      * Writes one warning to [log]: at WARN, or at DEBUG when it is held back.
-     *
-     * Inline so that a log pattern that prints the caller names the class and method that wrote the
-     * warning, not this one.
      * @param log the caller's logger; the counts of [kind] go to it too
      * @param kind which warning this is
      * @param format the slf4j message pattern
      * @param args the pattern's arguments; a trailing [Throwable] is logged with its stack trace
      */
-    @Suppress("NOTHING_TO_INLINE") // inlined for the caller's place in the log, not for speed
+    @Suppress("NOTHING_TO_INLINE") // inlined for the caller's place in the log, not for speed:
+    // a log pattern that prints the caller then names the class and method that wrote the warning, not this one.
     inline fun warn(log: Logger, kind: WarningKind, format: String, vararg args: Any?) {
         if (holdBack(log, kind)) log.debug(format, *args) else log.warn(format, *args)
     }
@@ -94,11 +91,13 @@ internal class RepeatedWarningLimit(
         if (!limiting) return false
         val now = nanoClock()
         val window = windows[kind]
+        // A window with an uncounted repeat stays open past its nominal end, until its count is taken.
         if (window == null || window.isQuietAt(now)) {
             windows[kind] = Window(log, kind, now)
             return false
         }
         window.heldBack++
+        // The count is scheduled once per window; a later repeat schedules it again only if that failed.
         if (!window.countScheduled) {
             window.countScheduled = schedule.schedule(window.remainingNanosAt(now)) { writeCount(window) }
                 .onFailure { log.debug("Could not schedule the count of repeated warnings, the next one tries again", it) }

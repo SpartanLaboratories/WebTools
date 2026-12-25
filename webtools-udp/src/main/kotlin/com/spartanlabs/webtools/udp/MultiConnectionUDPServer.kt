@@ -77,8 +77,8 @@ import java.util.concurrent.TimeUnit
  * delivery is an exact-length copy of that payload - no UTF-8 decode, no
  * `.trim()`. Inbound routing is a switch on the `0x90` / `0x8x` [DatagramType]
  * tag, so **any** payload bytes ride intact - there is no reserved first byte and
- * the pre-`2.0` "lead with `0x00` / `>= 0x80`" rule is gone. An inbound datagram
- * over 65507 bytes is delivered truncated, not rejected; on send
+ * the pre-`2.0` "lead with `0x00` / `>= 0x80`" rule is gone. An inbound datagram larger than
+ * the receive buffer (65507 bytes by default) is delivered truncated to it, not rejected; on send
  * ([Connection.push] / [pushToAll]), a payload over the OS datagram limit fails
  * the `Result` (cause logged) rather than being sent. Keep frames under the path
  * MTU (~1200 bytes) for real-network use.
@@ -87,8 +87,7 @@ import java.util.concurrent.TimeUnit
  * defaulting to [DEFAULT_RECEIVE_BUFFER_BYTES] (65507) so that by default no
  * well-formed datagram is ever truncated on receive. A datagram larger than the
  * configured size is delivered truncated, not rejected; when a datagram fills a
- * sub-maximum buffer a warning is logged (see "Repeated warnings"). The "over
- * 65507 bytes is delivered truncated" wording above stays accurate for the default configuration.
+ * sub-maximum buffer a warning is logged (see "Repeated warnings").
  *
  * ### Construction side effects
  * Instantiating a subclass **binds the OS UDP port [COMMON_LISTEN_PORT]** and
@@ -113,18 +112,6 @@ import java.util.concurrent.TimeUnit
  * threw, and the warning for any failure while a datagram was handled. Warnings are counted per
  * server and per kind, never per sender. A window of `0` writes every warning in full; a negative one
  * throws [IllegalArgumentException] before a port is bound.
- *
- * @param receiveBufferBytes size of the datagram receive buffer,
- * [MIN_RECEIVE_BUFFER_BYTES]..[MAX_UDP_PAYLOAD_BYTES]; defaults to
- * [DEFAULT_RECEIVE_BUFFER_BYTES] (65507) so no well-formed datagram is truncated
- * @param idleTimeoutMillis opt-in idle-connection threshold in milliseconds; `0`
- * (the default, [DISABLED_IDLE_TIMEOUT]) disables idle detection entirely - no
- * extra thread, no per-datagram work. Must be `>= 0`; a negative value throws
- * [IllegalArgumentException]; `0` disables detection.
- * @param reliableMaxMessageBytes the reliable-channel application-payload cap, in
- * bytes; defaults to [UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES] (1024) and
- * must be in `1..`[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES] (8192) - v1 does not
- * fragment, so a larger reliable send fails with [ReliableMessageTooLargeException]
  *
  * ### Connection liveness
  * With a positive [idleTimeoutMillis], every registered connection carries the
@@ -221,8 +208,19 @@ import java.util.concurrent.TimeUnit
  * `docs/webtools-udp-architecture.md` for the complete thread/lifecycle picture this KDoc
  * only summarises.
  *
- * @param repeatedWarningWindowMillis the window for repeated warnings in milliseconds; defaults to
- * [DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], [DISABLED_REPEATED_WARNING_WINDOW] turns the limit off
+ * @param receiveBufferBytes size of the datagram receive buffer,
+ * [MIN_RECEIVE_BUFFER_BYTES]..[MAX_UDP_PAYLOAD_BYTES]; defaults to
+ * [DEFAULT_RECEIVE_BUFFER_BYTES] (65507) so no well-formed datagram is truncated
+ * @param idleTimeoutMillis opt-in idle-connection threshold in milliseconds; `0`
+ * (the default, [DISABLED_IDLE_TIMEOUT]) disables idle detection entirely - no
+ * extra thread, no per-datagram work. Must be `>= 0`; a negative value throws
+ * [IllegalArgumentException]; `0` disables detection.
+ * @param reliableMaxMessageBytes the reliable-channel application-payload cap, in
+ * bytes; defaults to [UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES] (1024) and
+ * must be in `1..`[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES] (8192) - v1 does not
+ * fragment, so a larger reliable send fails with [ReliableMessageTooLargeException]
+ * @param repeatedWarningWindowMillis the window for repeated warnings in milliseconds; a constructor
+ * without it uses [DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], [DISABLED_REPEATED_WARNING_WINDOW] turns the limit off
  */
 abstract class MultiConnectionUDPServer
 /**
@@ -500,8 +498,8 @@ protected constructor(
     /**
      * Binds [onClientMessage] as the raw-bytes handler on every currently-registered
      * connection: each receives an exact-length, undecoded, untrimmed copy of every
-     * application datagram (at most 65507 bytes - a larger inbound datagram is
-     * truncated, not rejected). Mutually exclusive with [start] per connection (last
+     * application datagram (an inbound datagram larger than `receiveBufferBytes`, 65507 by default,
+     * is delivered truncated to it, not rejected). Mutually exclusive with [start] per connection (last
      * call wins). No socket is started - the one shared socket is already running.
      * @param onClientMessage callback invoked with the raw datagram body; it runs on
      * the single-threaded dispatch executor, not the caller's thread, so it must return quickly
@@ -574,7 +572,8 @@ protected constructor(
      * Shuts the server down: terminates (fully deregisters) every registered
      * [Connection], leaving `Registrations` empty, then stops the common listener
      * thread, releases the common socket, writes any open count of repeated
-     * warnings, shuts the `mcups-liveness` executor (if one was started), shuts the
+     * warnings and ends the `mcups-warnings` thread that writes them (once a count it is
+     * already writing is out), shuts the `mcups-liveness` executor (if one was started), shuts the
      * `mcups-keepalive`, `mcups-probe`, and `mcups-retransmit` executors (if any were
      * started), and shuts the dispatch executor.
      *

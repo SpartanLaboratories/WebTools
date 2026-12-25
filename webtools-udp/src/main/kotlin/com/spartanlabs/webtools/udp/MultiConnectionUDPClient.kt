@@ -128,8 +128,8 @@ import java.util.concurrent.Executors
  * bytes ride intact - there is no reserved first byte and the pre-`2.0`
  * "lead with `0x00` / `>= 0x80`" rule is gone. Control datagrams (`0x80`
  * keepalive, `0x81`/`0x82` probe) are classified out by their [DatagramType] tag
- * and never delivered. An inbound datagram over 65507 bytes is delivered
- * truncated, not rejected; on send, a payload over the OS datagram limit fails
+ * and never delivered. An inbound datagram larger than `receiveBufferBytes` (65507 by default)
+ * is delivered truncated to it, not rejected; on send, a payload over the OS datagram limit fails
  * the `Result`. Keep frames under the path MTU (~1200 bytes) for real-network use.
  *
  * ### Reliable-ordered channel
@@ -148,7 +148,7 @@ import java.util.concurrent.Executors
  * only summarises.
  *
  * ### Repeated warnings
- * A warning that datagrams from the server endpoint can repeat is written in full at WARN once.
+ * A warning that incoming datagrams can repeat is written in full at WARN once.
  * Further ones of the same kind inside the window (`repeatedWarningWindowMillis`, 10 seconds by
  * default) are written at DEBUG and counted, and one WARN gives the count when the window ends, or
  * from [stop]. After a window in which nothing was held back, the next one is written in full again.
@@ -439,8 +439,8 @@ class MultiConnectionUDPClient internal constructor(
      * are classified out by their [DatagramType] tag and never delivered: an `0x80`
      * is dropped, a server `0x81` is answered inline and an `0x82` completes a
      * probe. The payload is delivered verbatim, so any payload bytes ride intact -
-     * there is no reserved first byte. The delivered copy is at most 65507 bytes; a larger inbound
-     * datagram is delivered truncated to that length, not rejected.
+     * there is no reserved first byte. An inbound datagram larger than `receiveBufferBytes` (65507 by
+     * default) is delivered truncated to it, not rejected, so the delivered copy is never longer.
      * @param onMessage invoked with the raw payload of every channel-`0x00` `0x90`
      * from the server endpoint;
      * runs on the dispatch executor, not the caller's thread. A thrown exception is
@@ -834,13 +834,9 @@ class MultiConnectionUDPClient internal constructor(
      */
     @JvmOverloads
     fun startProbe(intervalMillis: Long = TransportWireFormat.DEFAULT_PROBE_INTERVAL_MILLIS): Result<Unit> {
-        // Floor check duplicated verbatim in HandshakeCoordinator.scheduleProbe (Issue #34) rather
-        // than extracted - see docs/plans/34-probe-cadence/architecture.md §6.1. It must run before
-        // any state is touched: writing probeIntervalMillis first would let a rejected call switch
-        // off loss aging on a probe that is already running. The floor lives on TransportWireFormat,
-        // not PeriodicSchedule, because scheduleTick is shared with the 50 ms retransmit tick, and not
-        // on KeepAlive, which held the old poll-division clamp this floor replaces but is
-        // scheduling-cadence policy, not a probe-protocol constant.
+        // The floor check runs before any state is touched: writing probeIntervalMillis first would let a
+        // rejected call switch off loss aging on a probe that is already running. HandshakeCoordinator.scheduleProbe
+        // makes the same check; keep the two alike.
         return runCatching {
             require(intervalMillis >= TransportWireFormat.MIN_PROBE_INTERVAL_MILLIS) {
                 "intervalMillis must be >= ${TransportWireFormat.MIN_PROBE_INTERVAL_MILLIS}, was $intervalMillis"
@@ -877,8 +873,9 @@ class MultiConnectionUDPClient internal constructor(
      * Stops the listener thread, shuts the keepalive scheduler (if [startKeepAlive]
      * armed one), shuts the probe scheduler (if [startProbe] armed one), shuts the
      * retransmit scheduler and closes the reliable engine (if a reliable channel
-     * was ever opened), closes the socket, writes any open count of repeated warnings,
-     * and shuts the dispatch executor. A reliable send after this returns fails with
+     * was ever opened), closes the socket, writes any open count of repeated warnings and
+     * ends the `mcupc-warnings` thread that writes them (once a count it is already writing is
+     * out), and shuts the dispatch executor. A reliable send after this returns fails with
      * [IllegalStateException] rather than buffering into a closed socket (design §7.7).
      * Every step runs even if an earlier one failed, so a partial failure never
      * leaks the bound port. Once called, this instance should be discarded.
