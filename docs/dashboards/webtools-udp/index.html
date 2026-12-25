@@ -502,15 +502,15 @@ footer code{color:var(--ink-2)}
 span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 /* the slots' CSS (verify/slots.json), each owned by one job */
 /* slot s51 begin */
-/* The public surface's Tab (its script's slot): the counts as filter Chips; the seams, one Row each (its supplied implementations, its Card with
+/* The public surface's Tab (its script's slot): the counts as filter ToggleButtons; the seams, one Row each (its supplied implementations, its Card with
    two neutral tier Badges, the members it is passed to), drawn in SVG and stacked as Cards under 760 px; every public declaration, one Row
    each, a Card per Row under 760 px. Tiers are never coloured; a Row's colour (--sc) is its component's side or its part's colour. */
-#slot-s55 .filter-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
-#slot-s55 .filter-chip{appearance:none;font:12px/1.2 var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink-2);cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
-#slot-s55 .filter-chip b{color:var(--ink);font-weight:700}
-#slot-s55 .filter-chip:hover{border-color:var(--ink-2)}
-#slot-s55 .filter-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#slot-s55 .filter-chip[aria-pressed="true"] b{color:var(--bg)}
+#slot-s55 .surface-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+#slot-s55 .filter-togglebutton{appearance:none;font:12px/1.2 var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink-2);cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+#slot-s55 .filter-togglebutton b{color:var(--ink);font-weight:700}
+#slot-s55 .filter-togglebutton:hover{border-color:var(--ink-2)}
+#slot-s55 .filter-togglebutton[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#slot-s55 .filter-togglebutton[aria-pressed="true"] b{color:var(--bg)}
 #slot-s55 .fact-label{font:12px/1.2 var(--mono);padding:6px 4px;color:var(--ink-2);overflow-wrap:anywhere}
 #slot-s55 .fact-label b{color:var(--ink)}
 #slot-s55 .fact-label.gap-label{font-style:italic;color:var(--muted)}
@@ -594,7 +594,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 #slot-s55 .legend i.seam-swatch{border-color:var(--ink-2);background:var(--surface-2);border-width:2px}
 #slot-s55 .legend i.fold-swatch{background:var(--surface-2)}
 #slot-s55 .legend svg.sample-arrow{flex:none}
-#slot-s55 .legend .filter-chip{cursor:default;padding:2px 6px}
+#slot-s55 .legend .filter-togglebutton{cursor:default;padding:2px 6px}
 #slot-s55 .legend .tier-text{font:11px var(--mono);color:var(--ink-2)}
 .inspector .tier-quote{margin:4px 0;padding:6px 8px;border-left:3px solid var(--line);background:var(--surface-2);font-size:12.5px;color:var(--ink);border-radius:3px}
 .inspector .surface-list{margin:2px 0;padding-left:16px}
@@ -783,7 +783,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   "header": {
     "trail": "[WebTools](at:docs/dashboards) › webtools-udp",
     "name": "webtools-udp",
-    "function": "A multi-connection UDP transport for the JVM: many clients handshake onto one server port, then exchange framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probing and idle detection.",
+    "function": "A multi-connection UDP transport for the JVM: many clients handshake onto one server port, then exchange framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probing and idle detection, and a limit, on by default, on the warnings that incoming datagrams can repeat.",
     "chips": [
       {"from": "version"},
       {"id": "maven-central", "label": "Maven Central", "value": "**2.0.1a**"},
@@ -797,18 +797,18 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
     ]
   },
   "figures": [
-    {"id": "source", "label": "Source", "value": "36 files", "note": "5,348 lines · one package"},
-    {"id": "types", "label": "Types", "value": "18 public", "note": "21 internal", "bar": [{"share": 46, "tone": "ink"}, {"share": 54, "tone": "line"}]},
+    {"id": "source", "label": "Source", "value": "39 files", "note": "5,889 lines · one package"},
+    {"id": "types", "label": "Types", "value": "18 public", "note": "30 internal", "bar": [{"share": 38, "tone": "ink"}, {"share": 62, "tone": "line"}]},
     {
       "id": "threads",
       "label": "Threads",
-      "value": "11 named",
-      "note": "6 server · 5 client · all daemon",
-      "bar": [{"share": 55, "tone": "server"}, {"share": 45, "tone": "client"}]
+      "value": "14 named",
+      "note": "7 server · 6 client · 1 standalone · all daemon",
+      "bar": [{"share": 50, "tone": "server"}, {"share": 43, "tone": "client"}, {"share": 7, "tone": "wire"}]
     },
     {"id": "datagram-tags", "label": "Datagram tags", "value": "6 in use", "note": "0x80 · 0x81 · 0x82 · 0x90 · 0xA0 · 0xA1"},
-    {"id": "tests", "label": "Tests", "value": "94 classes", "note": "across all 7 test sets"},
-    {"id": "open-issues", "label": "Open issues", "value": "14", "note": "9 bugs · 1 planned system · 4 untyped"}
+    {"id": "tests", "label": "Tests", "value": "107 classes", "note": "across all 7 test sets"},
+    {"id": "open-issues", "label": "Open issues", "value": "16", "note": "9 bugs · 1 planned system · 6 untyped"}
   ],
   "sides": {
     "server": "server endpoint",
@@ -858,11 +858,11 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "t": "MultiConnectionUDPServer",
             "s": "abstract · binds the common port 9998 · owns the listener and dispatch threads",
             "d": {
-              "role": "Binds the common port; owns the listener and dispatch threads and the three lazily created schedulers; exposes start* / pushToAll* / stop. Subclass hooks: onClientConnect, admit (screen or refuse a handshake, validate an opaque credential), onClientDisconnect; idleTimeoutMillis turns on idle detection.",
+              "role": "Binds the common port; owns the listener and dispatch threads and the three lazily created schedulers; owns one RepeatedWarningLimit, which it shares with the common socket, the coordinator and every reliable engine; exposes start* / pushToAll* / stop. Subclass hooks: onClientConnect, admit (screen or refuse a handshake, validate an opaque credential), onClientDisconnect; idleTimeoutMillis turns on idle detection; repeatedWarningWindowMillis, on a constructor of its own, sets the window for repeated warnings.",
               "vis": "public · abstract class",
               "files": ["MultiConnectionUDPServer.kt"],
-              "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-keepalive", "mcups-probe", "mcups-retransmit"],
-              "issues": [57, 56, 54, 53, 49, 48]
+              "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-keepalive", "mcups-probe", "mcups-retransmit", "mcups-warnings"],
+              "issues": [130, 57, 56, 54, 53, 49, 48]
             }
           },
           {
@@ -877,10 +877,10 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "t": "MultiConnectionUDPClient",
             "s": "one socket · handshake() · channel(mode) · its own listener and dispatch threads",
             "d": {
-              "role": "One socket; handshake(); its own listener and dispatch threads; channel(mode) is the entry point; startKeepAlive / startProbe / linkQuality conveniences; at most one reliable engine and one link-quality tracker. The socket is unconnected, so the listener accepts a datagram only from serverEndpoint, the server address and port it was constructed with, and drops any other at DEBUG before reading its tag. The reply handshake() waits for is not screened.",
+              "role": "One socket; handshake(); its own listener and dispatch threads; channel(mode) is the entry point; startKeepAlive / startProbe / linkQuality conveniences; at most one reliable engine and one link-quality tracker; one RepeatedWarningLimit, shared with its engine. The socket is unconnected, so the listener accepts a datagram only from serverEndpoint, the server address and port it was constructed with, and drops any other at DEBUG before reading its tag. The reply handshake() waits for is not screened.",
               "vis": "public · class",
               "files": ["MultiConnectionUDPClient.kt"],
-              "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-keepalive", "mcupc-probe", "mcupc-retransmit"],
+              "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-keepalive", "mcupc-probe", "mcupc-retransmit", "mcupc-warnings"],
               "issues": [52, 110]
             }
           },
@@ -896,11 +896,11 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "t": "HandshakeCoordinator",
             "s": "handshake state machine · tag-byte router · implements ClientChannel",
             "d": {
-              "role": "The server's handshake state machine, tag-byte router and ClientChannel implementation. Every inbound datagram passes through it on the listener thread; it owns Registrations.",
+              "role": "The server's handshake state machine, tag-byte router and ClientChannel implementation. Every inbound datagram passes through it on the listener thread; it owns Registrations. Its eight warnings go through the server's RepeatedWarningLimit.",
               "vis": "internal",
               "files": ["HandshakeCoordinator.kt", "ClientChannel.kt"],
               "threads": ["mcups-listener"],
-              "issues": [57, 56, 53, 49]
+              "issues": [130, 57, 56, 53, 49]
             }
           },
           {
@@ -965,7 +965,11 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "h": 44,
             "t": "CommonChannel",
             "s": "the one socket",
-            "d": {"role": "Wraps the server's single socket.", "vis": "internal", "files": ["CommonChannel.kt"]}
+            "d": {
+              "role": "Wraps the server's single socket. Its warning for a datagram that may have been truncated goes through the server's RepeatedWarningLimit.",
+              "vis": "internal",
+              "files": ["CommonChannel.kt"]
+            }
           },
           {
             "id": "schedS",
@@ -995,7 +999,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "t": "ReliableChannelEngine",
             "s": "0..1 · @Synchronized",
             "d": {
-              "role": "One reliable plane per connection: send, ack processing, retransmit tick, reorder, close. Created on the first send, the first bindReliable, or the first inbound 0xA0/0xA1 on channel 0x00 from a registered origin.",
+              "role": "One reliable plane per connection: send, ack processing, retransmit tick, reorder, close. Created on the first send, the first bindReliable, or the first inbound 0xA0/0xA1 on channel 0x00 from a registered origin. Its three warnings, for malformed frames, go through its endpoint's RepeatedWarningLimit.",
               "vis": "internal",
               "files": ["ReliableChannelEngine.kt"],
               "threads": ["mcups-listener", "mcups-retransmit"]
@@ -1046,7 +1050,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "t": "ReliableChannelEngine",
             "s": "0..1 · for the single server session",
             "d": {
-              "role": "Created on the first reliable send, or the first inbound 0xA0/0xA1 from serverEndpoint on channel 0x00 — not on channel(RELIABLE_ORDERED).actuate*.",
+              "role": "Created on the first reliable send, or the first inbound 0xA0/0xA1 from serverEndpoint on channel 0x00 — not on channel(RELIABLE_ORDERED).actuate*. Its three warnings, for malformed frames, go through its endpoint's RepeatedWarningLimit.",
               "vis": "internal",
               "files": ["ReliableChannelEngine.kt"],
               "threads": ["mcupc-listener", "mcupc-retransmit"]
@@ -1336,12 +1340,48 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "t": "UDPSendReceiveServer",
             "s": ["standalone two-socket primitive — no handshake,", "no Connection, no DeliveryMode · outside the stack"],
             "d": {
-              "role": "A separate sendSocket and listenSocket, no handshake and no registration, so nothing to key a reliable engine or a retransmit schedule to. It deliberately has no DeliveryMode/UdpChannel surface and never will.",
+              "role": "A separate sendSocket and listenSocket, no handshake and no registration, so nothing to key a reliable engine or a retransmit schedule to. Its warning for a truncated datagram goes through a RepeatedWarningLimit of its own. It deliberately has no DeliveryMode/UdpChannel surface and never will.",
               "vis": "public · standalone",
-              "files": ["UDPSendReceiveServer.kt"]
+              "files": ["UDPSendReceiveServer.kt"],
+              "threads": ["udpsrs-warnings"]
+            }
+          },
+          {
+            "id": "limit",
+            "side": "wire",
+            "vis": "int",
+            "x": 40,
+            "y": 610,
+            "w": 500,
+            "h": 50,
+            "t": "RepeatedWarningLimit",
+            "s": ["one per server, client and UDPSendReceiveServer · counts by kind", "WarningKind: DatagramWarning (13) · HandshakeDefect (3)"],
+            "d": {
+              "role": "Bounds the warnings that incoming datagrams can repeat: the first of a kind in full at WARN, further ones in its window in full at DEBUG and counted, then one WARN with the count. 20 warnings go through it: eight in HandshakeCoordinator, six in the client, three in ReliableChannelEngine, one each in the server, CommonChannel and UDPSendReceiveServer. It counts per object and per kind, never per sender, and changes no drop, reply or delivery. The 16 kinds are a fixed list of enum entries.",
+              "vis": "internal",
+              "files": ["RepeatedWarningLimit.kt", "WarningKind.kt", "HandshakeProtocol.kt"],
+              "threads": ["mcups-warnings", "mcupc-warnings", "udpsrs-warnings"]
+            }
+          },
+          {
+            "id": "oneshot",
+            "side": "wire",
+            "vis": "int",
+            "x": 550,
+            "y": 610,
+            "w": 410,
+            "h": 50,
+            "t": "OneShotScheduler",
+            "s": ["OneShotSchedule seam · run-once timer", "one daemon thread, only while a count is open"],
+            "d": {
+              "role": "The run-once timer behind the count: the first task starts its daemon thread and the last one ends it. One belongs to each RepeatedWarningLimit. The PeriodicSchedulers keep the keepalive, probe and retransmit work.",
+              "vis": "internal",
+              "files": ["OneShotScheduler.kt"],
+              "threads": ["mcups-warnings", "mcupc-warnings", "udpsrs-warnings"]
             }
           }
-        ]
+        ],
+        "h": 674
       },
       "legend": [
         {"id": "public-server", "mark": {"side": "server", "visibility": "public"}, "text": "public · server"},
@@ -1383,25 +1423,28 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
         "t82": "webtools.udp.wire",
         "t90": "webtools.udp.wire",
         "tA0": "webtools.udp.wire",
-        "tA1": "webtools.udp.wire"
+        "tA1": "webtools.udp.wire",
+        "limit": "webtools.udp.limit",
+        "oneshot": "webtools.udp.timer"
       }
     },
     {
       "id": "threads",
       "label": "Threads",
       "title": "Thread inventory",
-      "lede": "Eleven threads, every one named, all daemon. Click a thread for what runs on it.",
+      "lede": "Fourteen named threads, all daemon; one is the standalone `UDPSendReceiveServer`'s. Click a thread for what runs on it.",
       "groups": [
         {
           "id": "server-mcups",
           "title": "Server · mcups-\\*",
-          "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-keepalive", "mcups-probe", "mcups-retransmit"]
+          "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-keepalive", "mcups-probe", "mcups-retransmit", "mcups-warnings"]
         },
         {
           "id": "client-mcupc",
           "title": "Client · mcupc-\\*",
-          "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-keepalive", "mcupc-probe", "mcupc-retransmit"]
-        }
+          "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-keepalive", "mcupc-probe", "mcupc-retransmit", "mcupc-warnings"]
+        },
+        {"id": "standalone-udpsrs", "title": "Standalone · udpsrs-\\*", "threads": ["udpsrs-warnings"]}
       ],
       "threads": [
         {
@@ -1505,6 +1548,33 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           "sends": ["retransmitted 0xA0", "standalone 0xA1"],
           "start": {"kind": "lazy", "word": "lazy"},
           "short": "the retransmit tick"
+        },
+        {
+          "name": "mcups-warnings",
+          "side": "server",
+          "created": "on the first held-back warning; ends once no count is open, and a later held-back warning starts it again",
+          "runs": "writes the count of each kind held back, one WARN when its window ends, whether or not another datagram arrives. Runs no application code.",
+          "sends": [],
+          "start": {"kind": "cond", "word": "while a count is open"},
+          "short": "the counts of repeated warnings"
+        },
+        {
+          "name": "mcupc-warnings",
+          "side": "client",
+          "created": "on the first held-back warning; ends once no count is open, and a later held-back warning starts it again",
+          "runs": "writes the counts of the client's repeated warnings, as on the server.",
+          "sends": [],
+          "start": {"kind": "cond", "word": "while a count is open"},
+          "short": "the counts of repeated warnings"
+        },
+        {
+          "name": "udpsrs-warnings",
+          "side": "wire",
+          "created": "on the first held-back truncation warning; ends once no count is open, and a later one starts it again",
+          "runs": "writes the count of the truncation warnings held back in a window.",
+          "sends": [],
+          "start": {"kind": "cond", "word": "while a count is open"},
+          "short": "the count of repeated truncation warnings"
         }
       ],
       "after": [
@@ -1553,6 +1623,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       "legend": [
         {"id": "server-endpoint-mcups", "mark": {"thread": "server"}, "text": "server endpoint · mcups-\\*"},
         {"id": "client-endpoint-mcupc", "mark": {"thread": "client"}, "text": "client endpoint · mcupc-\\*"},
+        {"id": "standalone-udpsrs", "mark": {"thread": "wire"}, "text": "standalone `UDPSendReceiveServer` · udpsrs-\\*"},
         {"id": "created-eagerly", "mark": {"start": "eager", "word": "eager"}, "text": "created eagerly"},
         {"id": "created-on-first-use", "mark": {"start": "lazy", "word": "lazy"}, "text": "created on first use"},
         {"id": "only-under-condition", "mark": {"start": "cond", "word": "if …"}, "text": "only under a condition"},
@@ -1564,7 +1635,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       "id": "datagrams",
       "label": "Datagram path",
       "title": "Inbound datagram path",
-      "lede": "Pick what arrives and from whom; the path the listener thread takes lights up.",
+      "lede": "Pick what arrives and from whom; its path lights up. A repeat of a WARN is at DEBUG and counted within its window.",
       "alt": "Inbound dispatch flow",
       "flows": [
         {
@@ -1658,21 +1729,21 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "iam-yes",
               "when": {"tag": "iam", "origin": "yes"},
               "path": ["RX", "STAMP", "TAG", "ISIAM", "HS"],
-              "outcome": "A registered origin repeating Iam is answered with REGISTERED 2 again.",
+              "outcome": "A registered origin repeating Iam is answered with REGISTERED 2 again. A malformed line gets REFUSED malformed and a WARN, limited per defect.",
               "irrelevant": ["ch"]
             },
             {
               "id": "iam-no",
               "when": {"tag": "iam", "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "ISIAM", "HS"],
-              "outcome": "A new origin: admit → supersede → register → REGISTERED 2, or REFUSED. A malformed line from any origin gets REFUSED malformed.",
+              "outcome": "A new origin: admit → supersede → register → REGISTERED 2, or REFUSED. A malformed line from any origin gets REFUSED malformed and a WARN, limited per defect: a repeat in the window is at DEBUG and counted.",
               "irrelevant": ["ch"]
             },
             {
               "id": "text",
               "when": {"tag": "text"},
               "path": ["RX", "STAMP", "TAG", "ISIAM", "DROPT"],
-              "outcome": "Byte 0 below 0x80 and not an Iam line: WARN 'sender may be pre-2.0', dropped.",
+              "outcome": "Byte 0 below 0x80 and not an Iam line: dropped with the WARN 'sender may be pre-2.0'; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": ["origin", "ch"]
             },
             {
@@ -1686,14 +1757,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "81-yes",
               "when": {"tag": "81", "origin": "yes"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "PING"],
-              "outcome": "Registered origin: a 0x82 pong goes back inline, on mcups-listener.",
+              "outcome": "Registered origin: a 0x82 pong goes back inline, on mcups-listener. A malformed ping is dropped at WARN; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": ["ch"]
             },
             {
               "id": "81-no",
               "when": {"tag": "81", "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "PING"],
-              "outcome": "Unknown origin: not answered — only a registered origin gets a pong.",
+              "outcome": "Unknown origin: not answered — only a registered origin gets a pong; dropped at DEBUG.",
               "irrelevant": ["ch"]
             },
             {
@@ -1714,14 +1785,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "90-yes-no",
               "when": {"tag": "90", "origin": "yes", "ch": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "UNREL", "CHU", "DROPCU"],
-              "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard.",
+              "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": []
             },
             {
               "id": "90-no",
               "when": {"tag": "90", "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "UNREL", "DROPU"],
-              "outcome": "Unknown origin: dropped at DEBUG.",
+              "outcome": "Unknown origin: dropped at DEBUG, each time. A 0x90 too short for its channel byte is dropped at WARN from any origin, limited.",
               "irrelevant": ["ch"]
             },
             {
@@ -1735,14 +1806,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "a0-a1-yes-no",
               "when": {"tag": ["A0", "A1"], "origin": "yes", "ch": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "REL", "CHR", "DROPCR"],
-              "outcome": "Non-zero channel byte: dropped at WARN; no engine is created.",
+              "outcome": "Non-zero channel byte: dropped at WARN; no engine is created; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": []
             },
             {
               "id": "a0-a1-no",
               "when": {"tag": ["A0", "A1"], "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "REL", "DROPR"],
-              "outcome": "Unknown origin: dropped at DEBUG; no engine is created.",
+              "outcome": "Unknown origin: dropped at DEBUG, each time. A 0x90 too short for its channel byte is dropped at WARN from any origin, limited. no engine is created.",
               "irrelevant": ["ch"]
             },
             {
@@ -1756,7 +1827,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "rsv",
               "when": {"tag": "rsv"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "DROP"],
-              "outcome": "Reserved tag: dropped at WARN.",
+              "outcome": "Reserved tag: dropped at WARN; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": ["origin", "ch"]
             }
           ]
@@ -1842,7 +1913,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "iam-text-yes",
               "when": {"tag": ["iam", "text"], "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "DROPT"],
-              "outcome": "From the server, a byte-0 < 0x80 datagram during the session is WARN-dropped: the REGISTERED / REFUSED reply was read inside handshake(), before the listener started, and that read checks no source: an open issue.",
+              "outcome": "From the server, a byte-0 < 0x80 datagram during the session is dropped at WARN (a repeat of its kind in the window is at DEBUG and counted): the REGISTERED / REFUSED reply was read inside handshake(), before the listener started, and that read checks no source: an open issue.",
               "irrelevant": ["ch"]
             },
             {
@@ -1863,7 +1934,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "81-yes",
               "when": {"tag": "81", "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "PING"],
-              "outcome": "A ping from the server is answered inline with 0x82, on mcupc-listener; a malformed one is WARN-dropped.",
+              "outcome": "A ping from the server is answered inline with 0x82, on mcupc-listener; a malformed one is dropped at WARN; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": ["ch"]
             },
             {
@@ -1884,7 +1955,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "90-yes-no",
               "when": {"tag": "90", "origin": "yes", "ch": "no"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "CHU", "DROPCU"],
-              "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard.",
+              "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": []
             },
             {
@@ -1898,7 +1969,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "a0-a1-yes-no",
               "when": {"tag": ["A0", "A1"], "origin": "yes", "ch": "no"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "CHR", "DROPCR"],
-              "outcome": "Non-zero channel byte: dropped at WARN; no engine is created.",
+              "outcome": "Non-zero channel byte: dropped at WARN; no engine is created; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": []
             },
             {
@@ -1912,7 +1983,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "rsv-yes",
               "when": {"tag": "rsv", "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "DROP"],
-              "outcome": "Reserved tag from the server: dropped at DEBUG on the client (WARN on the server).",
+              "outcome": "Reserved tag from the server: dropped at DEBUG on the client, with no count (on the server at WARN, limited).",
               "irrelevant": ["ch"]
             }
           ]
@@ -1979,7 +2050,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             "from": "mcups-listener",
             "to": "handshakecoordinator",
             "label": "accept · tag switch · findByOrigin · channel check",
-            "n": "accept() stamps liveness; the tag switch routes on byte 0; the registration is looked up by origin; a non-zero channel byte is WARN-dropped here, before the engine is touched."
+            "n": "accept() stamps liveness; the tag switch routes on byte 0; the registration is looked up by origin; a non-zero channel byte is dropped here, at WARN through the limit on repeated warnings, before the engine is touched."
           },
           {
             "id": "reliableenginefor-reg-oninbounddatagram-bytes",
@@ -2037,7 +2108,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
       "id": "lifecycles",
       "label": "Lifecycles",
       "title": "Lifecycles and concurrency",
-      "lede": "Ordered shutdowns, the connection states, when a reliable engine comes and goes, and the locking rules.",
+      "lede": "Ordered shutdowns, the connection states, a reliable engine's life, a repeated warning's window, and the locking rules.",
       "cards": [
         {
           "id": "server-stop",
@@ -2053,6 +2124,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
                 {"id": "terminateall", "text": "terminateAll"},
                 {"id": "listener-join-1-s", "text": "listener join ≤ 1 s"},
                 {"id": "close-socket", "text": "close socket"},
+                {"id": "write-open-warning-counts", "text": "write open warning counts"},
                 {"id": "liveness", "text": "liveness"},
                 {"id": "keepalive", "text": "keepalive"},
                 {"id": "probe", "text": "probe"},
@@ -2085,6 +2157,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
                 {"id": "retransmit", "text": "retransmit"},
                 {"id": "engine-close", "text": "engine.close()"},
                 {"id": "close-socket", "text": "close socket"},
+                {"id": "write-open-warning-counts", "text": "write open warning counts"},
                 {"id": "dispatch", "text": "dispatch"}
               ]
             },
@@ -2217,6 +2290,47 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           ]
         },
         {
+          "id": "repeated-warnings",
+          "title": "A repeated warning: one kind's window",
+          "sub": "10 s by default · per object and per kind, never per sender",
+          "body": [
+            {
+              "id": "table",
+              "kind": "table",
+              "use": "facts",
+              "columns": [{"id": "when", "text": "When"}, {"id": "written", "text": "What is written"}],
+              "rows": [
+                {"id": "first-of-its-kind", "phase": "start", "cells": ["The first of its kind", "at **WARN**, in full; its window opens"]},
+                {"id": "further-ones-in-window", "phase": "run", "cells": ["Further ones in the window", "at **DEBUG**, in full, and counted"]},
+                {
+                  "id": "window-ends",
+                  "phase": "run",
+                  "cells": ["The window ends with a count", "one **WARN** gives the count, whether or not another datagram arrives; the next window opens"]
+                },
+                {"id": "quiet-window", "phase": "run", "cells": ["A window held nothing back", "no count; the next one is at **WARN**, in full, again"]},
+                {
+                  "id": "stop-closes",
+                  "phase": "stop",
+                  "cells": [
+                    "`stop()` · `stopListening()`",
+                    "every open count is written and the timer's thread ends; from then on each warning is written in full. A lost count is not reported"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "what-each-class-limits",
+              "kind": "note",
+              "text": "**What is limited.** The server: a dropped or truncated datagram, a malformed `Iam`, an `admit` that throws, a datagram it failed to handle. The client: a dropped or truncated datagram. `UDPSendReceiveServer`: a truncated one. Drops, replies, delivery, and every INFO and ERROR line are as before."
+            },
+            {
+              "id": "setting-window",
+              "kind": "note",
+              "text": "**The setting.** `repeatedWarningWindowMillis`, on one more constructor of each class. The other constructors use `DEFAULT_REPEATED_WARNING_WINDOW_MILLIS` (`10_000`); `DISABLED_REPEATED_WARNING_WINDOW` (`0`) writes every warning in full; a negative value is rejected before a port is bound. Both constants are on `MultiConnectionUDPServer`."
+            }
+          ]
+        },
+        {
           "id": "concurrency-rules",
           "title": "Concurrency rules",
           "phase": "run",
@@ -2225,6 +2339,11 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "id": "lock-order-is-engine-buffer",
               "kind": "note",
               "text": "**Lock order is engine → buffer**, never reversed. `ReliableChannelEngine` is `@Synchronized`; three threads contend per connection — the app thread (`send`), the listener (inbound), the retransmit tick. The 32-per-tick cap bounds how long the tick holds the lock."
+            },
+            {
+              "id": "limit-lock-order",
+              "kind": "note",
+              "text": "**The limit's lock order is engine → limit → schedule**, never reversed. A count is written outside the limit's lock, and the timer takes the schedule's lock again only once it is written, so counts that come due while one blocks wait for the same thread."
             },
             {
               "id": "one-dispatch-thread-per-side",
@@ -2271,6 +2390,10 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             {
               "id": "only-logged-dropped-datagram-throwing",
               "text": "Only logged: a dropped datagram; a throwing `admit` (the client times out). A throwing `onClientConnect` kills `mcups-listener`, an open issue."
+            },
+            {
+              "id": "warnings-datagrams-can-repeat",
+              "text": "Limited: a warning that incoming datagrams can repeat is written in full at WARN once per kind; repeats in the window (10 s by default) are at DEBUG, then one WARN gives their count."
             }
           ]
         }
@@ -2286,7 +2409,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           "items": [
             {
               "id": "multiconnectionudpserver-abstract-onclientconnect-admit-onclientdisconnect",
-              "text": "`MultiConnectionUDPServer`, abstract: `onClientConnect`, `admit`, `onClientDisconnect`; constructor knobs for the receive buffer, idle timeout and reliable cap."
+              "text": "`MultiConnectionUDPServer`, abstract: `onClientConnect`, `admit`, `onClientDisconnect`; constructor knobs for the receive buffer, idle timeout, reliable cap and the window for repeated warnings."
             },
             {
               "id": "connection-udpchannel-interfaces-connections-only",
@@ -2304,19 +2427,19 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
     {
       "id": "test-sets",
       "title": "Test sets",
-      "sub": "94 classes",
+      "sub": "107 classes",
       "body": [
         {
           "id": "bars",
           "kind": "bars",
           "label": "Test classes per test set",
           "rows": [
-            {"id": "gating", "name": "gating", "count": 20, "text": "20"},
-            {"id": "component", "name": "component", "count": 22, "text": "22"},
-            {"id": "integration", "name": "integration", "count": 20, "text": "20"},
-            {"id": "deterministic", "name": "deterministic", "count": 9, "text": "9"},
+            {"id": "gating", "name": "gating", "count": 23, "text": "23"},
+            {"id": "component", "name": "component", "count": 26, "text": "26"},
+            {"id": "integration", "name": "integration", "count": 22, "text": "22"},
+            {"id": "deterministic", "name": "deterministic", "count": 10, "text": "10"},
             {"id": "e2e", "name": "e2e", "count": 11, "text": "11"},
-            {"id": "nonfunctional", "name": "nonfunctional", "count": 11, "text": "11"},
+            {"id": "nonfunctional", "name": "nonfunctional", "count": 14, "text": "14"},
             {"id": "uat", "name": "uat", "count": 1, "text": "1"}
           ]
         },
@@ -2337,11 +2460,15 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           "items": [
             {
               "id": "2-0-1a-in-build",
-              "text": "`2.0.1a` in the build and on Maven Central, since 2026-11-23; wire protocol 2: a 1.x peer fails `handshake()` with `IncompatibleProtocolException`. From 2.0.1a a server must reply from the address and port the client sent to: the client drops anything else."
+              "text": "`2.1.0` in the build, not on Maven Central yet; `2.0.1a` is the latest there, since 2026-11-23. 2.1.0 is additive: every earlier constructor form stays, and nothing changes on the wire. Wire protocol 2: a 1.x peer fails `handshake()` with `IncompatibleProtocolException`. From 2.0.1a a server must reply from the address and port the client sent to: the client drops anything else."
+            },
+            {
+              "id": "fewer-warn-lines",
+              "text": "From 2.1.0 a log holds fewer WARN lines, so anything that counts them or alerts on their number sees fewer; a window of `0` brings every line back."
             },
             {
               "id": "trailing-letter-for-bug-fix",
-              "text": "A trailing letter for a bug fix (2.0.1 → 2.0.1a, the client's origin screen), the third number for an addition (2.0.0a → 2.0.1, the Dokka javadoc jar), the major for a break. A letter orders below the plain version, so a consumer asks for 2.0.1a `strictly`."
+              "text": "A trailing letter for a bug fix (2.0.1 → 2.0.1a, the client's origin screen), the third number for a minor change (2.0.0a → 2.0.1, the Dokka javadoc jar), the second for a feature (2.0.1a → 2.1.0, the window for repeated warnings), the major for a break. A letter orders below the plain version, so a consumer asks for 2.0.1a `strictly`."
             },
             {
               "id": "deprecate-don-t-break-eight",
@@ -2349,7 +2476,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             },
             {
               "id": "java-11-floor-2-0",
-              "text": "Java 11 floor: 2.0.1 and 2.0.1a are Java 11 bytecode (major 55) compiled against the Java 11 API and declare `org.gradle.jvm.version` 11, guarded by `verifyJavaFloor` in `check`; Central's 2.0.0 and older are Java 23 bytecode."
+              "text": "Java 11 floor: 2.0.1, 2.0.1a and 2.1.0 are Java 11 bytecode (major 55) compiled against the Java 11 API and declare `org.gradle.jvm.version` 11, guarded by `verifyJavaFloor` in `check`; Central's 2.0.0 and older are Java 23 bytecode."
             },
             {"id": "not-checked-build-keeps-no", "text": "{gap|Not checked: the build keeps no ABI dump.}"}
           ]
@@ -2391,11 +2518,11 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
           "items": [
             {
               "id": "multiconnectionudpserver-stop-frees-port-9998",
-              "text": "`MultiConnectionUDPServer.stop()`: frees port 9998 and the `mcups-*` threads; single-use. Skipped, the port stays bound and the next server in that JVM fails to bind."
+              "text": "`MultiConnectionUDPServer.stop()`: frees port 9998 and the `mcups-*` threads, and writes every open warning count; single-use. Skipped, the port stays bound and the next server in that JVM fails to bind."
             },
             {
               "id": "multiconnectionudpclient-stop-frees-its-port",
-              "text": "`MultiConnectionUDPClient.stop()`: frees its port and `mcupc-*` threads; idempotent. Neither endpoint is `AutoCloseable`; `UDPSendReceiveServer` is, and its `close()` only logs a failure (`shutDown()` returns it)."
+              "text": "`MultiConnectionUDPClient.stop()`: frees its port and `mcupc-*` threads, and writes every open warning count; idempotent. Neither endpoint is `AutoCloseable`; `UDPSendReceiveServer` is, and its `close()` only logs a failure (`shutDown()` returns it)."
             },
             {
               "id": "connection-terminate-timed-out-peer",
@@ -2436,12 +2563,42 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
     {
       "id": "roadmap",
       "title": "Roadmap",
-      "sub": "1 item · 2026-11-29",
+      "sub": "2 items · 2026-12-25",
       "body": [
         {
           "id": "roadmap",
           "kind": "roadmap",
           "rows": [
+            {
+              "id": "spartanlabsbuildframework-65",
+              "issue": 65,
+              "repo": "SpartanLaboratories/SpartanLabsBuildFramework",
+              "title": "Roadmap after 1.0.0",
+              "note": "roadmap of the build framework",
+              "badges": [{"id": "open", "text": "open"}],
+              "holds": [
+                {
+                  "id": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "id": "webtools-128",
+                      "issue": 128,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Move the JVM modules onto the build framework",
+                      "note": "this module, webtools-scraping and webtools-browser",
+                      "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
+                    }
+                  ]
+                },
+                {
+                  "id": "its-other-issues",
+                  "kind": "text",
+                  "text": "[#129](issue:129), for webtools-http and webtools-feeds, is on it too; its other issues belong to other repositories.",
+                  "role": "more"
+                }
+              ]
+            },
             {
               "id": "webtools-55",
               "issue": 55,
@@ -2490,12 +2647,19 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
     {
       "id": "unscheduled-issues",
       "title": "Unscheduled issues",
-      "sub": "14 open · 2026-11-29",
+      "sub": "15 open · 2026-12-25",
       "body": [
         {
           "id": "issues",
           "kind": "issues",
           "rows": [
+            {
+              "id": "webtools-130",
+              "issue": 130,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-udp: bound the per-handshake INFO logs on the server",
+              "badges": [{"id": "untyped", "text": "untyped"}]
+            },
             {
               "id": "webtools-111",
               "issue": 111,
@@ -2594,7 +2758,9 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
               "issue": 41,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
-              "badges": [{"id": "untyped", "text": "untyped"}]
+              "badges": [{"id": "untyped", "text": "untyped"}],
+              "board": true,
+              "note": "lands with this board: the limit on repeated warnings; version 2.1.0"
             }
           ]
         }
@@ -2623,11 +2789,11 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
             },
             {
               "id": "34-probe-cadence-38-handshake",
-              "text": "[#34 probe cadence](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/34-probe-cadence/plan.md) · [#38 handshake empty name](https://github.com/SpartanLaboratories/WebTools/tree/master/docs/plans/38-handshake-empty-name) · [#39 client origin screening](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/39-client-origin-screening/plan.md) · [#40 channel-byte guard](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/40-channel-byte-guard/plan.md)"
+              "text": "[#34 probe cadence](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/34-probe-cadence/plan.md) · [#38 handshake empty name](https://github.com/SpartanLaboratories/WebTools/tree/master/docs/plans/38-handshake-empty-name) · [#39 client origin screening](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/39-client-origin-screening/plan.md) · [#40 channel-byte guard](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/40-channel-byte-guard/plan.md) · [#41 repeated warnings](file:docs/plans/41-rate-bound-drop-warnings/plan.md)"
             },
             {
               "id": "plan-boards-that-amended-this",
-              "text": "Plan boards that amended this module: [#39](issue:39) client origin screening — the screen ahead of the listener's tag switch, version 2.0.1a, gap to as built · [#99](issue:99) Dokka — its javadoc jar, KDoc only in its source, version 2.0.1 · [#47](issue:47) Java 11 floor — its bytecode onto Java 11 and the floor in its 2.0.0a note · [#61](issue:61) build-logic — its build file onto the convention plugin · [#38 handshake empty name](at:docs/plans/38-handshake-empty-name) — the malformed `Iam` refusal, gap to as built · all runs on the [work board](at:docs/plans)"
+              "text": "Plan boards that amended this module: [#41](issue:41) repeated warnings — the limit on the warnings datagrams can repeat, version 2.1.0, gap to as built · [#39](issue:39) client origin screening — the screen ahead of the listener's tag switch, version 2.0.1a, gap to as built · [#99](issue:99) Dokka — its javadoc jar, KDoc only in its source, version 2.0.1 · [#47](issue:47) Java 11 floor — its bytecode onto Java 11 and the floor in its 2.0.0a note · [#61](issue:61) build-logic — its build file onto the convention plugin · [#38 handshake empty name](at:docs/plans/38-handshake-empty-name) — the malformed `Iam` refusal, gap to as built · all runs on the [work board](at:docs/plans)"
             },
             {
               "id": "gradle-build-board-convention-plugin",
@@ -2655,6 +2821,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
     "boards": {
       "38": "at:docs/plans/38-handshake-empty-name",
       "39": "at:docs/plans/39-client-origin-screening",
+      "41": "at:docs/plans/41-rate-bound-drop-warnings",
       "47": "at:docs/plans/55-http-client-stack/47-java-23-bytecode",
       "55": "at:docs/plans/55-http-client-stack",
       "61": "at:docs/plans/55-http-client-stack/61-build-logic",
@@ -2673,14 +2840,14 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 <script type="application/json" id="state">
 {
   "slug": "webtools-udp",
-  "version": "2.0.1a",
-  "asIs": {"ref": "master", "sha": "98b7749", "date": "2026-11-22T04:34:59Z"},
-  "lastAmended": {"issue": 39, "title": "Client only checks datagram origin on the reliable-channel receive branch", "sha": "2cd0cfe"},
-  "written": {"sha": "2cd0cfe"},
-  "surface": {"computed": {"sha": "98b7749", "from": "git"}, "referenceSite": "https://spartanlaboratories.github.io/WebTools/api/", "modules": [{"module": "webtools-udp", "explicitApi": false, "version": "2.0.1a", "dump": null}], "types": [{"name": "Admission", "kind": "interface", "mods": "sealed", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/Admission.kt", "line": 8, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-admission/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": ["Admitted", "Refused"], "members": null, "implementers": [{"name": "Admission.Admitted", "nested": true, "system": "webtools-udp", "where": "source"}, {"name": "Admission.Refused", "nested": true, "system": "webtools-udp", "where": "source"}], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "Connection", "kind": "interface", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/Connection.kt", "line": 25, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-connection/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [{"name": "UDPConnection", "nested": false, "system": "webtools-udp", "where": "source"}], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "DatagramType", "kind": "enum", "mods": "enum", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/DatagramType.kt", "line": 46, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-datagram-type/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": ["Companion"], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "DeliveryMode", "kind": "enum", "mods": "enum", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/DeliveryMode.kt", "line": 12, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-delivery-mode/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 8, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major. A future **minor** release may add a new entry (e.g. an unreliable-sequenced mode); keep an `else` branch in any `when` over [DeliveryMode] so a new entry does not fail your build.", "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [{"member": "Connection.channel", "system": "webtools-udp", "where": "source"}], "returnedBy": [], "hooks": []}, {"name": "DisconnectReason", "kind": "enum", "mods": "enum", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/DisconnectReason.kt", "line": 10, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-disconnect-reason/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "resolveLocalAddress", "kind": "fun", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/General.kt", "line": 32, "ref": "webtools-udp/com.spartanlabs.webtools.udp/resolve-local-address.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "HandshakeRefusedException", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/HandshakeRefusedException.kt", "line": 10, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-handshake-refused-exception/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": ["Exception"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "HandshakeWireFormat", "kind": "object", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/HandshakeWireFormat.kt", "line": 58, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-handshake-wire-format/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "IncompatibleProtocolException", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/IncompatibleProtocolException.kt", "line": 20, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-incompatible-protocol-exception/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": ["Exception"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "LinkQuality", "kind": "class", "mods": "data", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/LinkQuality.kt", "line": 17, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-link-quality/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "MultiConnectionUDPClient", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/MultiConnectionUDPClient.kt", "line": 170, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-multi-connection-u-d-p-client/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "MultiConnectionUDPServer", "kind": "class", "mods": "abstract", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/MultiConnectionUDPServer.kt", "line": 210, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-multi-connection-u-d-p-server/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "ReliableMessageTooLargeException", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/ReliableMessageTooLargeException.kt", "line": 16, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-reliable-message-too-large-exception/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 12, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major.", "gate": null, "optIn": null, "supportedExtension": false, "supers": ["ReliableSendFailure"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "ReliableSendFailure", "kind": "class", "mods": "abstract", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/ReliableSendFailure.kt", "line": 15, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-reliable-send-failure/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 12, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major; the hierarchy stays open rather than sealed, so a new subtype is additive, never breaking.", "gate": null, "optIn": null, "supportedExtension": false, "supers": ["Exception"], "inDump": null, "nested": [], "members": null, "implementers": [{"name": "ReliableMessageTooLargeException", "nested": false, "system": "webtools-udp", "where": "source"}, {"name": "ReliableWindowFullException", "nested": false, "system": "webtools-udp", "where": "source"}], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "ReliableWindowFullException", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/ReliableWindowFullException.kt", "line": 14, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-reliable-window-full-exception/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 11, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major.", "gate": null, "optIn": null, "supportedExtension": false, "supers": ["ReliableSendFailure"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "TransportWireFormat", "kind": "object", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/TransportWireFormat.kt", "line": 31, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-transport-wire-format/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "UDPConnection", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/UDPConnection.kt", "line": 28, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-u-d-p-connection/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": ["Connection"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "UDPSendReceiveServer", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/UDPSendReceiveServer.kt", "line": 40, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-u-d-p-send-receive-server/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": ["AutoCloseable"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "UdpChannel", "kind": "interface", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/UdpChannel.kt", "line": 15, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-udp-channel/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 13, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major.", "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": ["Companion"], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}], "functions": [{"name": "resolveLocalAddress", "kind": "fun", "system": "webtools-udp", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/General.kt", "line": 32, "inDump": null}], "taken": []},
-  "consumers": {"computed": {"sha": "98b7749", "from": "git and the sibling checkouts"}, "checkedAt": "2026-11-30T02:57:03Z", "inside": [{"slug": "gradle-build", "element": "webtools.gradleBuild", "status": "built", "rel": "Configures: webtools.kotlin-jvm-library (Kotlin/JVM at the Java 11 floor, verifyJavaFloor, test dependencies, level tasks, publishing)"}, {"slug": "gradle-build", "element": "webtools.gradleBuild.root", "status": "built", "rel": "Sets group; version 1.0.0, which the module overrides with 2.0.1a"}, {"slug": "gradle-build", "element": "webtools.gradleBuild.buildLogic", "status": "built", "rel": "Configures: webtools.kotlin-jvm-library, applied by id"}], "artifact": {"module": "webtools-udp", "coordinates": "io.github.spartanlaboratories:webtools-udp", "version": "2.0.1a", "unreleased": false, "visibility": "public"}, "org": [{"repo": "KotlinBottools", "sha": "f7d4309", "found": []}, {"repo": "SpartanGraphics", "sha": "d90f9e4", "found": []}, {"repo": "SpartanUI", "sha": "721762d", "found": []}, {"repo": "GeneralTools", "sha": "c196d1a", "found": []}, {"repo": "OrganizationPage", "sha": "c0da165", "found": []}, {"repo": "MyGameTools", "sha": "25959c5", "found": [{"how": "import", "file": "gametools-net/src/main/kotlin/com/spartanlabs/gaming/networking/GameServer.kt", "line": 5, "type": "MultiConnectionUDPServer", "pkg": "com.spartanlabs.webtools", "at": "com.spartanlabs.webtools.udp"}, {"how": "import", "file": "gametools-net/src/main/kotlin/com/spartanlabs/gaming/networking/GameServer.kt", "line": 6, "type": "Connection", "pkg": "com.spartanlabs.webtools", "at": "com.spartanlabs.webtools.udp"}, {"how": "import", "file": "gametools-net/src/test/kotlin/com/spartanlabs/gaming/testing/integration/networking/CommonPort.kt", "line": 5, "type": "MultiConnectionUDPServer", "pkg": "com.spartanlabs.webtools", "at": "com.spartanlabs.webtools.udp"}, {"how": "import", "file": "gametools-net/src/test/kotlin/com/spartanlabs/gaming/testing/integration/networking/FakeClientHarness.kt", "line": 5, "type": "MultiConnectionUDPServer", "pkg": "com.spartanlabs.webtools", "at": "com.spartanlabs.webtools.udp"}, {"how": "extends", "file": "gametools-net/src/main/kotlin/com/spartanlabs/gaming/networking/GameServer.kt", "line": 82, "cls": "GameServer", "type": "MultiConnectionUDPServer", "overrides": ["onClientConnect"]}, {"how": "dependency", "file": "gametools-net/build.gradle.kts", "line": 9, "coordinates": "io.github.spartanlaboratories:WebTools:2.0.0c", "text": "api(\"io.github.spartanlaboratories:WebTools:2.0.0c\")"}]}, {"repo": "MyGameServer", "sha": "cb146a8", "found": []}], "outside": [{"kind": "person", "name": "Game developer", "rel": "Builds a game server or client on"}, {"kind": "person", "name": "Game developer", "rel": "Subclasses; implements onClientConnect"}, {"kind": "person", "name": "Game developer", "rel": "Constructs; handshake(); channel(mode)"}, {"kind": "person", "name": "Game developer", "rel": "Calls channel(mode).send / actuate on each peer's Connection"}, {"kind": "softwareSystem", "name": "Peer endpoint", "rel": "Datagrams arrive on mcups-listener"}, {"kind": "softwareSystem", "name": "Peer endpoint", "rel": "Datagrams arrive on mcupc-listener, dropped unless from serverEndpoint"}, {"kind": "person", "name": "Consumer", "rel": "Subclasses the server, drives the client"}], "scanned": {"read": 7, "noCheckout": 3, "noCheckoutPublic": ["MagicBot", "MyGameClient", "RivenFell"]}},
-  "figures": {"computed": {"sha": "98b7749", "from": "git"}, "source": {"files": 36, "lines": 5376}, "types": {"public": 18, "internal": 25}, "seams": 4, "dump": null, "tests": {"classes": 94, "tests": 652}},
-  "figureStamps": [{"sha": "98b7749", "date": "2026-11-22T04:34:59Z", "source": {"files": 36, "lines": 5376}, "types": {"public": 18, "internal": 25}, "seams": 4, "dump": null, "tests": {"classes": 94, "tests": 652}}]
+  "version": "2.1.0",
+  "asIs": {"ref": "feat/issue-41-rate-bound-drop-warnings", "sha": "1e86e9b", "date": "2026-12-25T18:35:08Z"},
+  "lastAmended": {"issue": 41, "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client", "sha": "1e86e9b"},
+  "written": {"sha": "1e86e9b"},
+  "surface": {"computed": {"sha": "1e86e9b", "from": "git"}, "referenceSite": "https://spartanlaboratories.github.io/WebTools/api/", "modules": [{"module": "webtools-udp", "explicitApi": false, "version": "2.1.0", "dump": null}], "types": [{"name": "Admission", "kind": "interface", "mods": "sealed", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/Admission.kt", "line": 8, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-admission/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": ["Admitted", "Refused"], "members": null, "implementers": [{"name": "Admission.Admitted", "nested": true, "system": "webtools-udp", "where": "source"}, {"name": "Admission.Refused", "nested": true, "system": "webtools-udp", "where": "source"}], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "Connection", "kind": "interface", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/Connection.kt", "line": 25, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-connection/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [{"name": "UDPConnection", "nested": false, "system": "webtools-udp", "where": "source"}], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "DatagramType", "kind": "enum", "mods": "enum", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/DatagramType.kt", "line": 47, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-datagram-type/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": ["Companion"], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "DeliveryMode", "kind": "enum", "mods": "enum", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/DeliveryMode.kt", "line": 12, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-delivery-mode/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 8, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major. A future **minor** release may add a new entry (e.g. an unreliable-sequenced mode); keep an `else` branch in any `when` over [DeliveryMode] so a new entry does not fail your build.", "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [{"member": "Connection.channel", "system": "webtools-udp", "where": "source"}], "returnedBy": [], "hooks": []}, {"name": "DisconnectReason", "kind": "enum", "mods": "enum", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/DisconnectReason.kt", "line": 10, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-disconnect-reason/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "resolveLocalAddress", "kind": "fun", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/General.kt", "line": 32, "ref": "webtools-udp/com.spartanlabs.webtools.udp/resolve-local-address.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "HandshakeRefusedException", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/HandshakeRefusedException.kt", "line": 10, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-handshake-refused-exception/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": ["Exception"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "HandshakeWireFormat", "kind": "object", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/HandshakeWireFormat.kt", "line": 58, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-handshake-wire-format/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "IncompatibleProtocolException", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/IncompatibleProtocolException.kt", "line": 20, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-incompatible-protocol-exception/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": ["Exception"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "LinkQuality", "kind": "class", "mods": "data", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/LinkQuality.kt", "line": 17, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-link-quality/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "MultiConnectionUDPClient", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/MultiConnectionUDPClient.kt", "line": 184, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-multi-connection-u-d-p-client/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "MultiConnectionUDPServer", "kind": "class", "mods": "abstract", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/MultiConnectionUDPServer.kt", "line": 227, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-multi-connection-u-d-p-server/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "ReliableMessageTooLargeException", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/ReliableMessageTooLargeException.kt", "line": 16, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-reliable-message-too-large-exception/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 12, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major.", "gate": null, "optIn": null, "supportedExtension": false, "supers": ["ReliableSendFailure"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "ReliableSendFailure", "kind": "class", "mods": "abstract", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/ReliableSendFailure.kt", "line": 15, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-reliable-send-failure/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 12, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major; the hierarchy stays open rather than sealed, so a new subtype is additive, never breaking.", "gate": null, "optIn": null, "supportedExtension": false, "supers": ["Exception"], "inDump": null, "nested": [], "members": null, "implementers": [{"name": "ReliableMessageTooLargeException", "nested": false, "system": "webtools-udp", "where": "source"}, {"name": "ReliableWindowFullException", "nested": false, "system": "webtools-udp", "where": "source"}], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "ReliableWindowFullException", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/ReliableWindowFullException.kt", "line": 14, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-reliable-window-full-exception/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 11, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major.", "gate": null, "optIn": null, "supportedExtension": false, "supers": ["ReliableSendFailure"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "TransportWireFormat", "kind": "object", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/TransportWireFormat.kt", "line": 31, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-transport-wire-format/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "UDPConnection", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/UDPConnection.kt", "line": 28, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-u-d-p-connection/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": ["Connection"], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "UDPSendReceiveServer", "kind": "class", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/UDPSendReceiveServer.kt", "line": 51, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-u-d-p-send-receive-server/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "UdpChannel", "kind": "interface", "mods": "", "system": "webtools-udp", "set": "main", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/UdpChannel.kt", "line": 15, "ref": "webtools-udp/com.spartanlabs.webtools.udp/-udp-channel/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 13, "tierText": "**Stable Core.** Full semver guarantee — breaking changes only in a major.", "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": null, "nested": ["Companion"], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}], "functions": [{"name": "resolveLocalAddress", "kind": "fun", "system": "webtools-udp", "file": "webtools-udp/src/main/kotlin/com/spartanlabs/webtools/udp/General.kt", "line": 32, "inDump": null}], "taken": []},
+  "consumers": {"computed": {"sha": "1e86e9b", "from": "git and the sibling checkouts"}, "checkedAt": "2026-12-25T19:46:42Z", "inside": [{"slug": "gradle-build", "element": "webtools.gradleBuild", "status": "built", "rel": "Configures: webtools.kotlin-jvm-library (Kotlin/JVM at the Java 11 floor, verifyJavaFloor, test dependencies, level tasks, publishing)"}, {"slug": "gradle-build", "element": "webtools.gradleBuild.root", "status": "built", "rel": "Sets group; version 1.0.0, which the module overrides with 2.1.0"}, {"slug": "gradle-build", "element": "webtools.gradleBuild.buildLogic", "status": "built", "rel": "Configures: webtools.kotlin-jvm-library, applied by id"}], "artifact": {"module": "webtools-udp", "coordinates": "io.github.spartanlaboratories:webtools-udp", "version": "2.1.0", "unreleased": true, "visibility": "public"}, "org": [{"repo": "KotlinBottools", "sha": "29de98e", "found": []}, {"repo": "SpartanGraphics", "sha": "209dc49", "found": []}, {"repo": "SpartanUI", "sha": "a461d4e", "found": []}, {"repo": "GeneralTools", "sha": "c196d1a", "found": []}, {"repo": "SpartanLabsBuildFramework", "sha": "f7a4726", "found": []}, {"repo": "OrganizationPage", "sha": "4d70ccb", "found": []}, {"repo": ".dashboards", "sha": "ac64cde", "found": []}, {"repo": "MyGameTools", "sha": "30e3109", "found": [{"how": "import", "file": "gametools-net/src/main/kotlin/com/spartanlabs/gaming/networking/GameServer.kt", "line": 5, "type": "MultiConnectionUDPServer", "pkg": "com.spartanlabs.webtools", "at": "com.spartanlabs.webtools.udp"}, {"how": "import", "file": "gametools-net/src/main/kotlin/com/spartanlabs/gaming/networking/GameServer.kt", "line": 6, "type": "Connection", "pkg": "com.spartanlabs.webtools", "at": "com.spartanlabs.webtools.udp"}, {"how": "import", "file": "gametools-net/src/test/kotlin/com/spartanlabs/gaming/testing/integration/networking/CommonPort.kt", "line": 5, "type": "MultiConnectionUDPServer", "pkg": "com.spartanlabs.webtools", "at": "com.spartanlabs.webtools.udp"}, {"how": "import", "file": "gametools-net/src/test/kotlin/com/spartanlabs/gaming/testing/integration/networking/FakeClientHarness.kt", "line": 5, "type": "MultiConnectionUDPServer", "pkg": "com.spartanlabs.webtools", "at": "com.spartanlabs.webtools.udp"}, {"how": "extends", "file": "gametools-net/src/main/kotlin/com/spartanlabs/gaming/networking/GameServer.kt", "line": 82, "cls": "GameServer", "type": "MultiConnectionUDPServer", "overrides": ["onClientConnect"]}, {"how": "dependency", "file": "gametools-net/build.gradle.kts", "line": 9, "coordinates": "io.github.spartanlaboratories:WebTools:2.0.0c", "text": "api(\"io.github.spartanlaboratories:WebTools:2.0.0c\")"}]}, {"repo": "MyGameServer", "sha": "ac3135e", "found": []}], "outside": [{"kind": "person", "name": "Game developer", "rel": "Builds a game server or client on"}, {"kind": "person", "name": "Game developer", "rel": "Subclasses; implements onClientConnect"}, {"kind": "person", "name": "Game developer", "rel": "Constructs; handshake(); channel(mode)"}, {"kind": "person", "name": "Game developer", "rel": "Calls channel(mode).send / actuate on each peer's Connection"}, {"kind": "softwareSystem", "name": "Peer endpoint", "rel": "Datagrams arrive on mcups-listener"}, {"kind": "softwareSystem", "name": "Peer endpoint", "rel": "Datagrams arrive on mcupc-listener, dropped unless from serverEndpoint"}, {"kind": "person", "name": "Consumer", "rel": "Subclasses the server, drives the client"}], "scanned": {"read": 9, "noCheckout": 4, "noCheckoutPublic": ["MagicBot", ".scripts", "MyGameClient", "RivenFell"]}},
+  "figures": {"computed": {"sha": "1e86e9b", "from": "git"}, "source": {"files": 39, "lines": 5889}, "types": {"public": 18, "internal": 30}, "seams": 4, "dump": null, "tests": {"classes": 107, "tests": 711}},
+  "figureStamps": [{"sha": "98b7749", "date": "2026-11-22T04:34:59Z", "source": {"files": 36, "lines": 5376}, "types": {"public": 18, "internal": 25}, "seams": 4, "dump": null, "tests": {"classes": 94, "tests": 652}}, {"sha": "1e86e9b", "date": "2026-12-25T18:35:08Z", "source": {"files": 39, "lines": 5889}, "types": {"public": 18, "internal": 30}, "seams": 4, "dump": null, "tests": {"classes": 107, "tests": 711}}]
 }
 </script>
 
@@ -2689,7 +2856,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 <script type="text/plain" id="dsl">
 // webtools-udp — C4 model as code (Structurizr DSL).
 // Source of truth for the structure shown on docs/dashboards/webtools-udp/. The page's C4 tab is rendered from this file.
-// As-is at WebTools master 98b7749 (2026-11-22), webtools-udp 2.0.1a (#39: the client drops every datagram not from its server before reading its tag; #99 before it added the javadoc jar of the Dokka reference). #61 moved its build file onto the webtools.kotlin-jvm-library convention plugin, and #47 compiles it to the Java 11 floor. Code is authoritative on any conflict.
+// As-is at WebTools feat/issue-41-rate-bound-drop-warnings 1e86e9b (2026-12-25), webtools-udp 2.1.0 (#41: the warnings that incoming datagrams can repeat are limited per kind; #39 before it: the client drops every datagram not from its server before reading its tag). #61 moved its build file onto the webtools.kotlin-jvm-library convention plugin, and #47 compiles it to the Java 11 floor. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -2702,7 +2869,7 @@ workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three indepe
             scraping = container "webtools-scraping" "Connector: open a URL and read it line by line, plus one-shot get, skrape and image download helpers." "Kotlin/JVM library · 1.0.0a"
             browser  = container "webtools-browser"  "WebViewer: renders a URL in headless Chrome and returns the screenshot." "Kotlin/JVM library · 1.0.0a"
             gradleBuild    = container "Gradle build" "Builds, tests and publishes every module; the included build-logic build holds the convention plugins the modules apply, at the Java 11 floor. Publishes nothing of its own." "Gradle 9.7.1 · Kotlin 2.2.0 · Java floor 11" "Internal"
-            udp      = container "webtools-udp" "Multi-connection UDP transport: text handshake onto one common port, then framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probe and idle detection." "Kotlin/JVM library · 2.0.1a · Java 11 bytecode · wire protocol 2" {
+            udp      = container "webtools-udp" "Multi-connection UDP transport: text handshake onto one common port, then framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probe and idle detection, and a limit on repeated warnings." "Kotlin/JVM library · 2.1.0 · Java 11 bytecode · wire protocol 2" {
 
                 // ---- public surface ----
                 server      = component "MultiConnectionUDPServer" "Binds the common port 9998; owns the listener and dispatch threads and three lazily created schedulers; exposes start* / pushToAll* / stop; subclass hooks onClientConnect, admit, onClientDisconnect." "abstract class" "Public"
@@ -2718,6 +2885,8 @@ workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three indepe
                 engine      = component "ReliableChannelEngine" "One reliable plane per connection: send, ack processing, retransmit tick, reorder, close. Parts: RetransmitBuffer, ReorderBuffer, RtoEstimator, SerialSequence." "internal · @Synchronized · lock order engine → buffer" "Internal"
                 scheduler   = component "PeriodicScheduler" "Per-endpoint repeating-task seam: schedule (poll-divided, keepalive) and scheduleTick (exact cadence, probe and retransmit), each on one lazily created daemon thread." "internal class" "Internal"
                 quality     = component "LinkQualityTracker" "The probe's RTT and loss estimator (Rtt maths); snapshot exposed as LinkQuality." "internal class" "Internal"
+                limit       = component "RepeatedWarningLimit" "Bounds the warnings incoming datagrams can repeat: per WarningKind, the first in full at WARN, further ones in the window at DEBUG and counted, then one WARN with the count. One per server, client and UDPSendReceiveServer." "internal class · 16 kinds · lock order engine → limit → schedule" "Internal"
+                timer       = component "OneShotScheduler" "The run-once timer behind the count, on one daemon thread that exists only while a count is open: mcups-warnings, mcupc-warnings or udpsrs-warnings." "internal class · implements OneShotSchedule" "Internal"
                 timing      = component "Timing rules" "KeepAlive, Liveness and HandshakeProtocol — pure timing and parsing rules." "internal" "Internal"
 
                 // ---- planned, not built ----
@@ -2756,6 +2925,14 @@ workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three indepe
         webtools.udp.engine -> webtools.udp.wire "ReliableWireFormat"
         webtools.udp.coordinator -> webtools.udp.timing "Applies"
 
+        // Repeated warnings
+        webtools.udp.server -> webtools.udp.limit "Owns 1, shared with its socket, the coordinator and every engine"
+        webtools.udp.client -> webtools.udp.limit "Owns 1, shared with its engine"
+        webtools.udp.sendreceive -> webtools.udp.limit "Owns 1"
+        webtools.udp.coordinator -> webtools.udp.limit "Writes its 8 warnings through"
+        webtools.udp.engine -> webtools.udp.limit "Writes its 3 warnings through"
+        webtools.udp.limit -> webtools.udp.timer "Owns 1; schedules each open count"
+
         // The wire
         webtools.udp.server -> peer "UDP datagrams, port 9998"
         webtools.udp.client -> peer "UDP datagrams"
@@ -2781,7 +2958,7 @@ workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three indepe
             autoLayout lr
         }
 
-        component webtools.udp "Components" "webtools-udp as built at master 98b7749; the planned protocol core is drawn dashed." {
+        component webtools.udp "Components" "webtools-udp as built at feat/issue-41-rate-bound-drop-warnings 1e86e9b; the planned protocol core is drawn dashed." {
             include *
             autoLayout tb
         }
@@ -3861,15 +4038,15 @@ const kdOf=r=>kindText(r.t)+(r.gated?" · gated":"")+(r.taken?" · of "+sysLabel
 /* ---------- the counts, each a filter ---------- */
 function countsHtml(M){
   const T=M.rows.filter(r=>!r.fn), F=M.rows.filter(r=>r.fn), n=k=>M.rows.filter(FILTERS[k]).length, typed=M.rows.filter(r=>!r.listed);
-  const chip=(k,c,label)=>`<button type="button" class="filter-chip" data-filter="${k}" aria-pressed="${FILTER===k}"><b>${num(c)}</b> ${E(label)}</button>`;
+  const count=(k,c,label)=>`<button type="button" class="filter-togglebutton" data-filter="${k}" aria-pressed="${FILTER===k}"><b>${num(c)}</b> ${E(label)}</button>`;
   const fact=(h,gap)=>`<span class="fact-label${gap?" gap-label":""}">${h}</span>`;
-  let h=chip("all",M.rows.length,M.rows.length===1?"public declaration":"public declarations")+fact(`${plural(T.length,"type")} · ${plural(F.length,"top-level function or property","top-level functions and properties")}`);
-  h+=chip("seams",n("seams"),n("seams")===1?"seam":"seams");
-  if(n("gated")) h+=chip("gated",n("gated"),"gated by an opt-in to extend");
-  if(n("sealed")) h+=chip("sealed",n("sealed"),"sealed");
-  if(n("dump")) h+=chip("dump",n("dump"),"in the ABI dump");
-  if(n("source")) h+=chip("source",n("source"),"source only, not in the dump");
-  if(n("unmarked")) h+=chip("unmarked",n("unmarked"),"tier not marked or not stated");
+  let h=count("all",M.rows.length,M.rows.length===1?"public declaration":"public declarations")+fact(`${plural(T.length,"type")} · ${plural(F.length,"top-level function or property","top-level functions and properties")}`);
+  h+=count("seams",n("seams"),n("seams")===1?"seam":"seams");
+  if(n("gated")) h+=count("gated",n("gated"),"gated by an opt-in to extend");
+  if(n("sealed")) h+=count("sealed",n("sealed"),"sealed");
+  if(n("dump")) h+=count("dump",n("dump"),"in the ABI dump");
+  if(n("source")) h+=count("source",n("source"),"source only, not in the dump");
+  if(n("unmarked")) h+=count("unmarked",n("unmarked"),"tier not marked or not stated");
   h+=fact(`a tier sentence on <b>${num(typed.filter(r=>fromOf(r.t)==="sentence").length)}</b> of ${num(typed.length)}`);
   const marked=typed.filter(r=>str(r.t.tier)&&fromOf(r.t)!=="sentence").length; if(marked) h+=fact(`a tier read from a marker on <b>${num(marked)}</b>`);
   if(M.taken.length) h+=fact(`takes ${plural(M.taken.length,"seam")} of other systems`);
@@ -3954,7 +4131,7 @@ function legendHtml(M,bands,taken){
   if(M.rows.some(r=>NM.test(r.call||"")||NM.test(r.ext||""))) l.push(`<span><span class="tier-badge nm">? not marked</span> no tier stated in the code: never Stable Core by default; "? not stated": its sentence speaks of extending only</span>`);
   if(M.rows.some(r=>r.gaps.length)) l.push(`<span><i class="gapk">gap</i>italic, muted: what the build does not check</span>`);
   if(M.rows.some(r=>str(r.t.tier)&&fromOf(r.t)!=="sentence")) l.push(`<span><span class="tier-text">Experimental<sup>*</sup></span> a tier read from a marker the code carries, not a KDoc sentence (the inspector names it)</span>`);
-  l.push(`<span><span class="filter-chip" aria-hidden="true"><b>n</b></span> a count is a filter: pressed, only its Rows show and the other seams fade</span>`,`<span>✓ in the dump · source only: not in the dump · not checked: no ABI dump</span>`);
+  l.push(`<span><span class="filter-togglebutton" aria-hidden="true"><b>n</b></span> a count is a filter: pressed, only its Rows show and the other seams fade</span>`,`<span>✓ in the dump · source only: not in the dump · not checked: no ABI dump</span>`);
   if(M.rows.some(r=>str(r.t.ref))) l.push(`<span>reference: the page in the generated reference, relative to its root${referenceSite()?" (the link on the counts line)":", which no registry entry records"}; not linked one by one</span>`);
   return `<div class="legend">${l.join("")}</div>`; }
 
@@ -4007,7 +4184,7 @@ const LEDE=KIND==="supersystem"?"One Row per seam across its parts: what impleme
 /* a surface the stamp could not read: one line with its reason, the Tab shown */
 const errorHtml=M=>`<p class="surface-error">not recorded at ${E(M.sha||"?")}: ${E(M.error)}</p><div class="legend"><span><i class="gapk">not recorded</i>italic, muted: the public surface could not be read at the stamp, so nothing else is drawn</span></div>`;
 function draw(el){ const M=model(); if(!M){ el.innerHTML=""; return; } wire(el); watchPanel(el); if(M.error){ el.innerHTML=errorHtml(M); return; } const bands=bandsOf(M), taken=takenBands(M);
-  el.innerHTML=`<p class="lede">${E(LEDE)}</p><div class="filter-chips" role="group" aria-label="The counts, each a filter of the Rows">${countsHtml(M)}</div><h3 class="surface-sub">Seams <small>what implements each, and the members it is passed to</small></h3><div class="seam-map">${mapSvg(M,bands,taken)}<div class="seam-stack">${stackHtml(M,bands,taken)}</div></div><h3 class="surface-sub">Public declarations <small>one Row each, grouped</small></h3><div class="surface-scroll">${tableHtml(M)}</div>${legendHtml(M,bands,taken)}`; }
+  el.innerHTML=`<p class="lede">${E(LEDE)}</p><div class="surface-filters" role="group" aria-label="The counts, each a filter of the Rows">${countsHtml(M)}</div><h3 class="surface-sub">Seams <small>what implements each, and the members it is passed to</small></h3><div class="seam-map">${mapSvg(M,bands,taken)}<div class="seam-stack">${stackHtml(M,bands,taken)}</div></div><h3 class="surface-sub">Public declarations <small>one Row each, grouped</small></h3><div class="surface-scroll">${tableHtml(M)}</div>${legendHtml(M,bands,taken)}`; }
 /* the component map's entry (hook structure-inspector): the public types the chosen component holds, each opening its entry on this Tab */
 const TAB="t-t6";
 function holds(n,t){ if(KIND==="supersystem") return !!n.sys&&t.system===n.sys; return nodeOf(t)===n||(!!t.file&&arr(n.d&&n.d.files).some(f=>endsAt(str(t.file),str(f)))); }

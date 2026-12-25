@@ -46,10 +46,10 @@
             "w": 175,
             "h": 60,
             "t": "webtools-udp",
-            "s": "UDP connections · 2.0.1a",
+            "s": "UDP connections · 2.1.0",
             "d": {
               "role": "Multi-client UDP connection layer. Depends on nothing else in the repository; configured by the Gradle build.",
-              "issues": [41, 48, 49, 50, 52, 53, 54, 56, 57, 104, 106, 110, 111]
+              "issues": [41, 48, 49, 50, 52, 53, 54, 56, 57, 104, 106, 110, 111, 128, 130]
             }
           },
           {
@@ -336,13 +336,13 @@
           "id": "webtools-udp-server",
           "title": "webtools-udp · server",
           "system": "webtools-udp",
-          "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-schedulers"]
+          "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-schedulers", "mcups-warnings"]
         },
         {
           "id": "webtools-udp-client",
           "title": "webtools-udp · client",
           "system": "webtools-udp",
-          "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-schedulers"]
+          "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-schedulers", "mcupc-warnings"]
         },
         {"id": "webtools-scraping", "title": "webtools-scraping", "system": "webtools-scraping", "threads": ["unirest-monitor"]},
         {"id": "webtools-browser", "title": "webtools-browser", "system": "webtools-browser", "threads": ["chromedriver", "chrome"]},
@@ -423,6 +423,16 @@
           "shown": "mcups-keepalive · -probe · -retransmit"
         },
         {
+          "name": "mcups-warnings",
+          "sys": "webtools-udp",
+          "kind": "thread",
+          "created": "on the first held-back warning; ends once no count is open",
+          "runs": "writes the count of each kind of repeated warning when its window ends; runs no application code.",
+          "note": "The standalone UDPSendReceiveServer has a thread of its own for the same work, udpsrs-warnings.",
+          "start": {"kind": "cond", "word": "while a count is open"},
+          "short": "the counts of repeated warnings"
+        },
+        {
           "name": "mcupc-listener",
           "sys": "webtools-udp",
           "kind": "thread",
@@ -452,6 +462,16 @@
           "start": {"kind": "lazy", "word": "lazy"},
           "short": "scheduled keepalives, probes, reliable retransmits",
           "shown": "mcupc-keepalive · -probe · -retransmit"
+        },
+        {
+          "name": "mcupc-warnings",
+          "sys": "webtools-udp",
+          "kind": "thread",
+          "created": "on the first held-back warning; ends once no count is open",
+          "runs": "the counts of the client's repeated warnings, as on the server.",
+          "note": "",
+          "start": {"kind": "cond", "word": "while a count is open"},
+          "short": "the counts of repeated warnings"
         },
         {
           "name": "unirest-monitor",
@@ -702,7 +722,7 @@
             "from": "gradle-build",
             "to": "webtools-udp",
             "label": "webtools.kotlin-jvm-library",
-            "n": "The module applies build-logic's plugin by id: Kotlin JVM 2.2.0 at the Java 11 floor with verifyJavaFloor in check, vanniktech maven-publish 0.36.0 with the publishing skeleton, the JUnit 5 test dependencies and gatingTest … uatTest selected by package. Its own file adds api slf4j-api 2.0.13, its coordinates, version 2.0.1a and the port lock."
+            "n": "The module applies build-logic's plugin by id: Kotlin JVM 2.2.0 at the Java 11 floor with verifyJavaFloor in check, vanniktech maven-publish 0.36.0 with the publishing skeleton, the JUnit 5 test dependencies and gatingTest … uatTest selected by package. Its own file adds api slf4j-api 2.0.13, its coordinates, version 2.1.0 and the port lock."
           },
           {
             "id": "webtools-kotlin-jvm-library-2",
@@ -722,9 +742,9 @@
             "id": "2-0-1a-port-lock",
             "from": "webtools-udp",
             "to": "webtools-udp",
-            "label": "2.0.1a · port lock",
+            "label": "2.1.0 · port lock",
             "self": true,
-            "n": "webtools-udp overrides the root version 1.0.0 with 2.0.1a and puts test, integrationTest, e2eTest and nonfunctionalTest on one build service so two never bind UDP 9998 at once."
+            "n": "webtools-udp overrides the root version 1.0.0 with 2.1.0 and puts test, integrationTest, e2eTest and nonfunctionalTest on one build service so two never bind UDP 9998 at once."
           },
           {
             "id": "compile-test",
@@ -747,7 +767,7 @@
             "to": "gradle-build",
             "label": "check: verifyJavaFloor",
             "self": true,
-            "n": "Each module's check runs verifyJavaFloor: it fails on a class above Java 11 bytecode in the module's jar or runtime classpath, or a library variant whose org.gradle.jvm.version is not 11 (98, 4 and 2 classes pass)."
+            "n": "Each module's check runs verifyJavaFloor: it fails on a class above Java 11 bytecode in the module's jar or runtime classpath, or a library variant whose org.gradle.jvm.version is not 11 (106, 4 and 2 classes)."
           },
           {
             "id": "publishtomavencentral",
@@ -761,7 +781,7 @@
             "from": "gradle-build",
             "to": "maven-central",
             "label": "signed jars · POM · .module",
-            "n": "Each module goes out as io.github.spartanlaboratories:<artifact>:<version>. Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0, webtools-scraping 1.0.0 and webtools-browser 1.0.0, all Java 23 bytecode, and, with the floor, webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0; the archived two's 1.0.0a are not published yet."
+            "n": "Each module goes out as io.github.spartanlaboratories:<artifact>:<version>. Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0, webtools-scraping 1.0.0 and webtools-browser 1.0.0, all Java 23 bytecode, and, with the floor, webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0; webtools-udp 2.1.0 and the archived two's 1.0.0a are not published yet."
           }
         ],
         "phases": [
@@ -827,9 +847,9 @@
                   "id": "webtools-udp",
                   "cells": [
                     "{swatch system=webtools-udp|}webtools-udp",
+                    "`2.1.0`",
                     "`2.0.1a`",
-                    "`2.0.1a`",
-                    "a letter for a fix (2.0.1 → 2.0.1a, the client's origin screen), the third number for an addition (2.0.0a → 2.0.1, the Dokka javadoc jar), the major for a break"
+                    "a letter for a fix (2.0.1 → 2.0.1a, the client's origin screen), the third number for a minor change (2.0.0a → 2.0.1, the Dokka javadoc jar), the second for a feature (2.0.1a → 2.1.0, the window for repeated warnings), the major for a break"
                   ]
                 },
                 {
@@ -876,7 +896,7 @@
             {
               "id": "central-lags-build-for-archived",
               "kind": "note",
-              "text": "**Central lags the build for the archived two:** their 1.0.0a is in the build only. Maven Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0 and the archived two at 1.0.0, all Java 23 bytecode, and, on the Java 11 floor, webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0. A consumer of a lettered version requests it `strictly`, since a letter orders below the plain version.",
+              "text": "**Central lags the build for webtools-udp and the archived two:** 2.1.0 and their 1.0.0a are in the build only. Maven Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0 and the archived two at 1.0.0, all Java 23 bytecode, and, on the Java 11 floor, webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0. A consumer of a lettered version requests it `strictly`, since a letter orders below the plain version.",
               "phase": "stop"
             }
           ]
@@ -977,8 +997,8 @@
             {
               "id": "udp",
               "name": "webtools-udp",
-              "sub": "2.0.1a in the build and on Central",
-              "detail": "io.github.spartanlaboratories:webtools-udp. No dependency beyond the two api ones. 2.0.1a is Java 11 bytecode, as is 2.0.1; 2.0.0 and older are Java 23.",
+              "sub": "2.1.0 in the build · 2.0.1a on Central",
+              "detail": "io.github.spartanlaboratories:webtools-udp. No dependency beyond the two api ones. 2.1.0 is Java 11 bytecode, as are 2.0.1 and 2.0.1a; 2.0.0 and older are Java 23.",
               "at": {"x": 40, "y": 150},
               "size": {"width": 200, "height": 50},
               "system": "webtools-udp"
@@ -1129,7 +1149,7 @@
               "of": "webtools-udp",
               "cells": [
                 "webtools-udp",
-                "JDK 11+: 2.0.1a, like 2.0.1, is Java 11 bytecode declaring `org.gradle.jvm.version` 11; 2.0.0 and older declare 23",
+                "JDK 11+: 2.1.0, like 2.0.1 and 2.0.1a, is Java 11 bytecode declaring `org.gradle.jvm.version` 11; 2.0.0 and older declare 23",
                 "none",
                 "server binds UDP `9998` (`COMMON_LISTEN_PORT`, not configurable); client binds an ephemeral UDP port; peers must reach the server's 9998"
               ]
@@ -1322,7 +1342,7 @@
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
-                "`kotlin.Result`; typed: `HandshakeRefusedException`, `IncompatibleProtocolException`, `ReliableWindowFullException`, `ReliableMessageTooLargeException`. Retries a reliable message until acked; `handshake()` times out (4 s by default) and the caller retries. A throwing `onClientConnect` kills `mcups-listener`."
+                "`kotlin.Result`; typed: `HandshakeRefusedException`, `IncompatibleProtocolException`, `ReliableWindowFullException`, `ReliableMessageTooLargeException`. Retries a reliable message until acked; `handshake()` times out (4 s by default) and the caller retries. A warning that datagrams can repeat is at WARN once per kind and 10 s window, then one WARN gives the count; repeats are at DEBUG. A throwing `onClientConnect` kills `mcups-listener`."
               ]
             },
             {
@@ -1450,7 +1470,7 @@
     {
       "id": "test-levels",
       "title": "Test levels",
-      "sub": "434 classes",
+      "sub": "449 classes",
       "body": [
         {
           "id": "table",
@@ -1473,12 +1493,12 @@
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
-                {"text": "19", "number": true},
-                {"text": "21", "number": true},
-                {"text": "20", "number": true},
-                {"text": "9", "number": true},
+                {"text": "23", "number": true},
+                {"text": "26", "number": true},
+                {"text": "22", "number": true},
+                {"text": "10", "number": true},
                 {"text": "11", "number": true},
-                {"text": "11", "number": true},
+                {"text": "14", "number": true},
                 {"text": "1", "number": true}
               ]
             },
@@ -1566,7 +1586,7 @@
         {
           "id": "counted-from-testing-level-packages",
           "kind": "text",
-          "text": "Counted from the `testing.<level>` packages; webtools-udp also has 4 untagged `testing/support` helpers, build-logic 11 harness classes and webtools-http 32 (its URL corpus and generator, the policy's bypass vectors, literal generator, registry rows and test support, a stub resolver, the transport's child JVM, fake call, manual clock, TLS and log helpers, the cache's five, the budget's six and the facades' four) and webtools-feeds 21 (its prolog and link vectors, model fixtures, the fetcher's fakes and dispatchers, and the hostile documents with their child-JVM launcher) there, beside two abstract contracts, conformance and hardening, that its Rome classes run; webtools-http's and webtools-feeds' run on the JVM only, 50 of its classes on its OkHttp transport, 47 on its call budget, 36 on its call facades, 36 on its URL policy and DSL marker, 33 on its response cache and 25 on its test fixtures. webtools-browser's UAT class is `@Disabled` (needs Chrome). {gap|No test report is committed.}"
+          "text": "Counted from the `testing.<level>` packages; webtools-udp also has 6 untagged `testing/support` helpers, build-logic 11 harness classes and webtools-http 32 (its URL corpus and generator, the policy's bypass vectors, literal generator, registry rows and test support, a stub resolver, the transport's child JVM, fake call, manual clock, TLS and log helpers, the cache's five, the budget's six and the facades' four) and webtools-feeds 21 (its prolog and link vectors, model fixtures, the fetcher's fakes and dispatchers, and the hostile documents with their child-JVM launcher) there, beside two abstract contracts, conformance and hardening, that its Rome classes run; webtools-http's and webtools-feeds' run on the JVM only, 50 of its classes on its OkHttp transport, 47 on its call budget, 36 on its call facades, 36 on its URL policy and DSL marker, 33 on its response cache and 25 on its test fixtures. webtools-browser's UAT class is `@Disabled` (needs Chrome). {gap|No test report is committed.}"
         }
       ]
     },
@@ -1584,7 +1604,7 @@
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
-                "`2.0.1a`, on Central too, Java 11 bytecode, wire protocol 2. A letter for a fix, the third number for an addition. Deprecate, don't break: eight members deprecated in 2.0.0 go at 3.0.0."
+                "`2.1.0`, `2.0.1a` on Central, Java 11 bytecode, wire protocol 2. A letter for a fix, the third number for a minor change, the second for a feature. Deprecate, don't break: eight members deprecated in 2.0.0 go at 3.0.0."
               ]
             },
             {
@@ -1726,7 +1746,7 @@
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
-                "Server `stop()` frees UDP 9998 and the `mcups-*` threads (single-use; skipped, the next server in the JVM cannot bind). Client `stop()`, idempotent. `Connection.terminate()` for a timed-out peer. All threads are daemons."
+                "Server `stop()` frees UDP 9998 and the `mcups-*` threads and writes every open warning count (single-use; skipped, the next server in the JVM cannot bind). Client `stop()`, idempotent. `Connection.terminate()` for a timed-out peer. All threads are daemons."
               ]
             },
             {
@@ -1845,7 +1865,7 @@
         {
           "id": "what-build-makes-at-346a09a",
           "kind": "text",
-          "text": "What the build makes at 346a09a (webtools-udp 2.0.1a, the archived two's 1.0.0a, webtools-http 1.0.0a and webtools-feeds 1.0.0) is Java 11 bytecode whose variants declare `org.gradle.jvm.version` 11; so are webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0 on Central, and the releases on Central before them are Java 23 bytecode declaring 23."
+          "text": "What the build makes at 1e86e9b (webtools-udp 2.1.0, the archived two's 1.0.0a, webtools-http 1.0.0a and webtools-feeds 1.0.0) is Java 11 bytecode whose variants declare `org.gradle.jvm.version` 11; so are webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0 on Central, and the releases on Central before them are Java 23 bytecode declaring 23."
         }
       ]
     },
@@ -1914,12 +1934,56 @@
     {
       "id": "roadmap",
       "title": "Roadmap",
-      "sub": "1 item · 11 issues · 2026-12-22",
+      "sub": "2 items · 13 issues · 2026-12-25",
       "body": [
         {
           "id": "roadmap",
           "kind": "roadmap",
           "rows": [
+            {
+              "id": "spartanlabsbuildframework-65",
+              "issue": 65,
+              "repo": "SpartanLaboratories/SpartanLabsBuildFramework",
+              "title": "Roadmap after 1.0.0",
+              "note": "roadmap of the build framework · two of its issues are this repository's",
+              "badges": [{"id": "open", "text": "open"}],
+              "holds": [
+                {
+                  "id": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "id": "webtools-128",
+                      "issue": 128,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Move the JVM modules onto the build framework",
+                      "note": "webtools-udp, webtools-scraping and webtools-browser",
+                      "badges": [
+                        {"id": "udp", "text": "udp", "system": "webtools-udp"},
+                        {"id": "build", "text": "build", "system": "gradle-build"},
+                        {"id": "untyped", "text": "untyped"},
+                        {"id": "open", "text": "open"}
+                      ]
+                    },
+                    {
+                      "id": "webtools-129",
+                      "issue": 129,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Move the multiplatform modules onto the build framework",
+                      "note": "after #128",
+                      "badges": [
+                        {"id": "http", "text": "http", "system": "webtools-http"},
+                        {"id": "feeds", "text": "feeds", "system": "webtools-feeds"},
+                        {"id": "build", "text": "build", "system": "gradle-build"},
+                        {"id": "untyped", "text": "untyped"},
+                        {"id": "open", "text": "open"}
+                      ]
+                    }
+                  ]
+                },
+                {"id": "its-other-issues", "kind": "text", "text": "Its other issues belong to other repositories.", "role": "more"}
+              ]
+            },
             {
               "id": "webtools-55",
               "issue": 55,
@@ -2053,12 +2117,47 @@
     {
       "id": "unscheduled-issues",
       "title": "Unscheduled issues",
-      "sub": "26 open · 2026-12-22",
+      "sub": "31 open · 2026-12-25",
       "body": [
         {
           "id": "issues",
           "kind": "issues",
           "rows": [
+            {
+              "id": "webtools-131",
+              "issue": 131,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "verifyJavaFloor skips versioned classes that Java 11 loads",
+              "badges": [{"id": "build", "text": "build", "system": "gradle-build"}, {"id": "untyped", "text": "untyped"}]
+            },
+            {
+              "id": "webtools-130",
+              "issue": 130,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-udp: bound the per-handshake INFO logs on the server",
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "untyped", "text": "untyped"}]
+            },
+            {
+              "id": "webtools-126",
+              "issue": 126,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "The Dokka theme leaves the version row black in the API reference's header on narrow screens",
+              "badges": [{"id": "no-system", "text": "no system"}, {"id": "untyped", "text": "untyped"}]
+            },
+            {
+              "id": "webtools-124",
+              "issue": 124,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "The word \"SPARTAN\" in the current logo cannot be read on the site's and the API reference's dark headers",
+              "badges": [{"id": "no-system", "text": "no system"}, {"id": "untyped", "text": "untyped"}]
+            },
+            {
+              "id": "webtools-122",
+              "issue": 122,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "The published POM's SCM connection uses git://, which GitHub no longer serves",
+              "badges": [{"id": "build", "text": "build", "system": "gradle-build"}, {"id": "untyped", "text": "untyped"}]
+            },
             {
               "id": "webtools-116",
               "issue": 116,
@@ -2247,7 +2346,9 @@
               "issue": 41,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
-              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "untyped", "text": "untyped"}]
+              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "untyped", "text": "untyped"}],
+              "board": true,
+              "note": "lands with this board: the limit on repeated warnings; webtools-udp 2.1.0"
             }
           ]
         },
@@ -2289,9 +2390,9 @@
             },
             {
               "id": "repository-work-board-every-planning",
-              "text": "[Repository work board](work-board:) — every planning and development run, grouped by tracking issue · issue boards: [#39](issue:39) issue board — client origin screening, gap to as built · [#99](issue:99) issue board — Dokka and the 1.0.0 preparation, gap to as built · [#55](issue:55) tracking board — the eleven units of the HTTP client stack, in landing order · [#69](issue:69) issue board — feeds, gap to as built · [#68](issue:68) issue board — call-facades, gap to as built · [#67](issue:67) issue board — call-budget, gap to as built · [#66](issue:66) issue board — response-cache, gap to as built · [#65](issue:65) issue board — okhttp-transport, gap to as built · [#64](issue:64) issue board — url-policy, gap to as built · [#63](issue:63) issue board — test-support, gap to as built · [#62](issue:62) issue board — http-core, gap to as built · [#61](issue:61) issue board — build-logic, gap to as built · [#47 issue board](at:docs/plans/55-http-client-stack/47-java-23-bytecode) — the Java 11 floor, gap to as built · [#38 issue board](at:docs/plans/38-handshake-empty-name) — the malformed `Iam` refusal, gap to as built; how to read them in [`docs/plans/README.md`](file:docs/plans/README.md)"
+              "text": "[Repository work board](work-board:) — every planning and development run, grouped by tracking issue · issue boards: [#41](issue:41) issue board — repeated warnings, gap to as built · [#39](issue:39) issue board — client origin screening, gap to as built · [#99](issue:99) issue board — Dokka and the 1.0.0 preparation, gap to as built · [#55](issue:55) tracking board — the eleven units of the HTTP client stack, in landing order · [#69](issue:69) issue board — feeds, gap to as built · [#68](issue:68) issue board — call-facades, gap to as built · [#67](issue:67) issue board — call-budget, gap to as built · [#66](issue:66) issue board — response-cache, gap to as built · [#65](issue:65) issue board — okhttp-transport, gap to as built · [#64](issue:64) issue board — url-policy, gap to as built · [#63](issue:63) issue board — test-support, gap to as built · [#62](issue:62) issue board — http-core, gap to as built · [#61](issue:61) issue board — build-logic, gap to as built · [#47 issue board](at:docs/plans/55-http-client-stack/47-java-23-bytecode) — the Java 11 floor, gap to as built · [#38 issue board](at:docs/plans/38-handshake-empty-name) — the malformed `Iam` refusal, gap to as built; how to read them in [`docs/plans/README.md`](file:docs/plans/README.md)"
             },
-            {"id": "webtools-udp-plans-1-3", "text": "webtools-udp plans: #1, #3, #5, #8–#14, #34, #38, #39, #40 under [`docs/plans/`](file:docs/plans/)"},
+            {"id": "webtools-udp-plans-1-3", "text": "webtools-udp plans: #1, #3, #5, #8–#14, #34, #38, #39, #40, #41 under [`docs/plans/`](file:docs/plans/)"},
             {"id": "readme-artifacts-install-components-build", "text": "[README](file:README.md) — artifacts, install, components, build and test"},
             {
               "id": "systems-json-registry-this-board",
@@ -2313,6 +2414,7 @@
     "boards": {
       "38": "at:docs/plans/38-handshake-empty-name",
       "39": "at:docs/plans/39-client-origin-screening",
+      "41": "at:docs/plans/41-rate-bound-drop-warnings",
       "47": "at:docs/plans/55-http-client-stack/47-java-23-bytecode",
       "55": "at:docs/plans/55-http-client-stack",
       "61": "at:docs/plans/55-http-client-stack/61-build-logic",
@@ -2347,6 +2449,6 @@
   ],
   "record": [
     "One row per top-level system, its swatch first; a part of a system (webtools-http's parts, the build's check-only js module) is covered by its parent's row. Planned rows are dashed and say only that nothing is built yet; an archived system's rows are faded and tagged, and state what its last release still guarantees.",
-    "Divergences from the supersystem board template: 4. Guarantees rows: one row per top-level system. A part of a system (webtools-http's seven parts, from its common core to its call facades; the check-only js module, a part of the build) is covered by its parent's row rather than a row of its own. Argument for removing those rows: the parts are what their parent's row states, and a planned one would only repeat \"nothing built yet\". 5. An eighth Guarantees guarantee card, \"Process-wide effects\", and three optional tabs (Dependencies, Environment, Trust boundaries) add content; nothing is removed. Declared in the head (meta template-divergence), one each: item 4 and the three optional tabs of item 5. The eighth guarantee card is a hand-written panel, so it is not a template divergence. Dropped because the template now carries them: items 1 and 3, the Systems tab's grouping and its planned cards' units, placement and versions (the Systems renderer promoted to the template), and earlier the solid \"Internal\" style, the stack() column-start fix, the non-link card for a built system without a board, the C4 tab's inspector, the times helpers, the footer form, solid lifelines, returns and frames, the header halves with labelled tags, the BOARDS links and one-line ledes. Spliced onto the current supersystem template on feat/issue-65-okhttp-transport at db82470 (2026-11-02): the splice left the script before MODEL as it was (one conflict in the Systems renderer), so it was taken whole from the template, its board-filled lines kept. The OkHttp transport is drawn built (#65); the registry's visibility recorded, webtools-scraping and webtools-browser archived, their Guarantees rows faded and tagged. Spliced onto the current supersystem template on feat/issue-66-response-cache at 38483ea (2026-11-03), its divergences kept: an archived system holds no colour. The response cache is drawn built on every tab; webtools-common, a planned system with no plan yet, joins the registry last and takes the first freed colour, with a dashed box, a dashed C4 container and a planned row in each guarantee card, Environment and Trust boundaries. Refreshed at master 5f221ce (2026-11-05): spliced onto the current supersystem template, its divergences kept (the theme and inspector switches); the six built parts of webtools-http open their own boards from the registry; #67 landed, #91 unscheduled, in the Context. Refreshed at feat/issue-68-call-facades 806b489 (2026-11-06): the call facades drawn built on every tab, with a board of their own and a Trust boundaries row; webtools-http whole; the decision path's webtools-http end solid; #68 linked to its board and #93 unscheduled, in the Context. Refreshed at feat/issue-69-feeds 25678cf (2026-11-07): spliced onto the current supersystem template, its divergences kept; webtools-feeds drawn built on every tab, with a board of its own, a thread column, rows in every guarantee card, Environment and Trust boundaries, and its two edges on Dependencies (the scraping and browser libraries moved left to make room); the Dependencies and Lifecycles legends name \"planned\" only while a planned item is drawn; #68 landed and #69 linked to its board, in the Context. Refreshed at docs/issue-70-http-architecture-docs 45aa548 (2026-11-07): the URL policy's registry function worded as the code's KDoc states its parameters (no parameter admits what the built-in tables deny); #69 landed and #70 lands with this board, in the Context; the webtools-http architecture document linked. Refreshed at master 98b7749 (2026-11-29): spliced onto the current supersystem template, its divergences kept (the three-way merge of its renderer and its second style block); the registry's referenceSite recorded on the repository's entry from the README; the stamp writes the public surface, the reach and the figures; #39 landed, the unscheduled issues read again, in the Context."
+    "Divergences from the supersystem board template: 4. Guarantees rows: one row per top-level system. A part of a system (webtools-http's seven parts, from its common core to its call facades; the check-only js module, a part of the build) is covered by its parent's row rather than a row of its own. Argument for removing those rows: the parts are what their parent's row states, and a planned one would only repeat \"nothing built yet\". 5. An eighth Guarantees guarantee card, \"Process-wide effects\", and three optional tabs (Dependencies, Environment, Trust boundaries) add content; nothing is removed. Declared in the head (meta template-divergence), one each: item 4 and the three optional tabs of item 5. The eighth guarantee card is a hand-written panel, so it is not a template divergence. Dropped because the template now carries them: items 1 and 3, the Systems tab's grouping and its planned cards' units, placement and versions (the Systems renderer promoted to the template), and earlier the solid \"Internal\" style, the stack() column-start fix, the non-link card for a built system without a board, the C4 tab's inspector, the times helpers, the footer form, solid lifelines, returns and frames, the header halves with labelled tags, the BOARDS links and one-line ledes. Spliced onto the current supersystem template on feat/issue-65-okhttp-transport at db82470 (2026-11-02): the splice left the script before MODEL as it was (one conflict in the Systems renderer), so it was taken whole from the template, its board-filled lines kept. The OkHttp transport is drawn built (#65); the registry's visibility recorded, webtools-scraping and webtools-browser archived, their Guarantees rows faded and tagged. Spliced onto the current supersystem template on feat/issue-66-response-cache at 38483ea (2026-11-03), its divergences kept: an archived system holds no colour. The response cache is drawn built on every tab; webtools-common, a planned system with no plan yet, joins the registry last and takes the first freed colour, with a dashed box, a dashed C4 container and a planned row in each guarantee card, Environment and Trust boundaries. Refreshed at master 5f221ce (2026-11-05): spliced onto the current supersystem template, its divergences kept (the theme and inspector switches); the six built parts of webtools-http open their own boards from the registry; #67 landed, #91 unscheduled, in the Context. Refreshed at feat/issue-68-call-facades 806b489 (2026-11-06): the call facades drawn built on every tab, with a board of their own and a Trust boundaries row; webtools-http whole; the decision path's webtools-http end solid; #68 linked to its board and #93 unscheduled, in the Context. Refreshed at feat/issue-69-feeds 25678cf (2026-11-07): spliced onto the current supersystem template, its divergences kept; webtools-feeds drawn built on every tab, with a board of its own, a thread column, rows in every guarantee card, Environment and Trust boundaries, and its two edges on Dependencies (the scraping and browser libraries moved left to make room); the Dependencies and Lifecycles legends name \"planned\" only while a planned item is drawn; #68 landed and #69 linked to its board, in the Context. Refreshed at docs/issue-70-http-architecture-docs 45aa548 (2026-11-07): the URL policy's registry function worded as the code's KDoc states its parameters (no parameter admits what the built-in tables deny); #69 landed and #70 lands with this board, in the Context; the webtools-http architecture document linked. Refreshed at master 98b7749 (2026-11-29): spliced onto the current supersystem template, its divergences kept (the three-way merge of its renderer and its second style block); the registry's referenceSite recorded on the repository's entry from the README; the stamp writes the public surface, the reach and the figures; #39 landed, the unscheduled issues read again, in the Context. Refreshed at feat/issue-41-rate-bound-drop-warnings 1e86e9b (2026-12-25): on the current supersystem template; webtools-udp 2.1.0 with its warning threads and its limit on repeated warnings; the registry's packageRegistry recorded on the repository's entry; the build framework's roadmap and the unscheduled issues read again, in the Context."
   ]
 }
