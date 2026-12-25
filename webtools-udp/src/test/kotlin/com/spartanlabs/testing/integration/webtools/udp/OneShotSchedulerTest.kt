@@ -2,6 +2,7 @@ package com.spartanlabs.testing.integration.webtools.udp
 
 import com.spartanlabs.webtools.udp.OneShotScheduler
 import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Timeout
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -13,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 // Integration - OneShotScheduler driving a real timer thread (no socket). JUnit makes a new instance
@@ -76,7 +78,9 @@ class OneShotSchedulerTest {
         val gate = CountDownLatch(1)
         val done = CountDownLatch(4)
         val runs = List(4) { AtomicInteger() }
+        val ranOn = CopyOnWriteArrayList<Thread>()
         scheduler.schedule(0L) {
+            ranOn += Thread.currentThread()
             started.countDown()
             gate.await()
             runs[0].incrementAndGet()
@@ -86,9 +90,16 @@ class OneShotSchedulerTest {
 
         try {
             (1..3).forEach { i ->
-                assertTrue(scheduler.schedule(0L) { runs[i].incrementAndGet(); done.countDown() }.isSuccess)
+                val scheduled = scheduler.schedule(0L) {
+                    ranOn += Thread.currentThread()
+                    runs[i].incrementAndGet()
+                    done.countDown()
+                }
+                assertTrue(scheduled.isSuccess)
             }
-            assertEquals(1, liveThreads().size, "live threads while the first task blocks")
+            // Long enough for a second thread, were there one, to run them.
+            Thread.sleep(COME_DUE_MILLIS)
+            assertEquals(listOf(0, 0, 0, 0), runs.map { it.get() }, "runs while the first task blocks")
         } finally {
             gate.countDown()
         }
@@ -96,6 +107,20 @@ class OneShotSchedulerTest {
         assertTrue(done.await(TIMEOUT_MILLIS, TimeUnit.MILLISECONDS), "every task ran")
         assertTrue(awaitNoThread(), "the thread ended by itself")
         assertEquals(listOf(1, 1, 1, 1), runs.map { it.get() })
+        assertEquals(4, ranOn.size)
+        ranOn.forEach { assertSame(ranOn[0], it, "every task ran on the one thread") }
+    }
+
+    @Test
+    fun `a task that throws still ends the thread, and a later task runs`() {
+        assertTrue(scheduler.schedule(0L) { throw IllegalStateException("the task failed") }.isSuccess)
+        assertTrue(awaitNoThread(), "the thread ended after the task threw")
+
+        val later = CountDownLatch(1)
+        assertTrue(scheduler.schedule(0L) { later.countDown() }.isSuccess)
+
+        assertTrue(later.await(TIMEOUT_MILLIS, TimeUnit.MILLISECONDS), "the later task ran")
+        assertTrue(awaitNoThread(), "the thread ended after the later task")
     }
 
     @Test
@@ -126,6 +151,7 @@ class OneShotSchedulerTest {
     }
 
     @Test
+    @Timeout(30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     fun `shutdown neither waits for a running task nor interrupts it`() {
         val started = CountDownLatch(1)
         val gate = CountDownLatch(1)
@@ -160,6 +186,7 @@ class OneShotSchedulerTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 5_000L
+        const val COME_DUE_MILLIS = 200L
         const val NEVER_DUE_MILLIS = 60_000L
     }
 }
