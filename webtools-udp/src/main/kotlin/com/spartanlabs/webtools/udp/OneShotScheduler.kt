@@ -19,8 +19,9 @@ internal interface OneShotSchedule {
     fun schedule(delayNanos: Long, task: () -> Unit): Result<Unit>
 
     /**
-     * Drops every task that has not started and refuses new ones. A running task is neither
-     * interrupted nor waited for. Idempotent.
+     * Drops every task that is not due yet and refuses new ones. A running task is neither
+     * interrupted nor waited for, and a due task that waits for the thread still runs after it.
+     * Idempotent.
      */
     fun shutdown()
 }

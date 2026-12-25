@@ -882,7 +882,7 @@ class MultiConnectionUDPClient internal constructor(
      * [IllegalStateException] rather than buffering into a closed socket (design §7.7).
      * Every step runs even if an earlier one failed, so a partial failure never
      * leaks the bound port. Once called, this instance should be discarded.
-     * @return [Result.success] if every step succeeded, or the first failure encountered
+     * @return [Result.success] if every step succeeded, or the first failure; a lost warning count is not reported
      */
     fun stop(): Result<Unit> {
         stopped = true

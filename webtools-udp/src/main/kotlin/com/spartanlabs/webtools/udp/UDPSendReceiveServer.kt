@@ -203,8 +203,7 @@ constructor(
      * Signals the background listener loop to stop, closes [listenSocket], interrupting any in-progress
      * blocking `receive()` call, and writes any open count of repeated warnings. From then on each warning
      * is written in full.
-     * @return [Result.success] if the listen socket was released and the open count written, or the
-     * failure that prevented it
+     * @return [Result.success] if the listen socket was released, or the failure that prevented it
      */
     fun stopListening(): Result<Unit> {
         log.info("Stopping listener on port {}", listenPort)
@@ -223,7 +222,7 @@ constructor(
      * Both sockets are released even if one of the steps fails, so a partial
      * failure never leaks a bound port.
      *
-     * @return [Result.success] if every step succeeded, or the first failure encountered
+     * @return [Result.success] if every step succeeded, or the first failure; a lost warning count is not reported
      */
     fun shutDown(): Result<Unit> {
         log.debug("Closing UDPSendReceiveServer for port {}", listenPort)

@@ -585,7 +585,7 @@ protected constructor(
      * Every step runs even if an earlier one failed, so a partial failure never
      * leaks a bound port. Once called, this instance should be discarded.
      *
-     * @return [Result.success] if every step succeeded, or the first failure encountered
+     * @return [Result.success] if every step succeeded, or the first failure; a lost warning count is not reported
      */
     fun stop(): Result<Unit> {
         log.info("Stopping server: terminating {} connection(s)", coordinator.size)

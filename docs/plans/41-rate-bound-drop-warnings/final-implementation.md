@@ -13,13 +13,16 @@ Where the build differs from the [plan](plan.md).
   the last due task gives up the thread before it runs, so while one count is stuck in a blocked log target, each later
   window starts another thread. As built, a task counts as unfinished until it has returned or thrown, so later counts
   wait for the one thread. The timer still holds no schedule lock while a task runs; it takes that lock after the task
-  instead of before it. The KDoc of `OneShotSchedule.shutdown` says "has not started" in place of "is not due yet",
-  because a due task can now be waiting for the thread, and it is dropped too, and the
-  KDoc of `RepeatedWarningLimit` says that later counts wait for a blocked one. §8 of the architecture document
-  describes this order, not the plan's.
+  instead of before it. A due task can therefore be waiting for the thread when `shutdown()` is called. It still runs,
+  after the running one, and finds nothing to write, because `close()` has already taken every count. The KDoc of
+  `OneShotSchedule.shutdown` adds this, and the KDoc of `RepeatedWarningLimit` says that later counts wait for a blocked
+  one. §8 of the architecture document describes this order, not the plan's.
 - **`close()` guards each count by itself.** `RepeatedWarningLimit.close` ("`RepeatedWarningLimit.kt` (new)"). The
   plan's code stops at the first count whose write throws, loses the counts after it and throws, although its "Failure
   handling" says that `close` never throws. As built, every other count is still written and `close()` returns.
+  A failed write is therefore not reported to the caller either. The `@return` of `UDPSendReceiveServer.stopListening`
+  ("KDoc" in the plan) promises only that the listen socket was released, and those of `shutDown()` and of both
+  `stop()` functions say that a lost count is not reported.
 - **More tests than the Test plan lists**, for behaviour it left unproven:
   - gating: `RepeatedWarningLimitGatingTest`, new. The three constructor tests also check that each supported form is
     public or protected.
@@ -27,8 +30,8 @@ Where the build differs from the [plan](plan.md).
   - component: `RepeatedWarningLimitTest` covers a repeat that comes after the window's end but before its count, a
     count that could not be scheduled, and a log target that throws. `HandshakeCoordinatorRepeatedWarningTest` covers
     two connections' engines on the coordinator's one limit, and the credential of a throwing `admit`.
-  - integration: `OneShotSchedulerTest` covers a task that blocks while others come due, and one that runs during
-    `shutdown()`. `MultiConnectionUDPServerRepeatedWarningTest` covers the server's truncation warning.
+  - integration: `OneShotSchedulerTest` covers a task that blocks while others come due, a task that throws, and
+    one that runs during `shutdown()`. `MultiConnectionUDPServerRepeatedWarningTest` covers the server's truncation warning.
   - nonfunctional: `OneShotSchedulerNonFunctionalTest`, new. `RepeatedWarningLimitNonFunctionalTest` also closes the
     limit while its callers are still calling.
 - **What the rejected windows show.** `RepeatedWarningWindowValidationGatingTest` (Test plan, "gating"). A second
