@@ -1,11 +1,11 @@
 {
   "schema": "work-board/1",
   "repo": "SpartanLaboratories/WebTools",
-  "generated": "2026-11-22T04:20:51Z",
-  "asOf": "2026-11-22",
+  "generated": "2026-12-25T08:33:33Z",
+  "asOf": "2026-12-25",
   "tree": {
-    "ref": "fix/issue-39-client-datagram-origin-check",
-    "sha": "2cd0cfe"
+    "ref": "master",
+    "sha": "bf50b40"
   },
   "links": {
     "repoBoard": "../dashboards/index.html",
@@ -163,25 +163,60 @@
       },
       "active": false,
       "systemName": "webtools-udp",
+      "run": {
+        "visits": [],
+        "activeMs": null,
+        "untimed": 8,
+        "rows": 11,
+        "asBuilt": {
+          "amended": 6,
+          "as-planned": 5
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": null,
+            "findings": {
+              "documentation": 10,
+              "test": 8
+            },
+            "route": null
+          },
+          {
+            "pass": 2,
+            "verdict": "changes-requested",
+            "at": null,
+            "findings": {
+              "documentation": 4,
+              "test": 1
+            },
+            "route": null
+          }
+        ],
+        "sized": null,
+        "merged": null
+      },
       "group": "other",
       "order": 0
     },
     {
       "issue": 39,
       "title": "Client only checks datagram origin on the reliable-channel receive branch",
-      "state": "OPEN",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
       "created": "2026-09-24",
       "parent": null,
       "waitsOn": [],
       "blocks": [],
       "board": "39-client-origin-screening/dashboard.html",
       "folder": "39-client-origin-screening/",
-      "branch": "fix/issue-39-client-datagram-origin-check",
+      "branch": null,
       "system": "webtools-udp",
-      "step": "document",
-      "detail": "Document: 5 of 7 tasks done; State boards current.",
-      "since": "2026-11-22T03:26:12Z",
-      "updated": "2026-11-22T04:06:16Z",
+      "step": "landed",
+      "detail": "Landed in PR #112.",
+      "since": "2026-11-22T04:34:59Z",
+      "updated": "2026-11-22T04:34:59Z",
       "qa": [
         {
           "pass": 1,
@@ -205,18 +240,187 @@
         }
       ],
       "qaMax": 3,
-      "status": "building",
+      "status": "landed",
       "fixOf": null,
-      "landed": null,
+      "landed": {
+        "pr": 112,
+        "merge": "98b7749669f99bded453f7293609317677e4cb05",
+        "version": null,
+        "date": "2026-11-22"
+      },
       "reconciliation": {
-        "state": "planned",
+        "state": "as-built",
         "landed": null,
         "total": null
       },
-      "active": true,
+      "active": false,
       "systemName": "webtools-udp",
+      "run": {
+        "visits": [
+          {
+            "step": "plan",
+            "label": "Plan",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-22T02:15:29Z",
+            "to": "2026-11-22T02:41:58Z",
+            "ms": 1589000
+          },
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-11-22T02:41:58Z",
+            "to": "2026-11-22T02:45:14Z",
+            "ms": 196000
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-11-22T02:45:14Z",
+            "to": "2026-11-22T03:00:55Z",
+            "ms": 941000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-22T03:00:55Z",
+            "to": "2026-11-22T03:21:12Z",
+            "ms": 1217000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-22T03:21:12Z",
+            "to": "2026-11-22T03:26:12Z",
+            "ms": 300000
+          },
+          {
+            "step": "document",
+            "label": "Document",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-22T03:26:12Z",
+            "to": "2026-11-22T04:33:48Z",
+            "ms": 4056000
+          },
+          {
+            "step": "landing",
+            "label": "Landing",
+            "family": "landing",
+            "shade": 50,
+            "from": "2026-11-22T04:33:48Z",
+            "to": "2026-11-22T04:34:53Z",
+            "ms": 65000
+          },
+          {
+            "step": "merge",
+            "label": "Merge",
+            "family": "landing",
+            "shade": 100,
+            "from": "2026-11-22T04:34:53Z",
+            "to": "2026-11-22T04:34:59Z",
+            "ms": 6000
+          }
+        ],
+        "activeMs": 8370000,
+        "untimed": 1,
+        "rows": 2,
+        "asBuilt": {
+          "amended": 2
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-11-22T03:21:12Z",
+            "findings": {
+              "documentation": 0,
+              "test": 3,
+              "code": 1
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": "2026-11-22T02:15:29Z",
+        "merged": "2026-11-22T04:34:59Z"
+      },
       "group": "other",
       "order": 1
+    },
+    {
+      "issue": 41,
+      "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
+      "state": "OPEN",
+      "created": "2026-09-26",
+      "parent": null,
+      "waitsOn": [],
+      "blocks": [],
+      "board": "41-rate-bound-drop-warnings/dashboard.html",
+      "folder": "41-rate-bound-drop-warnings/",
+      "branch": null,
+      "system": "webtools-udp",
+      "step": "research",
+      "detail": "Writing the questions that need evidence from outside this codebase.",
+      "since": "2026-12-25T08:23:44Z",
+      "updated": "2026-12-25T08:23:44Z",
+      "qa": [],
+      "qaMax": 3,
+      "status": "planning",
+      "fixOf": null,
+      "landed": null,
+      "reconciliation": null,
+      "active": true,
+      "systemName": "webtools-udp",
+      "run": {
+        "visits": [
+          {
+            "step": "interview",
+            "label": "Interview · visit 1",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-12-25T02:14:13Z",
+            "to": "2026-12-25T02:16:49Z",
+            "ms": 156000
+          },
+          {
+            "step": "interview",
+            "label": "Interview · visit 2",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-12-25T02:50:03Z",
+            "to": "2026-12-25T03:05:57Z",
+            "ms": 954000
+          },
+          {
+            "step": "interview",
+            "label": "Interview · visit 3",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-12-25T08:15:47Z",
+            "to": "2026-12-25T08:23:44Z",
+            "ms": 477000
+          }
+        ],
+        "activeMs": 1587000,
+        "untimed": 1,
+        "rows": 7,
+        "asBuilt": {
+          "pending": 7
+        },
+        "qa": [],
+        "sized": "2026-12-25T02:14:13Z",
+        "merged": null
+      },
+      "group": "other",
+      "order": 2
     },
     {
       "issue": 47,
@@ -283,8 +487,33 @@
       },
       "active": false,
       "systemName": "Gradle build",
+      "run": {
+        "visits": [],
+        "activeMs": null,
+        "untimed": 7,
+        "rows": 5,
+        "asBuilt": {
+          "as-planned": 3,
+          "amended": 2
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": null,
+            "findings": {
+              "documentation": 7,
+              "test": 2,
+              "code": 0
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": null,
+        "merged": null
+      },
       "group": "other",
-      "order": 2
+      "order": 3
     },
     {
       "issue": 55,
@@ -412,8 +641,9 @@
         ]
       },
       "systemName": "Gradle build, webtools-http, webtools-feeds, WebTools",
+      "run": null,
       "group": "other",
-      "order": 3
+      "order": 4
     },
     {
       "issue": 61,
@@ -487,8 +717,45 @@
       },
       "active": false,
       "systemName": "Gradle build",
+      "run": {
+        "visits": [],
+        "activeMs": null,
+        "untimed": 6,
+        "rows": 12,
+        "asBuilt": {
+          "as-planned": 6,
+          "amended": 5,
+          "deviated": 1
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": null,
+            "findings": {
+              "documentation": 14,
+              "test": 9,
+              "code": 0
+            },
+            "route": null
+          },
+          {
+            "pass": 2,
+            "verdict": "approved",
+            "at": null,
+            "findings": {
+              "documentation": 5,
+              "test": 1,
+              "code": 0
+            },
+            "route": null
+          }
+        ],
+        "sized": null,
+        "merged": null
+      },
       "group": "other",
-      "order": 4
+      "order": 5
     },
     {
       "issue": 62,
@@ -588,8 +855,33 @@
       },
       "active": false,
       "systemName": "webtools-http common core",
+      "run": {
+        "visits": [],
+        "activeMs": null,
+        "untimed": 8,
+        "rows": 14,
+        "asBuilt": {
+          "as-planned": 11,
+          "amended": 3
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": null,
+            "findings": {
+              "documentation": 18,
+              "test": 9,
+              "code": 2
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": null,
+        "merged": null
+      },
       "group": "other",
-      "order": 5
+      "order": 6
     },
     {
       "issue": 63,
@@ -699,8 +991,108 @@
       },
       "active": false,
       "systemName": "published test fixtures",
+      "run": {
+        "visits": [
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-10-25T14:21:18Z",
+            "to": "2026-10-25T14:21:18Z",
+            "ms": 0
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-10-25T14:21:18Z",
+            "to": "2026-10-25T19:00:34Z",
+            "ms": 16756000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-10-25T19:00:34Z",
+            "to": "2026-10-25T19:38:32Z",
+            "ms": 2278000
+          },
+          {
+            "step": "remediation",
+            "label": "Resolution",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-10-25T19:38:32Z",
+            "to": "2026-10-25T19:58:08Z",
+            "ms": 1176000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 2",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-10-25T19:58:08Z",
+            "to": "2026-10-25T20:44:31Z",
+            "ms": 2783000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction of Quality Review 2",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-10-25T20:44:31Z",
+            "to": "2026-10-25T21:38:04Z",
+            "ms": 3213000
+          },
+          {
+            "step": "landing",
+            "label": "Landing",
+            "family": "landing",
+            "shade": 50,
+            "from": "2026-10-25T21:38:04Z",
+            "to": "2026-10-25T21:40:14Z",
+            "ms": 130000
+          }
+        ],
+        "activeMs": 26336000,
+        "untimed": 3,
+        "rows": 12,
+        "asBuilt": {
+          "amended": 2,
+          "as-planned": 10
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-10-25T19:38:32Z",
+            "findings": {
+              "documentation": 19,
+              "test": 15,
+              "code": 2
+            },
+            "route": "re-plan-then-remediation"
+          },
+          {
+            "pass": 2,
+            "verdict": "changes-requested",
+            "at": "2026-10-25T20:44:31Z",
+            "findings": {
+              "documentation": 15,
+              "test": 8,
+              "code": 3
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": null,
+        "merged": "2026-10-25T21:40:14Z"
+      },
       "group": "other",
-      "order": 6
+      "order": 7
     },
     {
       "issue": 64,
@@ -789,8 +1181,162 @@
       },
       "active": false,
       "systemName": "outbound-URL policy",
+      "run": {
+        "visits": [
+          {
+            "step": "plan",
+            "label": "Plan · visit 1",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-10-25T21:42:50Z",
+            "to": "2026-10-25T22:01:05Z",
+            "ms": 1095000
+          },
+          {
+            "step": "research",
+            "label": "Research",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-10-25T22:01:05Z",
+            "to": "2026-10-25T22:50:29Z",
+            "ms": 2964000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 2",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-10-25T22:50:29Z",
+            "to": "2026-10-25T23:33:53Z",
+            "ms": 2604000
+          },
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-10-25T23:33:53Z",
+            "to": "2026-10-25T23:33:53Z",
+            "ms": 0
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation · visit 1",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-10-25T23:33:53Z",
+            "to": "2026-10-26T00:34:29Z",
+            "ms": 3636000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-10-26T00:34:29Z",
+            "to": "2026-10-26T01:09:46Z",
+            "ms": 2117000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-10-26T01:09:46Z",
+            "to": "2026-10-26T01:50:38Z",
+            "ms": 2452000
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation · visit 2",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-10-26T01:50:38Z",
+            "to": "2026-10-26T01:59:36Z",
+            "ms": 538000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 2",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-10-26T01:59:36Z",
+            "to": "2026-10-26T22:02:11Z",
+            "ms": 72155000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction of Quality Review 2",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-10-26T22:02:11Z",
+            "to": "2026-10-26T22:11:39Z",
+            "ms": 568000
+          },
+          {
+            "step": "landing",
+            "label": "Landing",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-10-26T22:11:39Z",
+            "to": "2026-10-26T22:14:14Z",
+            "ms": 155000
+          },
+          {
+            "step": "state-boards",
+            "label": "State boards",
+            "family": "landing",
+            "shade": 50,
+            "from": "2026-10-26T22:14:14Z",
+            "to": "2026-10-26T22:45:45Z",
+            "ms": 1891000
+          },
+          {
+            "step": "merge",
+            "label": "Merge",
+            "family": "landing",
+            "shade": 100,
+            "from": "2026-10-26T22:45:45Z",
+            "to": "2026-10-26T23:17:45Z",
+            "ms": 1920000
+          }
+        ],
+        "activeMs": 92095000,
+        "untimed": 1,
+        "rows": 12,
+        "asBuilt": {
+          "amended": 3,
+          "as-planned": 9
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-10-26T01:09:46Z",
+            "findings": {
+              "documentation": 19,
+              "test": 4,
+              "code": 0
+            },
+            "route": "on-the-spot"
+          },
+          {
+            "pass": 2,
+            "verdict": "changes-requested",
+            "at": "2026-10-26T22:02:11Z",
+            "findings": {
+              "documentation": 15,
+              "test": 4,
+              "code": 0
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": "2026-10-25T21:42:50Z",
+        "merged": "2026-10-26T23:17:45Z"
+      },
       "group": "other",
-      "order": 7
+      "order": 8
     },
     {
       "issue": 65,
@@ -889,8 +1435,178 @@
       },
       "active": false,
       "systemName": "OkHttp transport",
+      "run": {
+        "visits": [
+          {
+            "step": "plan",
+            "label": "Plan · visit 1",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-01T17:10:00Z",
+            "to": "2026-11-01T17:30:52Z",
+            "ms": 1252000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 2",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-01T17:43:53Z",
+            "to": "2026-11-01T17:44:30Z",
+            "ms": 37000
+          },
+          {
+            "step": "research",
+            "label": "Research",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-11-01T17:44:30Z",
+            "to": "2026-11-01T19:03:40Z",
+            "ms": 4750000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 3",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-01T19:03:40Z",
+            "to": "2026-11-01T21:31:00Z",
+            "ms": 8840000
+          },
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-11-01T21:31:00Z",
+            "to": "2026-11-01T21:31:35Z",
+            "ms": 35000
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-11-01T21:31:35Z",
+            "to": "2026-11-01T22:37:24Z",
+            "ms": 3949000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-01T23:43:35Z",
+            "to": "2026-11-02T00:08:52Z",
+            "ms": 1517000
+          },
+          {
+            "step": "remediation",
+            "label": "Resolution",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-02T00:08:52Z",
+            "to": "2026-11-02T01:45:02Z",
+            "ms": 5770000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 2",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-02T01:45:02Z",
+            "to": "2026-11-02T02:06:09Z",
+            "ms": 1267000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction of Quality Review 2",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-02T02:06:09Z",
+            "to": "2026-11-02T02:11:47Z",
+            "ms": 338000
+          },
+          {
+            "step": "document",
+            "label": "Document · visit 1",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-02T02:11:47Z",
+            "to": "2026-11-02T03:05:18Z",
+            "ms": 3211000
+          },
+          {
+            "step": "document",
+            "label": "Document · visit 2",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-02T03:07:30Z",
+            "to": "2026-11-02T04:16:35Z",
+            "ms": 4145000
+          },
+          {
+            "step": "document",
+            "label": "Document · visit 3",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-03T00:00:03Z",
+            "to": "2026-11-03T01:07:32Z",
+            "ms": 4049000
+          },
+          {
+            "step": "landing",
+            "label": "Landing",
+            "family": "landing",
+            "shade": 50,
+            "from": "2026-11-03T01:07:32Z",
+            "to": "2026-11-03T01:09:18Z",
+            "ms": 106000
+          },
+          {
+            "step": "merge",
+            "label": "Merge",
+            "family": "landing",
+            "shade": 100,
+            "from": "2026-11-03T01:09:18Z",
+            "to": "2026-11-03T01:09:30Z",
+            "ms": 12000
+          }
+        ],
+        "activeMs": 39278000,
+        "untimed": 1,
+        "rows": 12,
+        "asBuilt": {
+          "amended": 7,
+          "as-planned": 5
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-11-02T00:08:52Z",
+            "findings": {
+              "test": 4,
+              "code": 0
+            },
+            "route": "remediation"
+          },
+          {
+            "pass": 2,
+            "verdict": "changes-requested",
+            "at": "2026-11-02T02:06:09Z",
+            "findings": {
+              "test": 2,
+              "code": 0
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": "2026-11-01T17:10:00Z",
+        "merged": "2026-11-03T01:09:30Z"
+      },
       "group": "other",
-      "order": 8
+      "order": 9
     },
     {
       "issue": 66,
@@ -989,8 +1705,160 @@
       },
       "active": false,
       "systemName": "response cache",
+      "run": {
+        "visits": [
+          {
+            "step": "plan",
+            "label": "Plan · visit 1",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-03T02:17:16Z",
+            "to": "2026-11-03T02:32:02Z",
+            "ms": 886000
+          },
+          {
+            "step": "research",
+            "label": "Research",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-11-03T02:32:02Z",
+            "to": "2026-11-03T03:23:54Z",
+            "ms": 3112000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 2",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-03T03:27:44Z",
+            "to": "2026-11-03T03:27:44Z",
+            "ms": 0
+          },
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-11-03T03:27:44Z",
+            "to": "2026-11-03T03:28:38Z",
+            "ms": 54000
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-11-03T03:28:38Z",
+            "to": "2026-11-03T04:23:52Z",
+            "ms": 3314000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-03T04:23:52Z",
+            "to": "2026-11-03T04:48:46Z",
+            "ms": 1494000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-03T04:48:46Z",
+            "to": "2026-11-03T04:58:24Z",
+            "ms": 578000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 2 · visit 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-03T04:58:24Z",
+            "to": "2026-11-03T05:12:41Z",
+            "ms": 857000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 2 · visit 2",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-03T17:59:54Z",
+            "to": "2026-11-03T18:24:12Z",
+            "ms": 1458000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction of Quality Review 2",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-03T18:24:12Z",
+            "to": "2026-11-03T18:33:16Z",
+            "ms": 544000
+          },
+          {
+            "step": "document",
+            "label": "Document",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-03T18:33:16Z",
+            "to": "2026-11-03T19:31:36Z",
+            "ms": 3500000
+          },
+          {
+            "step": "landing",
+            "label": "Landing",
+            "family": "landing",
+            "shade": 50,
+            "from": "2026-11-03T19:31:36Z",
+            "to": "2026-11-03T19:33:00Z",
+            "ms": 84000
+          },
+          {
+            "step": "merge",
+            "label": "Merge",
+            "family": "landing",
+            "shade": 100,
+            "from": "2026-11-03T19:33:00Z",
+            "to": "2026-11-03T19:33:26Z",
+            "ms": 26000
+          }
+        ],
+        "activeMs": 15907000,
+        "untimed": 1,
+        "rows": 15,
+        "asBuilt": {
+          "as-planned": 10,
+          "amended": 5
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-11-03T04:48:46Z",
+            "findings": {
+              "test": 7,
+              "code": 0
+            },
+            "route": "remediation"
+          },
+          {
+            "pass": 2,
+            "verdict": "changes-requested",
+            "at": "2026-11-03T18:24:12Z",
+            "findings": {
+              "test": 0,
+              "code": 1
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": "2026-11-03T02:17:16Z",
+        "merged": "2026-11-03T19:33:26Z"
+      },
       "group": "other",
-      "order": 9
+      "order": 10
     },
     {
       "issue": 67,
@@ -1089,8 +1957,178 @@
       },
       "active": false,
       "systemName": "call budget",
+      "run": {
+        "visits": [
+          {
+            "step": "plan",
+            "label": "Plan · visit 1",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-03T19:38:03Z",
+            "to": "2026-11-03T19:54:16Z",
+            "ms": 973000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 2",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-03T21:13:42Z",
+            "to": "2026-11-03T21:15:02Z",
+            "ms": 80000
+          },
+          {
+            "step": "research",
+            "label": "Research",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-11-03T21:15:02Z",
+            "to": "2026-11-03T21:54:23Z",
+            "ms": 2361000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 3",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-04T00:27:31Z",
+            "to": "2026-11-04T01:18:42Z",
+            "ms": 3071000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 4",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-04T01:34:03Z",
+            "to": "2026-11-04T01:34:03Z",
+            "ms": 0
+          },
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-11-04T01:34:03Z",
+            "to": "2026-11-04T01:35:42Z",
+            "ms": 99000
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-11-04T01:35:42Z",
+            "to": "2026-11-04T04:00:38Z",
+            "ms": 8696000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-04T04:00:38Z",
+            "to": "2026-11-04T04:27:56Z",
+            "ms": 1638000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-04T04:27:56Z",
+            "to": "2026-11-04T04:44:36Z",
+            "ms": 1000000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 2",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-04T04:44:36Z",
+            "to": "2026-11-04T05:16:24Z",
+            "ms": 1908000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction of Quality Review 2",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-04T05:16:24Z",
+            "to": "2026-11-04T05:31:02Z",
+            "ms": 878000
+          },
+          {
+            "step": "document",
+            "label": "Document · visit 1",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-04T05:31:02Z",
+            "to": "2026-11-04T05:36:00Z",
+            "ms": 298000
+          },
+          {
+            "step": "document",
+            "label": "Document · visit 2",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-05T22:43:07Z",
+            "to": "2026-11-05T23:50:52Z",
+            "ms": 4065000
+          },
+          {
+            "step": "landing",
+            "label": "Landing",
+            "family": "landing",
+            "shade": 50,
+            "from": "2026-11-05T23:50:52Z",
+            "to": "2026-11-05T23:52:10Z",
+            "ms": 78000
+          },
+          {
+            "step": "merge",
+            "label": "Merge",
+            "family": "landing",
+            "shade": 100,
+            "from": "2026-11-05T23:52:10Z",
+            "to": "2026-11-05T23:52:26Z",
+            "ms": 16000
+          }
+        ],
+        "activeMs": 25161000,
+        "untimed": 1,
+        "rows": 19,
+        "asBuilt": {
+          "as-planned": 14,
+          "amended": 5
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-11-04T04:27:56Z",
+            "findings": {
+              "test": 2,
+              "code": 1
+            },
+            "route": "remediation"
+          },
+          {
+            "pass": 2,
+            "verdict": "changes-requested",
+            "at": "2026-11-04T05:16:24Z",
+            "findings": {
+              "test": 4,
+              "code": 1
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": "2026-11-03T19:38:03Z",
+        "merged": "2026-11-05T23:52:26Z"
+      },
       "group": "other",
-      "order": 10
+      "order": 11
     },
     {
       "issue": 68,
@@ -1177,8 +2215,124 @@
       },
       "active": false,
       "systemName": "call facades",
+      "run": {
+        "visits": [
+          {
+            "step": "plan",
+            "label": "Plan · visit 1",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-05T23:56:38Z",
+            "to": "2026-11-06T00:13:19Z",
+            "ms": 1001000
+          },
+          {
+            "step": "research",
+            "label": "Research",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-11-06T00:13:19Z",
+            "to": "2026-11-06T01:10:26Z",
+            "ms": 3427000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 2",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-06T01:10:26Z",
+            "to": "2026-11-06T01:10:35Z",
+            "ms": 9000
+          },
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-11-06T01:10:35Z",
+            "to": "2026-11-06T01:10:47Z",
+            "ms": 12000
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-11-06T01:10:47Z",
+            "to": "2026-11-06T02:20:48Z",
+            "ms": 4201000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-06T02:20:48Z",
+            "to": "2026-11-06T02:52:19Z",
+            "ms": 1891000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-06T02:52:19Z",
+            "to": "2026-11-06T03:09:31Z",
+            "ms": 1032000
+          },
+          {
+            "step": "document",
+            "label": "Document",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-06T03:09:31Z",
+            "to": "2026-11-06T04:20:56Z",
+            "ms": 4285000
+          },
+          {
+            "step": "landing",
+            "label": "Landing",
+            "family": "landing",
+            "shade": 50,
+            "from": "2026-11-06T04:20:56Z",
+            "to": "2026-11-06T04:22:10Z",
+            "ms": 74000
+          },
+          {
+            "step": "merge",
+            "label": "Merge",
+            "family": "landing",
+            "shade": 100,
+            "from": "2026-11-06T04:22:10Z",
+            "to": "2026-11-06T04:22:18Z",
+            "ms": 8000
+          }
+        ],
+        "activeMs": 15940000,
+        "untimed": 1,
+        "rows": 20,
+        "asBuilt": {
+          "as-planned": 4,
+          "amended": 14,
+          "deviated": 2
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-11-06T02:52:19Z",
+            "findings": {
+              "test": 16,
+              "code": 2
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": "2026-11-05T23:56:38Z",
+        "merged": "2026-11-06T04:22:18Z"
+      },
       "group": "other",
-      "order": 11
+      "order": 12
     },
     {
       "issue": 69,
@@ -1260,8 +2414,161 @@
       },
       "active": false,
       "systemName": "webtools-feeds",
+      "run": {
+        "visits": [
+          {
+            "step": "plan",
+            "label": "Plan · visit 1",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-06T04:27:23Z",
+            "to": "2026-11-06T04:29:05Z",
+            "ms": 102000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 2",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-06T04:35:10Z",
+            "to": "2026-11-06T04:51:06Z",
+            "ms": 956000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 3",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-06T04:52:40Z",
+            "to": "2026-11-06T04:53:22Z",
+            "ms": 42000
+          },
+          {
+            "step": "research",
+            "label": "Research · visit 1",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-11-06T04:53:22Z",
+            "to": "2026-11-06T05:16:54Z",
+            "ms": 1412000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 4",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-06T20:11:46Z",
+            "to": "2026-11-06T20:13:25Z",
+            "ms": 99000
+          },
+          {
+            "step": "research",
+            "label": "Research · visit 2",
+            "family": "planning",
+            "shade": 50,
+            "from": "2026-11-06T20:13:25Z",
+            "to": "2026-11-06T20:57:36Z",
+            "ms": 2651000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 5",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-06T22:05:35Z",
+            "to": "2026-11-06T22:46:50Z",
+            "ms": 2475000
+          },
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-11-06T22:46:50Z",
+            "to": "2026-11-06T22:58:40Z",
+            "ms": 710000
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-11-06T22:58:40Z",
+            "to": "2026-11-07T00:23:35Z",
+            "ms": 5095000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-07T00:23:35Z",
+            "to": "2026-11-07T00:48:29Z",
+            "ms": 1494000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-07T00:48:29Z",
+            "to": "2026-11-07T01:46:46Z",
+            "ms": 3497000
+          },
+          {
+            "step": "document",
+            "label": "Document",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-07T01:46:46Z",
+            "to": "2026-11-07T03:22:44Z",
+            "ms": 5758000
+          },
+          {
+            "step": "landing",
+            "label": "Landing",
+            "family": "landing",
+            "shade": 50,
+            "from": "2026-11-07T03:22:44Z",
+            "to": "2026-11-07T03:23:34Z",
+            "ms": 50000
+          },
+          {
+            "step": "merge",
+            "label": "Merge",
+            "family": "landing",
+            "shade": 100,
+            "from": "2026-11-07T03:23:34Z",
+            "to": "2026-11-07T03:23:42Z",
+            "ms": 8000
+          }
+        ],
+        "activeMs": 24349000,
+        "untimed": 1,
+        "rows": 20,
+        "asBuilt": {
+          "deviated": 5,
+          "as-planned": 10,
+          "amended": 5
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-11-07T00:48:29Z",
+            "findings": {
+              "documentation": 0,
+              "test": 1,
+              "code": 0
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": "2026-11-06T04:27:23Z",
+        "merged": "2026-11-07T03:23:42Z"
+      },
       "group": "other",
-      "order": 12
+      "order": 13
     },
     {
       "issue": 70,
@@ -1294,8 +2601,9 @@
       "reconciliation": null,
       "active": false,
       "systemName": "WebTools",
+      "run": null,
       "group": "other",
-      "order": 13
+      "order": 14
     },
     {
       "issue": 80,
@@ -1322,8 +2630,9 @@
       "landed": null,
       "reconciliation": null,
       "systemName": "no system",
+      "run": null,
       "group": "other",
-      "order": 14
+      "order": 15
     },
     {
       "issue": 81,
@@ -1332,14 +2641,7 @@
       "created": "2026-10-25",
       "parent": null,
       "waitsOn": [],
-      "blocks": [
-        {
-          "issue": 1,
-          "repo": "SpartanLaboratories/.github",
-          "state": "OPEN",
-          "hold": "blocks"
-        }
-      ],
+      "blocks": [],
       "board": null,
       "folder": null,
       "branch": null,
@@ -1357,8 +2659,9 @@
       "landed": null,
       "reconciliation": null,
       "systemName": "no system",
+      "run": null,
       "group": "other",
-      "order": 15
+      "order": 16
     },
     {
       "issue": 99,
@@ -1441,12 +2744,235 @@
       },
       "active": false,
       "systemName": "Gradle build",
+      "run": {
+        "visits": [
+          {
+            "step": "plan",
+            "label": "Plan · visit 1",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-08T22:05:00Z",
+            "to": "2026-11-08T23:00:00Z",
+            "ms": 3300000
+          },
+          {
+            "step": "implementation",
+            "label": "Implementation",
+            "family": "build",
+            "shade": 100,
+            "from": "2026-11-08T23:10:00Z",
+            "to": "2026-11-08T23:58:40Z",
+            "ms": 2920000
+          },
+          {
+            "step": "plan",
+            "label": "Plan · visit 2",
+            "family": "planning",
+            "shade": 100,
+            "from": "2026-11-08T23:10:00Z",
+            "to": "2026-11-09T00:05:00Z",
+            "ms": 3300000
+          },
+          {
+            "step": "branch",
+            "label": "Branch",
+            "family": "build",
+            "shade": 0,
+            "from": "2026-11-09T00:05:00Z",
+            "to": "2026-11-09T00:10:00Z",
+            "ms": 300000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 1",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-09T00:10:00Z",
+            "to": "2026-11-09T00:19:24Z",
+            "ms": 564000
+          },
+          {
+            "step": "remediation",
+            "label": "Resolution",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-09T00:19:24Z",
+            "to": "2026-11-09T00:46:23Z",
+            "ms": 1619000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 2",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-09T00:46:23Z",
+            "to": "2026-11-09T01:25:50Z",
+            "ms": 2367000
+          },
+          {
+            "step": "remediation",
+            "label": "Resolution of Quality Review 2",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-09T01:25:50Z",
+            "to": "2026-11-09T01:36:27Z",
+            "ms": 637000
+          },
+          {
+            "step": "qa",
+            "label": "Quality Review 3",
+            "family": "checking",
+            "shade": 0,
+            "from": "2026-11-09T01:36:27Z",
+            "to": "2026-11-09T01:57:15Z",
+            "ms": 1248000
+          },
+          {
+            "step": "remediation",
+            "label": "Correction of Quality Review 3",
+            "family": "checking",
+            "shade": 100,
+            "from": "2026-11-09T01:57:15Z",
+            "to": "2026-11-09T01:59:53Z",
+            "ms": 158000
+          },
+          {
+            "step": "document",
+            "label": "Document · visit 1",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-09T01:59:53Z",
+            "to": "2026-11-09T02:23:18Z",
+            "ms": 1405000
+          },
+          {
+            "step": "document",
+            "label": "Document · visit 2",
+            "family": "landing",
+            "shade": 0,
+            "from": "2026-11-09T02:28:41Z",
+            "to": "2026-11-09T02:45:09Z",
+            "ms": 988000
+          },
+          {
+            "step": "landing",
+            "label": "Landing",
+            "family": "landing",
+            "shade": 50,
+            "from": "2026-11-09T02:45:09Z",
+            "to": "2026-11-09T02:45:52Z",
+            "ms": 43000
+          },
+          {
+            "step": "merge",
+            "label": "Merge",
+            "family": "landing",
+            "shade": 100,
+            "from": "2026-11-09T02:45:52Z",
+            "to": "2026-11-09T02:49:57Z",
+            "ms": 245000
+          }
+        ],
+        "activeMs": 19094000,
+        "untimed": 2,
+        "rows": 15,
+        "asBuilt": {
+          "amended": 5,
+          "as-planned": 9,
+          "deviated": 1
+        },
+        "qa": [
+          {
+            "pass": 1,
+            "verdict": "changes-requested",
+            "at": "2026-11-09T00:19:24Z",
+            "findings": {
+              "test": 8,
+              "code": 1
+            },
+            "route": "re-plan-then-remediation"
+          },
+          {
+            "pass": 2,
+            "verdict": "changes-requested",
+            "at": "2026-11-09T01:25:50Z",
+            "findings": {
+              "test": 9,
+              "code": 5
+            },
+            "route": "re-plan-then-remediation"
+          },
+          {
+            "pass": 3,
+            "verdict": "changes-requested",
+            "at": "2026-11-09T01:57:15Z",
+            "findings": {
+              "test": 4,
+              "code": 3
+            },
+            "route": "on-the-spot"
+          }
+        ],
+        "sized": "2026-11-08T22:05:00Z",
+        "merged": "2026-11-09T02:49:57Z"
+      },
       "group": "other",
-      "order": 16
+      "order": 17
     }
   ],
   "roadmap": [],
   "unscheduled": [
+    {
+      "issue": 129,
+      "title": "Move the multiplatform modules onto the build framework",
+      "labels": [],
+      "created": "2026-12-25",
+      "system": null
+    },
+    {
+      "issue": 128,
+      "title": "Move the JVM modules onto the build framework",
+      "labels": [],
+      "created": "2026-12-25",
+      "system": null
+    },
+    {
+      "issue": 126,
+      "title": "The Dokka theme leaves the version row black in the API reference's header on narrow screens",
+      "labels": [],
+      "created": "2026-12-24",
+      "system": null
+    },
+    {
+      "issue": 124,
+      "title": "The word \"SPARTAN\" in the current logo cannot be read on the site's and the API reference's dark headers",
+      "labels": [],
+      "created": "2026-12-24",
+      "system": null
+    },
+    {
+      "issue": 122,
+      "title": "The published POM's SCM connection uses git://, which GitHub no longer serves",
+      "labels": [],
+      "created": "2026-12-23",
+      "system": null
+    },
+    {
+      "issue": 116,
+      "title": "Record the system type and adoption state of each system",
+      "labels": [],
+      "created": "2026-12-13",
+      "system": null
+    },
+    {
+      "issue": 113,
+      "title": "A 19.8 MB chromedriver.exe is tracked in the repository and nothing uses it",
+      "labels": [
+        "type: bug"
+      ],
+      "created": "2026-11-30",
+      "system": null
+    },
     {
       "issue": 111,
       "title": "webtools-udp tests: captureLogsOf exposes logback's unsynchronised event list while listener threads append to it",
@@ -1647,13 +3173,6 @@
       "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
       "labels": [],
       "created": "2026-09-26",
-      "system": "webtools-udp"
-    },
-    {
-      "issue": 39,
-      "title": "Client only checks datagram origin on the reliable-channel receive branch",
-      "labels": [],
-      "created": "2026-09-24",
       "system": "webtools-udp"
     }
   ]
