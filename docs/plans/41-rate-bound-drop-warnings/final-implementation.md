@@ -37,3 +37,6 @@ Where the build differs from the [plan](plan.md).
 - **What the rejected windows show.** `RepeatedWarningWindowValidationGatingTest` (Test plan, "gating"). A second
   rejected value shows that the first one bound nothing only where the port is fixed: the server's common port and the
   listen port of `UDPSendReceiveServer`. The client's port is ephemeral, so its test claims the rejection alone.
+- **Six older comments are more specific.** Five in the KDoc of `MultiConnectionUDPServer` and one at the top of
+  `ReliableChannelEngineRetransmitSchedulingTest`, outside the plan. Each spoke of a timer in general terms; it now says
+  which one it means (keepalive, probe, retransmit or daemon). No code changes with them.
