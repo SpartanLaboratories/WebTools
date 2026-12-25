@@ -117,7 +117,10 @@ dependencies {
 // public API change.
 // 2.0.1a: the multi-connection client drops a datagram whose origin is not its server (Issue #39). No public
 // API change.
-version = "2.0.1a"
+// 2.1.0: a limit on repeated datagram warnings, with an optional repeatedWarningWindowMillis constructor parameter on
+// the multi-connection server, the multi-connection client and the send/receive server, and two constants for its
+// default and disabled windows (Issue #41). Additive: every earlier constructor form stays, and no wire change.
+version = "2.1.0"
 
 // Serialises the test tasks that bind the fixed common UDP port (9998) - `test`,
 // `integrationTest`, `e2eTest`, and `nonfunctionalTest` - so Gradle never runs two of
