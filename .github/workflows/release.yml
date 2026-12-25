@@ -1,0 +1,52 @@
+name: Release
+
+# A release of one or more of the published modules, through the organization's shared workflow. By default it rehearses: it builds
+# and tests one commit and checks the files that would go to Maven Central, unsigned. With `releases`, once the commit is
+# published, it makes each module's tag and GitHub release. The publish itself runs in SpartanLaboratories/.github
+# (library-publish.yml); no secret stands here.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The full SHA of the commit to release, on the default branch
+        type: string
+        required: true
+      coordinates:
+        description: What the release holds, as group:artifactId:version, separated by spaces
+        type: string
+        required: true
+      modules:
+        description: The Gradle paths of those modules, such as ":webtools-udp :webtools-http"
+        type: string
+        required: true
+      releases:
+        description: 'Once published, the tags to make and their notes, in place of a rehearsal: [{"tag": "webtools-udp-2.1.0", "notes": "..."}]'
+        type: string
+  # A change to this file, or to the two smallest modules' build scripts, rehearses those two.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - webtools-scraping/build.gradle.kts
+      - webtools-browser/build.gradle.kts
+
+permissions:
+  contents: read
+
+# One release at a time, and none is cut off by another.
+concurrency:
+  group: release-${{ github.event.pull_request.number || 'default' }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    permissions:
+      contents: write        # for the tags and the releases; the rehearsal takes less
+    # SpartanLaboratories/.github, pinned to the commit
+    uses: SpartanLaboratories/.github/.github/workflows/library-release.yml@3d85cc5e613caf5ebd7a7c38cc51d352477f30de
+    with:
+      commit: ${{ inputs.commit || github.sha }}
+      coordinates: ${{ inputs.coordinates || '' }}
+      modules: ${{ inputs.modules || ':webtools-scraping :webtools-browser' }}
+      java-version: "23"
+      releases: ${{ inputs.releases || '' }}
