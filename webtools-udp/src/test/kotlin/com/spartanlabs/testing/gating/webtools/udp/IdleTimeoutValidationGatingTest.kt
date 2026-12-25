@@ -3,6 +3,7 @@ package com.spartanlabs.testing.gating.webtools.udp
 import com.spartanlabs.webtools.udp.Connection
 import com.spartanlabs.webtools.udp.MultiConnectionUDPServer
 import org.junit.jupiter.api.Tag
+import java.lang.reflect.Modifier
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -30,7 +31,7 @@ class IdleTimeoutValidationGatingTest {
     }
 
     @Test
-    fun `the JvmOverloads constructor set is exactly empty, int, int-long, and int-long-int`() {
+    fun `the constructor set is exactly the four earlier JvmOverloads arities, int-long-int-long, and the synthetic one for defaults`() {
         val signatures = MultiConnectionUDPServer::class.java.declaredConstructors
             // Kotlin emits a synthetic (int, long, int, int, DefaultConstructorMarker) ctor for defaults - skip it.
             .filterNot { ctor -> ctor.parameterTypes.any { it.name.endsWith("DefaultConstructorMarker") } }
@@ -44,6 +45,23 @@ class IdleTimeoutValidationGatingTest {
             listOf("int", "long", "int") in signatures,
             "(int, long, int) constructor missing (reliableMaxMessageBytes, Issue #14 Stage 3); had $signatures",
         )
-        assertTrue(signatures.size == 4, "unexpected extra constructors: $signatures")
+        assertTrue(
+            listOf("int", "long", "int", "long") in signatures,
+            "(int, long, int, long) constructor missing (repeatedWarningWindowMillis, Issue #41); had $signatures",
+        )
+        assertTrue(signatures.size == 5, "unexpected extra constructors: $signatures")
+
+        MultiConnectionUDPServer::class.java.declaredConstructors.filterNot { it.isSynthetic }.forEach { ctor ->
+            assertTrue(Modifier.isProtected(ctor.modifiers), "a subclass must be able to call $ctor")
+        }
+
+        // What a caller compiled against an earlier release calls when it leaves a parameter out.
+        val synthetic = MultiConnectionUDPServer::class.java.declaredConstructors
+            .filter { it.isSynthetic && (Modifier.isPublic(it.modifiers) || Modifier.isProtected(it.modifiers)) }
+            .map { ctor -> ctor.parameterTypes.map { it.simpleName } }
+        assertTrue(
+            listOf("int", "long", "int", "int", "DefaultConstructorMarker") in synthetic,
+            "the earlier synthetic constructor for defaulted arguments is missing; had $synthetic",
+        )
     }
 }

@@ -444,9 +444,34 @@ and `UDPSendReceiveServer` — accepts datagrams up to **65507 bytes** (the maxi
 payload over IPv4) whole; a larger payload is truncated, not rejected. Each constructor
 takes an optional `receiveBufferBytes` (512..65507, default 65507) to shrink the
 per-instance receive buffer when datagrams are known to be small; a datagram larger than
-the configured size is truncated and a WARN is logged. For real-network use keep frames
+the configured size is truncated and a WARN is logged (see
+[Repeated warnings](#repeated-warnings)). For real-network use keep frames
 under the path MTU (**~1200 bytes**) to avoid IP fragmentation and the loss that comes with
 it — application payloads carry 2 bytes of framing overhead (`0x90` + channel).
+
+### Repeated warnings
+
+A datagram that is dropped, refused or truncated, or that makes `admit` throw, is logged as a warning, and whoever sends
+the datagrams decides how often that happens. Each `MultiConnectionUDPServer`, `MultiConnectionUDPClient` and
+`UDPSendReceiveServer` therefore limits these warnings, per kind of warning and never per sender:
+
+- The first warning of a kind is written in full at WARN.
+- Further ones of that kind inside the window are written in full at DEBUG and counted.
+- When the window ends, or on `stop()`, `stopListening()`, `shutDown()` or `close()`, one WARN gives the count:
+  `Repeated warning "Unhandled datagram type": 5321 more in the last 10.0s, logged at DEBUG only`.
+- After a window in which nothing was held back, the next one is written in full again.
+
+The window is 10 seconds. The `repeatedWarningWindowMillis` constructor parameter changes it, and `0` writes every
+warning in full:
+
+```kotlin
+val server = object : MultiConnectionUDPServer(
+    repeatedWarningWindowMillis = MultiConnectionUDPServer.DISABLED_REPEATED_WARNING_WINDOW,
+) {
+    override fun onClientConnect(connection: Connection) { /* ... */ }
+}
+val client = MultiConnectionUDPClient(serverAddress, repeatedWarningWindowMillis = 30_000L)
+```
 
 ### Connection liveness
 
@@ -614,7 +639,8 @@ The channel is created lazily. On the client, the first reliable `send` *or* the
 `channel(RELIABLE_ORDERED)` or binding its handler alone does not. On the server, the first
 reliable `send` to a peer, the first `startReliable`/`actuate*` binding on that peer's channel,
 or the first inbound reliable datagram on channel `0x00` from a registered peer creates it. (A
-datagram on any other channel is dropped with a WARN and creates nothing.) Either way it arms one
+datagram on any other channel is dropped with a WARN, subject to
+[Repeated warnings](#repeated-warnings), and creates nothing.) Either way it arms one
 shared `mcups-retransmit` /
 `mcupc-retransmit` daemon thread per side (created only once a reliable channel is actually used
 on that side). See [`docs/webtools-udp-architecture.md`](docs/webtools-udp-architecture.md) for

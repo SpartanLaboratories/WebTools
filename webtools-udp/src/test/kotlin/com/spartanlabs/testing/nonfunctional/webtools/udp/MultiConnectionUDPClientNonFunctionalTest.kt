@@ -1,13 +1,18 @@
 package com.spartanlabs.testing.nonfunctional.webtools.udp
 
-import ch.qos.logback.classic.Level
 import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
-import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
+import com.spartanlabs.testing.support.webtools.udp.collectLogsOf
+import com.spartanlabs.testing.support.webtools.udp.countedRepeats
+import com.spartanlabs.testing.support.webtools.udp.fullWarnings
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
+import com.spartanlabs.webtools.udp.DatagramWarning
 import com.spartanlabs.webtools.udp.DeliveryMode
 import com.spartanlabs.webtools.udp.HandshakeWireFormat
 import com.spartanlabs.webtools.udp.MultiConnectionUDPClient
 import com.spartanlabs.webtools.udp.MultiConnectionUDPServer
+import com.spartanlabs.webtools.udp.OneShotScheduler
 import com.spartanlabs.webtools.udp.ReliableWireFormat
+import com.spartanlabs.webtools.udp.RepeatedWarningLimit
 import com.spartanlabs.webtools.udp.TransportWireFormat
 import com.spartanlabs.webtools.udp.UdpChannel
 import org.junit.jupiter.api.Tag
@@ -47,7 +52,11 @@ class MultiConnectionUDPClientNonFunctionalTest {
      * seam `MultiConnectionUDPClientReliableTest` uses. The keepalive/probe schedules stay fake
      * too, matching that file's helper, since neither is exercised here.
      */
-    private fun newClientWithRetransmit(peerPort: Int, retransmit: FakePeriodicSchedule): MultiConnectionUDPClient =
+    private fun newClientWithRetransmit(
+        peerPort: Int,
+        retransmit: FakePeriodicSchedule,
+        warningLimit: RepeatedWarningLimit = unlimitedWarnings(),
+    ): MultiConnectionUDPClient =
         MultiConnectionUDPClient(
             loopback,
             peerPort,
@@ -56,6 +65,7 @@ class MultiConnectionUDPClientNonFunctionalTest {
             FakePeriodicSchedule(),
             retransmit,
             UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            warningLimit,
         ).also { clients += it }
 
     private fun DatagramSocket.receiveOrigin(): InetSocketAddress {
@@ -264,7 +274,7 @@ class MultiConnectionUDPClientNonFunctionalTest {
     // FramingNonFunctionalTest's/ReliableChannelNonFunctionalTest's server-side flood coverage. ---
 
     @Test
-    fun `a 10000-frame flood of non-zero-channel 0x90 frames is entirely dropped with one WARN each - only the channel-0x00 frames sent among them are ever delivered`() {
+    fun `a 10000-frame flood of non-zero-channel 0x90 frames is entirely dropped, with one full WARN and counts for the rest - only the channel-0x00 frames sent among them are ever delivered`() {
         val peer = fakePeer()
         val client = newClient(peer.localPort)
         val clientEndpoint = InetSocketAddress(loopback, client.localPort)
@@ -275,7 +285,7 @@ class MultiConnectionUDPClientNonFunctionalTest {
 
         val random = Random(4040)
         val expected = mutableListOf<Byte>()
-        captureLogsOf(MultiConnectionUDPClient::class.java) { events ->
+        collectLogsOf(MultiConnectionUDPClient::class.java) { collector ->
             repeat(FLOOD_SIZE) { i ->
                 if (i % 500 == 0) {
                     val marker = expected.size.toByte()
@@ -300,11 +310,17 @@ class MultiConnectionUDPClientNonFunctionalTest {
                 "only the channel-0x00 frames sent among the flood were ever delivered, in order",
             )
             val genuineFramesInFlood = expected.size - 1 // the trailing barrier is sent separately
-            assertEquals(
-                FLOOD_SIZE - genuineFramesInFlood,
-                events.count { it.level.isGreaterOrEqual(Level.WARN) && it.formattedMessage.contains("on unsupported channel") },
-                "one WARN for every non-zero-channel frame in the flood",
+            assertTrue(client.stop().isSuccess)
+            val phrase = DatagramWarning.UNSUPPORTED_UNRELIABLE_CHANNEL.phrase
+            assertTrue(
+                collector.await { events ->
+                    events.fullWarnings(UNRELIABLE_CHANNEL_TEMPLATE) + events.countedRepeats(phrase) ==
+                        (FLOOD_SIZE - genuineFramesInFlood).toLong()
+                },
+                "every non-zero-channel frame in the flood is logged in full or counted; " +
+                    "had ${collector.events.map { it.formattedMessage }}",
             )
+            assertEquals(1, collector.events.fullWarnings(UNRELIABLE_CHANNEL_TEMPLATE), "only the first one is written in full")
         }
     }
 
@@ -312,7 +328,11 @@ class MultiConnectionUDPClientNonFunctionalTest {
     fun `10000 channel-non-zero reliable frames from the server endpoint mint no engine and never disturb one once it exists - channel-0x00 seq 0 and 1 still deliver in order`() {
         val peer = fakePeer()
         val retransmit = FakePeriodicSchedule()
-        val client = newClientWithRetransmit(peer.localPort, retransmit)
+        val client = newClientWithRetransmit(
+            peer.localPort,
+            retransmit,
+            RepeatedWarningLimit(10_000L, OneShotScheduler("mcupc-warnings")),
+        )
         val clientEndpoint = InetSocketAddress(loopback, client.localPort)
         val received = CopyOnWriteArrayList<ByteArray>()
         // Binding a reliable handler starts the listener but mints no engine on the client (unlike
@@ -332,17 +352,14 @@ class MultiConnectionUDPClientNonFunctionalTest {
             peer.send(DatagramPacket(frame, frame.size, clientEndpoint.address, clientEndpoint.port))
         }
 
-        // Each phase reads the logback events list exactly once, after waiting on the thread-safe
-        // `received` list - never while the listener thread might still be concurrently appending to
-        // it, which is exactly what a bare polling read of `events` during the flood raced with (a
-        // plain ArrayList, not a CopyOnWriteArrayList, threw ConcurrentModificationException under
-        // that pattern). Decoys can never grow `retransmit.scheduleCalls` or `received` regardless of
-        // how much of the flood the listener has drained, so those two checks are safe immediately.
-
-        // Phase 1 - no engine exists yet. Decoys reuse seq 0, the sequence the real barrier below
-        // uses: if one leaked past the guard it would occupy seq 0's reorder-buffer slot ahead of
-        // the genuine frame.
-        captureLogsOf(MultiConnectionUDPClient::class.java) { events ->
+        // The log is read once, after both phases and client.stop(), which writes the open count. The
+        // collector is thread-safe, so reading it while another thread still logs is allowed. Decoys can
+        // never grow `retransmit.scheduleCalls` or `received` regardless of how much of the flood the
+        // listener has drained, so those two checks are safe immediately.
+        collectLogsOf(MultiConnectionUDPClient::class.java) { collector ->
+            // Phase 1 - no engine exists yet. Decoys reuse seq 0, the sequence the real barrier below
+            // uses: if one leaked past the guard it would occupy seq 0's reorder-buffer slot ahead of
+            // the genuine frame.
             flood(decoySeq = 0, decoyMarker = 0xDD.toByte())
             assertTrue(retransmit.scheduleCalls.isEmpty(), "a channel-non-zero flood before any inbound genuine frame must mint no engine")
 
@@ -353,22 +370,15 @@ class MultiConnectionUDPClientNonFunctionalTest {
 
             assertEquals(listOf(byteArrayOf(1).toList()), received.map { it.toList() }, "seq 0's genuine payload, not a decoy's")
             assertEquals(1, retransmit.scheduleCalls.size, "the genuine channel-0x00 frame must mint exactly one engine")
-            assertEquals(
-                RELIABLE_FLOOD_PHASE_SIZE,
-                events.count { it.level.isGreaterOrEqual(Level.WARN) && it.formattedMessage.contains("on unsupported channel") },
-                "one WARN for every phase-1 decoy - the wait above guarantees the listener has drained all of them by now",
-            )
-        }
 
-        // Phase 2 - an engine now exists. Decoys reuse seq 1, the next expected sequence, so a leak
-        // would corrupt the next genuine delivery instead of merely being a duplicate of seq 0.
-        captureLogsOf(MultiConnectionUDPClient::class.java) { events ->
+            // Phase 2 - an engine now exists. Decoys reuse seq 1, the next expected sequence, so a leak
+            // would corrupt the next genuine delivery instead of merely being a duplicate of seq 0.
             flood(decoySeq = 1, decoyMarker = 0xEE.toByte())
 
             val realSeq1 = ReliableWireFormat.reliableDataDatagram(seq = 1, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(2))
             peer.send(DatagramPacket(realSeq1, realSeq1.size, clientEndpoint.address, clientEndpoint.port))
-            val deadline = System.currentTimeMillis() + 5_000
-            while (received.size < 2 && System.currentTimeMillis() < deadline) Thread.sleep(20)
+            val secondDeadline = System.currentTimeMillis() + 5_000
+            while (received.size < 2 && System.currentTimeMillis() < secondDeadline) Thread.sleep(20)
 
             assertEquals(
                 listOf(byteArrayOf(1).toList(), byteArrayOf(2).toList()),
@@ -376,11 +386,18 @@ class MultiConnectionUDPClientNonFunctionalTest {
                 "seq 0 then seq 1, in order, undisturbed by either flood",
             )
             assertEquals(1, retransmit.scheduleCalls.size, "the second flood must not mint a second engine")
-            assertEquals(
-                RELIABLE_FLOOD_PHASE_SIZE,
-                events.count { it.level.isGreaterOrEqual(Level.WARN) && it.formattedMessage.contains("on unsupported channel") },
-                "one WARN for every phase-2 decoy",
+
+            assertTrue(client.stop().isSuccess)
+            val phrase = DatagramWarning.UNSUPPORTED_RELIABLE_CHANNEL.phrase
+            assertTrue(
+                collector.await { events ->
+                    events.fullWarnings(RELIABLE_CHANNEL_TEMPLATE) + events.countedRepeats(phrase) ==
+                        2L * RELIABLE_FLOOD_PHASE_SIZE
+                },
+                "every decoy of both phases is logged in full or counted; " +
+                    "had ${collector.events.map { it.formattedMessage }}",
             )
+            assertEquals(1, collector.events.fullWarnings(RELIABLE_CHANNEL_TEMPLATE), "only the first one is written in full")
         }
     }
 
@@ -390,5 +407,9 @@ class MultiConnectionUDPClientNonFunctionalTest {
         const val THROWING_BURST = 50
         const val FLOOD_SIZE = 10_000
         const val RELIABLE_FLOOD_PHASE_SIZE = 5_000
+        const val UNRELIABLE_CHANNEL_TEMPLATE =
+            "Unreliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping"
+        const val RELIABLE_CHANNEL_TEMPLATE =
+            "Reliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping"
     }
 }

@@ -1,7 +1,11 @@
 package com.spartanlabs.testing.integration.webtools.udp
 
 import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
+import com.spartanlabs.testing.support.webtools.udp.collectLogsOf
+import com.spartanlabs.testing.support.webtools.udp.countedRepeats
+import com.spartanlabs.testing.support.webtools.udp.fullWarnings
 import com.spartanlabs.testing.support.webtools.udp.hasWarnContaining
+import com.spartanlabs.webtools.udp.DatagramWarning
 import com.spartanlabs.webtools.udp.HandshakeWireFormat
 import com.spartanlabs.webtools.udp.MultiConnectionUDPClient
 import com.spartanlabs.webtools.udp.TransportWireFormat
@@ -340,6 +344,32 @@ class MultiConnectionUDPClientTest {
                 Thread.sleep(20)
             }
             assertTrue(events.hasWarnContaining("may have been truncated"), "truncation WARN was logged")
+        }
+    }
+
+    @Test
+    fun `two truncated datagrams give one WARN, and stop writes a count of 1`() {
+        val peer = fakePeer()
+        val client = MultiConnectionUDPClient(loopback, peer.localPort, 2048).also { clients += it }
+        val origin = InetSocketAddress(loopback, client.localPort)
+        val received = ConcurrentLinkedQueue<String>()
+        assertTrue(client.start { received += it }.isSuccess)
+
+        collectLogsOf(MultiConnectionUDPClient::class.java) { collector ->
+            repeat(2) { peer.sendFramedTo(origin, "z".repeat(4096)) }
+            val deadline = System.currentTimeMillis() + RECEIVE_TIMEOUT_MILLIS
+            while (received.size < 2 && System.currentTimeMillis() < deadline) Thread.sleep(20)
+            assertEquals(2, received.size, "both truncated datagrams are still delivered")
+
+            assertTrue(client.stop().isSuccess)
+
+            assertTrue(collector.await { it.countedRepeats(DatagramWarning.POSSIBLY_TRUNCATED.phrase) == 1L })
+            assertEquals(
+                1,
+                collector.events.fullWarnings(
+                    "Datagram from {} filled the {}-byte receive buffer and may have been truncated",
+                ),
+            )
         }
     }
 

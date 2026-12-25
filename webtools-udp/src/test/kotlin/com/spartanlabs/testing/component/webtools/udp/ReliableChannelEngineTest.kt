@@ -2,6 +2,7 @@ package com.spartanlabs.testing.component.webtools.udp
 
 import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
 import com.spartanlabs.testing.support.webtools.udp.hasWarnContaining
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.DatagramType
 import com.spartanlabs.webtools.udp.ReliableChannelEngine
 import org.junit.jupiter.api.Tag
@@ -39,7 +40,7 @@ class ReliableChannelEngineTest {
     }
 
     private fun engine(send: RecordingSend, window: Int = 256) =
-        ReliableChannelEngine(sendRaw = send.fn, windowSize = window, nanoClock = clock)
+        ReliableChannelEngine(sendRaw = send.fn, windowSize = window, nanoClock = clock, warningLimit = unlimitedWarnings())
 
     @Test
     fun `a reliable send round-trips - the peer delivers it in order`() {

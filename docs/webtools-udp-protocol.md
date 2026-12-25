@@ -400,7 +400,7 @@ values, the wire layouts and byte order above, `FRAMED_PROTOCOL_VERSION = 2`,
 | Reserved tag (`0x83`–`0x8F`, `0x91`–`0x9F`, `0xA2`–`0xAF`, `0xB0`–`0xFF`) | WARN, dropped | DEBUG, dropped |
 | Byte 0 `< 0x80` and the first space-separated token is not exactly `Iam` (`Iam<TAB>bob` included) | WARN ("sender may be pre-2.0"), dropped, no reply | WARN, dropped |
 | `Iam` with a missing name (a bare `Iam`), an empty name slot, or a present-but-empty credential slot, from any origin | WARN (origin, defect label, whether the origin is registered — never the line), nothing registered, no `admit`, no `onClientConnect`; reply `REFUSED malformed` (informative text, not contract) | *(the client never receives `Iam`)*; a handshaking client sees the reply as `HandshakeRefusedException` with `reason == "malformed"` |
-| The same malformed `Iam` from an origin that already holds a registration | as above; the registration is not torn down, superseded or re-screened (like any inbound datagram, the line refreshes its liveness stamp when idle detection is on, §5) | a library client's session listener drops the unframed `REFUSED malformed` with a WARN (`MultiConnectionUDPClient.kt:648-655`); a third-party client may read it as a disconnect |
+| The same malformed `Iam` from an origin that already holds a registration | as above; the registration is not torn down, superseded or re-screened (like any inbound datagram, the line refreshes its liveness stamp when idle detection is on, §5) | a library client's session listener drops the unframed `REFUSED malformed` with a WARN (`MultiConnectionUDPClient.kt:696-706`); a third-party client may read it as a disconnect |
 | `Iam` with a name and, optionally, a non-empty credential, followed by any further tokens (empty ones included) | extra tokens ignored at DEBUG; accepted (a registered origin gets `REGISTERED 2` again, whatever name the line carries: [#56](https://github.com/SpartanLaboratories/WebTools/issues/56)) | *(not applicable)* |
 | `0x81` malformed (not exactly 9 bytes) | WARN, dropped | WARN, dropped |
 | `0x82` malformed | silently ignored | silently ignored |
@@ -412,6 +412,14 @@ values, the wire layouts and byte order above, `FRAMED_PROTOCOL_VERSION = 2`,
 | `0x90`/`0xA0`/`0xA1` whose channel byte is not `0x00` | after origin screening: WARN, dropped; no delivery, no ack processing, no engine created | after the `serverEndpoint` check: WARN, dropped; no delivery, no ack processing, no engine created |
 | Datagram from an origin other than the peer of record | *(server addresses per-registration; not applicable)* | every datagram, of any tag, is checked first: from a source other than `serverEndpoint` it is dropped at DEBUG, and nothing is delivered, answered, completed or created for it; the one exception is the reply `handshake()` waits for, which takes the first datagram to arrive |
 | Datagram larger than the configured receive buffer | delivered truncated, WARN | from `serverEndpoint`: delivered truncated, WARN; from any other source: the truncation WARN, then dropped at DEBUG |
+
+**How often a WARN is written.** A server or client writes the first warning of a
+kind in full. Further ones of that kind inside its window
+(`repeatedWarningWindowMillis`, 10 seconds by default; `0` writes every one) are
+written at DEBUG, and one WARN then gives their count. After a window in which
+nothing was held back, the next one is written in full again. This applies
+wherever this document says a datagram is logged at WARN, the truncation warning
+included. It is the library's own logging, not part of the wire contract.
 
 Which drop wins when a datagram is **both truncated and on a non-zero
 channel**:

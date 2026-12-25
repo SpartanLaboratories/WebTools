@@ -2,6 +2,7 @@ package com.spartanlabs.testing.gating.webtools.udp
 
 import com.spartanlabs.testing.support.webtools.udp.FakeConnection
 import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.Admission
 import com.spartanlabs.webtools.udp.HandshakeCoordinator
 import com.spartanlabs.webtools.udp.ReliableWireFormat
@@ -40,6 +41,7 @@ class ChannelByteGuardGatingTest {
         probeSchedule = FakePeriodicSchedule(),
         retransmitSchedule = retransmitSchedule,
         reliableMaxMessageBytes = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+        warningLimit = unlimitedWarnings(),
     )
 
     @Test

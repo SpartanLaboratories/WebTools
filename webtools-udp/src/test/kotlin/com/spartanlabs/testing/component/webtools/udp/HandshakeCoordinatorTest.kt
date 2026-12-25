@@ -6,6 +6,7 @@ import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
 import com.spartanlabs.testing.support.webtools.udp.ScheduleMethod
 import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
 import com.spartanlabs.testing.support.webtools.udp.hasEventAt
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.Admission
 import com.spartanlabs.webtools.udp.ClientChannel
 import com.spartanlabs.webtools.udp.DatagramType
@@ -91,6 +92,7 @@ class HandshakeCoordinatorTest {
         probeSchedule = probeSchedule,
         retransmitSchedule = retransmitSchedule,
         reliableMaxMessageBytes = reliableMaxMessageBytes,
+        warningLimit = unlimitedWarnings(),
     )
 
     private fun HandshakeCoordinator.registerClients(count: Int) {
@@ -522,6 +524,7 @@ class HandshakeCoordinatorTest {
             probeSchedule = probeSchedule,
             retransmitSchedule = retransmitSchedule,
             reliableMaxMessageBytes = reliableMaxMessageBytes,
+            warningLimit = unlimitedWarnings(),
         )
 
         coordinator.accept(originA, "Iam alice")
@@ -551,6 +554,7 @@ class HandshakeCoordinatorTest {
             probeSchedule = probeSchedule,
             retransmitSchedule = retransmitSchedule,
             reliableMaxMessageBytes = reliableMaxMessageBytes,
+            warningLimit = unlimitedWarnings(),
         )
 
         coordinator.accept(originA, "Iam alice")
@@ -579,6 +583,7 @@ class HandshakeCoordinatorTest {
             probeSchedule = probeSchedule,
             retransmitSchedule = retransmitSchedule,
             reliableMaxMessageBytes = reliableMaxMessageBytes,
+            warningLimit = unlimitedWarnings(),
         )
 
         coordinator.accept(originA, "Iam alice")
@@ -956,6 +961,7 @@ class HandshakeCoordinatorTest {
             probeSchedule = probeSchedule,
             retransmitSchedule = retransmitSchedule,
             reliableMaxMessageBytes = reliableMaxMessageBytes,
+            warningLimit = unlimitedWarnings(),
         )
         coordinator.accept(originA, "Iam alice")
 
@@ -996,6 +1002,7 @@ class HandshakeCoordinatorTest {
             probeSchedule = probeSchedule,
             retransmitSchedule = retransmitSchedule,
             reliableMaxMessageBytes = reliableMaxMessageBytes,
+            warningLimit = unlimitedWarnings(),
         )
         coordinator.registerClients(3)
         val past = System.nanoTime() - 1_000_000_000L

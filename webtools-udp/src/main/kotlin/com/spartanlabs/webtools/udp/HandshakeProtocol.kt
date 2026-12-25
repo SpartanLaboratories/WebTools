@@ -134,9 +134,10 @@ internal sealed interface HandshakeParse {
 /**
  * Which slot of an `Iam` line is defective. The [label]s are the server-log
  * vocabulary for a malformed line; they are fixed text and never contain input.
+ * Each defect is also a [WarningKind], so [RepeatedWarningLimit] counts it by itself.
  * @property label fixed, log-safe description of the defect
  */
-internal enum class HandshakeDefect(val label: String) {
+internal enum class HandshakeDefect(val label: String) : WarningKind {
     /** The name slot is missing: a bare `Iam`. */
     NAME_MISSING("name missing"),
 
@@ -145,6 +146,9 @@ internal enum class HandshakeDefect(val label: String) {
 
     /** The credential slot is present but empty: `Iam bob  tok`. */
     CREDENTIAL_EMPTY("credential empty"),
+    ;
+
+    override val phrase: String get() = "Refusing malformed handshake ($label)"
 }
 
 /**

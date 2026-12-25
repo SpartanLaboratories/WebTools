@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.spi.ILoggingEvent
 import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
 import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.DeliveryMode
 import com.spartanlabs.webtools.udp.MultiConnectionUDPClient
 import com.spartanlabs.webtools.udp.MultiConnectionUDPServer
@@ -50,6 +51,7 @@ class ClientOriginScreenGatingTest {
             probe,
             retransmit,
             UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            unlimitedWarnings(),
         ).also { clients += it }
 
     @AfterTest

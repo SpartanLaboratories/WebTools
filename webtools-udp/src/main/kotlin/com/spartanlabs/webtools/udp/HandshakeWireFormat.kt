@@ -52,7 +52,7 @@ package com.spartanlabs.webtools.udp
  * reading its single reply datagram; framed session traffic never carries it. A
  * session listener can still receive one as an **unframed** datagram - the reply to a
  * malformed `Iam` from its address, for example from a forged source - and drops it
- * (the library client logs a WARN); a third-party client should not take a stray
+ * (the library client logs a warning); a third-party client should not take a stray
  * `REFUSED` on an established session as proof that the server dropped it.
  */
 object HandshakeWireFormat {

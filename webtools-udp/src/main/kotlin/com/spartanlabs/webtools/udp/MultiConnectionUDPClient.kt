@@ -35,7 +35,7 @@ import java.util.concurrent.Executors
  * sent to. The one read that does not check is the reply [handshake] waits for. This filters by
  * source address and port, which nothing authenticates, so it is not authentication: a datagram
  * forged with the server's own address and port gets through. A stray datagram that fills a lowered
- * `receiveBufferBytes` still logs the truncation WARN before it is dropped.
+ * `receiveBufferBytes` still draws the truncation warning before it is dropped.
  *
  * ### Concurrency
  * Mirrors [MultiConnectionUDPServer]'s own listener-thread + dispatch-executor
@@ -68,6 +68,9 @@ import java.util.concurrent.Executors
  * or the first inbound `0xA0`/`0xA1` on channel `0x00` from the server;
  * it retransmits unacked `0xA0` frames and emits standalone `0xA1` acks, runs no
  * application code, and is shut by [stop].
+ *
+ * A sixth daemon thread (`mcupc-warnings`) exists **only while a count of repeated warnings is
+ * open**; it writes that count and runs no application code.
  *
  * Boundary-Ring notes (mirrors [CommonChannel]'s):
  * - One UDP socket carries the handshake and the entire session.
@@ -144,12 +147,21 @@ import java.util.concurrent.Executors
  * `docs/webtools-udp-architecture.md` for the complete thread/lifecycle picture this KDoc
  * only summarises.
  *
+ * ### Repeated warnings
+ * A warning that datagrams from the server endpoint can repeat is written in full at WARN once.
+ * Further ones of the same kind inside the window (`repeatedWarningWindowMillis`, 10 seconds by
+ * default) are written at DEBUG and counted, and one WARN gives the count when the window ends, or
+ * from [stop]. After a window in which nothing was held back, the next one is written in full again.
+ * This covers the dropped-datagram warnings, those of the reliable channel included, and the
+ * truncation warning. Warnings are counted per client and per kind. A window of `0` writes every
+ * warning in full; a negative one throws [IllegalArgumentException] before a port is bound.
+ *
  * @param serverAddress the server's address to hand shake with and send to
  * @param serverPort the server's common listen port; defaults to
  * [MultiConnectionUDPServer.COMMON_LISTEN_PORT]
  * @param receiveBufferBytes size of the datagram receive buffer, 512..65507;
  * defaults to 65507 so no well-formed datagram is truncated. A datagram larger
- * than this is delivered truncated, not rejected (a WARN is logged).
+ * than this is delivered truncated, not rejected (a warning is logged; see "Repeated warnings").
  * @param keepAlive the scheduled-keepalive timer seam backing [startKeepAlive] /
  * [stopKeepAlive]; the public constructor supplies a real [PeriodicScheduler]
  * (`mcupc-keepalive`), tests inject a fake. Mirrors
@@ -163,9 +175,11 @@ import java.util.concurrent.Executors
  * @param reliableMaxMessageBytes the reliable-channel application-payload cap, in
  * bytes; defaults to [UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES] (1024) and
  * must be in `1..`[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES] (8192)
+ * @param warningLimit bounds the repeated warnings of this client and its reliable engine; [stop] closes it
  * @throws java.net.SocketException if an ephemeral local port could not be bound
  * @throws IllegalArgumentException if [receiveBufferBytes] is outside 512..65507, or if
- * [reliableMaxMessageBytes] is outside 1..8192
+ * [reliableMaxMessageBytes] is outside 1..8192, or if the `repeatedWarningWindowMillis` given to the
+ * constructor that takes it is negative
  */
 class MultiConnectionUDPClient internal constructor(
     private val serverAddress: InetAddress,
@@ -175,20 +189,22 @@ class MultiConnectionUDPClient internal constructor(
     private val probe: PeriodicSchedule,
     private val retransmit: PeriodicSchedule,
     private val reliableMaxMessageBytes: Int,
+    private val warningLimit: RepeatedWarningLimit,
 ) {
     /**
      * The public client constructor. Binds an ephemeral OS UDP port immediately; its
      * scheduler threads (`mcupc-keepalive`, `mcupc-probe`, `mcupc-retransmit`) start
      * lazily, on the first [startKeepAlive], the first [startProbe] and the first
      * reliable send or inbound `0xA0`/`0xA1` on channel `0x00` from the server
-     * respectively.
+     * respectively. Its window for repeated warnings is
+     * [MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS].
      *
      * @param serverAddress the server's address to hand shake with and send to
      * @param serverPort the server's common listen port; defaults to
      * [MultiConnectionUDPServer.COMMON_LISTEN_PORT]
      * @param receiveBufferBytes size of the datagram receive buffer, 512..65507;
      * defaults to 65507 so no well-formed datagram is truncated. A datagram larger
-     * than this is delivered truncated, not rejected (a WARN is logged).
+     * than this is delivered truncated, not rejected (a warning is logged; see "Repeated warnings").
      * @param reliableMaxMessageBytes the reliable-channel application-payload cap, in
      * bytes; defaults to [UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES] (1024) and
      * must be in `1..`[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES] (8192)
@@ -203,9 +219,34 @@ class MultiConnectionUDPClient internal constructor(
         receiveBufferBytes: Int = MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES,
         reliableMaxMessageBytes: Int = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
     ) : this(
+        serverAddress, serverPort, receiveBufferBytes, reliableMaxMessageBytes,
+        MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS,
+    )
+
+    /**
+     * The public client constructor with its own window for repeated warnings; see "Repeated warnings" in the
+     * class documentation. It binds an ephemeral OS UDP port immediately.
+     *
+     * @param serverAddress the server's address to hand shake with and send to
+     * @param serverPort the server's common listen port
+     * @param receiveBufferBytes size of the datagram receive buffer, 512..65507
+     * @param reliableMaxMessageBytes the reliable-channel payload cap, `1..`[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES]
+     * @param repeatedWarningWindowMillis how long, in milliseconds, further warnings of one kind are held back;
+     * `0` writes every warning in full
+     * @throws java.net.SocketException if an ephemeral local port could not be bound
+     * @throws IllegalArgumentException if a parameter is out of its range, or `repeatedWarningWindowMillis` is negative
+     */
+    constructor(
+        serverAddress: InetAddress,
+        serverPort: Int = MultiConnectionUDPServer.COMMON_LISTEN_PORT,
+        receiveBufferBytes: Int = MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES,
+        reliableMaxMessageBytes: Int = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+        repeatedWarningWindowMillis: Long,
+    ) : this(
         serverAddress, serverPort, receiveBufferBytes,
         PeriodicScheduler("mcupc-keepalive"), PeriodicScheduler("mcupc-probe"), PeriodicScheduler("mcupc-retransmit"),
         reliableMaxMessageBytes,
+        RepeatedWarningLimit(repeatedWarningWindowMillis, OneShotScheduler("mcupc-warnings")),
     )
 
     init {
@@ -506,7 +547,7 @@ class MultiConnectionUDPClient internal constructor(
     @Synchronized
     private fun reliableEngine(): ReliableChannelEngine {
         reliableEngine?.let { return it }
-        val engine = ReliableChannelEngine(sendRaw = ::sendDatagram)
+        val engine = ReliableChannelEngine(sendRaw = ::sendDatagram, warningLimit = warningLimit)
         reliableEngine = engine
         retransmit.scheduleTick(serverEndpoint, ReliableChannelEngine.DEFAULT_RETRANSMIT_TICK_MILLIS) {
             engine.onRetransmitTick()
@@ -543,7 +584,7 @@ class MultiConnectionUDPClient internal constructor(
     /**
      * Body of the listener thread: drop a datagram whose source is not [serverEndpoint], then
      * switch on the [DatagramType] tag and deliver the stripped payload of a `0x90` on channel
-     * `0x00`; a `0x90`, `0xA0` or `0xA1` on any other channel is dropped with a WARN, before any
+     * `0x00`; a `0x90`, `0xA0` or `0xA1` on any other channel is dropped with a warning, before any
      * delivery, acknowledgement processing or engine creation.
      */
     private fun receiveLoop() {
@@ -554,7 +595,8 @@ class MultiConnectionUDPClient internal constructor(
                 socket.receive(packet)
                 // Dead at the default 65507 buffer; fires only for a lowered buffer.
                 if (packet.length == buffer.size && buffer.size < MultiConnectionUDPServer.MAX_UDP_PAYLOAD_BYTES) {
-                    log.warn(
+                    warningLimit.warn(
+                        log, DatagramWarning.POSSIBLY_TRUNCATED,
                         "Datagram from {} filled the {}-byte receive buffer and may have been truncated",
                         packet.socketAddress, buffer.size,
                     )
@@ -570,7 +612,7 @@ class MultiConnectionUDPClient internal constructor(
                 // so a datagram from any address other than the server's is never answered (0x81),
                 // never completes a probe (0x82), never reaches the application (0x90), never mints
                 // the reliable engine (0xA0/0xA1) and never draws the malformed, unframed or
-                // non-zero-channel WARN. Keep this check ahead of the switch so it covers every
+                // non-zero-channel warning. Keep this check ahead of the switch so it covers every
                 // tag, one added later included.
                 if (origin != serverEndpoint) {
                     log.debug("Datagram from unexpected origin {} (expected {}), dropped", origin, serverEndpoint)
@@ -584,7 +626,9 @@ class MultiConnectionUDPClient internal constructor(
                         TransportWireFormat.probeSequenceOf(bytes)?.let { seq ->
                             sendDatagram(TransportWireFormat.probePongDatagram(seq))
                                 .onFailure { log.debug("Could not answer a PING", it) }
-                        } ?: log.warn("Malformed 0x81 probe from server, dropping")
+                        } ?: warningLimit.warn(
+                            log, DatagramWarning.MALFORMED_PROBE, "Malformed 0x81 probe from server, dropping",
+                        )
 
                     DatagramType.PROBE_PONG ->
                         // A short/garbage 0x82: ignore rather than throw on the listener thread.
@@ -598,7 +642,9 @@ class MultiConnectionUDPClient internal constructor(
                         val payload = TransportWireFormat.unreliablePayloadOf(bytes)
                         val channel = TransportWireFormat.unreliableChannelOf(bytes)
                         when {
-                            payload == null -> log.warn("Malformed 0x90 datagram from server, dropping")
+                            payload == null -> warningLimit.warn(
+                                log, DatagramWarning.MALFORMED_UNRELIABLE, "Malformed 0x90 datagram from server, dropping",
+                            )
 
                             // Issue #40: after the malformed check, before delivery.
                             // Duplicated verbatim at the other three receive-branch channel checks -
@@ -606,7 +652,8 @@ class MultiConnectionUDPClient internal constructor(
                             // branch, and this listener's reliable branch below - rather than
                             // extracted; see docs/plans/40-channel-byte-guard/architecture.md §6.
                             channel != null && channel != TransportWireFormat.DEFAULT_UNRELIABLE_CHANNEL ->
-                                log.warn(
+                                warningLimit.warn(
+                                    log, DatagramWarning.UNSUPPORTED_UNRELIABLE_CHANNEL,
                                     "Unreliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping",
                                     Integer.toHexString(channel.toInt() and 0xFF), origin,
                                 )
@@ -626,7 +673,8 @@ class MultiConnectionUDPClient internal constructor(
                             // branch above - rather than extracted; see
                             // docs/plans/40-channel-byte-guard/architecture.md §6 for why.
                             channel != null && channel != ReliableWireFormat.DEFAULT_RELIABLE_CHANNEL ->
-                                log.warn(
+                                warningLimit.warn(
+                                    log, DatagramWarning.UNSUPPORTED_RELIABLE_CHANNEL,
                                     "Reliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping",
                                     Integer.toHexString(channel.toInt() and 0xFF), origin,
                                 )
@@ -650,7 +698,10 @@ class MultiConnectionUDPClient internal constructor(
                         if (byte0 != null && byte0 >= 0x80) {
                             log.debug("Unhandled datagram type 0x{} from server, dropping", Integer.toHexString(byte0))
                         } else {
-                            log.warn("Unframed/unknown datagram from server (byte0={}), dropping", byte0)
+                            warningLimit.warn(
+                                log, DatagramWarning.UNFRAMED_FROM_SERVER,
+                                "Unframed/unknown datagram from server (byte0={}), dropping", byte0,
+                            )
                         }
                     }
                 }
@@ -826,9 +877,9 @@ class MultiConnectionUDPClient internal constructor(
      * Stops the listener thread, shuts the keepalive scheduler (if [startKeepAlive]
      * armed one), shuts the probe scheduler (if [startProbe] armed one), shuts the
      * retransmit scheduler and closes the reliable engine (if a reliable channel
-     * was ever opened), closes the socket, and shuts the dispatch executor. A
-     * reliable send after this returns fails with [IllegalStateException] rather
-     * than buffering into a closed socket (design §7.7).
+     * was ever opened), closes the socket, writes any open count of repeated warnings,
+     * and shuts the dispatch executor. A reliable send after this returns fails with
+     * [IllegalStateException] rather than buffering into a closed socket (design §7.7).
      * Every step runs even if an earlier one failed, so a partial failure never
      * leaks the bound port. Once called, this instance should be discarded.
      * @return [Result.success] if every step succeeded, or the first failure encountered
@@ -861,10 +912,13 @@ class MultiConnectionUDPClient internal constructor(
             .onFailure { log.warn("Could not cleanly close the reliable engine", it) }
         val socketClosed = runCatching { socket.close() }
             .onFailure { cause -> log.error("Could not close the client socket", cause) }
+        val warningLimitClosed = runCatching { warningLimit.close() }
+            .onFailure { log.warn("Could not cleanly close the repeated-warning limit", it) }
         val executorStopped = runCatching { dispatchExecutor.shutdownNow() }.map { }
             .onFailure { log.warn("Could not cleanly shut the dispatch executor", it) }
         return listenerJoined.flatMap { keepAliveStopped }.flatMap { probeStopped }
-            .flatMap { retransmitStopped }.flatMap { reliableEngineClosed }.flatMap { socketClosed }.flatMap { executorStopped }
+            .flatMap { retransmitStopped }.flatMap { reliableEngineClosed }.flatMap { socketClosed }
+            .flatMap { warningLimitClosed }.flatMap { executorStopped }
     }
 
     private companion object {

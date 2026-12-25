@@ -1,5 +1,6 @@
 package com.spartanlabs.testing.integration.webtools.udp
 
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.PeriodicScheduler
 import com.spartanlabs.webtools.udp.ReliableChannelEngine
 import org.junit.jupiter.api.Tag
@@ -13,7 +14,7 @@ import kotlin.test.assertTrue
 
 // Level 3 - engine::onRetransmitTick handed to a real PeriodicScheduler (a real
 // ScheduledExecutorService, real wall-clock cadence). No socket, no production wiring - this
-// stage never creates this executor itself; that wiring is Stage 3.
+// stage never creates this daemon executor itself; that wiring is Stage 3.
 @Tag("integration")
 class ReliableChannelEngineRetransmitSchedulingTest {
 
@@ -41,7 +42,7 @@ class ReliableChannelEngineRetransmitSchedulingTest {
     @Test
     fun `engine onRetransmitTick fires repeatedly on a real periodic schedule`() {
         val ticks = AtomicInteger()
-        val engine = ReliableChannelEngine(sendRaw = { Result.success(Unit) })
+        val engine = ReliableChannelEngine(sendRaw = { Result.success(Unit) }, warningLimit = unlimitedWarnings())
         // onRetransmitTick itself is a no-op with nothing in flight and nothing received -
         // wrap it so the test can observe that the scheduler actually drove it.
         assertTrue(
@@ -57,7 +58,7 @@ class ReliableChannelEngineRetransmitSchedulingTest {
     @Test
     fun `shutdown stops the schedule and leaves no live thread of the configured name`() {
         val ticks = AtomicInteger()
-        val engine = ReliableChannelEngine(sendRaw = { Result.success(Unit) })
+        val engine = ReliableChannelEngine(sendRaw = { Result.success(Unit) }, warningLimit = unlimitedWarnings())
         val scheduler = newScheduler()
         scheduler.schedule(key, 1_000L) { engine.onRetransmitTick(); ticks.incrementAndGet() }
         assertTrue(await(1_500L) { ticks.get() >= 1 })

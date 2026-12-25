@@ -2,6 +2,7 @@ package com.spartanlabs.testing.gating.webtools.udp
 
 import com.spartanlabs.webtools.udp.MultiConnectionUDPClient
 import org.junit.jupiter.api.Tag
+import java.lang.reflect.Modifier
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -13,7 +14,7 @@ import kotlin.test.assertTrue
 class MultiConnectionUDPClientConstructorGatingTest {
 
     @Test
-    fun `the declared constructor set is exactly the four JvmOverloads arities plus the internal seam constructor`() {
+    fun `the constructor set is exactly the four earlier JvmOverloads arities, the one with the window, the internal seam constructor, and the synthetic one for defaults`() {
         val signatures = MultiConnectionUDPClient::class.java.declaredConstructors
             // Kotlin emits a synthetic (..., int, DefaultConstructorMarker) bridge ctor for
             // defaults - skip it, same as the server's lock.
@@ -44,9 +45,28 @@ class MultiConnectionUDPClientConstructorGatingTest {
                 "com.spartanlabs.webtools.udp.PeriodicSchedule",
                 "com.spartanlabs.webtools.udp.PeriodicSchedule",
                 "int",
+                "com.spartanlabs.webtools.udp.RepeatedWarningLimit",
             ) in signatures,
-            "the internal seam constructor (three PeriodicSchedule params) is missing; had $signatures",
+            "the internal seam constructor (three PeriodicSchedule params, a RepeatedWarningLimit) is missing; had $signatures",
         )
-        assertTrue(signatures.size == 5, "unexpected extra constructors: $signatures")
+        assertTrue(
+            listOf("java.net.InetAddress", "int", "int", "int", "long") in signatures,
+            "(InetAddress, int, int, int, long) constructor missing (repeatedWarningWindowMillis, Issue #41); had $signatures",
+        )
+        assertTrue(signatures.size == 6, "unexpected extra constructors: $signatures")
+
+        MultiConnectionUDPClient::class.java.declaredConstructors
+            // The internal seam constructor is not a supported form.
+            .filterNot { ctor -> ctor.isSynthetic || ctor.parameterTypes.any { it.simpleName == "PeriodicSchedule" } }
+            .forEach { ctor -> assertTrue(Modifier.isPublic(ctor.modifiers), "a caller must be able to call $ctor") }
+
+        // What a caller compiled against an earlier release calls when it leaves a parameter out.
+        val synthetic = MultiConnectionUDPClient::class.java.declaredConstructors
+            .filter { it.isSynthetic && Modifier.isPublic(it.modifiers) }
+            .map { ctor -> ctor.parameterTypes.map { it.simpleName } }
+        assertTrue(
+            listOf("InetAddress", "int", "int", "int", "int", "DefaultConstructorMarker") in synthetic,
+            "the earlier synthetic constructor for defaulted arguments is missing; had $synthetic",
+        )
     }
 }

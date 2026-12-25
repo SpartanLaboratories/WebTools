@@ -44,16 +44,22 @@ document directly.
 | `ReliableRetransmitBuffer`, `ReliableReorderBuffer`, `ReliableRtoEstimator`, `ReliableWireFormat`, `SerialSequence` | internal | The engine's parts: the in-flight window, the receive reorder window, the private RTO estimator, the `0xA0`/`0xA1` codec, RFC 1982 arithmetic |
 | `LinkQualityTracker`, `Rtt`, `KeepAlive`, `Liveness`, `HandshakeProtocol` | internal | The probe's estimator, RTT/RTO maths, keepalive and idle-sweep timing rules, `Iam` parsing |
 | `UnreliableConnectionChannel`, `UnsupportedUdpChannel`, `ReliableConnectionChannel` | internal | The `UdpChannel` implementations behind `Connection.channel` |
+| `RepeatedWarningLimit` | internal | Bounds the warnings that incoming datagrams can repeat: the first of a kind in full, further ones in its window at DEBUG, then one count |
+| `WarningKind` / `DatagramWarning` / `HandshakeDefect` | internal | The fixed list of warning kinds the limit counts by |
+| `OneShotSchedule` / `OneShotScheduler` | internal | The run-once timer seam behind the count, on one daemon thread that exists only while a count is open |
 
 Ownership: the server owns one `HandshakeCoordinator`, which owns
 `Registrations` (0..N `Registration`s); each `Registration` may own one
 `ReliableChannelEngine` and one `LinkQualityTracker`. A client owns at most
 one of each for its single server session
-(`MultiConnectionUDPServer.kt:277`, `Registrations.kt:50,87`).
+(`MultiConnectionUDPServer.kt:328`, `Registrations.kt:50,87`). The server owns one
+`RepeatedWarningLimit`, shared by its listener loop, `CommonChannel`, the
+coordinator and every engine. A client owns one, shared with its engine.
+`UDPSendReceiveServer` has its own (§10). Each limit owns one `OneShotScheduler`.
 
 ## 3. Thread inventory
 
-11 threads, every one named — at most 6 server-side, 5 client-side, all
+13 threads, every one named — at most 7 server-side, 6 client-side, all
 daemon:
 
 | Side | Thread | Created | Runs |
@@ -64,11 +70,13 @@ daemon:
 | server | `mcups-keepalive` | lazily, on the first `startKeepAlive` | the keepalive tick, poll-divided (`KeepAlive.pollIntervalMillis`) |
 | server | `mcups-probe` | lazily, on the first `startProbe` | the probe tick, exact cadence (`scheduleTick`) |
 | server | `mcups-retransmit` | lazily, on the first reliable engine | the retransmit tick, exact cadence (`scheduleTick`) |
+| server | `mcups-warnings` | on the first held-back warning; ends once no count is open | writes the counts of repeated warnings |
 | client | `mcupc-listener` | lazily, on the first `ensureListening()` (`start`, `startBytes`, any `channel(...).actuate*`) | receive; the tag switch; inline `0x82` replies; reliable ack processing |
 | client | `mcupc-dispatch` | eagerly | handlers |
 | client | `mcupc-keepalive` | lazily | the keepalive tick |
 | client | `mcupc-probe` | lazily | the probe tick |
 | client | `mcupc-retransmit` | lazily | the retransmit tick |
+| client | `mcupc-warnings` | on the first held-back warning; ends once no count is open | writes the counts of repeated warnings |
 
 A reliable message's first transmission runs on the **caller's** thread,
 inside `send`; retransmits and standalone acks run on the side's own
@@ -98,7 +106,10 @@ inside `send`; retransmits and standalone acks run on the side's own
 | Reliable-ordered channel | `mcup{c,s}-retransmit` | lazily, on first engine creation (§7 below) |
 
 A consumer that opts into none of these pays for no extra thread and no
-per-datagram cost beyond the tag switch.
+per-datagram cost beyond the tag switch while nothing draws a warning. The limit
+on repeated warnings is on by default and is not one of these features: a
+datagram that draws a warning also takes the limit's lock, and a
+`mcup{c,s}-warnings` thread exists only while a count is open.
 
 ## 6. Inbound dispatch flow
 
@@ -135,6 +146,9 @@ The two "channel byte 0x00?" decisions are the channel-byte guard's (Issue
 the registration lookup. The reliable check sits after the `reg == null`
 check and before `reliableEngineFor`.
 
+Every WARN in this chart, and each of the client's, is written through the limit
+on repeated warnings (`RepeatedWarningLimit`).
+
 Client differences, in prose (flowcharts have no note syntax):
 - The client's loop runs on `mcupc-listener`.
 - There is no liveness stamp and no handshake branch. The client reads its
@@ -156,12 +170,13 @@ Client differences, in prose (flowcharts have no note syntax):
 ## 7. Lifecycles
 
 - **Server `stop()`:** `stopNotifying` → `terminateAll` → listener join (<= 1 s)
-  → close the socket → liveness → keepalive → probe → retransmit → dispatch.
+  → close the socket → write open warning counts → liveness → keepalive → probe
+  → retransmit → dispatch.
   Every step runs even if an earlier one fails. **No `onClientDisconnect`
   fires.**
 - **Client `stop()`:** `stopped = true` → `listening = false` → join →
   keepalive → probe → retransmit → `engine.close()` → close the socket →
-  dispatch. Each step is its own `runCatching`.
+  write open warning counts → dispatch. Each step is its own `runCatching`.
 - **Connection states:** register, then one of: a supersede → `SUPERSEDED`;
   `terminate()` → `TERMINATED`; the idle sweep → `TIMEOUT`, notify-only, the
   connection stays addressable.
@@ -194,6 +209,11 @@ Client differences, in prose (flowcharts have no note syntax):
   unreliable **and** reliable delivery. **Head-of-line blocking on the
   reliable plane therefore also delays unreliable delivery to that
   connection.**
+- `RepeatedWarningLimit` and `OneShotScheduler` are synchronized. Lock order is
+  engine → limit → schedule, never reversed. A count is written outside the
+  limit's lock. The timer runs a count without the schedule's lock and takes that
+  lock only once the count is written, so counts that come due while one blocks
+  wait for the same thread.
 
 ## 9. The as-built reliable sequence
 
@@ -258,4 +278,8 @@ and `listenSocket`) with no handshake and no registration — there is no
 `Connection` to key a `ReliableChannelEngine` or a retransmit schedule to.
 Giving it one would mean standing up a second, parallel reliability stack
 for a primitive nobody builds a session on. Source:
-`UDPSendReceiveServer.kt:30-38`.
+`UDPSendReceiveServer.kt:38-46`.
+
+It has a `RepeatedWarningLimit` of its own, for its one warning (the truncated
+datagram), with a `udpsrs-warnings` daemon thread that exists only while a count
+is open. `stopListening()` writes an open count.

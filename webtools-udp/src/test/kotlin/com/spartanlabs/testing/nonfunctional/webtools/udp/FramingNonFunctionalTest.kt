@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Level
 import com.spartanlabs.testing.support.webtools.udp.FakeConnection
 import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
 import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.Admission
 import com.spartanlabs.webtools.udp.DatagramType
 import com.spartanlabs.webtools.udp.HandshakeCoordinator
@@ -88,6 +89,7 @@ class FramingNonFunctionalTest {
             probeSchedule = FakePeriodicSchedule(),
             retransmitSchedule = FakePeriodicSchedule(),
             reliableMaxMessageBytes = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            warningLimit = unlimitedWarnings(),
         )
         coordinator.accept(origin, "Iam fuzz-target")
         coordinator.bindBytes(origin, delivered::add)
@@ -140,6 +142,7 @@ class FramingNonFunctionalTest {
             probeSchedule = FakePeriodicSchedule(),
             retransmitSchedule = retransmitSchedule,
             reliableMaxMessageBytes = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            warningLimit = unlimitedWarnings(),
         )
         coordinator.bindBytes(strangerOrigin, delivered::add) // never registered - bind is a no-op
 

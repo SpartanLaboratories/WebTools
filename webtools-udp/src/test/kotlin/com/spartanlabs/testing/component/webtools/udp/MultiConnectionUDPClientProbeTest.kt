@@ -2,6 +2,7 @@ package com.spartanlabs.testing.component.webtools.udp
 
 import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
 import com.spartanlabs.testing.support.webtools.udp.ScheduleMethod
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.DatagramType
 import com.spartanlabs.webtools.udp.MultiConnectionUDPClient
 import com.spartanlabs.webtools.udp.MultiConnectionUDPServer
@@ -44,6 +45,7 @@ class MultiConnectionUDPClientProbeTest {
             probe,
             FakePeriodicSchedule(),
             UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            unlimitedWarnings(),
         ).also { clients += it }
 
     @AfterTest

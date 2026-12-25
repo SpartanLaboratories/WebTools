@@ -33,13 +33,13 @@ package com.spartanlabs.webtools.udp
  * over. Big-endian encode/decode mirrors [TransportWireFormat]'s own
  * probe-sequence codec exactly, at 2-/4-byte widths instead of 8. Stateless.
  *
- * A receiver drops either frame's `channel id` byte with a WARN when it is
+ * A receiver drops either frame's `channel id` byte with a warning when it is
  * non-zero (Issue #40) — see [DEFAULT_RELIABLE_CHANNEL].
  */
 internal object ReliableWireFormat {
     /**
      * The reliable channel id this build emits, always `0x00`. A receiver drops a datagram
-     * whose channel byte is non-zero, with a WARN; see `docs/webtools-udp-protocol.md` for the
+     * whose channel byte is non-zero, with a warning; see `docs/webtools-udp-protocol.md` for the
      * full channel-byte contract.
      */
     const val DEFAULT_RELIABLE_CHANNEL: Byte = 0x00
