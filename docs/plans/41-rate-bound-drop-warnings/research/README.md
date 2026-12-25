@@ -102,3 +102,150 @@ they are not researched again.
     the wrong thread.
 
 Findings: [`repeated-warning-limits.md`](repeated-warning-limits.md).
+
+## Verification
+
+### Outside-world claims
+
+All 17 load-bearing claims in [`repeated-warning-limits.md`](repeated-warning-limits.md) §7 were
+re-opened at their sources, at the versions they name, on 2026-12-25. Every claim holds as it
+stands there. Four needed care:
+
+- **Printing from inside the limiter (claim 11).** Linux's count line could deadlock because a
+  caller may already hold a lock the console path needs, not because of the limiter's own lock.
+  The fix kept the print under that lock. Writing a count outside the lock therefore rests on
+  its own reason: a slow log target must not block the threads that need the lock.
+- **rsyslog (claim 8)** writes an open count at teardown as well as on the next message.
+- **Unbound (claim 2)** spaces log lines, not warnings, by 10 s.
+- **Cassandra (claim 10)** has the fix for its unbounded keys merged for 6.0-alpha3, which is
+  not released yet.
+
+### Codebase facts
+
+Checked against the sources as of `bbab146`, the last commit that changed them:
+
+- **The 20 lines in scope:**
+  - `HandshakeCoordinator.kt:190`, `:206`, `:226`, `:243`, `:284`, `:317`, `:364`, `:418`;
+  - `MultiConnectionUDPServer.kt:353`;
+  - `CommonChannel.kt:66`;
+  - `MultiConnectionUDPClient.kt:557`, `:587`, `:601`, `:609`, `:629`, `:653`;
+  - `ReliableChannelEngine.kt:108`, `:124`, `:132`;
+  - `UDPSendReceiveServer.kt:129`.
+- **All 20 run on the listener thread** of their object. The timer and whoever calls `stop()`,
+  `stopListening()`, `shutDown()` or `close()` are the only other threads the limit meets.
+- **`MultiConnectionUDPServer.kt:353` is a general line.** It reports whatever failed while a
+  datagram was handled, a throwing `admit` among it. Its count must not say that `admit` threw.
+- **`PeriodicScheduler` does not fit the timer.** It repeats, it is keyed by a peer address, and
+  it keeps its thread until `shutdown()` (`PeriodicScheduler.kt:68-133`).
+- **The module calls only slf4j methods that 1.7 also has**: `trace`, `debug`, `info`, `warn` and
+  `error`, read from the compiled classes. Its build file asks for `slf4j-api:2.0.13`.
+
+### Measured
+
+Trials outside the repository, on Kotlin 2.2.0 for Java 11, run on JDK 23.0.2 with the module's
+own `slf4j-api` 2.0.13 and Logback 1.5.6 unless stated:
+
+- **The window logic**, with a hand-driven clock and timer:
+  - A first warning arms nothing. A repeat 4 s into a 10 s window arms the timer for 6 s.
+  - After a window with nothing held back, the next warning is written in full.
+  - Closing writes every open count, and later warnings are written in full.
+  - A clock that overflows during a window changes nothing.
+- **Exact counts under contention.** 8 threads and 8 kinds with a 20 ms window for 3 s gave
+  22,268,170 calls: 8 written in full and 22,268,162 counted, in 1,047 count lines.
+- **The timer's thread.** None before the first held-back repeat, one while a count was open,
+  none after the count was written.
+- **Closing** returned in 11 µs while a count was blocked in a slow log target. It did not
+  interrupt that write, and the count was written once.
+- **The longest window** (`Long.MAX_VALUE` milliseconds) works: its count is written on close.
+- **The period's text.** `Duration.toString(DurationUnit.SECONDS, 1)` prints `10.0s` under a
+  German default locale, where `String.format` prints `10,0`.
+- **The JDK's shared timer.** 1.5 s after the only task of `CompletableFuture.delayedExecutor`
+  had run, its `CompletableFutureDelayScheduler` thread was still alive.
+- **Ways to write a limited line**, each switching between WARN and DEBUG:
+
+  | Way | Place a log pattern prints | Text seen by a Logback turbo filter | With slf4j 1.7.36 |
+  |---|---|---|---|
+  | `warn`/`debug` in an inline function | the caller's class, method and file; the line number is off | yes | works |
+  | `warn`/`debug` in a plain function | the function, not its caller | yes | works |
+  | `atWarn()`/`atDebug()`, new in slf4j 2.0 | the caller, line included | not on Logback 1.5.6 | `NoSuchMethodError` |
+
+- **The constructors.** See "The constructor parameter" below.
+
+## Summary
+
+### The window and its default
+
+- **A fixed window of 10 seconds that opens at the first warning.** 10 s is the default or the
+  constant in four of the projects read; the neighbours run from 5 s to 30 s. No standard exists
+  and no source argues for one number, so the length rests on common practice and on the line
+  counts: 360 short lines an hour per kind in an unbroken flood.
+- **30 s is the alternative** where volume matters more than reaction time. The parameter lets a
+  consumer choose it.
+- **Not used:**
+  - a window that restarts with every repeat, because it never ends during a flood;
+  - a growing gap, because one length serves every kind;
+  - a burst allowance, because the first line already says what an operator needs.
+
+### What a long flood writes
+
+- **One warning in full, then one count per window** and nothing else at WARN, until a window
+  passes with nothing held back.
+- **Each held-back warning goes to DEBUG** with its own text and details. That answers the main
+  objection to collapsing repeats: log analysers need each message.
+- **The count line** is
+  `Repeated warning "Malformed 0x90 datagram": 5321 more in the last 10.0s, logged at DEBUG only`.
+  - The quoted part repeats fixed words of the full line, so one search finds both.
+  - It does not say "dropped", since a truncated datagram is still delivered.
+  - It gives the measured period, which is shorter than the window on a close.
+  - It carries no sender address, name, received text or exception.
+- **What the count does not show.** A second sender of the same kind, or a different exception
+  from `admit` inside the window, only raises the count at WARN. Its details are at DEBUG.
+- **A slow, steady trickle barely shrinks.** One datagram every 8 s still writes a count in every
+  window.
+
+### What writes the count
+
+- **A one-shot timer, armed by the first held-back repeat** for the time the window has left.
+  Most limiters write the count only when another message arrives, so the last count of a flood
+  can be lost. Closing writes whatever is still open.
+- **The timer's thread lives only while a count is open.** It is a one-thread
+  `ScheduledThreadPoolExecutor` that is created for the first waiting count and shut down when
+  none is left.
+- **Not used:**
+  - `PeriodicScheduler`, which keeps its thread until `shutdown()`;
+  - a pool whose core thread times out, which the JDK documentation advises against;
+  - `CompletableFuture.delayedExecutor`, whose thread stays for the life of the JVM;
+  - the dispatch thread, where a slow message handler would delay the count.
+- **The count is taken under the lock and written outside it.** The clock is
+  `System.nanoTime()`, because a limiter elsewhere went silent when the wall clock jumped back.
+- **Counts are kept per kind of warning, from a fixed list.** Memory cannot grow with what a
+  sender puts in a datagram or in its source address.
+
+### How a limited line is written
+
+The limit calls `warn` or `debug` itself, in an inline function, so a pattern that prints the
+caller still names the class and method that wrote the warning. The fluent `atWarn()` would give
+the exact line as well. It is not used, because it fails in a build that resolves slf4j 1.7,
+which the module works with today.
+
+### The constructor parameter
+
+- **Each class keeps today's constructor as it is**, defaults and `@JvmOverloads` included. A
+  second constructor takes the window as a **required last parameter**, with the earlier ones
+  still defaulted.
+- **Measured** for the shapes of all three classes:
+  - Callers compiled against the old class run unchanged against the new one: Kotlin callers
+    with every mix of defaults, Java callers and an anonymous subclass.
+  - The old sources compile again without ambiguity.
+  - Each class gains exactly one visible constructor and loses none, the synthetic one that
+    serves defaulted arguments included.
+- **Not used:** one constructor with the new parameter defaulted and the old one hidden. It does
+  not compile on Kotlin 2.2.0, because the generated overload has the hidden constructor's JVM
+  signature.
+
+### Known gaps
+
+- No library read combines one count per window with a timer that runs only while a count is
+  open. Each part is established; the edges between them need tests here.
+- How `System.nanoTime()` behaves while a machine sleeps differs by platform and was not checked.
+  The worst case is a count that is written late.

@@ -20,7 +20,8 @@ received. Kotlin 2.2.0, Java 11 floor, slf4j-api 2.0.13.
 - **Count line:** `Repeated warning "Malformed 0x90 datagram": 5321 more in the last 10.0s, logged at DEBUG only`,
   where the quoted part is a fixed substring of the first line.
 - **Take the count under the lock, log outside it, measure with a monotonic clock**, and key only by the
-  fixed list. Each of these has a real defect report behind it elsewhere.
+  fixed list. The clock and the key each have a defect report behind them elsewhere. Logging outside the lock
+  keeps a slow log target from blocking the threads that need the lock.
 
 ## 3. Findings
 
@@ -133,11 +134,14 @@ Arithmetic on the shapes, per kind, plus the one full first line. Kinds flooded 
   ([commit 6b1d174b](https://github.com/torvalds/linux/commit/6b1d174b0c27)).
 - **Wall clock moving backwards.** rsyslog stopped logging from the journal after a time jump because its
   limiter kept dropping ([#1354](https://github.com/rsyslog/rsyslog/issues/1354)), fixed in 2017.
-- **Unbounded keys.** Cassandra's `NoSpamLogger` kept one entry per distinct message text, fixed in
-  6.0-alpha3 ([CASSANDRA-21474](https://issues.apache.org/jira/browse/CASSANDRA-21474)). journald caps its
-  groups. A fixed enum of kinds removes the problem.
-- **Lock held while writing.** Linux's own count line, printed under the limiter's lock, could deadlock
-  ([commit 656d61ce](https://github.com/torvalds/linux/commit/656d61ce9666)).
+- **Unbounded keys.** Cassandra's `NoSpamLogger` kept one entry per distinct message text. The fix is merged
+  for 6.0-alpha3, which is not released yet
+  ([CASSANDRA-21474](https://issues.apache.org/jira/browse/CASSANDRA-21474)). journald caps its groups. A
+  fixed enum of kinds removes the problem.
+- **Printing from inside the limiter.** Linux's own count line could deadlock, because a caller may already
+  hold a lock that the console path needs
+  ([commit 656d61ce](https://github.com/torvalds/linux/commit/656d61ce9666)). The fix defers the print, which
+  still happens under the limiter's own lock.
 - **Counts lost or reset by the wrong path.** Linux later fixed silent drops when the lock was contended
   ([d343732d](https://github.com/torvalds/linux/commit/d343732ddbfa)) and a window reset that flushed a count
   meant for release ([21ac6e5e](https://github.com/torvalds/linux/commit/21ac6e5edac5)). Hadoop's shared
@@ -198,7 +202,7 @@ Web pages without a version were read on 2026-12-25.
 1. Vector 0.64.0 uses a 10 s window and writes its summary only on the next event (module header, `on_event`).
    `Internal log [{}] has been suppressed {} times.`
    [lib.rs](https://github.com/vectordotdev/vector/blob/v0.64.0/lib/tracing-limit/src/lib.rs)
-2. Unbound 1.26.3 spaces its slow-send warnings by 10 s. `#define SLOW_LOG_TIME 10`
+2. Unbound 1.26.3 spaces its slow-send log lines by 10 s. `#define SLOW_LOG_TIME 10`
    [netevent.h](https://github.com/NLnetLabs/unbound/blob/release-1.26.3/util/netevent.h)
 3. HDFS 3.5.0 suppresses repeated lock warnings for 10 s (`dfs.lock.suppress.warning.interval`).
    `<value>10s</value>`
@@ -211,16 +215,18 @@ Web pages without a version were read on 2026-12-25.
    [ratelimit_types.h](https://github.com/torvalds/linux/blob/v7.4/include/linux/ratelimit_types.h)
 7. journald v263 defaults to a 30 s interval. `Defaults to 10000 messages in 30s.`
    [journald.conf.xml](https://github.com/systemd/systemd/blob/v263/man/journald.conf.xml)
-8. rsyslog 8.2612.1's socket input reports drops only after the interval and on a next message.
+8. While it runs, rsyslog 8.2612.1's socket input reports drops on the next message after the interval; a
+   teardown writes an open count too.
    `once the interval has expired AND the next message is logged`
    [imuxsock.rst](https://github.com/rsyslog/rsyslog/blob/v8.2612.1/doc/source/configuration/modules/imuxsock.rst)
 9. A limiter lost messages after the clock jumped backwards (rsyslog 8.23, 2017).
    `rsyslog stops logging from journal when timejump backwards, drop due to rate limit`
    [#1354](https://github.com/rsyslog/rsyslog/issues/1354)
-10. Cassandra's limiter grew without bound until 6.0-alpha3 (resolved 2026-08-27).
+10. Cassandra's limiter grew without bound; the fix is for 6.0-alpha3, not yet released (resolved 2026-08-27).
     `maintains an unbounded cache of log statement keys without any eviction policy`
     [CASSANDRA-21474](https://issues.apache.org/jira/browse/CASSANDRA-21474)
-11. Printing the count under the limiter's lock was a deadlock risk in Linux (2017).
+11. Printing from inside Linux's limiter was a deadlock risk, because its callers may hold locks the console
+    path needs (2017).
     `it may end up deadlocking the system`
     [commit 656d61ce](https://github.com/torvalds/linux/commit/656d61ce9666)
 12. `System.nanoTime` is for elapsed time, not wall-clock time (Java 11).
@@ -238,6 +244,11 @@ Web pages without a version were read on 2026-12-25.
 16. kotlinx.coroutines 1.11.0 starts its delay thread on demand and lets it exit after 1 s idle.
     `DEFAULT_KEEP_ALIVE_MS = 1000L`
     [DefaultExecutor.kt](https://github.com/Kotlin/kotlinx.coroutines/blob/1.11.0/kotlinx-coroutines-core/jvm/src/DefaultExecutor.kt)
+17. `shutdown()` on a scheduled pool drops the delayed tasks that are not due yet, once
+    `setExecuteExistingDelayedTasksAfterShutdownPolicy(false)` is set (the default is `true`), and neither waits
+    for nor interrupts a running one (Java 11).
+    `does not wait for previously submitted tasks to complete execution`
+    [ScheduledThreadPoolExecutor](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/concurrent/ScheduledThreadPoolExecutor.html)
 
 ## 8. Gaps
 - No source gives a measured or argued reason for preferring 10 s over 5 s or 30 s. The recommendation rests
