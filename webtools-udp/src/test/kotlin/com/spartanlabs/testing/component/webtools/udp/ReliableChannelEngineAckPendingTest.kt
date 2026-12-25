@@ -1,5 +1,6 @@
 package com.spartanlabs.testing.component.webtools.udp
 
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.DatagramType
 import com.spartanlabs.webtools.udp.ReliableChannelEngine
 import org.junit.jupiter.api.Tag
@@ -23,7 +24,8 @@ class ReliableChannelEngineAckPendingTest {
         val fn: (ByteArray) -> Result<Unit> = { bytes -> sent += bytes; Result.success(Unit) }
     }
 
-    private fun engine(send: RecordingSend) = ReliableChannelEngine(sendRaw = send.fn, nanoClock = clock)
+    private fun engine(send: RecordingSend) =
+        ReliableChannelEngine(sendRaw = send.fn, nanoClock = clock, warningLimit = unlimitedWarnings())
 
     @Test
     fun `no standalone ack on a tick when nothing arrived since the last ack`() {

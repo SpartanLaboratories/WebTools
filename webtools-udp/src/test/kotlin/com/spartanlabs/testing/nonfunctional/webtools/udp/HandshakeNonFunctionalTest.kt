@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Level
 import com.spartanlabs.testing.support.webtools.udp.FakeConnection
 import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
 import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.Admission
 import com.spartanlabs.webtools.udp.Connection
 import com.spartanlabs.webtools.udp.HandshakeCoordinator
@@ -56,6 +57,7 @@ class HandshakeNonFunctionalTest {
             probeSchedule = FakePeriodicSchedule(),
             retransmitSchedule = FakePeriodicSchedule(),
             reliableMaxMessageBytes = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            warningLimit = unlimitedWarnings(),
         )
 
         coordinator.accept(origin, "Iam spoofer 8.8.8.8 1.1.1.1")
@@ -79,6 +81,7 @@ class HandshakeNonFunctionalTest {
             probeSchedule = FakePeriodicSchedule(),
             retransmitSchedule = FakePeriodicSchedule(),
             reliableMaxMessageBytes = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            warningLimit = unlimitedWarnings(),
         )
         // The two spaces leave the credential slot empty, so the line is malformed. The name
         // token carries CR/LF and a forged log line; the last token stands in for an access token.
@@ -122,6 +125,7 @@ class HandshakeNonFunctionalTest {
             probeSchedule = FakePeriodicSchedule(),
             retransmitSchedule = FakePeriodicSchedule(),
             reliableMaxMessageBytes = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            warningLimit = unlimitedWarnings(),
         )
 
         repeat(STORM_SIZE) { coordinator.accept(origin, "Iam stormclient") }

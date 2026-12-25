@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory
  * @param sendRaw puts one already-framed datagram on the wire; its [Result]
  * is inspected but never propagated out of this engine - a failed send here
  * is logged and left for the next retransmit tick to retry
+ * @param warningLimit bounds the warnings of [onInboundDatagram]; shared with the engine's owner
  * @param windowSize the fixed in-flight window, shared with the receive-side
  * reorder window (design doc OD-3 - unifying them is what structurally
  * prevents the stale-ring-slot bug [ReliableRetransmitBuffer] documents).
@@ -35,6 +36,7 @@ import org.slf4j.LoggerFactory
  */
 internal class ReliableChannelEngine(
     private val sendRaw: (ByteArray) -> Result<Unit>,
+    private val warningLimit: RepeatedWarningLimit,
     val windowSize: Int = 256,
     private val rtoFloorMillis: Long = 200L,
     private val rtoCapMillis: Long = 5_000L,
@@ -89,7 +91,7 @@ internal class ReliableChannelEngine(
      * processing always runs first (forwarding never-retransmitted samples to
      * the RTO estimator, per Karn's algorithm), then, for `0xA0`, the payload
      * is handed to the reorder buffer. Never throws - a malformed or
-     * unrecognized [datagram] is WARN-logged and yields an empty list.
+     * unrecognized [datagram] is logged as a warning through [warningLimit] and yields an empty list.
      *
      * Precondition: the caller has already screened [datagram]'s origin and channel byte -
      * this engine never reads the channel byte itself and has no origin of its own to check.
@@ -105,7 +107,9 @@ internal class ReliableChannelEngine(
                 val header = ReliableWireFormat.reliableDataHeaderOf(datagram)
                 val payload = ReliableWireFormat.reliablePayloadOf(datagram)
                 if (header == null || payload == null) {
-                    log.warn("Malformed 0xA0 reliable-data datagram, dropping")
+                    warningLimit.warn(
+                        log, DatagramWarning.MALFORMED_RELIABLE_DATA, "Malformed 0xA0 reliable-data datagram, dropping",
+                    )
                     emptyList()
                 } else {
                     // Set unconditionally - including for a duplicate or out-of-window 0xA0 - so a
@@ -121,7 +125,9 @@ internal class ReliableChannelEngine(
             DatagramType.RELIABLE_ACK -> {
                 val header = ReliableWireFormat.reliableAckHeaderOf(datagram)
                 if (header == null) {
-                    log.warn("Malformed 0xA1 reliable-ack datagram, dropping")
+                    warningLimit.warn(
+                        log, DatagramWarning.MALFORMED_RELIABLE_ACK, "Malformed 0xA1 reliable-ack datagram, dropping",
+                    )
                 } else {
                     applyAck(header.ack, header.ackBitfield)
                 }
@@ -129,7 +135,10 @@ internal class ReliableChannelEngine(
             }
 
             else -> {
-                log.warn("Unrecognized or malformed datagram fed to the reliable engine, dropping")
+                warningLimit.warn(
+                    log, DatagramWarning.UNRECOGNIZED_BY_ENGINE,
+                    "Unrecognized or malformed datagram fed to the reliable engine, dropping",
+                )
                 emptyList()
             }
         }
@@ -142,15 +151,11 @@ internal class ReliableChannelEngine(
 
     /**
      * Resends every in-flight entry whose RTO has elapsed (at most
-     * [MAX_RETRANSMITS_PER_TICK] per call), each piggybacking the current
-     * ack/bitfield and clearing [ackPending]. Otherwise, if there is inbound
-     * data to acknowledge (the §3.6 delayed-ack guard - RFC 1122 §4.2.3.2),
-     * sends one standalone `0xA1` instead and clears [ackPending] - the
-     * standalone-ack timer coalesced onto the retransmit tick (design doc
-     * OD-2), rather than a dedicated faster ack-delay timer. If neither is
-     * true, an idle channel's tick does nothing at all. Shaped as `() -> Unit`
-     * so [MultiConnectionUDPClient] / [HandshakeCoordinator] can hand this
-     * straight to a [PeriodicSchedule.scheduleTick].
+     * [MAX_RETRANSMITS_PER_TICK] per call), each carrying the current
+     * ack/bitfield, and clears [ackPending]. With nothing to resend but inbound
+     * data still to acknowledge, sends one standalone `0xA1` instead and clears
+     * [ackPending]. With neither, it sends nothing. [MultiConnectionUDPClient]
+     * and [HandshakeCoordinator] hand it to [PeriodicSchedule.scheduleTick].
      */
     @Synchronized
     fun onRetransmitTick() {
@@ -184,22 +189,13 @@ internal class ReliableChannelEngine(
         private const val SENTINEL_ACK = 0xFFFF
         private const val SENTINEL_ACK_BITFIELD = 0
 
-        /**
-         * The retransmit/standalone-ack tick cadence: fast enough to bound
-         * retransmit lateness at 25% of the 200 ms RTO floor, cheap enough
-         * (with the §3.6 ack guard) that an idle channel's tick costs nothing
-         * measurable. `internal` per OD-5 - implementation tuning, not contract.
-         */
+        /** How often [onRetransmitTick] runs, in milliseconds. Retransmissions and standalone acks wait for it. */
+        // Also how late a retransmission can be: 25% of the 200 ms RTO floor. A longer tick slows recovery from loss.
         const val DEFAULT_RETRANSMIT_TICK_MILLIS = 50L
 
-        /**
-         * The most in-flight entries [onRetransmitTick] will retransmit in one
-         * call: a burst-size ceiling (not congestion control, D9 stands) that
-         * bounds how long one tick can hold the engine's lock - and therefore
-         * how long it can stall the listener thread sharing that lock via
-         * [onInboundDatagram] - against a black-holed peer with a full window.
-         * `internal` per OD-5 - implementation tuning, not contract.
-         */
+        /** The most in-flight entries one [onRetransmitTick] call resends; the rest wait for the next tick. */
+        // Bounds how long one tick holds the engine's lock, which the listener thread needs in onInboundDatagram.
+        // A larger value can stall that thread longer when a peer with a full window stops answering.
         const val MAX_RETRANSMITS_PER_TICK = 32
     }
 }

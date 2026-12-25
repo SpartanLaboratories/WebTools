@@ -25,7 +25,7 @@ API reference and project site: <https://spartanlaboratories.github.io/WebTools/
 
 ```kotlin
 dependencies {
-    implementation("io.github.spartanlaboratories:webtools-udp:2.0.1a")
+    implementation("io.github.spartanlaboratories:webtools-udp:2.1.0")
     // and/or
     implementation("io.github.spartanlaboratories:webtools-scraping:1.0.0")
     implementation("io.github.spartanlaboratories:webtools-browser:1.0.0")
@@ -37,8 +37,8 @@ dependencies {
 ```
 
 Requires JDK 11 or newer (`webtools-scraping` and `webtools-browser` 1.0.0: JDK 23 or newer). Built with Kotlin 2.2.
-Gradle sorts `webtools-udp` `2.0.1a` below `2.0.1` and `webtools-http` `1.0.0a` below `1.0.0`, so request either
-`strictly` if another dependency asks for the plain version, as `webtools-feeds` 1.0.0 does for `webtools-http`.
+Gradle sorts `webtools-http` `1.0.0a` below `1.0.0`, so request it `strictly` if another dependency asks for the
+plain version, as `webtools-feeds` 1.0.0 does.
 
 `webtools-http` is a Kotlin Multiplatform module that publishes `webtools-http` and `webtools-http-jvm`;
 a Gradle build resolves the right one itself, a Maven build depends on `webtools-http-jvm`. Its `okhttp-jvm`
@@ -444,9 +444,40 @@ and `UDPSendReceiveServer` — accepts datagrams up to **65507 bytes** (the maxi
 payload over IPv4) whole; a larger payload is truncated, not rejected. Each constructor
 takes an optional `receiveBufferBytes` (512..65507, default 65507) to shrink the
 per-instance receive buffer when datagrams are known to be small; a datagram larger than
-the configured size is truncated and a WARN is logged. For real-network use keep frames
+the configured size is truncated and a WARN is logged (see
+[Repeated warnings](#repeated-warnings)). For real-network use keep frames
 under the path MTU (**~1200 bytes**) to avoid IP fragmentation and the loss that comes with
 it — application payloads carry 2 bytes of framing overhead (`0x90` + channel).
+
+### Repeated warnings
+
+Whoever sends the datagrams decides how often a warning about them repeats. Each class therefore limits these warnings,
+per kind of warning and never per sender:
+
+- `MultiConnectionUDPServer`: a datagram that is dropped or truncated, a malformed `Iam` that is refused, an `admit` that
+  throws, and a datagram the server failed to handle.
+- `MultiConnectionUDPClient`: a datagram that is dropped or truncated.
+- `UDPSendReceiveServer`: a datagram that is truncated.
+
+The limit works like this:
+
+- The first warning of a kind is written in full at WARN.
+- Further ones of that kind inside the window are written in full at DEBUG and counted.
+- When the window ends, or on `stop()`, `stopListening()`, `shutDown()` or `close()`, one WARN gives the count:
+  `Repeated warning "Unhandled datagram type": 5321 more in the last 10.0s, logged at DEBUG only`.
+- After a window in which nothing was held back, the next one is written in full again.
+
+Each class has a constructor that takes the window as `repeatedWarningWindowMillis` (protected on the server), and the
+constructors without it use 10 seconds. `0` writes every warning in full:
+
+```kotlin
+val server = object : MultiConnectionUDPServer(
+    repeatedWarningWindowMillis = MultiConnectionUDPServer.DISABLED_REPEATED_WARNING_WINDOW,
+) {
+    override fun onClientConnect(connection: Connection) { /* ... */ }
+}
+val client = MultiConnectionUDPClient(serverAddress, repeatedWarningWindowMillis = 30_000L)
+```
 
 ### Connection liveness
 
@@ -614,7 +645,8 @@ The channel is created lazily. On the client, the first reliable `send` *or* the
 `channel(RELIABLE_ORDERED)` or binding its handler alone does not. On the server, the first
 reliable `send` to a peer, the first `startReliable`/`actuate*` binding on that peer's channel,
 or the first inbound reliable datagram on channel `0x00` from a registered peer creates it. (A
-datagram on any other channel is dropped with a WARN and creates nothing.) Either way it arms one
+datagram on any other channel is dropped with a WARN, subject to
+[Repeated warnings](#repeated-warnings), and creates nothing.) Either way it arms one
 shared `mcups-retransmit` /
 `mcupc-retransmit` daemon thread per side (created only once a reliable channel is actually used
 on that side). See [`docs/webtools-udp-architecture.md`](docs/webtools-udp-architecture.md) for

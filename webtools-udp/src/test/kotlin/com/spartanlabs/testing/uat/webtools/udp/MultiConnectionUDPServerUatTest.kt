@@ -223,13 +223,16 @@ class MultiConnectionUDPServerUatTest {
         //    raw socket harness (bypassing the library's own channel(...).send, which never emits a
         //    non-zero channel), interleave a handful of channel-0x01 0x90 and 0xA0 frames among the
         //    normal channel-0x00 unreliable snapshots and reliable events.
-        // PASS (e): the server log shows exactly one WARN per such frame, each naming the channel
-        //           byte and the sender's address/port - an operator reading the log can tell which
-        //           peer sent an unsupported channel and how often; the game's snapshot and
-        //           reliable-event handlers never see any of them; the channel-0x00 traffic in steps
-        //           1-3 is completely unaffected by their presence.
-        // FAIL (e): any of the injected frames is delivered to a handler, the server log is silent
-        //           about them, or a WARN does not identify the sending peer.
+        // PASS (e): for each of the two kinds of frame, the server log shows one WARN that names the
+        //           channel byte and the sender's address/port. The frames of that kind that follow
+        //           within 10 s get no WARN of their own, only a count line (`Repeated warning "...":
+        //           N more in the last ..., logged at DEBUG only`); with DEBUG enabled each of them also
+        //           has its own line naming channel and sender. The game's snapshot and reliable-event
+        //           handlers never see any of them; the channel-0x00 traffic in steps 1-3 is completely
+        //           unaffected by their presence.
+        // FAIL (e): any of the injected frames is delivered to a handler, the full WARNs and counts of a
+        //           kind do not add up to the frames sent once the server has stopped, or a full WARN
+        //           does not identify the sending peer.
     }
 
     @Test

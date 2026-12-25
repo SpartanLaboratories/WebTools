@@ -5,6 +5,7 @@ import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
 import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
 import com.spartanlabs.testing.support.webtools.udp.hasEventAt
 import com.spartanlabs.testing.support.webtools.udp.hasWarnContaining
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.DatagramType
 import com.spartanlabs.webtools.udp.DeliveryMode
 import com.spartanlabs.webtools.udp.MultiConnectionUDPClient
@@ -54,6 +55,7 @@ class MultiConnectionUDPClientReliableTest {
             FakePeriodicSchedule(),
             retransmit,
             UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            unlimitedWarnings(),
         ).also { clients += it }
 
     @AfterTest

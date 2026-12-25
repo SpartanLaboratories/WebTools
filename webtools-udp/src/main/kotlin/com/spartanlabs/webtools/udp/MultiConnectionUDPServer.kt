@@ -77,8 +77,8 @@ import java.util.concurrent.TimeUnit
  * delivery is an exact-length copy of that payload - no UTF-8 decode, no
  * `.trim()`. Inbound routing is a switch on the `0x90` / `0x8x` [DatagramType]
  * tag, so **any** payload bytes ride intact - there is no reserved first byte and
- * the pre-`2.0` "lead with `0x00` / `>= 0x80`" rule is gone. An inbound datagram
- * over 65507 bytes is delivered truncated, not rejected; on send
+ * the pre-`2.0` "lead with `0x00` / `>= 0x80`" rule is gone. An inbound datagram larger than
+ * the receive buffer (65507 bytes by default) is delivered truncated to it, not rejected; on send
  * ([Connection.push] / [pushToAll]), a payload over the OS datagram limit fails
  * the `Result` (cause logged) rather than being sent. Keep frames under the path
  * MTU (~1200 bytes) for real-network use.
@@ -87,8 +87,7 @@ import java.util.concurrent.TimeUnit
  * defaulting to [DEFAULT_RECEIVE_BUFFER_BYTES] (65507) so that by default no
  * well-formed datagram is ever truncated on receive. A datagram larger than the
  * configured size is delivered truncated, not rejected; when a datagram fills a
- * sub-maximum buffer a WARN is logged. The "over 65507 bytes is delivered
- * truncated" wording above stays accurate for the default configuration.
+ * sub-maximum buffer a warning is logged (see "Repeated warnings").
  *
  * ### Construction side effects
  * Instantiating a subclass **binds the OS UDP port [COMMON_LISTEN_PORT]** and
@@ -100,19 +99,19 @@ import java.util.concurrent.TimeUnit
  * [receiveBufferBytes] is outside [MIN_RECEIVE_BUFFER_BYTES]..[MAX_UDP_PAYLOAD_BYTES],
  * or if [idleTimeoutMillis] is negative, or if [reliableMaxMessageBytes] is outside
  * 1..[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES]. A positive [idleTimeoutMillis] also
- * starts the `mcups-liveness` daemon thread.
+ * starts the `mcups-liveness` daemon thread. A negative `repeatedWarningWindowMillis` throws
+ * [IllegalArgumentException] too.
  *
- * @param receiveBufferBytes size of the datagram receive buffer,
- * [MIN_RECEIVE_BUFFER_BYTES]..[MAX_UDP_PAYLOAD_BYTES]; defaults to
- * [DEFAULT_RECEIVE_BUFFER_BYTES] (65507) so no well-formed datagram is truncated
- * @param idleTimeoutMillis opt-in idle-connection threshold in milliseconds; `0`
- * (the default, [DISABLED_IDLE_TIMEOUT]) disables idle detection entirely - no
- * extra thread, no per-datagram work. Must be `>= 0`; a negative value throws
- * [IllegalArgumentException]; `0` disables detection.
- * @param reliableMaxMessageBytes the reliable-channel application-payload cap, in
- * bytes; defaults to [UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES] (1024) and
- * must be in `1..`[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES] (8192) - v1 does not
- * fragment, so a larger reliable send fails with [ReliableMessageTooLargeException]
+ * ### Repeated warnings
+ * A warning that incoming datagrams can repeat is written in full at WARN once. Further ones of the
+ * same kind inside the window (`repeatedWarningWindowMillis`, 10 seconds by default) are written at
+ * DEBUG and counted, and one WARN gives the count when the window ends, or from [stop]. After a
+ * window in which nothing was held back, the next one is written in full again. This covers the
+ * dropped-datagram warnings, those of the reliable channel included, the refusal of a malformed
+ * `Iam` (counted per defect), the truncation warning, the warning for a handshake whose [admit]
+ * threw, and the warning for any failure while a datagram was handled. Warnings are counted per
+ * server and per kind, never per sender. A window of `0` writes every warning in full; a negative one
+ * throws [IllegalArgumentException] before a port is bound.
  *
  * ### Connection liveness
  * With a positive [idleTimeoutMillis], every registered connection carries the
@@ -178,18 +177,20 @@ import java.util.concurrent.TimeUnit
  * `mcups-dispatch`). A fourth daemon thread - `mcups-keepalive`, also a
  * [ScheduledExecutorService] - exists **only once a consumer calls
  * [Connection.startKeepAlive]**; it sends `0x80` keepalive datagrams and runs no application
- * code. It is a dedicated executor, *not* the `mcups-liveness` one: liveness
+ * code. It is a separate keepalive executor, *not* the `mcups-liveness` one: liveness
  * exists only for `idleTimeoutMillis > 0` and has a different cadence and
  * lifecycle. See the scheduled-keepalive sequence diagram in
  * docs/plans/12-scheduled-keepalive/plan.md §2.8. A fifth daemon thread -
  * `mcups-probe`, also a [ScheduledExecutorService] - exists **only once a consumer
  * calls [Connection.startProbe]**; it sends `0x81` probe datagrams and runs no
- * application code, and is again a dedicated executor so the probe and keepalive
+ * application code, and has its own probe executor so the probe and keepalive
  * lifecycles stay independent. See docs/plans/13-link-quality-probe/plan.md §2.9.
  * A sixth daemon thread - `mcups-retransmit`, also a [ScheduledExecutorService] -
  * exists **only once a reliable channel is opened** (by either side); it retransmits
  * unacked `0xA0` frames and emits standalone `0xA1` acks, and runs no application
  * code - delivery itself still goes through `mcups-dispatch`.
+ * A seventh daemon thread - `mcups-warnings` - exists **only while a count of repeated warnings is
+ * open**; it writes that count and runs no application code.
  *
  * The dispatch executor is a **single** daemon thread (`mcups-dispatch`) that invokes
  * [Connection] message handlers, so per-client message order is preserved and a
@@ -206,12 +207,57 @@ import java.util.concurrent.TimeUnit
  * See `docs/webtools-udp-protocol.md` for the complete wire reference and
  * `docs/webtools-udp-architecture.md` for the complete thread/lifecycle picture this KDoc
  * only summarises.
+ *
+ * @param receiveBufferBytes size of the datagram receive buffer,
+ * [MIN_RECEIVE_BUFFER_BYTES]..[MAX_UDP_PAYLOAD_BYTES]; defaults to
+ * [DEFAULT_RECEIVE_BUFFER_BYTES] (65507) so no well-formed datagram is truncated
+ * @param idleTimeoutMillis opt-in idle-connection threshold in milliseconds; `0`
+ * (the default, [DISABLED_IDLE_TIMEOUT]) disables idle detection entirely - no
+ * extra thread, no per-datagram work. Must be `>= 0`; a negative value throws
+ * [IllegalArgumentException]; `0` disables detection.
+ * @param reliableMaxMessageBytes the reliable-channel application-payload cap, in
+ * bytes; defaults to [UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES] (1024) and
+ * must be in `1..`[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES] (8192) - v1 does not
+ * fragment, so a larger reliable send fails with [ReliableMessageTooLargeException]
+ * @param repeatedWarningWindowMillis the window for repeated warnings in milliseconds; a constructor
+ * without it uses [DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], [DISABLED_REPEATED_WARNING_WINDOW] turns the limit off
  */
-abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
+abstract class MultiConnectionUDPServer
+/**
+ * A server with its own window for repeated warnings; see "Repeated warnings" in the class documentation.
+ *
+ * @param receiveBufferBytes size of the datagram receive buffer,
+ * [MIN_RECEIVE_BUFFER_BYTES]..[MAX_UDP_PAYLOAD_BYTES]
+ * @param idleTimeoutMillis idle-connection threshold in milliseconds; `0` disables idle detection
+ * @param reliableMaxMessageBytes the reliable-channel payload cap, `1..`[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES]
+ * @param repeatedWarningWindowMillis how long, in milliseconds, further warnings of one kind are held back;
+ * `0` writes every warning in full
+ * @throws java.net.SocketException if [COMMON_LISTEN_PORT] could not be bound
+ * @throws IllegalArgumentException if a parameter is out of its range, or `repeatedWarningWindowMillis` is negative
+ */
+protected constructor(
     private val receiveBufferBytes: Int = DEFAULT_RECEIVE_BUFFER_BYTES,
     private val idleTimeoutMillis: Long = DISABLED_IDLE_TIMEOUT,
     private val reliableMaxMessageBytes: Int = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+    repeatedWarningWindowMillis: Long,
 ) {
+    /**
+     * A server whose window for repeated warnings is [DEFAULT_REPEATED_WARNING_WINDOW_MILLIS].
+     *
+     * @param receiveBufferBytes size of the datagram receive buffer,
+     * [MIN_RECEIVE_BUFFER_BYTES]..[MAX_UDP_PAYLOAD_BYTES]
+     * @param idleTimeoutMillis idle-connection threshold in milliseconds; `0` disables idle detection
+     * @param reliableMaxMessageBytes the reliable-channel payload cap, `1..`[UdpChannel.MAX_RELIABLE_MESSAGE_BYTES]
+     * @throws java.net.SocketException if [COMMON_LISTEN_PORT] could not be bound
+     * @throws IllegalArgumentException if a parameter is out of its range
+     */
+    @JvmOverloads
+    protected constructor(
+        receiveBufferBytes: Int = DEFAULT_RECEIVE_BUFFER_BYTES,
+        idleTimeoutMillis: Long = DISABLED_IDLE_TIMEOUT,
+        reliableMaxMessageBytes: Int = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+    ) : this(receiveBufferBytes, idleTimeoutMillis, reliableMaxMessageBytes, DEFAULT_REPEATED_WARNING_WINDOW_MILLIS)
+
     init {
         require(receiveBufferBytes in MIN_RECEIVE_BUFFER_BYTES..MAX_UDP_PAYLOAD_BYTES) {
             "receiveBufferBytes must be $MIN_RECEIVE_BUFFER_BYTES..$MAX_UDP_PAYLOAD_BYTES, was $receiveBufferBytes"
@@ -224,6 +270,9 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
         }
     }
 
+    /** Built before [commonChannel], so that a negative window is rejected before the port is bound. */
+    private val warningLimit = RepeatedWarningLimit(repeatedWarningWindowMillis, OneShotScheduler("mcups-warnings"))
+
     /** Guard flag for the common listener loop, cleared by [stop]. */
     @Volatile
     private var listening = true
@@ -232,7 +281,7 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
     private var commonListenerThread: Thread? = null
 
     /** The single socket every client's traffic is multiplexed over. */
-    private val commonChannel = CommonChannel(COMMON_LISTEN_PORT)
+    private val commonChannel = CommonChannel(COMMON_LISTEN_PORT, warningLimit)
 
     /**
      * Single daemon thread that runs [Connection] message handlers, off the
@@ -243,7 +292,7 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
 
     /**
      * The opt-in scheduled-keepalive executor - a single `mcups-keepalive` daemon
-     * thread. Constructed unconditionally as an object, but its executor/thread is
+     * thread. Constructed unconditionally as an object, but its keepalive executor and thread are
      * created lazily on the first [Connection.startKeepAlive] call, so a server
      * whose consumers never opt in spawns no keepalive thread.
      */
@@ -251,7 +300,7 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
 
     /**
      * The opt-in link-quality probe scheduler - a single `mcups-probe` daemon
-     * thread. Constructed unconditionally as an object, but its executor/thread is
+     * thread. Constructed unconditionally as an object, but its probe executor and thread are
      * created lazily on the first [Connection.startProbe] call, so a server whose
      * consumers never opt in spawns no probe thread. A separate instance from
      * [keepAliveScheduler] so the two features' cancellation and shutdown stay
@@ -262,7 +311,7 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
     /**
      * The opt-in reliable-channel retransmit scheduler - a single
      * `mcups-retransmit` daemon thread. Constructed unconditionally as an
-     * object, but its executor/thread is created lazily on the first reliable
+     * object, but its retransmit executor and thread are created lazily on the first reliable
      * channel opened (by either side), so a server whose consumers never open
      * one spawns no retransmit thread. A separate instance from
      * [keepAliveScheduler] / [probeScheduler] so all three features' lifecycles
@@ -291,6 +340,7 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
         probeSchedule = probeScheduler,
         retransmitSchedule = retransmitScheduler,
         reliableMaxMessageBytes = reliableMaxMessageBytes,
+        warningLimit = warningLimit,
     )
 
     /**
@@ -350,7 +400,10 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
                         log.debug("Common listen socket was closed, stopping listener")
                         listening = false
                     } else {
-                        log.warn("Failed to handle incoming datagram: {}", cause.message, cause)
+                        warningLimit.warn(
+                            log, DatagramWarning.HANDLING_FAILED,
+                            "Failed to handle incoming datagram: {}", cause.message, cause,
+                        )
                     }
                 }
         }
@@ -445,8 +498,8 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
     /**
      * Binds [onClientMessage] as the raw-bytes handler on every currently-registered
      * connection: each receives an exact-length, undecoded, untrimmed copy of every
-     * application datagram (at most 65507 bytes - a larger inbound datagram is
-     * truncated, not rejected). Mutually exclusive with [start] per connection (last
+     * application datagram (an inbound datagram larger than `receiveBufferBytes`, 65507 by default,
+     * is delivered truncated to it, not rejected). Mutually exclusive with [start] per connection (last
      * call wins). No socket is started - the one shared socket is already running.
      * @param onClientMessage callback invoked with the raw datagram body; it runs on
      * the single-threaded dispatch executor, not the caller's thread, so it must return quickly
@@ -518,10 +571,11 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
     /**
      * Shuts the server down: terminates (fully deregisters) every registered
      * [Connection], leaving `Registrations` empty, then stops the common listener
-     * thread, releases the common socket, shuts the `mcups-liveness` executor (if
-     * one was started), shuts the `mcups-keepalive`, `mcups-probe`, and
-     * `mcups-retransmit` executors (if any were started), and shuts the dispatch
-     * executor.
+     * thread, releases the common socket, writes any open count of repeated
+     * warnings and ends the `mcups-warnings` thread that writes them (once a count it is
+     * already writing is out), shuts the `mcups-liveness` executor (if one was started), shuts the
+     * `mcups-keepalive`, `mcups-probe`, and `mcups-retransmit` executors (if any were
+     * started), and shuts the dispatch executor.
      *
      * Fires no [onClientDisconnect] callbacks: [stop] calls the coordinator's
      * `stopNotifying()` before `terminateAll()`, so a full server shutdown is not
@@ -530,7 +584,7 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
      * Every step runs even if an earlier one failed, so a partial failure never
      * leaks a bound port. Once called, this instance should be discarded.
      *
-     * @return [Result.success] if every step succeeded, or the first failure encountered
+     * @return [Result.success] if every step succeeded, or the first failure; a lost warning count is not reported
      */
     fun stop(): Result<Unit> {
         log.info("Stopping server: terminating {} connection(s)", coordinator.size)
@@ -545,6 +599,8 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
             }
         log.info("Closing common socket on port {}", commonChannel.localPort)
         val socketClosed = commonChannel.closeResult()
+        val warningLimitClosed = runCatching { warningLimit.close() }
+            .onFailure { log.warn("Could not cleanly close the repeated-warning limit", it) }
         val livenessStopped = runCatching { livenessExecutor?.shutdownNow(); Unit }
             .onFailure { log.warn("Could not cleanly shut the liveness executor", it) }
         val keepAliveStopped = runCatching { coordinator.shutKeepAlive() }
@@ -556,13 +612,16 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
         val executorStopped = runCatching { dispatchExecutor.shutdownNow() }.map { }
             .onFailure { log.warn("Could not cleanly shut the dispatch executor", it) }
         return connectionsTerminated.flatMap { listenerJoined }.flatMap { socketClosed }
+            .flatMap { warningLimitClosed }
             .flatMap { livenessStopped }.flatMap { keepAliveStopped }.flatMap { probeStopped }
             .flatMap { retransmitStopped }.flatMap { executorStopped }
     }
 
     /**
-     * The server's constants: [COMMON_LISTEN_PORT], the receive-buffer bounds and default ([MAX_UDP_PAYLOAD_BYTES],
-     * [MIN_RECEIVE_BUFFER_BYTES], [DEFAULT_RECEIVE_BUFFER_BYTES]) and [DISABLED_IDLE_TIMEOUT].
+     * The server's constants: [COMMON_LISTEN_PORT], the receive-buffer bounds and default
+     * ([MAX_UDP_PAYLOAD_BYTES], [MIN_RECEIVE_BUFFER_BYTES], [DEFAULT_RECEIVE_BUFFER_BYTES]),
+     * [DISABLED_IDLE_TIMEOUT] and the window for repeated warnings
+     * ([DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], [DISABLED_REPEATED_WARNING_WINDOW]).
      */
     companion object {
         /** Shared slf4j logger for all [MultiConnectionUDPServer] instances. */
@@ -600,6 +659,15 @@ abstract class MultiConnectionUDPServer @JvmOverloads protected constructor(
          * a sane starting point.
          */
         const val DISABLED_IDLE_TIMEOUT = 0L
+
+        /**
+         * Default window for repeated warnings, in milliseconds (10 seconds). [MultiConnectionUDPClient] and
+         * [UDPSendReceiveServer] use it too.
+         */
+        const val DEFAULT_REPEATED_WARNING_WINDOW_MILLIS = 10_000L
+
+        /** The window that turns the limit off: every repeated warning is written in full. */
+        const val DISABLED_REPEATED_WARNING_WINDOW = 0L
 
         /** How long [stop] waits for the common listener thread to notice it should stop. */
         private const val LISTENER_JOIN_TIMEOUT_MILLIS = 1000L

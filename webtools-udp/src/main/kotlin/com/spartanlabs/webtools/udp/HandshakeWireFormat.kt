@@ -32,7 +32,7 @@ package com.spartanlabs.webtools.udp
  * | Client | Server | Reply seen | `handshake()` result |
  * |---|---|---|---|
  * | `2.0` | `2.0` | `REGISTERED 2` | `Result.success` |
- * | `2.0` | `1.x` | `REGISTERED` (bare) | `Result.failure(IncompatibleProtocolException(remote = 1, local = 2))` |
+ * | `2.0` | `1.x` | `REGISTERED` (bare) | `Result.failure(IncompatibleProtocolException(remoteVersion = 1, localVersion = 2))` |
  * | `1.x` | `2.0` | `REGISTERED 2` | `Result.failure(IllegalStateException("Expected 'REGISTERED' but got 'REGISTERED 2'"))` |
  *
  * ### The `REFUSED` reply
@@ -52,7 +52,7 @@ package com.spartanlabs.webtools.udp
  * reading its single reply datagram; framed session traffic never carries it. A
  * session listener can still receive one as an **unframed** datagram - the reply to a
  * malformed `Iam` from its address, for example from a forged source - and drops it
- * (the library client logs a WARN); a third-party client should not take a stray
+ * (the library client logs a warning); a third-party client should not take a stray
  * `REFUSED` on an established session as proof that the server dropped it.
  */
 object HandshakeWireFormat {
@@ -134,6 +134,8 @@ object HandshakeWireFormat {
      * @return `REFUSED <clean reason>`, or a bare `REFUSED` when [reason] is blank
      */
     fun refusedMessage(reason: String): String {
+        // Folds each run of whitespace and control characters, line breaks included, so the reply stays one line.
+        //language=RegExp
         val clean = reason.trim().replace(Regex("[\\p{Cntrl}\\s]+"), " ")
         return if (clean.isEmpty()) REFUSED_REPLY else "$REFUSED_REPLY $clean"
     }

@@ -1,5 +1,6 @@
 package com.spartanlabs.testing.nonfunctional.webtools.udp
 
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.ReliableChannelEngine
 import com.spartanlabs.webtools.udp.ReliableReorderBuffer
 import com.spartanlabs.webtools.udp.ReliableWireFormat
@@ -55,6 +56,7 @@ class ReliableEngineNonFunctionalTest {
             rtoFloorMillis = 10L,
             rtoCapMillis = 500L,
             nanoClock = clock,
+            warningLimit = unlimitedWarnings(),
         )
         b = ReliableChannelEngine(
             sendRaw = { bytes -> if (random.nextDouble() >= lossRate) a.onInboundDatagram(bytes); Result.success(Unit) },
@@ -62,6 +64,7 @@ class ReliableEngineNonFunctionalTest {
             rtoFloorMillis = 10L,
             rtoCapMillis = 500L,
             nanoClock = clock,
+            warningLimit = unlimitedWarnings(),
         )
 
         fun tick() {
@@ -119,7 +122,7 @@ class ReliableEngineNonFunctionalTest {
 
     @Test
     fun `100k random garbage datagrams fed to the engine never throw`() {
-        val engine = ReliableChannelEngine(sendRaw = { Result.success(Unit) })
+        val engine = ReliableChannelEngine(sendRaw = { Result.success(Unit) }, warningLimit = unlimitedWarnings())
         val random = Random(7)
 
         repeat(100_000) {
@@ -131,7 +134,7 @@ class ReliableEngineNonFunctionalTest {
 
     @Test
     fun `every truncation length of an 0xA0 or 0xA1 datagram never throws and never delivers`() {
-        val engine = ReliableChannelEngine(sendRaw = { Result.success(Unit) })
+        val engine = ReliableChannelEngine(sendRaw = { Result.success(Unit) }, warningLimit = unlimitedWarnings())
 
         for (tag in listOf(0xA0.toByte(), 0xA1.toByte())) {
             for (len in 0..12) {

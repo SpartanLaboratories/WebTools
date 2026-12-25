@@ -5,7 +5,7 @@ import java.net.InetSocketAddress
 
 /**
  * The heart of [MultiConnectionUDPServer], with the socket pulled out behind
- * injected collaborators so it can be tested with no real I/O. It is four things
+ * injected collaborators so it can be tested with no real I/O. It is seven things
  * at once:
  *
  * - the **handshake state machine** - an unframed `Iam` line is parsed once and
@@ -29,9 +29,9 @@ import java.net.InetSocketAddress
  *   [DatagramType] tag (byte 0): a `0x80` keepalive (dropped), a `0x81`/`0x82`
  *   probe, or a `0x90` unreliable frame whose stripped payload is handed to the
  *   dispatch executor for the bound handler - only on channel `0x00`; a `0x90`,
- *   `0xA0` or `0xA1` on any other channel is dropped with a WARN. An unframed
+ *   `0xA0` or `0xA1` on any other channel is dropped with a warning. An unframed
  *   `Iam` (byte 0 `< 0x80`) is routed by the handshake state machine above; any other unframed
- *   datagram is dropped with a WARN (a pre-`2.0` sender);
+ *   datagram is dropped with a warning (a pre-`2.0` sender);
  * - the [ClientChannel] implementation the connections it mints delegate to for
  *   sending, binding, and deregistering;
  * - the **liveness tracker** - when constructed with a positive
@@ -73,7 +73,7 @@ import java.net.InetSocketAddress
  * @param onDisconnect invoked when a registered connection stops being
  * addressable (`TIMEOUT` / `SUPERSEDED` / `TERMINATED`); called inline, so it is
  * expected to marshal onto the dispatch executor itself
- * @param idleTimeoutMillis idle threshold in milliseconds; `0` (the default)
+ * @param idleTimeoutMillis idle threshold in milliseconds; `0`
  * disables liveness tracking entirely - no per-datagram refresh, no sweep
  * @param keepAliveSchedule the timer seam backing [scheduleKeepAlive] /
  * [cancelKeepAlive]; a [PeriodicScheduler] in production, a fake in tests
@@ -84,6 +84,9 @@ import java.net.InetSocketAddress
  * in production, a fake in tests
  * @param reliableMaxMessageBytes the configured reliable-message-size cap
  * ([ClientChannel.reliableMaxMessageBytes])
+ * @param warningLimit bounds the repeated warnings of this coordinator and of every
+ * [ReliableChannelEngine] it mints: the warnings for a dropped datagram, a malformed `Iam` and a
+ * throwing [admit] go through it
  */
 internal class HandshakeCoordinator(
     private val newConnection: (name: String, peer: InetSocketAddress, channel: ClientChannel) -> Connection,
@@ -97,6 +100,7 @@ internal class HandshakeCoordinator(
     private val probeSchedule: PeriodicSchedule,
     private val retransmitSchedule: PeriodicSchedule,
     override val reliableMaxMessageBytes: Int,
+    private val warningLimit: RepeatedWarningLimit,
 ) : ClientChannel {
     private val registrations = Registrations()
 
@@ -138,11 +142,11 @@ internal class HandshakeCoordinator(
      * origin is fed to that connection's [ReliableChannelEngine]
      * ([reliableEngineFor]). A `0x90`, `0xA0` or `0xA1` from an unregistered
      * origin is dropped at DEBUG; one from a registered origin whose channel byte
-     * (byte 1) is not `0x00` is dropped with a WARN - nothing is delivered, no
+     * (byte 1) is not `0x00` is dropped with a warning - nothing is delivered, no
      * acknowledgement in it is applied, and no engine is created for it. An
      * unframed datagram (byte 0 `< 0x80`) is split once on U+0020 and parsed
      * ([HandshakeProtocol.parseHandshake]): a first token other than `Iam` is
-     * dropped with a WARN (a pre-`2.0` sender); a malformed `Iam` is answered
+     * dropped with a warning (a pre-`2.0` sender); a malformed `Iam` is answered
      * `REFUSED malformed` from any origin and adds, supersedes or tears down no
      * registration; a well-formed `Iam` runs the handshake state machine inline. When idle
      * detection is enabled, `accept` also stamps the origin's last-inbound time
@@ -187,7 +191,9 @@ internal class HandshakeCoordinator(
                         Result.success(Unit).also { log.debug("PING from unregistered {}, dropped", origin) }
 
                     seq == null ->
-                        Result.success(Unit).also { log.warn("Malformed 0x81 probe from {}, dropping", origin) }
+                        Result.success(Unit).also {
+                            warningLimit.warn(log, DatagramWarning.MALFORMED_PROBE, "Malformed 0x81 probe from {}, dropping", origin)
+                        }
 
                     else -> send(TransportWireFormat.probePongDatagram(seq), origin)
                 }
@@ -203,7 +209,9 @@ internal class HandshakeCoordinator(
             DatagramType.UNRELIABLE -> {
                 val payload = TransportWireFormat.unreliablePayloadOf(bytes)
                 if (payload == null) {
-                    Result.success(Unit).also { log.warn("Malformed 0x90 datagram from {}, dropping", origin) }
+                    Result.success(Unit).also {
+                        warningLimit.warn(log, DatagramWarning.MALFORMED_UNRELIABLE, "Malformed 0x90 datagram from {}, dropping", origin)
+                    }
                 } else {
                     deliverData(origin, TransportWireFormat.unreliableChannelOf(bytes), payload, String(payload, Charsets.UTF_8).trim())
                 }
@@ -223,7 +231,8 @@ internal class HandshakeCoordinator(
                     // docs/plans/40-channel-byte-guard/architecture.md §6 for why.
                     channel != null && channel != ReliableWireFormat.DEFAULT_RELIABLE_CHANNEL ->
                         Result.success(Unit).also {
-                            log.warn(
+                            warningLimit.warn(
+                                log, DatagramWarning.UNSUPPORTED_RELIABLE_CHANNEL,
                                 "Reliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping",
                                 Integer.toHexString(channel.toInt() and 0xFF), origin,
                             )
@@ -240,7 +249,10 @@ internal class HandshakeCoordinator(
             null -> when {
                 byte0 != null && byte0 >= 0x80 ->
                     Result.success(Unit).also {
-                        log.warn("Unhandled datagram type 0x{} from {}, dropping", Integer.toHexString(byte0), origin)
+                        warningLimit.warn(
+                            log, DatagramWarning.RESERVED_TAG,
+                            "Unhandled datagram type 0x{} from {}, dropping", Integer.toHexString(byte0), origin,
+                        )
                     }
 
                 // The one split of the trimmed text. It sits after the reserved-tag drop above, so a
@@ -281,7 +293,9 @@ internal class HandshakeCoordinator(
         when (val parsed = HandshakeProtocol.parseHandshake(tokens)) {
             HandshakeParse.NotAHandshake ->
                 Result.success(Unit).also {
-                    log.warn("Unframed datagram from {}; sender may be pre-2.0, dropping", origin)
+                    warningLimit.warn(
+                        log, DatagramWarning.UNFRAMED, "Unframed datagram from {}; sender may be pre-2.0, dropping", origin,
+                    )
                 }
 
             is HandshakeParse.Malformed -> refuseMalformed(origin, parsed.defect)
@@ -302,10 +316,12 @@ internal class HandshakeCoordinator(
      * for every inbound datagram.) The registry is read once, only to say in the log
      * whether [origin] holds a registration (which is kept).
      *
-     * Logs one WARN with a fixed message template. Its arguments are the origin
-     * (rendered from the socket address), [defect]'s fixed label and the registered
-     * flag - never the line, its tokens, the name or the credential, which are
-     * untrusted input (CR/LF, access tokens) and stay out of the log.
+     * Logs one warning with a fixed message template, at WARN, or at DEBUG when [warningLimit] holds it
+     * back; each [HandshakeDefect] is counted by itself, and its count line quotes only the defect's
+     * fixed words and label. The warning's arguments are the origin (rendered from the socket address),
+     * [defect]'s fixed label and the registered flag. No line, at either level, carries the received
+     * line, its tokens, the name or the credential, which are untrusted input (CR/LF, access tokens) and
+     * stay out of the log.
      *
      * @param origin the datagram's post-NAT source - where the refusal is addressed
      * @param defect which slot of the line is defective
@@ -314,7 +330,8 @@ internal class HandshakeCoordinator(
      * [Result.failure] only if the reply could not be delivered
      */
     private fun refuseMalformed(origin: InetSocketAddress, defect: HandshakeDefect): Result<Unit> {
-        log.warn(
+        warningLimit.warn(
+            log, defect,
             "Refusing malformed handshake from {} ({}); origin registered: {}",
             origin, defect.label, registrations.findByOrigin(origin) != null,
         )
@@ -361,7 +378,10 @@ internal class HandshakeCoordinator(
         // so an attacker spoofing an existing name from a fresh origin cannot evict the
         // legitimate incumbent.
         val admission = runCatching { admit(name, origin, credential) }.getOrElse { cause ->
-            log.warn("admit(...) threw for '{}' from {} - dropping the handshake", name, origin, cause)
+            warningLimit.warn(
+                log, DatagramWarning.ADMIT_THREW,
+                "admit(...) threw for '{}' from {} - dropping the handshake", name, origin, cause,
+            )
             return Result.failure(cause)
         }
         if (admission is Admission.Refused) {
@@ -389,7 +409,8 @@ internal class HandshakeCoordinator(
                 .onFailure { log.warn("Failed to terminate superseded connection '{}'", name, it) }
         }
         val connection = newConnection(name, origin, this)
-        // FIXME(#49): registers before the REGISTERED 2 send; a failed send orphans the registration.
+        // FIXME(#49): registers before the REGISTERED 2 send. If that send fails, the origin stays registered but
+        // onRegistered never runs, not even when the client repeats its Iam. The handshake must complete then too.
         registrations.add(Registration(connection))
         log.info("Registered connection '{}' for {}", name, origin)
         return send(HandshakeProtocol.REGISTERED_DATAGRAM, origin).map { onRegistered(connection) }
@@ -402,7 +423,7 @@ internal class HandshakeCoordinator(
     /**
      * Delivers a `0x90` payload to [origin]'s bound handler. Screening order: [origin] must be
      * registered (otherwise dropped at DEBUG), then [channel] must be
-     * [TransportWireFormat.DEFAULT_UNRELIABLE_CHANNEL] (otherwise dropped with a WARN), and only
+     * [TransportWireFormat.DEFAULT_UNRELIABLE_CHANNEL] (otherwise dropped with a warning), and only
      * then is a handler selected. Every drop returns [Result.success].
      */
     private fun deliverData(origin: InetSocketAddress, channel: Byte?, bytes: ByteArray, text: String): Result<Unit> {
@@ -415,7 +436,8 @@ internal class HandshakeCoordinator(
         // docs/plans/40-channel-byte-guard/architecture.md §6 for why.
         if (channel != null && channel != TransportWireFormat.DEFAULT_UNRELIABLE_CHANNEL) {
             return Result.success(Unit).also {
-                log.warn(
+                warningLimit.warn(
+                    log, DatagramWarning.UNSUPPORTED_UNRELIABLE_CHANNEL,
                     "Unreliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping",
                     Integer.toHexString(channel.toInt() and 0xFF), origin,
                 )
@@ -455,7 +477,7 @@ internal class HandshakeCoordinator(
     @Synchronized
     private fun reliableEngineFor(reg: Registration): ReliableChannelEngine {
         reg.reliable?.let { return it }
-        val engine = ReliableChannelEngine(sendRaw = { send(it, reg.origin) })
+        val engine = ReliableChannelEngine(sendRaw = { send(it, reg.origin) }, warningLimit = warningLimit)
         reg.reliable = engine
         retransmitSchedule.scheduleTick(reg.origin, ReliableChannelEngine.DEFAULT_RETRANSMIT_TICK_MILLIS) {
             engine.onRetransmitTick()
@@ -521,13 +543,9 @@ internal class HandshakeCoordinator(
     }
 
     override fun scheduleProbe(peer: InetSocketAddress, intervalMillis: Long): Result<Unit> {
-        // Floor check duplicated verbatim in MultiConnectionUDPClient.startProbe (Issue #34) rather
-        // than extracted - see docs/plans/34-probe-cadence/architecture.md §6.1. It must run before
-        // any state is touched: writing probeIntervalMillis first would let a rejected call switch
-        // off loss aging on a probe that is already running. The floor lives on TransportWireFormat,
-        // not PeriodicSchedule, because scheduleTick is shared with the 50 ms retransmit tick, and not
-        // on KeepAlive, which held the old poll-division clamp this floor replaces but is
-        // scheduling-cadence policy, not a probe-protocol constant.
+        // The floor check runs before any state is touched: writing probeIntervalMillis first would let a
+        // rejected call switch off loss aging on a probe that is already running. MultiConnectionUDPClient.startProbe
+        // makes the same check; keep the two alike.
         return runCatching {
             require(intervalMillis >= TransportWireFormat.MIN_PROBE_INTERVAL_MILLIS) {
                 "intervalMillis must be >= ${TransportWireFormat.MIN_PROBE_INTERVAL_MILLIS}, was $intervalMillis"

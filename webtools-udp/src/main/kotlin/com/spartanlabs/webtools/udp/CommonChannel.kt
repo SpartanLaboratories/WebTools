@@ -43,10 +43,11 @@ internal data class Inbound(
  * Instantiation **binds the OS UDP port [port] immediately**.
  *
  * @param port the local UDP port to bind
+ * @param warningLimit bounds the warning for a datagram that fills the receive buffer
  * @throws java.net.SocketException (typically [java.net.BindException]) if [port]
  * is unavailable
  */
-internal class CommonChannel(port: Int) {
+internal class CommonChannel(port: Int, private val warningLimit: RepeatedWarningLimit) {
     private val socket = DatagramSocket(port)
 
     /** The local port the socket is bound to. */
@@ -55,15 +56,16 @@ internal class CommonChannel(port: Int) {
     /**
      * Blocks until a datagram arrives, then decodes it.
      * @param buffer a caller-owned, reused receive buffer
-     * @return the decoded [Inbound], or [Result.failure] on a
-     * [java.net.SocketException] (socket closed) or a decode failure
+     * @return the decoded [Inbound], or [Result.failure] with what the socket's receive
+     * raised: a [java.net.SocketException] once it is closed, or another [java.io.IOException]
      */
     fun receive(buffer: ByteArray): Result<Inbound> = runCatching {
         val packet = DatagramPacket(buffer, buffer.size)
         socket.receive(packet)
         // Dead at the default 65507 buffer; fires only when a consumer has opted into a smaller buffer.
         if (packet.length == buffer.size && buffer.size < MultiConnectionUDPServer.MAX_UDP_PAYLOAD_BYTES) {
-            log.warn(
+            warningLimit.warn(
+                log, DatagramWarning.POSSIBLY_TRUNCATED,
                 "Datagram from {} filled the {}-byte receive buffer and may have been truncated",
                 packet.socketAddress, buffer.size,
             )
@@ -75,7 +77,7 @@ internal class CommonChannel(port: Int) {
         // text is now consulted only for the unframed `Iam` handshake bootstrap
         // (HandshakeCoordinator.classify) - every post-REGISTERED datagram is
         // routed off the DatagramType tag in bytes[0], not off this string.
-        val text = String(bytes, Charsets.UTF_8).trim() // unchanged semantics
+        val text = String(bytes, Charsets.UTF_8).trim()
         Inbound(origin, bytes, text)
     }.onFailure { log.trace("receive() failed: {}", it.message) }
 

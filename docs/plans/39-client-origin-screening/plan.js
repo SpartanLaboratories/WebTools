@@ -10,7 +10,7 @@ window.dashboardLive&&window.dashboardLive("plan",
   "title": "Client origin screening",
   "issueTitle": "Client only checks datagram origin on the reliable-channel receive branch",
   "function": "The `webtools-udp` client screens an inbound datagram's origin against `serverEndpoint` on its reliable receive branch alone, so its keepalive, `PROBE_PING`, `PROBE_PONG` and `0x90` branches act on a datagram from any source as if the server had sent it. The issue asks for the same origin check on every client receive branch, with tests per branch that an off-origin datagram is dropped and legitimate traffic is not disturbed. The run is sized as a contained fix to the client's receive loop, with no public API, state or wire-format change.",
-  "status": "building",
+  "status": "built",
   "sized": "2026-11-22T02:15:29Z",
   "parent": null,
   "fixOf": null,
@@ -20,7 +20,13 @@ window.dashboardLive&&window.dashboardLive("plan",
     "sha": "d68ec81e82828911f373bc4940da34580786aaee",
     "date": "2026-11-16"
   },
-  "asBuilt": null,
+  "asBuilt": {
+    "sha": "98b7749669f99bded453f7293609317677e4cb05",
+    "merge": "98b7749669f99bded453f7293609317677e4cb05",
+    "pr": 112,
+    "date": "2026-11-22",
+    "at": "2026-11-22T04:34:59Z"
+  },
   "systems": [
     {
       "slug": "webtools-udp",
@@ -32,10 +38,10 @@ window.dashboardLive&&window.dashboardLive("plan",
     }
   ],
   "wip": {
-    "step": "document",
-    "since": "2026-11-22T03:26:12Z",
-    "updated": "2026-11-22T04:31:51Z",
-    "detail": "Document: 7 of 7 tasks done; every task done.",
+    "step": "landed",
+    "since": "2026-11-22T04:34:59Z",
+    "updated": "2026-11-22T04:34:59Z",
+    "detail": "Landed in PR #112.",
     "steps": [
       "sizing",
       "plan",
@@ -48,9 +54,7 @@ window.dashboardLive&&window.dashboardLive("plan",
       "merge",
       "landed"
     ],
-    "current": [
-      "built"
-    ],
+    "current": [],
     "questions": [],
     "research": null,
     "interview": [],
@@ -128,9 +132,8 @@ window.dashboardLive&&window.dashboardLive("plan",
     },
     "open": [],
     "event": {
-      "name": "document",
-      "at": "2026-11-22T04:31:51Z",
-      "note": "7 of 7 tasks done"
+      "name": "landed",
+      "at": "2026-11-22T04:34:59Z"
     },
     "history": {
       "sizing": [
@@ -326,6 +329,106 @@ window.dashboardLive&&window.dashboardLive("plan",
             }
           ]
         }
+      ],
+      "document": [
+        {
+          "since": "2026-11-22T03:26:12Z",
+          "ended": "2026-11-22T04:33:48Z",
+          "endedBy": "landing",
+          "to": "landing",
+          "event": {
+            "name": "document",
+            "at": "2026-11-22T04:31:51Z",
+            "note": "7 of 7 tasks done"
+          },
+          "detail": "Document: 7 of 7 tasks done; every task done.",
+          "document": {
+            "tasks": [
+              {
+                "id": "documentation-review",
+                "name": "Documentation review",
+                "state": "done",
+                "started": "2026-11-22T03:31:34Z",
+                "finished": "2026-11-22T03:39:05Z",
+                "report": "The documentation check found older KDoc in the client that still describes delivery before the origin screen (start, startBytes, handshake, the reliable engine), wording in the new comment that overstates what an address check guarantees, and three statements in the protocol and architecture documents to narrow; no API-reference finding. They are being applied."
+              },
+              {
+                "id": "reconcile-documentation",
+                "name": "Reconcile documentation",
+                "state": "done",
+                "started": "2026-11-22T03:39:05Z",
+                "finished": "2026-11-22T03:44:50Z",
+                "report": "The client's KDoc and the protocol and architecture documents now describe the origin screen as built, with the protocol document's line references recomputed; the API reference is being generated."
+              },
+              {
+                "id": "dokka-check",
+                "name": "API reference check",
+                "state": "done",
+                "started": "2026-11-22T03:44:50Z",
+                "finished": "2026-11-22T03:45:32Z",
+                "report": "The API reference generates with no warning; the plan documents are being brought in line with the build."
+              },
+              {
+                "id": "reconcile-plan",
+                "name": "Reconcile plan",
+                "state": "done",
+                "started": "2026-11-22T03:45:32Z",
+                "finished": "2026-11-22T04:03:13Z",
+                "report": "The as-built record is final, with seven deviations; the earlier reliable-channel and channel-byte plans record the gap as closed, the unscreened handshake reply as follow-up #110, and the log-capture race (#111) and real-socket client tests as known gaps. The README, site and CHANGELOG are being updated for 2.0.1a."
+              },
+              {
+                "id": "readme-changelog",
+                "name": "README and CHANGELOG",
+                "state": "done",
+                "started": "2026-11-22T04:03:13Z",
+                "finished": "2026-11-22T04:04:30Z",
+                "report": "The CHANGELOG has its 2.0.1a entry, and the README and project site install lines name webtools-udp 2.0.1a with a note on how Gradle orders it; the state boards are being built."
+              },
+              {
+                "id": "state-boards",
+                "name": "State boards",
+                "state": "done",
+                "started": "2026-11-22T04:04:30Z",
+                "finished": "2026-11-22T04:22:03Z"
+              },
+              {
+                "id": "document-landing",
+                "name": "Document commit",
+                "state": "done",
+                "started": "2026-11-22T04:22:03Z",
+                "finished": "2026-11-22T04:31:51Z"
+              }
+            ]
+          }
+        }
+      ],
+      "landing": [
+        {
+          "since": "2026-11-22T04:33:48Z",
+          "ended": "2026-11-22T04:34:53Z",
+          "endedBy": "merge",
+          "to": "merge",
+          "event": {
+            "name": "landing",
+            "at": "2026-11-22T04:33:48Z",
+            "note": "land accepted"
+          },
+          "detail": "Landing: the land accepted; the branch carries the code, the version bump, the reconciled documents and the state boards."
+        }
+      ],
+      "merge": [
+        {
+          "since": "2026-11-22T04:34:53Z",
+          "ended": "2026-11-22T04:34:59Z",
+          "endedBy": "landed",
+          "to": "landed",
+          "event": {
+            "name": "merge",
+            "at": "2026-11-22T04:34:53Z",
+            "note": "merging PR #112"
+          },
+          "detail": "Merge: merging it in PR #112."
+        }
       ]
     },
     "next": null,
@@ -438,6 +541,13 @@ window.dashboardLive&&window.dashboardLive("plan",
       "date": "2026-11-22",
       "ref": "plan.md",
       "note": "one source check ahead of the listener's tag switch, with per-branch regression tests written to fail first"
+    },
+    {
+      "column": "built",
+      "label": "Merged",
+      "date": "2026-11-22",
+      "ref": "PR #112",
+      "note": "merged as 98b7749"
     }
   ],
   "trail": [
@@ -536,6 +646,23 @@ window.dashboardLive&&window.dashboardLive("plan",
       "date": "2026-11-22",
       "column": "built",
       "label": "Document: every task done"
+    },
+    {
+      "date": "2026-11-22",
+      "column": "built",
+      "label": "Landing: the land accepted"
+    },
+    {
+      "date": "2026-11-22",
+      "column": "built",
+      "label": "Merge: merging it in PR #112",
+      "ref": "PR #112"
+    },
+    {
+      "date": "2026-11-22",
+      "column": "built",
+      "label": "Landed in PR #112, merge 98b7749",
+      "ref": "PR #112"
     }
   ],
   "rows": [
@@ -556,43 +683,6 @@ window.dashboardLive&&window.dashboardLive("plan",
           "`docs/plans/14-reliable-ordered-channel/architecture-finalisation.md:1234` — client origin screening on the reliable branch only"
         ],
         "source": "#39"
-      },
-      "asBuilt": {
-        "state": "amended",
-        "summary": null,
-        "statements": [
-          {
-            "text": "The client's listener checked every inbound datagram's source against `serverEndpoint` once, before reading the tag, so one check covered the keepalive, `PROBE_PING`, `PROBE_PONG`, `0x90`, reliable and unknown-tag branches; the module's gating, component, integration, e2e and nonfunctional tests all passed with it in place.",
-            "state": "as-planned"
-          },
-          {
-            "text": "A datagram from any other source was dropped with one DEBUG line naming both addresses, with nothing delivered, answered, completed or created for it; the server's datagrams were handled as before, and the class KDoc gained a Datagram origin section stating the contract.",
-            "state": "as-planned"
-          },
-          {
-            "text": "The reliable branch's own origin check and the comment above it were removed; its channel-byte check was left unchanged.",
-            "state": "as-planned"
-          },
-          {
-            "text": "The reply the handshake waits for was left unscreened; the KDoc, the wire-protocol document (as of `2.0.1a`, with its line references recomputed) and the architecture document's client differences state it as the one read not checked, and the protocol document's versioning table (§9) also records that a client before `2.0.1a` screens the source on the `0xA0`/`0xA1` branch alone.",
-            "state": "amended",
-            "ref": "final-implementation.md#d7-the-protocol-documents-versioning-table-gains-a-row",
-            "excerpt": {
-              "ref": "final-implementation.md#d7-the-protocol-documents-versioning-table-gains-a-row",
-              "heading": "D7. The protocol document's versioning table gains a row",
-              "paragraph": "*Plan: section 3, the `docs/webtools-udp-protocol.md` list, which has no §9 edit.* §9 gains a row for `2.0.0` to `2.0.1` clients: only the `0xA0`/`0xA1` branch screens the source; a `0x81` from any source is answered, an `0x82` completes a probe, a `0x90` is delivered, and an unframed datagram draws a WARN. The table is where the document records how an earlier release behaves differently.",
-              "hash": "1f3722c0a8ae"
-            }
-          }
-        ],
-        "changes": [
-          {
-            "what": "The protocol document's versioning table (§9) gained a row: a client before `2.0.1a` screens the source on the `0xA0`/`0xA1` branch alone.",
-            "why": "The plan listed no §9 edit, but that table is where the document records how an earlier release behaves differently (Quality Review 1, fixed on the spot).",
-            "when": "Quality Review 1 · on the spot",
-            "ref": "f6d9630"
-          }
-        ]
       },
       "verdict": {
         "kind": "build",
@@ -720,7 +810,44 @@ window.dashboardLive&&window.dashboardLive("plan",
           "summary": "Turn `handshake()`'s one blocking read into a drop-and-keep-waiting loop under the one deadline.",
           "source": "plan.md §1"
         }
-      ]
+      ],
+      "asBuilt": {
+        "state": "amended",
+        "summary": null,
+        "statements": [
+          {
+            "text": "The client's listener checked every inbound datagram's source against `serverEndpoint` once, before reading the tag, so one check covered the keepalive, `PROBE_PING`, `PROBE_PONG`, `0x90`, reliable and unknown-tag branches; the module's gating, component, integration, e2e and nonfunctional tests all passed with it in place.",
+            "state": "as-planned"
+          },
+          {
+            "text": "A datagram from any other source was dropped with one DEBUG line naming both addresses, with nothing delivered, answered, completed or created for it; the server's datagrams were handled as before, and the class KDoc gained a Datagram origin section stating the contract.",
+            "state": "as-planned"
+          },
+          {
+            "text": "The reliable branch's own origin check and the comment above it were removed; its channel-byte check was left unchanged.",
+            "state": "as-planned"
+          },
+          {
+            "text": "The reply the handshake waits for was left unscreened; the KDoc, the wire-protocol document (as of `2.0.1a`, with its line references recomputed) and the architecture document's client differences state it as the one read not checked, and the protocol document's versioning table (§9) also records that a client before `2.0.1a` screens the source on the `0xA0`/`0xA1` branch alone.",
+            "state": "amended",
+            "ref": "final-implementation.md#d7-the-protocol-documents-versioning-table-gains-a-row",
+            "excerpt": {
+              "ref": "final-implementation.md#d7-the-protocol-documents-versioning-table-gains-a-row",
+              "heading": "D7. The protocol document's versioning table gains a row",
+              "paragraph": "*Plan: section 3, the `docs/webtools-udp-protocol.md` list, which has no §9 edit.* §9 gains a row for `2.0.0` to `2.0.1` clients: only the `0xA0`/`0xA1` branch screens the source; a `0x81` from any source is answered, an `0x82` completes a probe, a `0x90` is delivered, and an unframed datagram draws a WARN. The table is where the document records how an earlier release behaves differently.",
+              "hash": "1f3722c0a8ae"
+            }
+          }
+        ],
+        "changes": [
+          {
+            "what": "The protocol document's versioning table (§9) gained a row: a client before `2.0.1a` screens the source on the `0xA0`/`0xA1` branch alone.",
+            "why": "The plan listed no §9 edit, but that table is where the document records how an earlier release behaves differently (Quality Review 1, fixed on the spot).",
+            "when": "Quality Review 1 · on the spot",
+            "ref": "f6d9630"
+          }
+        ]
+      }
     },
     {
       "id": "off-origin-tests",
@@ -736,68 +863,6 @@ window.dashboardLive&&window.dashboardLive("plan",
           "`test/component/.../MultiConnectionUDPClientReliableTest.kt:175`, `:284` — the reliable branch's off-origin tests"
         ],
         "source": "#39"
-      },
-      "asBuilt": {
-        "state": "amended",
-        "summary": null,
-        "changes": [
-          {
-            "what": "The new tests assert that the listener logged its drops: the ping, pong, `0x90`, `0xA1` and unframed tests of `MultiConnectionUDPClientOriginScreenTest` each assert, after their own negative assertion, exactly one `Datagram from unexpected origin` DEBUG line, and `ClientOriginScreenGatingTest` asserts the count of its drops after its own assertions; the plan had them poll for that count without asserting it, the keepalive test aside.",
-            "why": "Without it, a run whose listener never handled the foreign datagram would pass the negative assertions vacuously, and the `0xA1` test would not fail against the unfixed code as the plan's table says; asserted after each test's own negative assertion, every other test still fails first on the assertion the table names.",
-            "when": "s1 · Regression tests, failing first",
-            "ref": "f6d9630",
-            "link": "plan.md#4-regression-tests"
-          },
-          {
-            "what": "Four more off-origin component tests (a reserved-tag `0xA2`, a malformed `0x81`, a malformed one-byte `0x90`, an empty datagram), each followed by the server's datagram drawing its usual line, and `0xA2` as an eighth foreign datagram in the gating test.",
-            "why": "The plan listed six component cases and seven gating datagrams; these cover the listener switch's remaining arms, the reserved-tag and malformed-frame lines included, that the origin screen now precedes (Quality Review 1, fixed on the spot).",
-            "when": "Quality Review 1 · on the spot",
-            "ref": "f6d9630",
-            "link": "plan.md#4-regression-tests"
-          },
-          {
-            "what": "The reliable class's older foreign-`0xA0` test waits on the `Datagram from unexpected origin` line and asserts exactly one, ahead of its negative assertions, in place of a fixed 300 ms sleep.",
-            "why": "The plan left the test as it was; with the sleep, its negative assertions did not prove the listener had handled the datagram (Quality Review 1, fixed on the spot).",
-            "when": "Quality Review 1 · on the spot",
-            "ref": "f6d9630",
-            "link": "plan.md#4-regression-tests"
-          }
-        ],
-        "statements": [
-          {
-            "text": "`MultiConnectionUDPClientOriginScreenTest` was written with one test per branch (keepalive, `PROBE_PING`, `PROBE_PONG`, `0x90`, `0xA1`, unframed), each failing first against the unfixed listener and passing after the fix, and four more for the switch's remaining arms: a reserved tag (`0xA2`), a malformed `0x81`, a malformed `0x90` and an empty datagram, each dropped with no WARN while the server's datagram still draws its usual line; ten tests in all, each also asserting, after its own negative assertion, exactly one drop line logged.",
-            "state": "amended",
-            "ref": "final-implementation.md#2-deviations",
-            "excerpt": {
-              "ref": "final-implementation.md#2-deviations",
-              "heading": "2. Deviations",
-              "paragraph": "Each departs from the section of `plan.md` it names. No research or parent architecture stands behind these sections, so the plan is the only basis, except where a deviation names another.",
-              "hash": "e45a4e12782d"
-            }
-          },
-          {
-            "text": "`ClientOriginScreenGatingTest` was written to send an off-origin datagram of every tag, `0xA2` included (eight in all), then the server's, and to assert that only the server's is acted on, after waiting for the eight drop lines; it failed first and passes after the fix.",
-            "state": "amended",
-            "ref": "final-implementation.md#2-deviations",
-            "excerpt": {
-              "ref": "final-implementation.md#2-deviations",
-              "heading": "2. Deviations",
-              "paragraph": "Each departs from the section of `plan.md` it names. No research or parent architecture stands behind these sections, so the plan is the only basis, except where a deviation names another.",
-              "hash": "e45a4e12782d"
-            }
-          },
-          {
-            "text": "The `0x90` test in `MultiConnectionUDPClientFramingTest` was rewritten in place to assert the DEBUG drop line, and the off-origin test in `MultiConnectionUDPClientReliableTest` moved to the shared drop wording; the reliable class's older foreign-`0xA0` test also waits on the drop line and asserts exactly one, in place of its fixed 300 ms sleep. Both classes pass (7 and 14 tests).",
-            "state": "amended",
-            "ref": "final-implementation.md#d3-the-existing-foreign-0xa0-reliable-test-waits-on-the-drop-line",
-            "excerpt": {
-              "ref": "final-implementation.md#d3-the-existing-foreign-0xa0-reliable-test-waits-on-the-drop-line",
-              "heading": "D3. The existing foreign-`0xA0` reliable test waits on the drop line",
-              "paragraph": "*Plan: section 4, \"The existing `an 0xA0 from a foreign origin mints no engine and delivers nothing` ... stays as it is\".* In `MultiConnectionUDPClientReliableTest`, that test replaces its fixed 300 ms sleep with a DEBUG capture that polls for the `Datagram from unexpected origin` line and asserts exactly one, ahead of its negative assertions. With the sleep, its negative assertions did not prove that the listener had handled the datagram.",
-              "hash": "20d428275d65"
-            }
-          }
-        ]
       },
       "verdict": {
         "kind": "build",
@@ -893,17 +958,79 @@ window.dashboardLive&&window.dashboardLive("plan",
           "summary": "Each branch's off-origin case goes into the framing, keepalive, probe or reliable class that already tests that branch.",
           "source": "plan.md §4"
         }
-      ]
+      ],
+      "asBuilt": {
+        "state": "amended",
+        "summary": null,
+        "changes": [
+          {
+            "what": "The new tests assert that the listener logged its drops: the ping, pong, `0x90`, `0xA1` and unframed tests of `MultiConnectionUDPClientOriginScreenTest` each assert, after their own negative assertion, exactly one `Datagram from unexpected origin` DEBUG line, and `ClientOriginScreenGatingTest` asserts the count of its drops after its own assertions; the plan had them poll for that count without asserting it, the keepalive test aside.",
+            "why": "Without it, a run whose listener never handled the foreign datagram would pass the negative assertions vacuously, and the `0xA1` test would not fail against the unfixed code as the plan's table says; asserted after each test's own negative assertion, every other test still fails first on the assertion the table names.",
+            "when": "s1 · Regression tests, failing first",
+            "ref": "f6d9630",
+            "link": "plan.md#4-regression-tests"
+          },
+          {
+            "what": "Four more off-origin component tests (a reserved-tag `0xA2`, a malformed `0x81`, a malformed one-byte `0x90`, an empty datagram), each followed by the server's datagram drawing its usual line, and `0xA2` as an eighth foreign datagram in the gating test.",
+            "why": "The plan listed six component cases and seven gating datagrams; these cover the listener switch's remaining arms, the reserved-tag and malformed-frame lines included, that the origin screen now precedes (Quality Review 1, fixed on the spot).",
+            "when": "Quality Review 1 · on the spot",
+            "ref": "f6d9630",
+            "link": "plan.md#4-regression-tests"
+          },
+          {
+            "what": "The reliable class's older foreign-`0xA0` test waits on the `Datagram from unexpected origin` line and asserts exactly one, ahead of its negative assertions, in place of a fixed 300 ms sleep.",
+            "why": "The plan left the test as it was; with the sleep, its negative assertions did not prove the listener had handled the datagram (Quality Review 1, fixed on the spot).",
+            "when": "Quality Review 1 · on the spot",
+            "ref": "f6d9630",
+            "link": "plan.md#4-regression-tests"
+          }
+        ],
+        "statements": [
+          {
+            "text": "`MultiConnectionUDPClientOriginScreenTest` was written with one test per branch (keepalive, `PROBE_PING`, `PROBE_PONG`, `0x90`, `0xA1`, unframed), each failing first against the unfixed listener and passing after the fix, and four more for the switch's remaining arms: a reserved tag (`0xA2`), a malformed `0x81`, a malformed `0x90` and an empty datagram, each dropped with no WARN while the server's datagram still draws its usual line; ten tests in all, each also asserting, after its own negative assertion, exactly one drop line logged.",
+            "state": "amended",
+            "ref": "final-implementation.md#2-deviations",
+            "excerpt": {
+              "ref": "final-implementation.md#2-deviations",
+              "heading": "2. Deviations",
+              "paragraph": "Each departs from the section of `plan.md` it names. No research or parent architecture stands behind these sections, so the plan is the only basis, except where a deviation names another.",
+              "hash": "e45a4e12782d"
+            }
+          },
+          {
+            "text": "`ClientOriginScreenGatingTest` was written to send an off-origin datagram of every tag, `0xA2` included (eight in all), then the server's, and to assert that only the server's is acted on, after waiting for the eight drop lines; it failed first and passes after the fix.",
+            "state": "amended",
+            "ref": "final-implementation.md#2-deviations",
+            "excerpt": {
+              "ref": "final-implementation.md#2-deviations",
+              "heading": "2. Deviations",
+              "paragraph": "Each departs from the section of `plan.md` it names. No research or parent architecture stands behind these sections, so the plan is the only basis, except where a deviation names another.",
+              "hash": "e45a4e12782d"
+            }
+          },
+          {
+            "text": "The `0x90` test in `MultiConnectionUDPClientFramingTest` was rewritten in place to assert the DEBUG drop line, and the off-origin test in `MultiConnectionUDPClientReliableTest` moved to the shared drop wording; the reliable class's older foreign-`0xA0` test also waits on the drop line and asserts exactly one, in place of its fixed 300 ms sleep. Both classes pass (7 and 14 tests).",
+            "state": "amended",
+            "ref": "final-implementation.md#d3-the-existing-foreign-0xa0-reliable-test-waits-on-the-drop-line",
+            "excerpt": {
+              "ref": "final-implementation.md#d3-the-existing-foreign-0xa0-reliable-test-waits-on-the-drop-line",
+              "heading": "D3. The existing foreign-`0xA0` reliable test waits on the drop line",
+              "paragraph": "*Plan: section 4, \"The existing `an 0xA0 from a foreign origin mints no engine and delivers nothing` ... stays as it is\".* In `MultiConnectionUDPClientReliableTest`, that test replaces its fixed 300 ms sleep with a DEBUG capture that polls for the `Datagram from unexpected origin` line and asserts exactly one, ahead of its negative assertions. With the sleep, its negative assertions did not prove that the listener had handled the datagram.",
+              "hash": "20d428275d65"
+            }
+          }
+        ]
+      }
     }
   ],
   "impact": {
-    "basis": "plan",
-    "summary": "A bug fix with no public API change: the `webtools-udp` client drops a datagram from any source other than its server endpoint on every receive branch, where it screened the reliable branch alone. A server that replies from the address and port the client sent to sees no difference; one whose replies leave from another address loses its inbound keepalive, probe and unreliable datagrams too, as it already lost its reliable ones. It ships as `webtools-udp` `2.0.1a`.",
+    "basis": "as-built",
+    "summary": "A bug fix with no public API change: the `webtools-udp` client drops a datagram from any source other than its server endpoint on every receive branch, before reading its tag, where it screened the reliable branch alone. A server that replies from the address and port the client sent to sees no difference; one whose replies leave from another address loses its inbound keepalive, probe and unreliable datagrams too, as it already lost its reliable ones. The check compares an address and port that nothing authenticates, so it is not authentication. It ships as `webtools-udp` `2.0.1a`.",
     "none": null,
     "release": {
       "bump": "fix",
       "version": "webtools-udp 2.0.1a",
-      "note": "the lettered bug-fix release after `2.0.1`, set in the landing's own `build:` commit"
+      "note": "the lettered bug-fix release after `2.0.1`, set in the landing's own `build:` commit; Gradle orders `2.0.1a` below `2.0.1`, so a dependency graph that also asks for `2.0.1` resolves to the unfixed `2.0.1` unless `2.0.1a` is requested `strictly`"
     },
     "downstream": [
       {
@@ -912,7 +1039,7 @@ window.dashboardLive&&window.dashboardLive("plan",
         "system": "webtools-udp",
         "effect": "behaviour",
         "summary": "A datagram from a source other than the server endpoint is no longer delivered, answered, counted in `linkQuality()` or logged as from the server: it is dropped with one DEBUG line naming both addresses. Traffic from the server is handled as before.",
-        "link": "plan.md#1-requirements"
+        "link": "final-implementation.md#1-what-was-built"
       },
       {
         "who": "Deployments whose server replies from another address or port",
@@ -927,8 +1054,9 @@ window.dashboardLive&&window.dashboardLive("plan",
         "kind": "artifact",
         "system": "webtools-udp",
         "effect": "behaviour",
-        "summary": "No public API, persisted state or wire-format change; the fix ships as `2.0.1a`.",
-        "link": "plan.md#changelogmd"
+        "compat": "notable",
+        "summary": "No public API, persisted state or wire-format change; the fix ships as `2.0.1a`, which Gradle orders below `2.0.1`: a graph that also asks for `2.0.1` gets the unfixed `2.0.1` unless `2.0.1a` is requested `strictly`.",
+        "link": "../../../CHANGELOG.md"
       }
     ],
     "adaptation": [
@@ -949,18 +1077,43 @@ window.dashboardLive&&window.dashboardLive("plan",
     ],
     "api": [
       {
-        "surface": "`MultiConnectionUDPClient` (class KDoc)",
+        "surface": "`MultiConnectionUDPClient` (class and member KDoc)",
         "system": "webtools-udp",
         "change": "changed",
         "tier": null,
-        "summary": "A new Datagram origin paragraph states that the listener accepts a datagram only from the server's address and port, and that the reply the handshake waits for is the one read not checked. No declaration changes.",
-        "link": "plan.md#3-fix"
+        "summary": "A new Datagram origin section states that the listener accepts a datagram only from the server's address and port, that the check is not authentication (a datagram forged with the server's address and port gets through), that a stray datagram filling a lowered `receiveBufferBytes` still logs the truncation WARN before it is dropped, and that the reply the handshake waits for is the one read not checked. The KDoc of the public constructor (now with `@param` and `@throws`), `start`, `startBytes` and `handshake` is corrected to match. No declaration changes.",
+        "link": "final-implementation.md#1-what-was-built"
       }
     ],
     "conversion": [],
-    "changes": [],
-    "source": "plan.md §1, §3 and §5",
-    "link": "plan.md#3-fix"
+    "changes": [
+      {
+        "entry": "api.0",
+        "system": "webtools-udp",
+        "what": "The class KDoc's Datagram origin section also says that the check is not authentication and that the truncation WARN is still logged before a drop.",
+        "why": "The planned wording overstated what an unauthenticated address check does, and its \"never draws a WARN\" was untrue of the truncation WARN, which the plan leaves ahead of the screen (deviation D4).",
+        "when": "Document · Documentation review",
+        "ref": "bbab146"
+      },
+      {
+        "entry": "api.0",
+        "system": "webtools-udp",
+        "what": "The KDoc of the public constructor (with `@param` and `@throws` added), `start`, `startBytes` and `handshake` is corrected too, beyond the plan's five inline-documentation edits.",
+        "why": "It described delivery and the reliable engine in terms the origin screen and the channel-byte guard had made inaccurate, or lacked the tags a public declaration needs (deviation D5).",
+        "when": "Document · Documentation review",
+        "ref": "bbab146"
+      },
+      {
+        "entry": "downstream.2",
+        "system": "webtools-udp",
+        "what": "The release note says that Gradle orders `2.0.1a` below `2.0.1`, so a graph that also asks for `2.0.1` needs `2.0.1a` requested `strictly`.",
+        "why": "The planned CHANGELOG entry did not say how a lettered version sorts; the landed entry and the install lines do.",
+        "when": "Document · README and CHANGELOG",
+        "ref": "a2f2758"
+      }
+    ],
+    "source": "final-implementation.md (the as-built record, deviations D4 and D5), the CHANGELOG's 2.0.1a entry, and the #39 sections of the consequences of #14 and #40; plan.md §1 and §5 where the build kept them",
+    "link": "final-implementation.md#1-what-was-built"
   },
   "tests": {
     "updated": "2026-11-22T03:25:47Z",

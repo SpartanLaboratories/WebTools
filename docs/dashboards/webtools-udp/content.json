@@ -5,7 +5,7 @@
   "header": {
     "trail": "[WebTools](at:docs/dashboards) › webtools-udp",
     "name": "webtools-udp",
-    "function": "A multi-connection UDP transport for the JVM: many clients handshake onto one server port, then exchange framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probing and idle detection.",
+    "function": "A multi-connection UDP transport for the JVM: many clients handshake onto one server port, then exchange framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probing and idle detection, and a limit, on by default, on the warnings that incoming datagrams can repeat.",
     "chips": [
       {"from": "version"},
       {"id": "maven-central", "label": "Maven Central", "value": "**2.0.1a**"},
@@ -19,18 +19,18 @@
     ]
   },
   "figures": [
-    {"id": "source", "label": "Source", "value": "36 files", "note": "5,348 lines · one package"},
-    {"id": "types", "label": "Types", "value": "18 public", "note": "21 internal", "bar": [{"share": 46, "tone": "ink"}, {"share": 54, "tone": "line"}]},
+    {"id": "source", "label": "Source", "value": "39 files", "note": "5,889 lines · one package"},
+    {"id": "types", "label": "Types", "value": "18 public", "note": "30 internal", "bar": [{"share": 38, "tone": "ink"}, {"share": 62, "tone": "line"}]},
     {
       "id": "threads",
       "label": "Threads",
-      "value": "11 named",
-      "note": "6 server · 5 client · all daemon",
-      "bar": [{"share": 55, "tone": "server"}, {"share": 45, "tone": "client"}]
+      "value": "14 named",
+      "note": "7 server · 6 client · 1 standalone · all daemon",
+      "bar": [{"share": 50, "tone": "server"}, {"share": 43, "tone": "client"}, {"share": 7, "tone": "wire"}]
     },
     {"id": "datagram-tags", "label": "Datagram tags", "value": "6 in use", "note": "0x80 · 0x81 · 0x82 · 0x90 · 0xA0 · 0xA1"},
-    {"id": "tests", "label": "Tests", "value": "94 classes", "note": "across all 7 test sets"},
-    {"id": "open-issues", "label": "Open issues", "value": "14", "note": "9 bugs · 1 planned system · 4 untyped"}
+    {"id": "tests", "label": "Tests", "value": "107 classes", "note": "across all 7 test sets"},
+    {"id": "open-issues", "label": "Open issues", "value": "16", "note": "9 bugs · 1 planned system · 6 untyped"}
   ],
   "sides": {
     "server": "server endpoint",
@@ -80,11 +80,11 @@
             "t": "MultiConnectionUDPServer",
             "s": "abstract · binds the common port 9998 · owns the listener and dispatch threads",
             "d": {
-              "role": "Binds the common port; owns the listener and dispatch threads and the three lazily created schedulers; exposes start* / pushToAll* / stop. Subclass hooks: onClientConnect, admit (screen or refuse a handshake, validate an opaque credential), onClientDisconnect; idleTimeoutMillis turns on idle detection.",
+              "role": "Binds the common port; owns the listener and dispatch threads and the three lazily created schedulers; owns one RepeatedWarningLimit, which it shares with the common socket, the coordinator and every reliable engine; exposes start* / pushToAll* / stop. Subclass hooks: onClientConnect, admit (screen or refuse a handshake, validate an opaque credential), onClientDisconnect; idleTimeoutMillis turns on idle detection; repeatedWarningWindowMillis, on a constructor of its own, sets the window for repeated warnings.",
               "vis": "public · abstract class",
               "files": ["MultiConnectionUDPServer.kt"],
-              "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-keepalive", "mcups-probe", "mcups-retransmit"],
-              "issues": [57, 56, 54, 53, 49, 48]
+              "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-keepalive", "mcups-probe", "mcups-retransmit", "mcups-warnings"],
+              "issues": [130, 57, 56, 54, 53, 49, 48]
             }
           },
           {
@@ -99,10 +99,10 @@
             "t": "MultiConnectionUDPClient",
             "s": "one socket · handshake() · channel(mode) · its own listener and dispatch threads",
             "d": {
-              "role": "One socket; handshake(); its own listener and dispatch threads; channel(mode) is the entry point; startKeepAlive / startProbe / linkQuality conveniences; at most one reliable engine and one link-quality tracker. The socket is unconnected, so the listener accepts a datagram only from serverEndpoint, the server address and port it was constructed with, and drops any other at DEBUG before reading its tag. The reply handshake() waits for is not screened.",
+              "role": "One socket; handshake(); its own listener and dispatch threads; channel(mode) is the entry point; startKeepAlive / startProbe / linkQuality conveniences; at most one reliable engine and one link-quality tracker; one RepeatedWarningLimit, shared with its engine. The socket is unconnected, so the listener accepts a datagram only from serverEndpoint, the server address and port it was constructed with, and drops any other at DEBUG before reading its tag. The reply handshake() waits for is not screened.",
               "vis": "public · class",
               "files": ["MultiConnectionUDPClient.kt"],
-              "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-keepalive", "mcupc-probe", "mcupc-retransmit"],
+              "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-keepalive", "mcupc-probe", "mcupc-retransmit", "mcupc-warnings"],
               "issues": [52, 110]
             }
           },
@@ -118,11 +118,11 @@
             "t": "HandshakeCoordinator",
             "s": "handshake state machine · tag-byte router · implements ClientChannel",
             "d": {
-              "role": "The server's handshake state machine, tag-byte router and ClientChannel implementation. Every inbound datagram passes through it on the listener thread; it owns Registrations.",
+              "role": "The server's handshake state machine, tag-byte router and ClientChannel implementation. Every inbound datagram passes through it on the listener thread; it owns Registrations. Its eight warnings go through the server's RepeatedWarningLimit.",
               "vis": "internal",
               "files": ["HandshakeCoordinator.kt", "ClientChannel.kt"],
               "threads": ["mcups-listener"],
-              "issues": [57, 56, 53, 49]
+              "issues": [130, 57, 56, 53, 49]
             }
           },
           {
@@ -187,7 +187,11 @@
             "h": 44,
             "t": "CommonChannel",
             "s": "the one socket",
-            "d": {"role": "Wraps the server's single socket.", "vis": "internal", "files": ["CommonChannel.kt"]}
+            "d": {
+              "role": "Wraps the server's single socket. Its warning for a datagram that may have been truncated goes through the server's RepeatedWarningLimit.",
+              "vis": "internal",
+              "files": ["CommonChannel.kt"]
+            }
           },
           {
             "id": "schedS",
@@ -217,7 +221,7 @@
             "t": "ReliableChannelEngine",
             "s": "0..1 · @Synchronized",
             "d": {
-              "role": "One reliable plane per connection: send, ack processing, retransmit tick, reorder, close. Created on the first send, the first bindReliable, or the first inbound 0xA0/0xA1 on channel 0x00 from a registered origin.",
+              "role": "One reliable plane per connection: send, ack processing, retransmit tick, reorder, close. Created on the first send, the first bindReliable, or the first inbound 0xA0/0xA1 on channel 0x00 from a registered origin. Its three warnings, for malformed frames, go through its endpoint's RepeatedWarningLimit.",
               "vis": "internal",
               "files": ["ReliableChannelEngine.kt"],
               "threads": ["mcups-listener", "mcups-retransmit"]
@@ -268,7 +272,7 @@
             "t": "ReliableChannelEngine",
             "s": "0..1 · for the single server session",
             "d": {
-              "role": "Created on the first reliable send, or the first inbound 0xA0/0xA1 from serverEndpoint on channel 0x00 — not on channel(RELIABLE_ORDERED).actuate*.",
+              "role": "Created on the first reliable send, or the first inbound 0xA0/0xA1 from serverEndpoint on channel 0x00 — not on channel(RELIABLE_ORDERED).actuate*. Its three warnings, for malformed frames, go through its endpoint's RepeatedWarningLimit.",
               "vis": "internal",
               "files": ["ReliableChannelEngine.kt"],
               "threads": ["mcupc-listener", "mcupc-retransmit"]
@@ -558,12 +562,48 @@
             "t": "UDPSendReceiveServer",
             "s": ["standalone two-socket primitive — no handshake,", "no Connection, no DeliveryMode · outside the stack"],
             "d": {
-              "role": "A separate sendSocket and listenSocket, no handshake and no registration, so nothing to key a reliable engine or a retransmit schedule to. It deliberately has no DeliveryMode/UdpChannel surface and never will.",
+              "role": "A separate sendSocket and listenSocket, no handshake and no registration, so nothing to key a reliable engine or a retransmit schedule to. Its warning for a truncated datagram goes through a RepeatedWarningLimit of its own. It deliberately has no DeliveryMode/UdpChannel surface and never will.",
               "vis": "public · standalone",
-              "files": ["UDPSendReceiveServer.kt"]
+              "files": ["UDPSendReceiveServer.kt"],
+              "threads": ["udpsrs-warnings"]
+            }
+          },
+          {
+            "id": "limit",
+            "side": "wire",
+            "vis": "int",
+            "x": 40,
+            "y": 610,
+            "w": 500,
+            "h": 50,
+            "t": "RepeatedWarningLimit",
+            "s": ["one per server, client and UDPSendReceiveServer · counts by kind", "WarningKind: DatagramWarning (13) · HandshakeDefect (3)"],
+            "d": {
+              "role": "Bounds the warnings that incoming datagrams can repeat: the first of a kind in full at WARN, further ones in its window in full at DEBUG and counted, then one WARN with the count. 20 warnings go through it: eight in HandshakeCoordinator, six in the client, three in ReliableChannelEngine, one each in the server, CommonChannel and UDPSendReceiveServer. It counts per object and per kind, never per sender, and changes no drop, reply or delivery. The 16 kinds are a fixed list of enum entries.",
+              "vis": "internal",
+              "files": ["RepeatedWarningLimit.kt", "WarningKind.kt", "HandshakeProtocol.kt"],
+              "threads": ["mcups-warnings", "mcupc-warnings", "udpsrs-warnings"]
+            }
+          },
+          {
+            "id": "oneshot",
+            "side": "wire",
+            "vis": "int",
+            "x": 550,
+            "y": 610,
+            "w": 410,
+            "h": 50,
+            "t": "OneShotScheduler",
+            "s": ["OneShotSchedule seam · run-once timer", "one daemon thread, only while a count is open"],
+            "d": {
+              "role": "The run-once timer behind the count: the first task starts its daemon thread and the last one ends it. One belongs to each RepeatedWarningLimit. The PeriodicSchedulers keep the keepalive, probe and retransmit work.",
+              "vis": "internal",
+              "files": ["OneShotScheduler.kt"],
+              "threads": ["mcups-warnings", "mcupc-warnings", "udpsrs-warnings"]
             }
           }
-        ]
+        ],
+        "h": 674
       },
       "legend": [
         {"id": "public-server", "mark": {"side": "server", "visibility": "public"}, "text": "public · server"},
@@ -605,25 +645,28 @@
         "t82": "webtools.udp.wire",
         "t90": "webtools.udp.wire",
         "tA0": "webtools.udp.wire",
-        "tA1": "webtools.udp.wire"
+        "tA1": "webtools.udp.wire",
+        "limit": "webtools.udp.limit",
+        "oneshot": "webtools.udp.timer"
       }
     },
     {
       "id": "threads",
       "label": "Threads",
       "title": "Thread inventory",
-      "lede": "Eleven threads, every one named, all daemon. Click a thread for what runs on it.",
+      "lede": "Fourteen named threads, all daemon; one is the standalone `UDPSendReceiveServer`'s. Click a thread for what runs on it.",
       "groups": [
         {
           "id": "server-mcups",
           "title": "Server · mcups-\\*",
-          "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-keepalive", "mcups-probe", "mcups-retransmit"]
+          "threads": ["mcups-listener", "mcups-dispatch", "mcups-liveness", "mcups-keepalive", "mcups-probe", "mcups-retransmit", "mcups-warnings"]
         },
         {
           "id": "client-mcupc",
           "title": "Client · mcupc-\\*",
-          "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-keepalive", "mcupc-probe", "mcupc-retransmit"]
-        }
+          "threads": ["mcupc-listener", "mcupc-dispatch", "mcupc-keepalive", "mcupc-probe", "mcupc-retransmit", "mcupc-warnings"]
+        },
+        {"id": "standalone-udpsrs", "title": "Standalone · udpsrs-\\*", "threads": ["udpsrs-warnings"]}
       ],
       "threads": [
         {
@@ -727,6 +770,33 @@
           "sends": ["retransmitted 0xA0", "standalone 0xA1"],
           "start": {"kind": "lazy", "word": "lazy"},
           "short": "the retransmit tick"
+        },
+        {
+          "name": "mcups-warnings",
+          "side": "server",
+          "created": "on the first held-back warning; ends once no count is open, and a later held-back warning starts it again",
+          "runs": "writes the count of each kind held back, one WARN when its window ends, whether or not another datagram arrives. Runs no application code.",
+          "sends": [],
+          "start": {"kind": "cond", "word": "while a count is open"},
+          "short": "the counts of repeated warnings"
+        },
+        {
+          "name": "mcupc-warnings",
+          "side": "client",
+          "created": "on the first held-back warning; ends once no count is open, and a later held-back warning starts it again",
+          "runs": "writes the counts of the client's repeated warnings, as on the server.",
+          "sends": [],
+          "start": {"kind": "cond", "word": "while a count is open"},
+          "short": "the counts of repeated warnings"
+        },
+        {
+          "name": "udpsrs-warnings",
+          "side": "wire",
+          "created": "on the first held-back truncation warning; ends once no count is open, and a later one starts it again",
+          "runs": "writes the count of the truncation warnings held back in a window.",
+          "sends": [],
+          "start": {"kind": "cond", "word": "while a count is open"},
+          "short": "the count of repeated truncation warnings"
         }
       ],
       "after": [
@@ -775,6 +845,7 @@
       "legend": [
         {"id": "server-endpoint-mcups", "mark": {"thread": "server"}, "text": "server endpoint · mcups-\\*"},
         {"id": "client-endpoint-mcupc", "mark": {"thread": "client"}, "text": "client endpoint · mcupc-\\*"},
+        {"id": "standalone-udpsrs", "mark": {"thread": "wire"}, "text": "standalone `UDPSendReceiveServer` · udpsrs-\\*"},
         {"id": "created-eagerly", "mark": {"start": "eager", "word": "eager"}, "text": "created eagerly"},
         {"id": "created-on-first-use", "mark": {"start": "lazy", "word": "lazy"}, "text": "created on first use"},
         {"id": "only-under-condition", "mark": {"start": "cond", "word": "if …"}, "text": "only under a condition"},
@@ -786,7 +857,7 @@
       "id": "datagrams",
       "label": "Datagram path",
       "title": "Inbound datagram path",
-      "lede": "Pick what arrives and from whom; the path the listener thread takes lights up.",
+      "lede": "Pick what arrives and from whom; its path lights up. A repeat of a WARN is at DEBUG and counted within its window.",
       "alt": "Inbound dispatch flow",
       "flows": [
         {
@@ -880,21 +951,21 @@
               "id": "iam-yes",
               "when": {"tag": "iam", "origin": "yes"},
               "path": ["RX", "STAMP", "TAG", "ISIAM", "HS"],
-              "outcome": "A registered origin repeating Iam is answered with REGISTERED 2 again.",
+              "outcome": "A registered origin repeating Iam is answered with REGISTERED 2 again. A malformed line gets REFUSED malformed and a WARN, limited per defect.",
               "irrelevant": ["ch"]
             },
             {
               "id": "iam-no",
               "when": {"tag": "iam", "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "ISIAM", "HS"],
-              "outcome": "A new origin: admit → supersede → register → REGISTERED 2, or REFUSED. A malformed line from any origin gets REFUSED malformed.",
+              "outcome": "A new origin: admit → supersede → register → REGISTERED 2, or REFUSED. A malformed line from any origin gets REFUSED malformed and a WARN, limited per defect: a repeat in the window is at DEBUG and counted.",
               "irrelevant": ["ch"]
             },
             {
               "id": "text",
               "when": {"tag": "text"},
               "path": ["RX", "STAMP", "TAG", "ISIAM", "DROPT"],
-              "outcome": "Byte 0 below 0x80 and not an Iam line: WARN 'sender may be pre-2.0', dropped.",
+              "outcome": "Byte 0 below 0x80 and not an Iam line: dropped with the WARN 'sender may be pre-2.0'; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": ["origin", "ch"]
             },
             {
@@ -908,14 +979,14 @@
               "id": "81-yes",
               "when": {"tag": "81", "origin": "yes"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "PING"],
-              "outcome": "Registered origin: a 0x82 pong goes back inline, on mcups-listener.",
+              "outcome": "Registered origin: a 0x82 pong goes back inline, on mcups-listener. A malformed ping is dropped at WARN; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": ["ch"]
             },
             {
               "id": "81-no",
               "when": {"tag": "81", "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "PING"],
-              "outcome": "Unknown origin: not answered — only a registered origin gets a pong.",
+              "outcome": "Unknown origin: not answered — only a registered origin gets a pong; dropped at DEBUG.",
               "irrelevant": ["ch"]
             },
             {
@@ -936,14 +1007,14 @@
               "id": "90-yes-no",
               "when": {"tag": "90", "origin": "yes", "ch": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "UNREL", "CHU", "DROPCU"],
-              "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard.",
+              "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": []
             },
             {
               "id": "90-no",
               "when": {"tag": "90", "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "UNREL", "DROPU"],
-              "outcome": "Unknown origin: dropped at DEBUG.",
+              "outcome": "Unknown origin: dropped at DEBUG, each time. A 0x90 too short for its channel byte is dropped at WARN from any origin, limited.",
               "irrelevant": ["ch"]
             },
             {
@@ -957,14 +1028,14 @@
               "id": "a0-a1-yes-no",
               "when": {"tag": ["A0", "A1"], "origin": "yes", "ch": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "REL", "CHR", "DROPCR"],
-              "outcome": "Non-zero channel byte: dropped at WARN; no engine is created.",
+              "outcome": "Non-zero channel byte: dropped at WARN; no engine is created; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": []
             },
             {
               "id": "a0-a1-no",
               "when": {"tag": ["A0", "A1"], "origin": "no"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "REL", "DROPR"],
-              "outcome": "Unknown origin: dropped at DEBUG; no engine is created.",
+              "outcome": "Unknown origin: dropped at DEBUG, each time. A 0x90 too short for its channel byte is dropped at WARN from any origin, limited. no engine is created.",
               "irrelevant": ["ch"]
             },
             {
@@ -978,7 +1049,7 @@
               "id": "rsv",
               "when": {"tag": "rsv"},
               "path": ["RX", "STAMP", "TAG", "SWITCH", "DROP"],
-              "outcome": "Reserved tag: dropped at WARN.",
+              "outcome": "Reserved tag: dropped at WARN; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": ["origin", "ch"]
             }
           ]
@@ -1064,7 +1135,7 @@
               "id": "iam-text-yes",
               "when": {"tag": ["iam", "text"], "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "DROPT"],
-              "outcome": "From the server, a byte-0 < 0x80 datagram during the session is WARN-dropped: the REGISTERED / REFUSED reply was read inside handshake(), before the listener started, and that read checks no source: an open issue.",
+              "outcome": "From the server, a byte-0 < 0x80 datagram during the session is dropped at WARN (a repeat of its kind in the window is at DEBUG and counted): the REGISTERED / REFUSED reply was read inside handshake(), before the listener started, and that read checks no source: an open issue.",
               "irrelevant": ["ch"]
             },
             {
@@ -1085,7 +1156,7 @@
               "id": "81-yes",
               "when": {"tag": "81", "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "PING"],
-              "outcome": "A ping from the server is answered inline with 0x82, on mcupc-listener; a malformed one is WARN-dropped.",
+              "outcome": "A ping from the server is answered inline with 0x82, on mcupc-listener; a malformed one is dropped at WARN; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": ["ch"]
             },
             {
@@ -1106,7 +1177,7 @@
               "id": "90-yes-no",
               "when": {"tag": "90", "origin": "yes", "ch": "no"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "CHU", "DROPCU"],
-              "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard.",
+              "outcome": "Non-zero channel byte: dropped at WARN — the channel-byte guard; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": []
             },
             {
@@ -1120,7 +1191,7 @@
               "id": "a0-a1-yes-no",
               "when": {"tag": ["A0", "A1"], "origin": "yes", "ch": "no"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "CHR", "DROPCR"],
-              "outcome": "Non-zero channel byte: dropped at WARN; no engine is created.",
+              "outcome": "Non-zero channel byte: dropped at WARN; no engine is created; a repeat of its kind in the window is at DEBUG and counted.",
               "irrelevant": []
             },
             {
@@ -1134,7 +1205,7 @@
               "id": "rsv-yes",
               "when": {"tag": "rsv", "origin": "yes"},
               "path": ["RX", "ORIGIN", "TAG", "SWITCH", "DROP"],
-              "outcome": "Reserved tag from the server: dropped at DEBUG on the client (WARN on the server).",
+              "outcome": "Reserved tag from the server: dropped at DEBUG on the client, with no count (on the server at WARN, limited).",
               "irrelevant": ["ch"]
             }
           ]
@@ -1201,7 +1272,7 @@
             "from": "mcups-listener",
             "to": "handshakecoordinator",
             "label": "accept · tag switch · findByOrigin · channel check",
-            "n": "accept() stamps liveness; the tag switch routes on byte 0; the registration is looked up by origin; a non-zero channel byte is WARN-dropped here, before the engine is touched."
+            "n": "accept() stamps liveness; the tag switch routes on byte 0; the registration is looked up by origin; a non-zero channel byte is dropped here, at WARN through the limit on repeated warnings, before the engine is touched."
           },
           {
             "id": "reliableenginefor-reg-oninbounddatagram-bytes",
@@ -1259,7 +1330,7 @@
       "id": "lifecycles",
       "label": "Lifecycles",
       "title": "Lifecycles and concurrency",
-      "lede": "Ordered shutdowns, the connection states, when a reliable engine comes and goes, and the locking rules.",
+      "lede": "Ordered shutdowns, the connection states, a reliable engine's life, a repeated warning's window, and the locking rules.",
       "cards": [
         {
           "id": "server-stop",
@@ -1275,6 +1346,7 @@
                 {"id": "terminateall", "text": "terminateAll"},
                 {"id": "listener-join-1-s", "text": "listener join ≤ 1 s"},
                 {"id": "close-socket", "text": "close socket"},
+                {"id": "write-open-warning-counts", "text": "write open warning counts"},
                 {"id": "liveness", "text": "liveness"},
                 {"id": "keepalive", "text": "keepalive"},
                 {"id": "probe", "text": "probe"},
@@ -1307,6 +1379,7 @@
                 {"id": "retransmit", "text": "retransmit"},
                 {"id": "engine-close", "text": "engine.close()"},
                 {"id": "close-socket", "text": "close socket"},
+                {"id": "write-open-warning-counts", "text": "write open warning counts"},
                 {"id": "dispatch", "text": "dispatch"}
               ]
             },
@@ -1439,6 +1512,47 @@
           ]
         },
         {
+          "id": "repeated-warnings",
+          "title": "A repeated warning: one kind's window",
+          "sub": "10 s by default · per object and per kind, never per sender",
+          "body": [
+            {
+              "id": "table",
+              "kind": "table",
+              "use": "facts",
+              "columns": [{"id": "when", "text": "When"}, {"id": "written", "text": "What is written"}],
+              "rows": [
+                {"id": "first-of-its-kind", "phase": "start", "cells": ["The first of its kind", "at **WARN**, in full; its window opens"]},
+                {"id": "further-ones-in-window", "phase": "run", "cells": ["Further ones in the window", "at **DEBUG**, in full, and counted"]},
+                {
+                  "id": "window-ends",
+                  "phase": "run",
+                  "cells": ["The window ends with a count", "one **WARN** gives the count, whether or not another datagram arrives; the next window opens"]
+                },
+                {"id": "quiet-window", "phase": "run", "cells": ["A window held nothing back", "no count; the next one is at **WARN**, in full, again"]},
+                {
+                  "id": "stop-closes",
+                  "phase": "stop",
+                  "cells": [
+                    "`stop()` · `stopListening()`",
+                    "every open count is written and the timer's thread ends; from then on each warning is written in full. A lost count is not reported"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "what-each-class-limits",
+              "kind": "note",
+              "text": "**What is limited.** The server: a dropped or truncated datagram, a malformed `Iam`, an `admit` that throws, a datagram it failed to handle. The client: a dropped or truncated datagram. `UDPSendReceiveServer`: a truncated one. Drops, replies, delivery, and every INFO and ERROR line are as before."
+            },
+            {
+              "id": "setting-window",
+              "kind": "note",
+              "text": "**The setting.** `repeatedWarningWindowMillis`, on one more constructor of each class. The other constructors use `DEFAULT_REPEATED_WARNING_WINDOW_MILLIS` (`10_000`); `DISABLED_REPEATED_WARNING_WINDOW` (`0`) writes every warning in full; a negative value is rejected before a port is bound. Both constants are on `MultiConnectionUDPServer`."
+            }
+          ]
+        },
+        {
           "id": "concurrency-rules",
           "title": "Concurrency rules",
           "phase": "run",
@@ -1447,6 +1561,11 @@
               "id": "lock-order-is-engine-buffer",
               "kind": "note",
               "text": "**Lock order is engine → buffer**, never reversed. `ReliableChannelEngine` is `@Synchronized`; three threads contend per connection — the app thread (`send`), the listener (inbound), the retransmit tick. The 32-per-tick cap bounds how long the tick holds the lock."
+            },
+            {
+              "id": "limit-lock-order",
+              "kind": "note",
+              "text": "**The limit's lock order is engine → limit → schedule**, never reversed. A count is written outside the limit's lock, and the timer takes the schedule's lock again only once it is written, so counts that come due while one blocks wait for the same thread."
             },
             {
               "id": "one-dispatch-thread-per-side",
@@ -1493,6 +1612,10 @@
             {
               "id": "only-logged-dropped-datagram-throwing",
               "text": "Only logged: a dropped datagram; a throwing `admit` (the client times out). A throwing `onClientConnect` kills `mcups-listener`, an open issue."
+            },
+            {
+              "id": "warnings-datagrams-can-repeat",
+              "text": "Limited: a warning that incoming datagrams can repeat is written in full at WARN once per kind; repeats in the window (10 s by default) are at DEBUG, then one WARN gives their count."
             }
           ]
         }
@@ -1508,7 +1631,7 @@
           "items": [
             {
               "id": "multiconnectionudpserver-abstract-onclientconnect-admit-onclientdisconnect",
-              "text": "`MultiConnectionUDPServer`, abstract: `onClientConnect`, `admit`, `onClientDisconnect`; constructor knobs for the receive buffer, idle timeout and reliable cap."
+              "text": "`MultiConnectionUDPServer`, abstract: `onClientConnect`, `admit`, `onClientDisconnect`; constructor knobs for the receive buffer, idle timeout, reliable cap and the window for repeated warnings."
             },
             {
               "id": "connection-udpchannel-interfaces-connections-only",
@@ -1526,19 +1649,19 @@
     {
       "id": "test-sets",
       "title": "Test sets",
-      "sub": "94 classes",
+      "sub": "107 classes",
       "body": [
         {
           "id": "bars",
           "kind": "bars",
           "label": "Test classes per test set",
           "rows": [
-            {"id": "gating", "name": "gating", "count": 20, "text": "20"},
-            {"id": "component", "name": "component", "count": 22, "text": "22"},
-            {"id": "integration", "name": "integration", "count": 20, "text": "20"},
-            {"id": "deterministic", "name": "deterministic", "count": 9, "text": "9"},
+            {"id": "gating", "name": "gating", "count": 23, "text": "23"},
+            {"id": "component", "name": "component", "count": 26, "text": "26"},
+            {"id": "integration", "name": "integration", "count": 22, "text": "22"},
+            {"id": "deterministic", "name": "deterministic", "count": 10, "text": "10"},
             {"id": "e2e", "name": "e2e", "count": 11, "text": "11"},
-            {"id": "nonfunctional", "name": "nonfunctional", "count": 11, "text": "11"},
+            {"id": "nonfunctional", "name": "nonfunctional", "count": 14, "text": "14"},
             {"id": "uat", "name": "uat", "count": 1, "text": "1"}
           ]
         },
@@ -1559,11 +1682,15 @@
           "items": [
             {
               "id": "2-0-1a-in-build",
-              "text": "`2.0.1a` in the build and on Maven Central, since 2026-11-23; wire protocol 2: a 1.x peer fails `handshake()` with `IncompatibleProtocolException`. From 2.0.1a a server must reply from the address and port the client sent to: the client drops anything else."
+              "text": "`2.1.0` in the build, not on Maven Central yet; `2.0.1a` is the latest there, since 2026-11-23. 2.1.0 is additive: every earlier constructor form stays, and nothing changes on the wire. Wire protocol 2: a 1.x peer fails `handshake()` with `IncompatibleProtocolException`. From 2.0.1a a server must reply from the address and port the client sent to: the client drops anything else."
+            },
+            {
+              "id": "fewer-warn-lines",
+              "text": "From 2.1.0 a log holds fewer WARN lines, so anything that counts them or alerts on their number sees fewer; a window of `0` brings every line back."
             },
             {
               "id": "trailing-letter-for-bug-fix",
-              "text": "A trailing letter for a bug fix (2.0.1 → 2.0.1a, the client's origin screen), the third number for an addition (2.0.0a → 2.0.1, the Dokka javadoc jar), the major for a break. A letter orders below the plain version, so a consumer asks for 2.0.1a `strictly`."
+              "text": "A trailing letter for a bug fix (2.0.1 → 2.0.1a, the client's origin screen), the third number for a minor change (2.0.0a → 2.0.1, the Dokka javadoc jar), the second for a feature (2.0.1a → 2.1.0, the window for repeated warnings), the major for a break. A letter orders below the plain version, so a consumer asks for 2.0.1a `strictly`."
             },
             {
               "id": "deprecate-don-t-break-eight",
@@ -1571,7 +1698,7 @@
             },
             {
               "id": "java-11-floor-2-0",
-              "text": "Java 11 floor: 2.0.1 and 2.0.1a are Java 11 bytecode (major 55) compiled against the Java 11 API and declare `org.gradle.jvm.version` 11, guarded by `verifyJavaFloor` in `check`; Central's 2.0.0 and older are Java 23 bytecode."
+              "text": "Java 11 floor: 2.0.1, 2.0.1a and 2.1.0 are Java 11 bytecode (major 55) compiled against the Java 11 API and declare `org.gradle.jvm.version` 11, guarded by `verifyJavaFloor` in `check`; Central's 2.0.0 and older are Java 23 bytecode."
             },
             {"id": "not-checked-build-keeps-no", "text": "{gap|Not checked: the build keeps no ABI dump.}"}
           ]
@@ -1613,11 +1740,11 @@
           "items": [
             {
               "id": "multiconnectionudpserver-stop-frees-port-9998",
-              "text": "`MultiConnectionUDPServer.stop()`: frees port 9998 and the `mcups-*` threads; single-use. Skipped, the port stays bound and the next server in that JVM fails to bind."
+              "text": "`MultiConnectionUDPServer.stop()`: frees port 9998 and the `mcups-*` threads, and writes every open warning count; single-use. Skipped, the port stays bound and the next server in that JVM fails to bind."
             },
             {
               "id": "multiconnectionudpclient-stop-frees-its-port",
-              "text": "`MultiConnectionUDPClient.stop()`: frees its port and `mcupc-*` threads; idempotent. Neither endpoint is `AutoCloseable`; `UDPSendReceiveServer` is, and its `close()` only logs a failure (`shutDown()` returns it)."
+              "text": "`MultiConnectionUDPClient.stop()`: frees its port and `mcupc-*` threads, and writes every open warning count; idempotent. Neither endpoint is `AutoCloseable`; `UDPSendReceiveServer` is, and its `close()` only logs a failure (`shutDown()` returns it)."
             },
             {
               "id": "connection-terminate-timed-out-peer",
@@ -1658,12 +1785,42 @@
     {
       "id": "roadmap",
       "title": "Roadmap",
-      "sub": "1 item · 2026-11-29",
+      "sub": "2 items · 2026-12-25",
       "body": [
         {
           "id": "roadmap",
           "kind": "roadmap",
           "rows": [
+            {
+              "id": "spartanlabsbuildframework-65",
+              "issue": 65,
+              "repo": "SpartanLaboratories/SpartanLabsBuildFramework",
+              "title": "Roadmap after 1.0.0",
+              "note": "roadmap of the build framework",
+              "badges": [{"id": "open", "text": "open"}],
+              "holds": [
+                {
+                  "id": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "id": "webtools-128",
+                      "issue": 128,
+                      "repo": "SpartanLaboratories/WebTools",
+                      "title": "Move the JVM modules onto the build framework",
+                      "note": "this module, webtools-scraping and webtools-browser",
+                      "badges": [{"id": "untyped", "text": "untyped"}, {"id": "open", "text": "open"}]
+                    }
+                  ]
+                },
+                {
+                  "id": "its-other-issues",
+                  "kind": "text",
+                  "text": "[#129](issue:129), for webtools-http and webtools-feeds, is on it too; its other issues belong to other repositories.",
+                  "role": "more"
+                }
+              ]
+            },
             {
               "id": "webtools-55",
               "issue": 55,
@@ -1712,12 +1869,19 @@
     {
       "id": "unscheduled-issues",
       "title": "Unscheduled issues",
-      "sub": "14 open · 2026-11-29",
+      "sub": "15 open · 2026-12-25",
       "body": [
         {
           "id": "issues",
           "kind": "issues",
           "rows": [
+            {
+              "id": "webtools-130",
+              "issue": 130,
+              "repo": "SpartanLaboratories/WebTools",
+              "title": "webtools-udp: bound the per-handshake INFO logs on the server",
+              "badges": [{"id": "untyped", "text": "untyped"}]
+            },
             {
               "id": "webtools-111",
               "issue": 111,
@@ -1816,7 +1980,9 @@
               "issue": 41,
               "repo": "SpartanLaboratories/WebTools",
               "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
-              "badges": [{"id": "untyped", "text": "untyped"}]
+              "badges": [{"id": "untyped", "text": "untyped"}],
+              "board": true,
+              "note": "lands with this board: the limit on repeated warnings; version 2.1.0"
             }
           ]
         }
@@ -1845,11 +2011,11 @@
             },
             {
               "id": "34-probe-cadence-38-handshake",
-              "text": "[#34 probe cadence](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/34-probe-cadence/plan.md) · [#38 handshake empty name](https://github.com/SpartanLaboratories/WebTools/tree/master/docs/plans/38-handshake-empty-name) · [#39 client origin screening](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/39-client-origin-screening/plan.md) · [#40 channel-byte guard](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/40-channel-byte-guard/plan.md)"
+              "text": "[#34 probe cadence](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/34-probe-cadence/plan.md) · [#38 handshake empty name](https://github.com/SpartanLaboratories/WebTools/tree/master/docs/plans/38-handshake-empty-name) · [#39 client origin screening](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/39-client-origin-screening/plan.md) · [#40 channel-byte guard](https://github.com/SpartanLaboratories/WebTools/blob/master/docs/plans/40-channel-byte-guard/plan.md) · [#41 repeated warnings](file:docs/plans/41-rate-bound-drop-warnings/plan.md)"
             },
             {
               "id": "plan-boards-that-amended-this",
-              "text": "Plan boards that amended this module: [#39](issue:39) client origin screening — the screen ahead of the listener's tag switch, version 2.0.1a, gap to as built · [#99](issue:99) Dokka — its javadoc jar, KDoc only in its source, version 2.0.1 · [#47](issue:47) Java 11 floor — its bytecode onto Java 11 and the floor in its 2.0.0a note · [#61](issue:61) build-logic — its build file onto the convention plugin · [#38 handshake empty name](at:docs/plans/38-handshake-empty-name) — the malformed `Iam` refusal, gap to as built · all runs on the [work board](at:docs/plans)"
+              "text": "Plan boards that amended this module: [#41](issue:41) repeated warnings — the limit on the warnings datagrams can repeat, version 2.1.0, gap to as built · [#39](issue:39) client origin screening — the screen ahead of the listener's tag switch, version 2.0.1a, gap to as built · [#99](issue:99) Dokka — its javadoc jar, KDoc only in its source, version 2.0.1 · [#47](issue:47) Java 11 floor — its bytecode onto Java 11 and the floor in its 2.0.0a note · [#61](issue:61) build-logic — its build file onto the convention plugin · [#38 handshake empty name](at:docs/plans/38-handshake-empty-name) — the malformed `Iam` refusal, gap to as built · all runs on the [work board](at:docs/plans)"
             },
             {
               "id": "gradle-build-board-convention-plugin",
@@ -1877,6 +2043,7 @@
     "boards": {
       "38": "at:docs/plans/38-handshake-empty-name",
       "39": "at:docs/plans/39-client-origin-screening",
+      "41": "at:docs/plans/41-rate-bound-drop-warnings",
       "47": "at:docs/plans/55-http-client-stack/47-java-23-bytecode",
       "55": "at:docs/plans/55-http-client-stack",
       "61": "at:docs/plans/55-http-client-stack/61-build-logic",

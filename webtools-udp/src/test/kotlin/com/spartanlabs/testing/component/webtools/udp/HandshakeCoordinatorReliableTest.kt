@@ -6,6 +6,7 @@ import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
 import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
 import com.spartanlabs.testing.support.webtools.udp.hasEventAt
 import com.spartanlabs.testing.support.webtools.udp.hasWarnContaining
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.Admission
 import com.spartanlabs.webtools.udp.HandshakeCoordinator
 import com.spartanlabs.webtools.udp.ReliableChannelEngine
@@ -51,6 +52,7 @@ class HandshakeCoordinatorReliableTest {
         probeSchedule = probeSchedule,
         retransmitSchedule = retransmitSchedule,
         reliableMaxMessageBytes = reliableMaxMessageBytes,
+        warningLimit = unlimitedWarnings(),
     )
 
     private fun reliableFrame(

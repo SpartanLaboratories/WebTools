@@ -2,6 +2,7 @@ package com.spartanlabs.testing.nonfunctional.webtools.udp
 
 import com.spartanlabs.testing.support.webtools.udp.FakeConnection
 import com.spartanlabs.testing.support.webtools.udp.FakePeriodicSchedule
+import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.Admission
 import com.spartanlabs.webtools.udp.HandshakeCoordinator
 import com.spartanlabs.webtools.udp.ReliableMessageTooLargeException
@@ -43,6 +44,7 @@ class ReliableChannelNonFunctionalTest {
         probeSchedule = FakePeriodicSchedule(),
         retransmitSchedule = FakePeriodicSchedule(),
         reliableMaxMessageBytes = reliableMaxMessageBytes,
+        warningLimit = unlimitedWarnings(),
     )
 
     @Test
@@ -98,6 +100,7 @@ class ReliableChannelNonFunctionalTest {
             sendRaw = { sentToDeadPeer++; Result.success(Unit) },
             windowSize = 256,
             nanoClock = clock,
+            warningLimit = unlimitedWarnings(),
         )
         repeat(256) { engine.sendReliable(byteArrayOf(1)) }
         assertEquals(256, sentToDeadPeer, "the initial sends themselves")
@@ -146,6 +149,7 @@ class ReliableChannelNonFunctionalTest {
             probeSchedule = FakePeriodicSchedule(),
             retransmitSchedule = retransmitSchedule,
             reliableMaxMessageBytes = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES,
+            warningLimit = unlimitedWarnings(),
         )
         coordinator.accept(origin, "Iam channel-flood")
         val random = Random(2040)

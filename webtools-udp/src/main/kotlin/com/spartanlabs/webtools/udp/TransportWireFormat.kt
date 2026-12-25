@@ -34,7 +34,7 @@ object TransportWireFormat {
 
     /**
      * The unreliable channel id this build emits, always `0x00`. A receiver drops a datagram
-     * whose channel byte is non-zero, with a WARN; see `docs/webtools-udp-protocol.md` for the
+     * whose channel byte is non-zero, with a warning; see `docs/webtools-udp-protocol.md` for the
      * full channel-byte contract.
      */
     const val DEFAULT_UNRELIABLE_CHANNEL: Byte = 0x00

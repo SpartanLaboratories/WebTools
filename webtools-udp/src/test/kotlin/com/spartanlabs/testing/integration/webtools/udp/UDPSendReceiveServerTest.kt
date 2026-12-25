@@ -1,7 +1,11 @@
 package com.spartanlabs.testing.integration.webtools.udp
 
 import com.spartanlabs.testing.support.webtools.udp.captureLogsOf
+import com.spartanlabs.testing.support.webtools.udp.collectLogsOf
+import com.spartanlabs.testing.support.webtools.udp.countedRepeats
+import com.spartanlabs.testing.support.webtools.udp.fullWarnings
 import com.spartanlabs.testing.support.webtools.udp.hasWarnContaining
+import com.spartanlabs.webtools.udp.DatagramWarning
 import com.spartanlabs.webtools.udp.UDPSendReceiveServer
 import org.junit.jupiter.api.Tag
 import org.slf4j.LoggerFactory
@@ -11,6 +15,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 // Level 3 - drives real UDP sockets over loopback through the send/receive server.
@@ -129,6 +134,35 @@ class UDPSendReceiveServerTest {
                 val delivered = roundTrip(receiver, sender, "y".repeat(2048))
                 assertTrue(delivered.toByteArray(Charsets.UTF_8).size <= 512, "message truncated to the buffer size")
                 assertTrue(events.hasWarnContaining("may have been truncated"), "truncation WARN was logged")
+            }
+        } finally {
+            receiver.close()
+            sender.close()
+        }
+    }
+
+    @Test
+    fun `two truncated datagrams give one WARN, and stopListening writes a count of 1`() {
+        val receiverPort = 41247
+        val senderPort = 41248
+        val receiver = UDPSendReceiveServer(loopback, senderPort, receiverPort, receiveBufferBytes = 512)
+        val sender = UDPSendReceiveServer(loopback, receiverPort, senderPort)
+        try {
+            collectLogsOf(UDPSendReceiveServer::class.java) { collector ->
+                val delivered = LinkedBlockingQueue<String>()
+                assertTrue(receiver.startListening { message, _ -> delivered.add(message) }.isSuccess)
+                repeat(2) { assertTrue(sender.send("y".repeat(2048)).isSuccess) }
+                repeat(2) { assertNotNull(delivered.poll(5, TimeUnit.SECONDS), "a truncated datagram is still delivered") }
+
+                assertTrue(receiver.stopListening().isSuccess)
+
+                assertTrue(collector.await { it.countedRepeats(DatagramWarning.POSSIBLY_TRUNCATED.phrase) == 1L })
+                assertEquals(
+                    1,
+                    collector.events.fullWarnings(
+                        "Datagram from {} filled the {}-byte receive buffer and may have been truncated",
+                    ),
+                )
             }
         } finally {
             receiver.close()

@@ -33,9 +33,10 @@ package com.spartanlabs.webtools.udp
  * longer a wire concept — application text rides an [UNRELIABLE] frame like any
  * other bytes.
  *
- * A reserved tag is dropped, never dispatched: the server logs it at WARN, the client at
- * DEBUG. See `docs/webtools-udp-protocol.md` for the complete reserved-range table and the
- * full malformed-input handling.
+ * A reserved tag is dropped, never dispatched: the server logs it at WARN, subject to
+ * its limit on repeated warnings, the client at DEBUG. See
+ * `docs/webtools-udp-protocol.md` for the complete reserved-range table and the full
+ * malformed-input handling.
  *
  * A future **minor** release may add a live tag from one of the reserved ranges above (e.g. a
  * new [DeliveryMode]'s wire representation). Keep an `else` branch in any `when` over

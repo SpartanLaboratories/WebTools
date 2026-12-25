@@ -1,6 +1,6 @@
 // webtools-udp — C4 model as code (Structurizr DSL).
 // Source of truth for the structure shown on docs/dashboards/webtools-udp/. The page's C4 tab is rendered from this file.
-// As-is at WebTools master 98b7749 (2026-11-22), webtools-udp 2.0.1a (#39: the client drops every datagram not from its server before reading its tag; #99 before it added the javadoc jar of the Dokka reference). #61 moved its build file onto the webtools.kotlin-jvm-library convention plugin, and #47 compiles it to the Java 11 floor. Code is authoritative on any conflict.
+// As-is at WebTools feat/issue-41-rate-bound-drop-warnings 1e86e9b (2026-12-25), webtools-udp 2.1.0 (#41: the warnings that incoming datagrams can repeat are limited per kind; #39 before it: the client drops every datagram not from its server before reading its tag). #61 moved its build file onto the webtools.kotlin-jvm-library convention plugin, and #47 compiles it to the Java 11 floor. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -13,7 +13,7 @@ workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three indepe
             scraping = container "webtools-scraping" "Connector: open a URL and read it line by line, plus one-shot get, skrape and image download helpers." "Kotlin/JVM library · 1.0.0a"
             browser  = container "webtools-browser"  "WebViewer: renders a URL in headless Chrome and returns the screenshot." "Kotlin/JVM library · 1.0.0a"
             gradleBuild    = container "Gradle build" "Builds, tests and publishes every module; the included build-logic build holds the convention plugins the modules apply, at the Java 11 floor. Publishes nothing of its own." "Gradle 9.7.1 · Kotlin 2.2.0 · Java floor 11" "Internal"
-            udp      = container "webtools-udp" "Multi-connection UDP transport: text handshake onto one common port, then framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probe and idle detection." "Kotlin/JVM library · 2.0.1a · Java 11 bytecode · wire protocol 2" {
+            udp      = container "webtools-udp" "Multi-connection UDP transport: text handshake onto one common port, then framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probe and idle detection, and a limit on repeated warnings." "Kotlin/JVM library · 2.1.0 · Java 11 bytecode · wire protocol 2" {
 
                 // ---- public surface ----
                 server      = component "MultiConnectionUDPServer" "Binds the common port 9998; owns the listener and dispatch threads and three lazily created schedulers; exposes start* / pushToAll* / stop; subclass hooks onClientConnect, admit, onClientDisconnect." "abstract class" "Public"
@@ -29,6 +29,8 @@ workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three indepe
                 engine      = component "ReliableChannelEngine" "One reliable plane per connection: send, ack processing, retransmit tick, reorder, close. Parts: RetransmitBuffer, ReorderBuffer, RtoEstimator, SerialSequence." "internal · @Synchronized · lock order engine → buffer" "Internal"
                 scheduler   = component "PeriodicScheduler" "Per-endpoint repeating-task seam: schedule (poll-divided, keepalive) and scheduleTick (exact cadence, probe and retransmit), each on one lazily created daemon thread." "internal class" "Internal"
                 quality     = component "LinkQualityTracker" "The probe's RTT and loss estimator (Rtt maths); snapshot exposed as LinkQuality." "internal class" "Internal"
+                limit       = component "RepeatedWarningLimit" "Bounds the warnings incoming datagrams can repeat: per WarningKind, the first in full at WARN, further ones in the window at DEBUG and counted, then one WARN with the count. One per server, client and UDPSendReceiveServer." "internal class · 16 kinds · lock order engine → limit → schedule" "Internal"
+                timer       = component "OneShotScheduler" "The run-once timer behind the count, on one daemon thread that exists only while a count is open: mcups-warnings, mcupc-warnings or udpsrs-warnings." "internal class · implements OneShotSchedule" "Internal"
                 timing      = component "Timing rules" "KeepAlive, Liveness and HandshakeProtocol — pure timing and parsing rules." "internal" "Internal"
 
                 // ---- planned, not built ----
@@ -67,6 +69,14 @@ workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three indepe
         webtools.udp.engine -> webtools.udp.wire "ReliableWireFormat"
         webtools.udp.coordinator -> webtools.udp.timing "Applies"
 
+        // Repeated warnings
+        webtools.udp.server -> webtools.udp.limit "Owns 1, shared with its socket, the coordinator and every engine"
+        webtools.udp.client -> webtools.udp.limit "Owns 1, shared with its engine"
+        webtools.udp.sendreceive -> webtools.udp.limit "Owns 1"
+        webtools.udp.coordinator -> webtools.udp.limit "Writes its 8 warnings through"
+        webtools.udp.engine -> webtools.udp.limit "Writes its 3 warnings through"
+        webtools.udp.limit -> webtools.udp.timer "Owns 1; schedules each open count"
+
         // The wire
         webtools.udp.server -> peer "UDP datagrams, port 9998"
         webtools.udp.client -> peer "UDP datagrams"
@@ -92,7 +102,7 @@ workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three indepe
             autoLayout lr
         }
 
-        component webtools.udp "Components" "webtools-udp as built at master 98b7749; the planned protocol core is drawn dashed." {
+        component webtools.udp "Components" "webtools-udp as built at feat/issue-41-rate-bound-drop-warnings 1e86e9b; the planned protocol core is drawn dashed." {
             include *
             autoLayout tb
         }

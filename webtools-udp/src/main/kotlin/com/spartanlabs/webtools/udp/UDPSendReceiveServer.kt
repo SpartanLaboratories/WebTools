@@ -17,15 +17,19 @@ import java.net.SocketException
  *
  * ### Maximum payload
  * A received datagram is decoded whole up to **65507 bytes** (the maximum UDP
- * payload over IPv4, and the default [receiveBufferBytes]). A datagram larger
- * than the configured buffer is delivered **truncated, not rejected** (a WARN is
- * logged). For real-network use keep frames under the path MTU (**~1200 bytes**)
+ * payload over IPv4, and the default [receiveBufferBytes]), and the text is then
+ * trimmed of leading and trailing whitespace. A datagram larger
+ * than the configured buffer is delivered **truncated, not rejected** (a warning is
+ * logged; see "Repeated warnings"). For real-network use keep frames under the path MTU (**~1200 bytes**)
  * to avoid IP fragmentation and the loss it brings.
  *
- * @param targetAddress the address messages sent via [send] are delivered to
- * @param sendPort the port on [targetAddress] that messages sent via [send] are delivered to
- * @param listenPort the local port this server binds to receive incoming datagrams
- * @param receiveBufferBytes size of the datagram receive buffer, 512..65507; defaults to 65507
+ * ### Repeated warnings
+ * The warning for a truncated datagram is written in full at WARN once. Further ones inside the
+ * window (`repeatedWarningWindowMillis`, 10 seconds by default) are written at DEBUG and counted, and
+ * one WARN gives the count when the window ends, or from [stopListening]. After a window in which
+ * nothing was held back, the next one is written in full again. A daemon thread `udpsrs-warnings`
+ * exists only while such a count is open. A window of `0` writes every warning in full; a negative
+ * one throws [IllegalArgumentException] before a port is bound.
  *
  * ### No [DeliveryMode] / [UdpChannel] surface, by design
  * This type deliberately has no reliable-ordered channel, and never will. It is a
@@ -36,13 +40,56 @@ import java.net.SocketException
  * both; giving this type one would mean standing up a second, parallel
  * reliability stack for a primitive nobody builds a session on. See
  * `docs/webtools-udp-architecture.md` for the full reasoning.
+ *
+ * @param targetAddress the address messages sent via [send] are delivered to
+ * @param sendPort the port on [targetAddress] that messages sent via [send] are delivered to
+ * @param listenPort the local port this server binds to receive incoming datagrams
+ * @param receiveBufferBytes size of the datagram receive buffer, 512..65507; defaults to 65507
+ * @param repeatedWarningWindowMillis the window for repeated warnings in milliseconds; a constructor
+ * without it uses [MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], `0` turns the limit off
  */
-class UDPSendReceiveServer @JvmOverloads constructor(
+class UDPSendReceiveServer
+/**
+ * A socket pair with its own window for repeated warnings; see "Repeated warnings" in the class documentation.
+ *
+ * @param targetAddress the address [send] delivers to
+ * @param sendPort the port [send] delivers to
+ * @param listenPort the local port to receive on
+ * @param receiveBufferBytes size of the datagram receive buffer, 512..65507
+ * @param repeatedWarningWindowMillis how long, in milliseconds, further truncation warnings are held back;
+ * `0` writes every one in full
+ * @throws java.net.SocketException if a socket could not be bound
+ * @throws IllegalArgumentException if `receiveBufferBytes` is out of its range, or
+ * `repeatedWarningWindowMillis` is negative
+ */
+constructor(
     private val targetAddress: InetAddress,
     private val sendPort: Int,
     private val listenPort: Int,
     private val receiveBufferBytes: Int = MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES,
+    repeatedWarningWindowMillis: Long,
 ) : AutoCloseable {
+    /**
+     * A socket pair whose window for repeated warnings is
+     * [MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS].
+     *
+     * @param targetAddress the address [send] delivers to
+     * @param sendPort the port [send] delivers to
+     * @param listenPort the local port to receive on
+     * @param receiveBufferBytes size of the datagram receive buffer, 512..65507
+     * @throws java.net.SocketException if a socket could not be bound
+     * @throws IllegalArgumentException if `receiveBufferBytes` is out of its range
+     */
+    @JvmOverloads
+    constructor(
+        targetAddress: InetAddress,
+        sendPort: Int,
+        listenPort: Int,
+        receiveBufferBytes: Int = MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES,
+    ) : this(
+        targetAddress, sendPort, listenPort, receiveBufferBytes,
+        MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS,
+    )
 
     init {
         require(
@@ -53,6 +100,9 @@ class UDPSendReceiveServer @JvmOverloads constructor(
                 "${MultiConnectionUDPServer.MAX_UDP_PAYLOAD_BYTES}, was $receiveBufferBytes"
         }
     }
+
+    /** Built before the sockets, so that a negative window is rejected before a port is bound. */
+    private val warningLimit = RepeatedWarningLimit(repeatedWarningWindowMillis, OneShotScheduler("udpsrs-warnings"))
 
     /** Socket used exclusively for outgoing datagrams. */
     private val sendSocket = DatagramSocket()
@@ -71,7 +121,8 @@ class UDPSendReceiveServer @JvmOverloads constructor(
      * Sends raw bytes to [targetAddress]:[sendPort].
      * @param byteArray the payload to send
      * @return [Result.success] if the datagram was handed to the socket, or
-     * [Result.failure] holding the [java.io.IOException] that prevented it
+     * [Result.failure] holding what prevented it: a [java.io.IOException], or an
+     * [IllegalArgumentException] if [sendPort] is out of range
      */
     fun send(byteArray: ByteArray): Result<Unit> {
         log.trace("Sending {} byte(s) to {}:{}", byteArray.size, targetAddress, sendPort)
@@ -90,8 +141,8 @@ class UDPSendReceiveServer @JvmOverloads constructor(
 
     /**
      * Starts a background thread that blocks on [listenSocket]'s receive, decoding
-     * each incoming datagram as a UTF-8 string and passing it to [onMessage] along
-     * with the sender's address.
+     * each incoming datagram as a UTF-8 string and passing it, trimmed of leading and
+     * trailing whitespace, to [onMessage] along with the sender's address.
      *
      * @param onMessage invoked on the listener thread for every datagram received
      * @return [Result.success] once the listener thread is running, or
@@ -126,7 +177,8 @@ class UDPSendReceiveServer @JvmOverloads constructor(
                 listenSocket.receive(packet)
                 // Dead at the default 65507 buffer; fires only when a smaller buffer is configured.
                 if (packet.length == buffer.size && buffer.size < MultiConnectionUDPServer.MAX_UDP_PAYLOAD_BYTES) {
-                    log.warn(
+                    warningLimit.warn(
+                        log, DatagramWarning.POSSIBLY_TRUNCATED,
                         "Datagram from {} filled the {}-byte receive buffer and may have been truncated",
                         packet.socketAddress, buffer.size,
                     )
@@ -149,25 +201,32 @@ class UDPSendReceiveServer @JvmOverloads constructor(
     }
 
     /**
-     * Signals the background listener loop to stop and closes [listenSocket],
-     * interrupting any in-progress blocking `receive()` call.
-     * @return [Result.success] if the listen socket was released, or the failure that prevented it
+     * Signals the background listener loop to stop, closes [listenSocket], interrupting any in-progress
+     * blocking `receive()` call, writes any open count of repeated warnings and ends the `udpsrs-warnings`
+     * thread that writes them (once a count it is already writing is out). From then on each warning is
+     * written in full.
+     * @return [Result.success] if the listen socket was released, or the failure that prevented it; a lost
+     * warning count is not reported
      */
     fun stopListening(): Result<Unit> {
         log.info("Stopping listener on port {}", listenPort)
         listening = false
-        return runCatching { listenSocket.close() }
+        val socketClosed = runCatching { listenSocket.close() }
             .onFailure { cause -> log.error("Could not close the listen socket on port {}", listenPort, cause) }
+        val warningLimitClosed = runCatching { warningLimit.close() }
+            .onFailure { log.warn("Could not cleanly close the repeated-warning limit", it) }
+        return socketClosed.flatMap { warningLimitClosed }
     }
 
     /**
-     * Stops listening, closes both the send and listen sockets, and waits (up to
+     * Stops listening (which writes any open count of repeated warnings and ends the thread that
+     * writes them, see [stopListening]), closes both the send and listen sockets, and waits (up to
      * [LISTENER_JOIN_TIMEOUT_MILLIS]) for the listener thread to terminate.
      *
      * Both sockets are released even if one of the steps fails, so a partial
      * failure never leaks a bound port.
      *
-     * @return [Result.success] if every step succeeded, or the first failure encountered
+     * @return [Result.success] if every step succeeded, or the first failure; a lost warning count is not reported
      */
     fun shutDown(): Result<Unit> {
         log.debug("Closing UDPSendReceiveServer for port {}", listenPort)

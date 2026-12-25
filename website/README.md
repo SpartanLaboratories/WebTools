@@ -52,7 +52,7 @@ Install snippets and nothing else. Bump them together with the `version` of the 
 file at each release:
 
 ```bash
-grep -rn "2\.0\.1\|1\.0\.0" website/index.html
+grep -rn "2\.1\.0\|1\.0\.0" website/index.html
 ```
 
 Each module versions on its own: `webtools-udp`, `webtools-http`, `webtools-feeds`,
