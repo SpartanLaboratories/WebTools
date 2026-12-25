@@ -1,6 +1,6 @@
 // webtools-udp — C4 model as code (Structurizr DSL).
 // Source of truth for the structure shown on docs/dashboards/webtools-udp/. The page's C4 tab is rendered from this file.
-// As-is at WebTools feat/issue-41-rate-bound-drop-warnings 1e86e9b (2026-12-25), webtools-udp 2.1.0 (#41: the warnings that incoming datagrams can repeat are limited per kind; #39 before it: the client drops every datagram not from its server before reading its tag). #61 moved its build file onto the webtools.kotlin-jvm-library convention plugin, and #47 compiles it to the Java 11 floor. Code is authoritative on any conflict.
+// As-is at WebTools master 314d265 (2026-12-25), webtools-udp 2.1.0 (#41: the warnings that incoming datagrams can repeat are limited per kind; #39 before it: the client drops every datagram not from its server before reading its tag). #61 moved its build file onto the webtools.kotlin-jvm-library convention plugin, and #47 compiles it to the Java 11 floor. Code is authoritative on any conflict.
 workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three independent single-concern artifacts and built by one Gradle build." {
 
     !identifiers hierarchical
@@ -102,7 +102,7 @@ workspace "WebTools" "Kotlin/JVM internet I/O helpers, published as three indepe
             autoLayout lr
         }
 
-        component webtools.udp "Components" "webtools-udp as built at feat/issue-41-rate-bound-drop-warnings 1e86e9b; the planned protocol core is drawn dashed." {
+        component webtools.udp "Components" "webtools-udp as built at master 314d265; the planned protocol core is drawn dashed." {
             include *
             autoLayout tb
         }

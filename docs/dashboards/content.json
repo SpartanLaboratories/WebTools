@@ -781,7 +781,7 @@
             "from": "gradle-build",
             "to": "maven-central",
             "label": "signed jars · POM · .module",
-            "n": "Each module goes out as io.github.spartanlaboratories:<artifact>:<version>. Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0, webtools-scraping 1.0.0 and webtools-browser 1.0.0, all Java 23 bytecode, and, with the floor, webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0; webtools-udp 2.1.0 and the archived two's 1.0.0a are not published yet."
+            "n": "Each module goes out as io.github.spartanlaboratories:<artifact>:<version>. Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0, webtools-scraping 1.0.0 and webtools-browser 1.0.0, all Java 23 bytecode, and, with the floor, webtools-udp 2.0.1, 2.0.1a and 2.1.0, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0; the archived two's 1.0.0a are not published."
           }
         ],
         "phases": [
@@ -848,7 +848,7 @@
                   "cells": [
                     "{swatch system=webtools-udp|}webtools-udp",
                     "`2.1.0`",
-                    "`2.0.1a`",
+                    "`2.1.0`",
                     "a letter for a fix (2.0.1 → 2.0.1a, the client's origin screen), the third number for a minor change (2.0.0a → 2.0.1, the Dokka javadoc jar), the second for a feature (2.0.1a → 2.1.0, the window for repeated warnings), the major for a break"
                   ]
                 },
@@ -896,7 +896,7 @@
             {
               "id": "central-lags-build-for-archived",
               "kind": "note",
-              "text": "**Central lags the build for webtools-udp and the archived two:** 2.1.0 and their 1.0.0a are in the build only. Maven Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0 and the archived two at 1.0.0, all Java 23 bytecode, and, on the Java 11 floor, webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0. A consumer of a lettered version requests it `strictly`, since a letter orders below the plain version.",
+              "text": "**Central lags the build for the archived two:** their 1.0.0a are in the build only. Maven Central holds webtools-udp 1.0.0, 1.1.0 and 2.0.0 and the archived two at 1.0.0, all Java 23 bytecode, and, on the Java 11 floor, webtools-udp 2.0.1, 2.0.1a and 2.1.0, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0. A consumer of a lettered version requests it `strictly`, since a letter orders below the plain version.",
               "phase": "stop"
             }
           ]
@@ -997,7 +997,7 @@
             {
               "id": "udp",
               "name": "webtools-udp",
-              "sub": "2.1.0 in the build · 2.0.1a on Central",
+              "sub": "2.1.0 in the build and on Central",
               "detail": "io.github.spartanlaboratories:webtools-udp. No dependency beyond the two api ones. 2.1.0 is Java 11 bytecode, as are 2.0.1 and 2.0.1a; 2.0.0 and older are Java 23.",
               "at": {"x": 40, "y": 150},
               "size": {"width": 200, "height": 50},
@@ -1604,7 +1604,7 @@
               "system": "webtools-udp",
               "cells": [
                 {"text": "udp", "head": true},
-                "`2.1.0`, `2.0.1a` on Central, Java 11 bytecode, wire protocol 2. A letter for a fix, the third number for a minor change, the second for a feature. Deprecate, don't break: eight members deprecated in 2.0.0 go at 3.0.0."
+                "`2.1.0`, on Maven Central since 2026-12-25, Java 11 bytecode, wire protocol 2. A letter for a fix, the third number for a minor change, the second for a feature. Deprecate, don't break: eight members deprecated in 2.0.0 go at 3.0.0."
               ]
             },
             {
@@ -1865,7 +1865,7 @@
         {
           "id": "what-build-makes-at-346a09a",
           "kind": "text",
-          "text": "What the build makes at 1e86e9b (webtools-udp 2.1.0, the archived two's 1.0.0a, webtools-http 1.0.0a and webtools-feeds 1.0.0) is Java 11 bytecode whose variants declare `org.gradle.jvm.version` 11; so are webtools-udp 2.0.1 and 2.0.1a, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0 on Central, and the releases on Central before them are Java 23 bytecode declaring 23."
+          "text": "What the build makes at 314d265 (webtools-udp 2.1.0, the archived two's 1.0.0a, webtools-http 1.0.0a and webtools-feeds 1.0.0) is Java 11 bytecode whose variants declare `org.gradle.jvm.version` 11; so are webtools-udp 2.0.1, 2.0.1a and 2.1.0, webtools-http 1.0.0 and 1.0.0a, and webtools-feeds 1.0.0 on Central, and the releases on Central before them are Java 23 bytecode declaring 23."
         }
       ]
     },
@@ -2117,7 +2117,7 @@
     {
       "id": "unscheduled-issues",
       "title": "Unscheduled issues",
-      "sub": "31 open · 2026-12-25",
+      "sub": "30 open · 2026-12-25",
       "body": [
         {
           "id": "issues",
@@ -2340,15 +2340,6 @@
               "repo": "SpartanLaboratories/WebTools",
               "title": "MultiConnectionUDPServer.stop() blocks ~1 s joining the listener before closing the socket",
               "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "bug", "text": "▲ bug", "kind": "bug"}]
-            },
-            {
-              "id": "webtools-41",
-              "issue": 41,
-              "repo": "SpartanLaboratories/WebTools",
-              "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
-              "badges": [{"id": "udp", "text": "udp", "system": "webtools-udp"}, {"id": "untyped", "text": "untyped"}],
-              "board": true,
-              "note": "lands with this board: the limit on repeated warnings; webtools-udp 2.1.0"
             }
           ]
         },

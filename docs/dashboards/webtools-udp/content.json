@@ -8,7 +8,7 @@
     "function": "A multi-connection UDP transport for the JVM: many clients handshake onto one server port, then exchange framed datagrams over unreliable and reliable-ordered channels, with opt-in keepalive, link-quality probing and idle detection, and a limit, on by default, on the warnings that incoming datagrams can repeat.",
     "chips": [
       {"from": "version"},
-      {"id": "maven-central", "label": "Maven Central", "value": "**2.0.1a**"},
+      {"id": "maven-central", "label": "Maven Central", "value": "**2.1.0**"},
       {"id": "wire-protocol", "label": "wire protocol", "value": "**2**"},
       {"id": "common-port", "label": "common port", "value": "**9998**"},
       {"id": "platform", "label": "platform", "value": "**Kotlin/JVM** · Java 11 bytecode"},
@@ -19,7 +19,7 @@
     ]
   },
   "figures": [
-    {"id": "source", "label": "Source", "value": "39 files", "note": "5,889 lines · one package"},
+    {"id": "source", "label": "Source", "value": "39 files", "note": "5,874 lines · one package"},
     {"id": "types", "label": "Types", "value": "18 public", "note": "30 internal", "bar": [{"share": 38, "tone": "ink"}, {"share": 62, "tone": "line"}]},
     {
       "id": "threads",
@@ -30,7 +30,7 @@
     },
     {"id": "datagram-tags", "label": "Datagram tags", "value": "6 in use", "note": "0x80 · 0x81 · 0x82 · 0x90 · 0xA0 · 0xA1"},
     {"id": "tests", "label": "Tests", "value": "107 classes", "note": "across all 7 test sets"},
-    {"id": "open-issues", "label": "Open issues", "value": "16", "note": "9 bugs · 1 planned system · 6 untyped"}
+    {"id": "open-issues", "label": "Open issues", "value": "15", "note": "9 bugs · 1 planned system · 5 untyped"}
   ],
   "sides": {
     "server": "server endpoint",
@@ -1682,7 +1682,7 @@
           "items": [
             {
               "id": "2-0-1a-in-build",
-              "text": "`2.1.0` in the build, not on Maven Central yet; `2.0.1a` is the latest there, since 2026-11-23. 2.1.0 is additive: every earlier constructor form stays, and nothing changes on the wire. Wire protocol 2: a 1.x peer fails `handshake()` with `IncompatibleProtocolException`. From 2.0.1a a server must reply from the address and port the client sent to: the client drops anything else."
+              "text": "`2.1.0`, on Maven Central since 2026-12-25, the latest there; before it `2.0.1a`, since 2026-11-23. 2.1.0 is additive: every earlier constructor form stays, and nothing changes on the wire. Wire protocol 2: a 1.x peer fails `handshake()` with `IncompatibleProtocolException`. From 2.0.1a a server must reply from the address and port the client sent to: the client drops anything else."
             },
             {
               "id": "fewer-warn-lines",
@@ -1869,7 +1869,7 @@
     {
       "id": "unscheduled-issues",
       "title": "Unscheduled issues",
-      "sub": "15 open · 2026-12-25",
+      "sub": "14 open · 2026-12-25",
       "body": [
         {
           "id": "issues",
@@ -1974,15 +1974,6 @@
               "repo": "SpartanLaboratories/WebTools",
               "title": "MultiConnectionUDPServer.stop() blocks ~1 s joining the listener before closing the socket",
               "badges": [{"id": "bug", "text": "▲ bug", "kind": "bug"}]
-            },
-            {
-              "id": "webtools-41",
-              "issue": 41,
-              "repo": "SpartanLaboratories/WebTools",
-              "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
-              "badges": [{"id": "untyped", "text": "untyped"}],
-              "board": true,
-              "note": "lands with this board: the limit on repeated warnings; version 2.1.0"
             }
           ]
         }
