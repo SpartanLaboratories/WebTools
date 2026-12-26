@@ -42,8 +42,8 @@ jobs:
     name: Release
     permissions:
       contents: write        # for the tags and the releases; the rehearsal takes less
-    # SpartanLaboratories/.github, pinned to the commit
-    uses: SpartanLaboratories/.github/.github/workflows/library-release.yml@8a21f605e5b6d4361a5df9412fdf4e677da9ea6c
+    # From main: a change to the shared workflow needs none here. GitHub lets no workflow tag a commit older than a change to this file.
+    uses: SpartanLaboratories/.github/.github/workflows/library-release.yml@main
     with:
       commit: ${{ inputs.commit || github.sha }}
       coordinates: ${{ inputs.coordinates || '' }}
