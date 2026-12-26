@@ -27,8 +27,8 @@ API reference and project site: <https://spartanlaboratories.github.io/WebTools/
 dependencies {
     implementation("io.github.spartanlaboratories:webtools-udp:2.1.0")
     // and/or
-    implementation("io.github.spartanlaboratories:webtools-scraping:1.0.0")
-    implementation("io.github.spartanlaboratories:webtools-browser:1.0.0")
+    implementation("io.github.spartanlaboratories:webtools-scraping:1.0.0a")
+    implementation("io.github.spartanlaboratories:webtools-browser:1.0.0a")
     implementation("io.github.spartanlaboratories:webtools-http:1.0.0a")
     // tests only (Gradle): fakes, a virtual clock, .http fixtures and a recorder
     testImplementation(testFixtures("io.github.spartanlaboratories:webtools-http:1.0.0a"))
@@ -36,9 +36,9 @@ dependencies {
 }
 ```
 
-Requires JDK 11 or newer (`webtools-scraping` and `webtools-browser` 1.0.0: JDK 23 or newer). Built with Kotlin 2.2.
-Gradle sorts `webtools-http` `1.0.0a` below `1.0.0`, so request it `strictly` if another dependency asks for the
-plain version, as `webtools-feeds` 1.0.0 does.
+Requires JDK 11 or newer. Built with Kotlin 2.2.
+Gradle sorts `1.0.0a` below `1.0.0`, so request `webtools-http`, `webtools-scraping` or `webtools-browser` `1.0.0a`
+`strictly` if another dependency asks for the plain version, as `webtools-feeds` 1.0.0 does for `webtools-http`.
 
 `webtools-http` is a Kotlin Multiplatform module that publishes `webtools-http` and `webtools-http-jvm`;
 a Gradle build resolves the right one itself, a Maven build depends on `webtools-http-jvm`. Its `okhttp-jvm`
@@ -64,11 +64,11 @@ Recording is off unless `WEBTOOLS_HTTP_RECORD` has a recognised value, and never
 or Gradle skips them as up to date when only the variable changed.
 
 The Java 11 floor starts with `webtools-udp` 2.0.1: Java 11 bytecode (class-file major 55), compiled
-against the Java 11 API, as are `webtools-http` and `webtools-feeds`. The earlier releases on Maven
+against the Java 11 API, as are `webtools-http` and `webtools-feeds`. The floor also holds from `webtools-scraping`
+and `webtools-browser` 1.0.0a. The earlier releases on Maven
 Central — `webtools-udp` 1.0.0, 1.1.0 and 2.0.0, `webtools-scraping` 1.0.0 and `webtools-browser`
 1.0.0 — are Java 23 bytecode and fail to load on JDK 22 or older with
-`UnsupportedClassVersionError`. The Java 11 builds of the two archived modules are `1.0.0a` in this
-repository and have not been published. Building the repository needs a JDK 17 to 26; see [Java floor](#java-floor).
+`UnsupportedClassVersionError`. Building the repository needs a JDK 17 to 26; see [Java floor](#java-floor).
 
 `webtools-udp 2.0.0` is a **wire break** for everything after the handshake — see [Migrating to
 2.0](#migrating-to-20). Both ends of a connection must be on `2.0.0`+; a `1.x` ↔ `2.x` pairing
