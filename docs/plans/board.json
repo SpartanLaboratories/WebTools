@@ -1,11 +1,11 @@
 {
   "schema": "work-board/1",
   "repo": "SpartanLaboratories/WebTools",
-  "generated": "2026-12-29T17:11:04Z",
+  "generated": "2026-12-29T22:27:11Z",
   "asOf": "2026-12-29",
   "tree": {
     "ref": "master",
-    "sha": "8116494"
+    "sha": "07f872d"
   },
   "links": {
     "repoBoard": "../dashboards/index.html",
@@ -3101,16 +3101,90 @@
       },
       "group": "other",
       "order": 17
+    },
+    {
+      "issue": 128,
+      "title": "Move the JVM modules onto the build framework",
+      "state": "OPEN",
+      "created": "2026-12-25",
+      "parent": null,
+      "waitsOn": [
+        {
+          "issue": 68,
+          "repo": "SpartanLaboratories/SpartanLabsBuildFramework",
+          "state": "CLOSED",
+          "stateReason": "COMPLETED",
+          "closedAt": "2026-12-28T06:35:14Z",
+          "build": "clear",
+          "locality": "local-organization"
+        },
+        {
+          "issue": 36,
+          "repo": "SpartanLaboratories/.github",
+          "state": "CLOSED",
+          "stateReason": "COMPLETED",
+          "closedAt": "2026-12-26T16:22:40Z",
+          "build": "clear",
+          "locality": "local-organization"
+        }
+      ],
+      "blocks": [
+        {
+          "issue": 65,
+          "repo": "SpartanLaboratories/SpartanLabsBuildFramework",
+          "state": "OPEN",
+          "hold": "blocks"
+        },
+        {
+          "issue": 129,
+          "state": "OPEN",
+          "hold": "blocks"
+        }
+      ],
+      "board": null,
+      "folder": null,
+      "branch": "feat/issue-128-jvm-modules-on-the-framework",
+      "system": "gradle-build",
+      "step": null,
+      "detail": "",
+      "qa": [],
+      "status": "in-progress",
+      "tracker": {
+        "branch": "feat/issue-128-jvm-modules-on-the-framework",
+        "pr": null
+      },
+      "active": false,
+      "landed": null,
+      "reconciliation": null,
+      "systemName": "Gradle build",
+      "run": null,
+      "group": "other",
+      "order": 18
     }
   ],
   "roadmap": [],
   "unscheduled": [
     {
+      "issue": 141,
+      "title": "webtools-feeds: the tests that start a JVM fail where JAVA_TOOL_OPTIONS or _JAVA_OPTIONS is set",
+      "labels": [],
+      "created": "2026-12-29",
+      "system": "webtools-feeds"
+    },
+    {
+      "issue": 140,
+      "title": "webtools-udp: five burst tests fail on a machine whose loopback drops datagrams",
+      "labels": [],
+      "created": "2026-12-29",
+      "system": "webtools-udp"
+    },
+    {
       "issue": 138,
       "title": "Thirteen relative links in plan and research documents lead nowhere",
       "labels": [],
       "created": "2026-12-29",
-      "system": null
+      "system": null,
+      "unassigned": true
     },
     {
       "issue": 131,
@@ -3204,7 +3278,7 @@
       "title": "Group imports as the Commenting page sets out",
       "labels": [],
       "created": "2026-11-21",
-      "system": null
+      "system": "webtools"
     },
     {
       "issue": 108,
@@ -3218,21 +3292,21 @@
       "title": "Split each multiplatform library into a core module and device-family modules",
       "labels": [],
       "created": "2026-11-21",
-      "system": null
+      "system": "webtools"
     },
     {
       "issue": 106,
       "title": "Log through kotlin-logging instead of slf4j directly",
       "labels": [],
       "created": "2026-11-21",
-      "system": null
+      "system": "webtools"
     },
     {
       "issue": 105,
       "title": "Nothing checks that the inheritance-gated types keep their opt-in gate",
       "labels": [],
       "created": "2026-11-21",
-      "system": null
+      "system": "webtools"
     },
     {
       "issue": 104,
@@ -3375,6 +3449,407 @@
       ],
       "created": "2026-09-28",
       "system": "webtools-udp"
+    }
+  ],
+  "issues": [
+    {
+      "issue": 1,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-03",
+      "closedAt": "2026-09-04",
+      "title": "Handshake replies to the client-claimed address, not the datagram source: breaks any NAT'd client"
+    },
+    {
+      "issue": 3,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-04",
+      "closedAt": "2026-09-04",
+      "title": "2.0.0b: no public client-side handshake support; the reply-socket contract is prose-only"
+    },
+    {
+      "issue": 5,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-04",
+      "closedAt": "2026-09-05",
+      "title": "Registrations never prunes a stale/refused entry, so pushToAll can keep addressing dead origins"
+    },
+    {
+      "issue": 8,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-05",
+      "closedAt": "2026-09-06",
+      "title": "Expose a binary datagram path on Connection / MultiConnectionUDPClient"
+    },
+    {
+      "issue": 9,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-05",
+      "closedAt": "2026-09-07",
+      "title": "Receive buffer is hardcoded to 1024 bytes; larger datagrams are silently truncated"
+    },
+    {
+      "issue": 10,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-05",
+      "closedAt": "2026-09-07",
+      "title": "No connection-liveness detection or disconnect event"
+    },
+    {
+      "issue": 11,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-05",
+      "closedAt": "2026-09-07",
+      "title": "Handshake cannot be refused, and carries no credential; REGISTERED is always sent"
+    },
+    {
+      "issue": 12,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-05",
+      "closedAt": "2026-09-07",
+      "title": "Provide an opt-in scheduled keepalive instead of requiring callers to time KA themselves"
+    },
+    {
+      "issue": 13,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-05",
+      "closedAt": "2026-09-10",
+      "title": "Expose per-connection RTT and packet-loss estimates"
+    },
+    {
+      "issue": 14,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-05",
+      "closedAt": "2026-09-26",
+      "title": "Design discussion: a reliable-ordered sub-channel over the UDP transport"
+    },
+    {
+      "issue": 15,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-05",
+      "closedAt": "2026-09-05",
+      "title": "Split WebTools into three single-concern artifacts (webtools-udp / -scraping / -browser)"
+    },
+    {
+      "issue": 34,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-18",
+      "closedAt": "2026-09-24",
+      "title": "Link-quality probe fires at 4x its configured interval (probe tick never checks due-ness)"
+    },
+    {
+      "issue": 38,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-24",
+      "closedAt": "2026-10-20"
+    },
+    {
+      "issue": 39,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-24",
+      "closedAt": "2026-11-22"
+    },
+    {
+      "issue": 40,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-25",
+      "closedAt": "2026-09-26",
+      "title": "webtools-udp 2.0: receivers must drop non-zero channel-byte frames before the Stable Core freeze"
+    },
+    {
+      "issue": 41,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-26",
+      "closedAt": "2026-12-25"
+    },
+    {
+      "issue": 47,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-09-28",
+      "closedAt": "2026-10-23"
+    },
+    {
+      "issue": 48,
+      "state": "OPEN",
+      "created": "2026-09-28"
+    },
+    {
+      "issue": 49,
+      "state": "OPEN",
+      "created": "2026-09-28"
+    },
+    {
+      "issue": 50,
+      "state": "OPEN",
+      "created": "2026-10-20"
+    },
+    {
+      "issue": 52,
+      "state": "OPEN",
+      "created": "2026-10-20"
+    },
+    {
+      "issue": 53,
+      "state": "OPEN",
+      "created": "2026-10-20"
+    },
+    {
+      "issue": 54,
+      "state": "OPEN",
+      "created": "2026-10-20"
+    },
+    {
+      "issue": 55,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-20",
+      "closedAt": "2026-11-07"
+    },
+    {
+      "issue": 56,
+      "state": "OPEN",
+      "created": "2026-10-20"
+    },
+    {
+      "issue": 57,
+      "state": "OPEN",
+      "created": "2026-10-20"
+    },
+    {
+      "issue": 58,
+      "state": "OPEN",
+      "created": "2026-10-20"
+    },
+    {
+      "issue": 61,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-10-22"
+    },
+    {
+      "issue": 62,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-10-25"
+    },
+    {
+      "issue": 63,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-10-25"
+    },
+    {
+      "issue": 64,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-10-26"
+    },
+    {
+      "issue": 65,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-11-03"
+    },
+    {
+      "issue": 66,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-11-03"
+    },
+    {
+      "issue": 67,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-11-05"
+    },
+    {
+      "issue": 68,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-11-06"
+    },
+    {
+      "issue": 69,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-11-07"
+    },
+    {
+      "issue": 70,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-10-22",
+      "closedAt": "2026-11-07"
+    },
+    {
+      "issue": 80,
+      "state": "OPEN",
+      "created": "2026-10-23"
+    },
+    {
+      "issue": 81,
+      "state": "OPEN",
+      "created": "2026-10-25"
+    },
+    {
+      "issue": 87,
+      "state": "OPEN",
+      "created": "2026-11-02"
+    },
+    {
+      "issue": 91,
+      "state": "OPEN",
+      "created": "2026-11-05"
+    },
+    {
+      "issue": 93,
+      "state": "OPEN",
+      "created": "2026-11-06"
+    },
+    {
+      "issue": 99,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-11-08",
+      "closedAt": "2026-11-09"
+    },
+    {
+      "issue": 101,
+      "state": "OPEN",
+      "created": "2026-11-09"
+    },
+    {
+      "issue": 104,
+      "state": "OPEN",
+      "created": "2026-11-21"
+    },
+    {
+      "issue": 105,
+      "state": "OPEN",
+      "created": "2026-11-21"
+    },
+    {
+      "issue": 106,
+      "state": "OPEN",
+      "created": "2026-11-21"
+    },
+    {
+      "issue": 107,
+      "state": "OPEN",
+      "created": "2026-11-21"
+    },
+    {
+      "issue": 108,
+      "state": "OPEN",
+      "created": "2026-11-21"
+    },
+    {
+      "issue": 109,
+      "state": "OPEN",
+      "created": "2026-11-21"
+    },
+    {
+      "issue": 110,
+      "state": "OPEN",
+      "created": "2026-11-22"
+    },
+    {
+      "issue": 111,
+      "state": "OPEN",
+      "created": "2026-11-22"
+    },
+    {
+      "issue": 113,
+      "state": "OPEN",
+      "created": "2026-11-30"
+    },
+    {
+      "issue": 115,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-12-06",
+      "closedAt": "2026-12-22",
+      "title": "Facade call rethrows a transport's foreign CancellationException instead of returning a failure"
+    },
+    {
+      "issue": 116,
+      "state": "OPEN",
+      "created": "2026-12-13"
+    },
+    {
+      "issue": 122,
+      "state": "OPEN",
+      "created": "2026-12-23"
+    },
+    {
+      "issue": 124,
+      "state": "OPEN",
+      "created": "2026-12-24"
+    },
+    {
+      "issue": 126,
+      "state": "OPEN",
+      "created": "2026-12-24"
+    },
+    {
+      "issue": 128,
+      "state": "OPEN",
+      "created": "2026-12-25"
+    },
+    {
+      "issue": 129,
+      "state": "OPEN",
+      "created": "2026-12-25"
+    },
+    {
+      "issue": 130,
+      "state": "OPEN",
+      "created": "2026-12-25"
+    },
+    {
+      "issue": 131,
+      "state": "OPEN",
+      "created": "2026-12-25"
+    },
+    {
+      "issue": 138,
+      "state": "OPEN",
+      "created": "2026-12-29"
+    },
+    {
+      "issue": 140,
+      "state": "OPEN",
+      "created": "2026-12-29"
+    },
+    {
+      "issue": 141,
+      "state": "OPEN",
+      "created": "2026-12-29"
     }
   ]
 }
