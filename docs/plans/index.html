@@ -631,11 +631,11 @@ table.runrows tr.runrows-row.sel{background:color-mix(in srgb,var(--ink) 7%,tran
 {
   "schema": "work-board/1",
   "repo": "SpartanLaboratories/WebTools",
-  "generated": "2026-12-25T19:49:56Z",
-  "asOf": "2026-12-25",
+  "generated": "2026-12-29T17:11:04Z",
+  "asOf": "2026-12-29",
   "tree": {
-    "ref": "feat/issue-41-rate-bound-drop-warnings",
-    "sha": "1e86e9b"
+    "ref": "master",
+    "sha": "8116494"
   },
   "links": {
     "repoBoard": "../dashboards/index.html",
@@ -988,7 +988,8 @@ table.runrows tr.runrows-row.sel{background:color-mix(in srgb,var(--ink) 7%,tran
     {
       "issue": 41,
       "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
-      "state": "OPEN",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
       "created": "2026-09-26",
       "parent": null,
       "waitsOn": [],
@@ -998,9 +999,9 @@ table.runrows tr.runrows-row.sel{background:color-mix(in srgb,var(--ink) 7%,tran
       "branch": "feat/issue-41-rate-bound-drop-warnings",
       "system": "webtools-udp",
       "step": "document",
-      "detail": "Document: 6 of 7 stages done; Document commit current.",
+      "detail": "Document: 7 of 7 stages done; every stage done.",
       "since": "2026-12-25T18:33:22Z",
-      "updated": "2026-12-25T19:49:41Z",
+      "updated": "2026-12-25T19:53:24Z",
       "qa": [
         {
           "pass": 1,
@@ -3735,6 +3736,13 @@ table.runrows tr.runrows-row.sel{background:color-mix(in srgb,var(--ink) 7%,tran
   "roadmap": [],
   "unscheduled": [
     {
+      "issue": 138,
+      "title": "Thirteen relative links in plan and research documents lead nowhere",
+      "labels": [],
+      "created": "2026-12-29",
+      "system": null
+    },
+    {
       "issue": 131,
       "title": "verifyJavaFloor skips versioned classes that Java 11 loads",
       "labels": [],
@@ -3997,13 +4005,6 @@ table.runrows tr.runrows-row.sel{background:color-mix(in srgb,var(--ink) 7%,tran
       ],
       "created": "2026-09-28",
       "system": "webtools-udp"
-    },
-    {
-      "issue": 41,
-      "title": "webtools-udp: rate-bound the per-datagram-drop WARN logs on server and client",
-      "labels": [],
-      "created": "2026-09-26",
-      "system": "webtools-udp"
     }
   ]
 }
@@ -4052,6 +4053,9 @@ const plural=(n,one,many)=>`${n} ${Number(n)===1?one:(many||one+"s")}`;
 /* every title pair() shows is the issue's own, quoted verbatim and marked data-issue-title (GUIDANCE.md §4, "An issue's title is quoted
    verbatim"): a sizing named in it is a defect in the issue, which the checks flag rather than fail the board */
 const pair=(n,title,repo)=>{ const b=boardOf(n,repo), t=codeOnly(title), m=` data-issue-title="${esc(n)}"`; return `${ext(ghUrl(n,repo),ilabel(n,repo))} ${b?`<a href="${esc(b)}" title="#${esc(n)}: its issue board"${m}>${t}</a>`:`<span${m}>${t}</span>`}`; };
+/* the issues that landed together with one (plan/RULES.md §5, "Landed together"): the other issues its pull request closed, in words, each linked;
+   never a chain's StepBar nor a nested line, as they are no sub-issues of it */
+const landedWithText=(list,repo)=>{ const L=(Array.isArray(list)?list:[]).filter(n=>Number.isInteger(n)&&n>0).map(n=>ilink(n,repo)); return L.length?`landed together with ${L.length>1?`${L.slice(0,-1).join(", ")} and `:""}${L[L.length-1]}`:""; };
 /* #n and owner/repo#n are linked in one pass; "PR #n" is a pull request, never an issue's board */
 const rich=s=>String(s==null?"":s).split("`").map((p,i)=>i%2?`<code>${esc(p)}</code>`:esc(p).replace(/(^|[\s(>;,])(?:PR #(\d+)|([\w.-]+\/[\w.-]+)#(\d+)|#(\d+))\b/g,(m,a,pr,r,rn,n)=>a+(pr?ext(`https://github.com/${B.repo}/pull/${pr}`,`PR #${esc(pr)}`):r?ilink(rn,r):ilink(n)))).join("");
 const sysOf=sl=>SYS.find(s=>s.slug===sl);
@@ -4299,7 +4303,7 @@ function render(){
     const st=stOf(r), qa=qaShown(r);
       /* "closed" beside a clear dependency says nothing its pill does not: only a closing reason is kept there */
       const iss=(x,bub,dep)=>{ const cw=closedWord(x), say=cw&&!(dep&&x.build==="clear"&&cw==="closed"); return `<span class="dep-item">${ilink(x.issue,x.repo)} ${bub}${say?`<small>${esc(cw)}</small>`:""}</span>`; };
-      h+=`<tr class="run${st==="no-board"||st==="not-started"||st==="next"?" nob":""}" data-sys="${esc(r.system||"")}" style="--d:${e.depth}"${treeAttrs(e)}><td>${treeBtn(e)}<span class="t">${pair(r.issue,r.title)}</span>${e.x.kids.length?treeBelow(e.x):""}<div class="sub"><span class="${r.systemArchived?"sysarch":""}"><span class="sw" data-sys="${esc(r.system||"")}"></span>${esc(r.systemName||"no system recorded")}</span>${r.systemArchived?` <span class="archtag">⊟ archived</span>`:""}${r.parent&&!e.x.up?` · part of ${ilink(r.parent)}`:""}${r.fixOf?` · fix to ${ilink(r.fixOf)}`:""}</div>${treeGuides(e)}</td><td>${r.chain?chainCell(r,st):pill(STATUS[stShown(r)],landedInto(r)?`landed into ${landedInto(r)}`:"",r.active?" fullpulse":st==="next"?" upnext-ring":heldRow(r)?" held":"")}${st==="next"?`<div class="tags">${TAG_NEXT}${blockedPill(r)}</div>`:""}${reconTag(r)}${r.tracker&&r.tracker.pr?`<div class="sub">${ext(`https://github.com/${B.repo}/pull/${r.tracker.pr.number}`,`PR #${esc(r.tracker.pr.number)}`)} ${r.tracker.pr.state==="MERGED"?"merged":"open"}</div>`:""}${r.step?`<div class="sub">step ${esc(stepLabel(r.step,rowCtx(r)))}</div>`:""}${r.branch?`<div class="sub">branch <code>${esc(r.branch)}</code></div>`:""}</td><td>${rich(r.detail||"")}${r.landed?`<div class="sub">${[r.landed.pr?`PR #${esc(r.landed.pr)}`:"",r.landed.version?esc(r.landed.version):"",r.landed.date?when(r.landed.date):""].filter(Boolean).join(" · ")}</div>`:""}</td><td>${qa.length?`<div class="qas">${qa.map(p=>{ const d=QA[qaKey(r,p)]; return `<span class="qa1">${pill(d,`${passName(p.pass)} · ${d.l}`)}${inPlaceMark(p)}${(typeof hook==="function"?hook("review-cell",r,p):"")}</span>`; }).join("")}</div>`:""}${qa.length&&r.qaMax?`<div class="sub">of at most ${esc(r.qaMax)}</div>`:""}</td><td>${(r.waitsOn||[]).length?`<div class="deps">${r.waitsOn.map(x=>iss(x,depPill(x),1)).join("")}</div>`:""}</td><td>${(r.blocks||[]).length?`<div class="deps">${r.blocks.map(x=>iss(x,pill(HOLD[holdOf(x,r)]))).join("")}</div>`:""}</td></tr>${chainRow(r,e)}`; });
+      h+=`<tr class="run${st==="no-board"||st==="not-started"||st==="next"?" nob":""}" data-sys="${esc(r.system||"")}" style="--d:${e.depth}"${treeAttrs(e)}><td>${treeBtn(e)}<span class="t">${pair(r.issue,r.title)}</span>${e.x.kids.length?treeBelow(e.x):""}<div class="sub"><span class="${r.systemArchived?"sysarch":""}"><span class="sw" data-sys="${esc(r.system||"")}"></span>${esc(r.systemName||"no system recorded")}</span>${r.systemArchived?` <span class="archtag">⊟ archived</span>`:""}${r.parent&&!e.x.up?` · part of ${ilink(r.parent)}`:""}${r.fixOf?` · fix to ${ilink(r.fixOf)}`:""}</div>${treeGuides(e)}</td><td>${r.chain?chainCell(r,st):pill(STATUS[stShown(r)],landedInto(r)?`landed into ${landedInto(r)}`:"",r.active?" fullpulse":st==="next"?" upnext-ring":heldRow(r)?" held":"")}${st==="next"?`<div class="tags">${TAG_NEXT}${blockedPill(r)}</div>`:""}${reconTag(r)}${r.tracker&&r.tracker.pr?`<div class="sub">${ext(`https://github.com/${B.repo}/pull/${r.tracker.pr.number}`,`PR #${esc(r.tracker.pr.number)}`)} ${r.tracker.pr.state==="MERGED"?"merged":"open"}</div>`:""}${r.landedWith?`<div class="sub">${landedWithText(r.landedWith.issues)} in ${ext(`https://github.com/${B.repo}/pull/${r.landedWith.pr}`,`PR #${esc(r.landedWith.pr)}`)}</div>`:""}${r.step?`<div class="sub">step ${esc(stepLabel(r.step,rowCtx(r)))}</div>`:""}${r.branch?`<div class="sub">branch <code>${esc(r.branch)}</code></div>`:""}</td><td>${rich(r.detail||"")}${r.landed?`<div class="sub">${[r.landed.pr?`PR #${esc(r.landed.pr)}`:"",r.landed.version?esc(r.landed.version):"",r.landed.date?when(r.landed.date):""].filter(Boolean).join(" · ")}</div>`:""}</td><td>${qa.length?`<div class="qas">${qa.map(p=>{ const d=QA[qaKey(r,p)]; return `<span class="qa1">${pill(d,`${passName(p.pass)} · ${d.l}`)}${inPlaceMark(p)}${(typeof hook==="function"?hook("review-cell",r,p):"")}</span>`; }).join("")}</div>`:""}${qa.length&&r.qaMax?`<div class="sub">of at most ${esc(r.qaMax)}</div>`:""}</td><td>${(r.waitsOn||[]).length?`<div class="deps">${r.waitsOn.map(x=>iss(x,depPill(x),1)).join("")}</div>`:""}</td><td>${(r.blocks||[]).length?`<div class="deps">${r.blocks.map(x=>iss(x,pill(HOLD[holdOf(x,r)]))).join("")}</div>`:""}</td></tr>${chainRow(r,e)}`; });
   $("#runs").innerHTML=h+"</tbody>"; paint($("#runs")); treeRefocus(treeFocused);
   const tops=new Map(); ROWS.filter(r=>!r.systemArchived).forEach(r=>{ const s=sysOf(r.system), k=sysLit(s)?sysK(s):0; if(!tops.has(k)) tops.set(k,{c:sysColour(r.system),n:new Set()}); tops.get(k).n.add(k?(s.top||s.name):"no system colour"); });
   const used=new Set([...ROWS.filter(r=>!r.chain||["halted","escalated","abandoned"].includes(stOf(r))).map(stShown),...treeUsed(forest)]), qv=new Set(ROWS.flatMap(r=>qaShown(r).map(p=>qaKey(r,p)))), dv=new Set(ROWS.flatMap(r=>(r.waitsOn||[]).map(x=>x.build).filter(k=>DEP[k]))), lv=new Set(ROWS.flatMap(r=>(r.waitsOn||[]).map(locOf).filter(Boolean).map(L=>L.k))), dn=ROWS.some(r=>(r.waitsOn||[]).some(x=>x.why)), hv=new Set(ROWS.flatMap(r=>(r.blocks||[]).map(x=>holdOf(x,r))));
@@ -4308,7 +4312,7 @@ function render(){
   cards.push(`<div class="card"><h3>Roadmap <small>${(B.roadmap||[]).length} item${(B.roadmap||[]).length===1?"":"s"} · ${day(B.asOf||"")}</small></h3>${(B.roadmap||[]).length?`<ul class="issues">${B.roadmap.map(m=>`<li><span class="nm">${pair(m.issue,m.title)}</span><ul class="issues">${(m.items||[]).map(i=>`<li><span class="nm">${i.title?pair(i.issue,i.title,i.repo):ilink(i.issue,i.repo)} <small>${esc(closedWord(i)||(i.state||"").toLowerCase())}</small></span></li>`).join("")}</ul></li>`).join("")}</ul>`:`<p class="lede">No tracking issue is open.</p>`}</div>`);
   const un=B.unscheduled||[];
   cards.push(`<div class="card"><h3>Unscheduled issues <small>${un.length} open · ${day(B.asOf||"")}</small></h3>${un.length?`<ul class="issues">${un.map(i=>`<li><span class="nm"><span class="sw" data-sys="${esc(i.system||"")}"></span>${pair(i.issue,i.title)}${i.labels&&i.labels.length?` <small>${esc(i.labels.join(" · "))}</small>`:""}</span></li>`).join("")}</ul>`:`<p class="lede">Every open issue sits on a roadmap item.</p>`}</div>`);
-  cards.push(`<div class="card"><h3>Plans and documents</h3><ul class="docs">${!B.live&&LIVE_WB?`<li><a href="${esc(LIVE_WB)}">The live repository work board</a> — every run as it is now, on this machine</li>`:""}<li>${linkOr(sharedLink("repoBoard"),"Repository state board")} — the repository as built</li><li>${linkOr(docHref(sharedLink("readme")),"docs/plans/README.md")} — how to read an issue board</li>${ROWS.filter(r=>r.board).map(r=>`<li>${pair(r.issue,r.title)} — issue board</li>`).join("")}</ul></div>`);
+  cards.push(`<div class="card"><h3>Plans and documents</h3><ul class="docs">${!B.live&&LIVE_WB?`<li><a href="${esc(LIVE_WB)}">The live repository work board</a> — every run as it is now, on this machine</li>`:""}<li>${linkOr(sharedLink("repoBoard"),"Repository state board")} — the repository as built</li>${sharedLink("readme")?`<li>${linkOr(docHref(sharedLink("readme")),"docs/plans/README.md")} — how to read an issue board</li>`:""}${ROWS.filter(r=>r.board).map(r=>`<li>${pair(r.issue,r.title)} — issue board</li>`).join("")}</ul></div>`);
   $("#context").innerHTML=cards.join(""); paint($("#context"));
   /* the Context's legend (GUIDANCE.md §2): the system swatches its cards drew, and the muted one of an issue with no system */
   const sws=[...$("#context").querySelectorAll(".sw[data-sys]")].map(e=>e.dataset.sys), ctops=new Map();
