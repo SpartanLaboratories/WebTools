@@ -65,13 +65,39 @@ class JavaFloorScanComponentTest {
     }
 
     @Test
-    fun `entries under META-INF versions are not checked`() {
+    fun `a versioned class is held to the floor unless its folder's release is above it`() {
+        // 2147483647 is the largest Int: a release above the floor, whose class-file major would overflow.
         val scan = JavaFloorScan.classFiles(
-            jar("multi.jar", "a/A.class" to classHeader(55), "META-INF/versions/17/a/A.class" to classHeader(61)),
+            jar(
+                "multi.jar",
+                "a/A.class" to classHeader(55),
+                *listOf("9", "11", "12", "17", "2147483647").map { "META-INF/versions/$it/a/A.class" to classHeader(61) }.toTypedArray(),
+            ),
             java11,
+        ).getOrThrow()
+
+        assertEquals(3, scan.checked)
+        assertEquals(
+            listOf("9", "11").map { "multi.jar!META-INF/versions/$it/a/A.class: class-file major 61 (Java 17), above 55 (Java 11)" },
+            scan.violations,
         )
+    }
+
+    @Test
+    fun `a versioned class at the floor in the floor's folder has no violation`() {
+        val scan = JavaFloorScan.classFiles(jar("multi.jar", "META-INF/versions/11/a/A.class" to classHeader(55)), java11)
 
         assertEquals(Result.success(FloorScan(1, emptyList())), scan)
+    }
+
+    @Test
+    fun `a class in a folder that names no release is held to the floor`() {
+        // In order: straight under versions/, no number, a leading zero, a sign, and a number too large for an Int.
+        val entries = listOf("A.class", "abc/a/A.class", "017/a/A.class", "+17/a/A.class", "99999999999/a/A.class").map { "META-INF/versions/$it" }
+        val scan = JavaFloorScan.classFiles(jar("odd.jar", *entries.map { it to classHeader(61) }.toTypedArray()), java11).getOrThrow()
+
+        assertEquals(5, scan.checked)
+        assertEquals(entries.map { "odd.jar!$it: class-file major 61 (Java 17), above 55 (Java 11)" }, scan.violations)
     }
 
     @Test

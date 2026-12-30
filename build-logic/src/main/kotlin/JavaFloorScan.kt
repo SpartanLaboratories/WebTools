@@ -39,6 +39,10 @@ data class FloorScan(val checked: Int, val violations: List<String>) {
 object JavaFloorScan {
 
     private const val MULTI_RELEASE_PREFIX: String = "META-INF/versions/"
+
+    // A Java release as the JAR specification writes one in a folder's name: no sign and no leading zero.
+    //language=RegExp
+    private val RELEASE_FOLDER: Regex = Regex("[1-9][0-9]*")
     private const val CLASS_MAGIC: Int = 0xCAFEBABE.toInt()
     private const val HEADER_BYTES: Int = 8
     private const val USAGE: String = "org.gradle.usage"
@@ -48,8 +52,10 @@ object JavaFloorScan {
     /**
      * Checks the class-file version of every class in a jar or a class directory.
      *
-     * An entry counts when its name ends in `.class` and is not under `META-INF/versions/`: the
-     * classes there belong to a multi-release jar's newer JDKs, which a Java 11 runtime never loads.
+     * An entry counts when its name ends in `.class`, unless it stands in the folder of a release above
+     * the floor under `META-INF/versions/`: only a runtime of that release or newer loads it. A class in
+     * the folder of a release at or below the floor counts, and so does one in a folder there that names no
+     * release, whether or not the jar is marked `Multi-Release`.
      * Only the eight-byte header of each class is read.
      *
      * @param root a jar file or a directory of class files.
@@ -101,13 +107,25 @@ object JavaFloorScan {
     private fun isLibraryVariant(attributes: Map<*, *>): Boolean =
         attributes[USAGE] in setOf("java-api", "java-runtime") && attributes[CATEGORY] != "documentation"
 
-    private fun isCheckedClass(entryName: String): Boolean =
-        entryName.endsWith(".class") && !entryName.startsWith(MULTI_RELEASE_PREFIX)
+    // Java release = class-file major - 44, the inverse of WebToolsBuild.classFileMajor.
+    private fun isCheckedClass(entryName: String, maxMajor: Int): Boolean {
+        val release = versionedRelease(entryName)
+        return entryName.endsWith(".class") && (release == null || release <= maxMajor - 44)
+    }
+
+    // The Java release of the folder under META-INF/versions/ that holds the entry; null for an entry outside
+    // META-INF/versions/, straight under it, or in a folder there whose name is no release or too large for an Int.
+    private fun versionedRelease(entryName: String): Int? =
+        entryName.takeIf { it.startsWith(MULTI_RELEASE_PREFIX) }
+            ?.removePrefix(MULTI_RELEASE_PREFIX)
+            ?.substringBefore('/', missingDelimiterValue = "")
+            ?.takeIf(RELEASE_FOLDER::matches)
+            ?.toIntOrNull()
 
     private fun scanJar(jar: File, maxMajor: Int): FloorScan =
         ZipFile(jar).use { zip ->
             zip.entries().asSequence()
-                .filter { entry -> !entry.isDirectory && isCheckedClass(entry.name) }
+                .filter { entry -> !entry.isDirectory && isCheckedClass(entry.name, maxMajor) }
                 .map { entry -> zip.getInputStream(entry).use { header(it) } to "${jar.name}!${entry.name}" }
                 .toList()
                 .let { classes -> scanned(classes, maxMajor) }
@@ -115,7 +133,7 @@ object JavaFloorScan {
 
     private fun scanDirectory(dir: File, maxMajor: Int): FloorScan =
         dir.walkTopDown()
-            .filter { file -> file.isFile && isCheckedClass(file.relativeTo(dir).invariantSeparatorsPath) }
+            .filter { file -> file.isFile && isCheckedClass(file.relativeTo(dir).invariantSeparatorsPath, maxMajor) }
             .map { file -> file.inputStream().use { header(it) } to "${dir.name}/${file.relativeTo(dir).invariantSeparatorsPath}" }
             .toList()
             .let { classes -> scanned(classes, maxMajor) }
@@ -129,7 +147,6 @@ object JavaFloorScan {
     private fun violation(location: String, header: ByteArray, maxMajor: Int): String? {
         val magic = if (header.size == HEADER_BYTES) u2(header, 0) shl 16 or u2(header, 2) else null
         val major = if (header.size == HEADER_BYTES) u2(header, 6) else null
-        // Java release = class-file major - 44, the inverse of WebToolsBuild.classFileMajor.
         return when {
             magic != CLASS_MAGIC || major == null -> "$location: not a class file"
             major > maxMajor -> "$location: class-file major $major (Java ${major - 44}), above $maxMajor (Java ${maxMajor - 44})"

@@ -17,13 +17,15 @@ import java.io.File
  *
  * It reads the files a consumer would receive, not the compiler settings that should have produced
  * them. It fails when:
- * - a class in one of [jars] has a class-file major version above the floor's (55 for Java 11),
- *   ignoring `META-INF/versions/` entries;
+ * - a class in one of [jars] has a class-file major version above the floor's (55 for Java 11);
  * - a library variant (`java-api` or `java-runtime`, not sources or javadoc) in one of
  *   [moduleMetadata] declares an `org.gradle.jvm.version` other than the floor;
  * - a class in [runtimeClasspath], that is in a dependency, is above the floor's major version, which
  *   Gradle's own attribute matching cannot reject for the many libraries that publish no metadata;
  * - there is nothing to check: no class in [jars] or no library variant in [moduleMetadata].
+ *
+ * Classes under `META-INF/versions/` are held to the floor too, except those in the folder of a release
+ * above it, which only a runtime of that release or newer loads.
  *
  * The task is registered by `WebToolsBuild.registerVerifyJavaFloor`, and both library plugins wire
  * it into `check`. It writes a one-line summary to [report] when it passes, so an unchanged module
@@ -35,7 +37,10 @@ abstract class VerifyJavaFloor : DefaultTask() {
     @get:Input
     abstract val javaFloor: Property<Int>
 
-    /** The jars the module builds; every `.class` entry outside `META-INF/versions/` is checked. */
+    /**
+     * The jars the module builds; every `.class` entry is checked, except those under `META-INF/versions/` in the
+     * folder of a release above the floor.
+     */
     @get:Classpath
     abstract val jars: ConfigurableFileCollection
 
