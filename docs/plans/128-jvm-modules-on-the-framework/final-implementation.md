@@ -17,7 +17,8 @@
   JvmOverloads arities, int-long-int-long and the synthetic one"** (plan: stage `static-analysis`, "Long test names").
   The name in the plan's table counts four constructors with the full one among them; the test asserts five beside the
   synthetic one.
-- **Tests are added beyond the plan's test plan, which added none to a module**, because these inputs had no test:
+- **Tests are added beyond the plan's test plan.** The first three had inputs no test covered; the last gives the
+  gating set its own case of the changed scan, whose inputs `JavaFloorScanComponentTest` already covers:
   - `ReliableReorderBufferTest`: buffered messages drain in order across the sequence wrap, from 65534 over 65535 to 0.
   - `HandshakeCoordinatorReliableTest`, `MultiConnectionUDPClientFramingTest` and `MultiConnectionUDPClientReliableTest`:
     a datagram on channel `0xFF` is logged as `0xff`, not as a sign-extended number.
