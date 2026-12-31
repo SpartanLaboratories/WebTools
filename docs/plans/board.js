@@ -3,11 +3,11 @@ window.dashboardLive&&window.dashboardLive("board",
 {
   "schema": "work-board/1",
   "repo": "SpartanLaboratories/WebTools",
-  "generated": "2026-12-29T22:27:11Z",
-  "asOf": "2026-12-29",
+  "generated": "2026-12-31T01:35:01Z",
+  "asOf": "2026-12-31",
   "tree": {
     "ref": "master",
-    "sha": "07f872d"
+    "sha": "58beb46"
   },
   "links": {
     "repoBoard": "../dashboards/index.html",
@@ -3167,6 +3167,13 @@ window.dashboardLive&&window.dashboardLive("board",
   "roadmap": [],
   "unscheduled": [
     {
+      "issue": 143,
+      "title": "webtools-feeds depends on a lettered webtools-http without a strict version pin",
+      "labels": [],
+      "created": "2026-12-31",
+      "system": "webtools-feeds"
+    },
+    {
       "issue": 141,
       "title": "webtools-feeds: the tests that start a JVM fail where JAVA_TOOL_OPTIONS or _JAVA_OPTIONS is set",
       "labels": [],
@@ -3852,6 +3859,11 @@ window.dashboardLive&&window.dashboardLive("board",
       "issue": 141,
       "state": "OPEN",
       "created": "2026-12-29"
+    },
+    {
+      "issue": 143,
+      "state": "OPEN",
+      "created": "2026-12-31"
     }
   ]
 }
