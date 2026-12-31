@@ -10,6 +10,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - The Spartan Laboratories logo is the redrawn one, on the project site and in the API reference.
+- `webtools-udp`, `webtools-scraping`, `webtools-browser`, `webtools-http` and `webtools-feeds`: built with Kotlin 2.5.
+  A consumer still needs Kotlin 2.2.0 or newer and Java 11 or newer.
+- `webtools-scraping`: it no longer brings Logback (`skrapeit` brought `logback-classic` and `logback-core` 1.2.3). An
+  application that wants log output declares its own backend.
+
+### Fixed
+
+- `webtools-udp`, `webtools-scraping`, `webtools-browser`, `webtools-http` and `webtools-feeds`: the POM's SCM
+  connection is `https` in place of `git://`, which GitHub no longer serves, and the licence is written as `Apache-2.0`
+  (Issue #122).
 
 ## [webtools-udp 2.1.0] - 2026-12-25
 

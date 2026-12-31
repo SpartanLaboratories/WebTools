@@ -36,7 +36,7 @@ dependencies {
 }
 ```
 
-Requires JDK 11 or newer. Built with Kotlin 2.2.
+Requires JDK 11 or newer, and Kotlin 2.2.0 or newer for a Kotlin build. Built with Kotlin 2.5.
 Gradle sorts `1.0.0a` below `1.0.0`, so request `webtools-http`, `webtools-scraping` or `webtools-browser` `1.0.0a`
 `strictly` if another dependency asks for the plain version, as `webtools-feeds` 1.0.0 does for `webtools-http`.
 
@@ -763,6 +763,9 @@ The repo is a Gradle multi-module build; the modules are `:webtools-udp`, `:webt
 ./gradlew nonfunctionalTest        # nonfunctional - robustness / security properties
 ./gradlew uatTest                  # uat           - manual acceptance (mostly @Disabled)
 ./gradlew verifyJavaFloor          # the Java 11 floor of every published module's jars, metadata and runtime classpath (part of check)
+./gradlew apiCheck                 # the public API of every published module against <module>/api/<module>.api (part of check)
+./gradlew apiDump                  # write those dumps again after an intended change of the public API; commit them
+./gradlew detektMain detektTest    # static analysis of the three Kotlin/JVM modules (part of check)
 ./gradlew :webtools-http-commoncheck:build  # compile webtools-http's commonMain for js (no Node.js needed)
 ./gradlew :webtools-feeds-commoncheck:build  # compile webtools-feeds' commonMain for js (no Node.js needed)
 ./gradlew :build-logic:test        # build-logic's pre-commit gate: its gating, component and deterministic checks
@@ -773,8 +776,7 @@ The repo is a Gradle multi-module build; the modules are `:webtools-udp`, `:webt
 
 Each published module's javadoc jar is its Dokka output, and the root project aggregates the five modules into one
 reference. The theme is `docs/dokka/styles/dokka-styles.css`, with the logo in `docs/brand/`, and `webtools-http`'s test
-fixtures are part of the reference. The Dokka versions in `settings.gradle.kts` (`pluginManagement.plugins`) and
-`build-logic/build.gradle.kts` must agree.
+fixtures are part of the reference.
 
 `./gradlew build` and `check` also compile every `*-commoncheck` module for `js`: an unpublished module
 that compiles a multiplatform module's `commonMain` so a JVM API in common code is a compile error. No
@@ -794,15 +796,25 @@ fixtures of `webtools-http` are a separate source set, `webtools-http/src/jvmTes
 ### Java floor
 
 Every JVM module compiles to Java 11 bytecode against the Java 11 API, which is what the install
-section's `Requires JDK 11 or newer` rests on. Building needs a JDK 17 to 26, the range Gradle
-9.7.1 runs on, and the tests of every set run on that JDK too; no JDK 11 is involved. The convention
-plugins set `jvmTarget`, `-Xjdk-release` and the Java compatibility from one constant,
-`WebToolsBuild.JAVA_FLOOR`, so the result does not depend on which of those JDKs builds.
+section's `Requires JDK 11 or newer` rests on. Gradle itself needs a JDK 17 to 26, the range Gradle
+9.7.1 runs on. The three Kotlin/JVM modules compile and test on a JDK 21, which Gradle finds on the
+machine or downloads; the multiplatform modules compile and test on the JDK that runs Gradle. Both
+kinds take the floor from one constant, `WebToolsBuild.JAVA_FLOOR`, so the published bytecode does
+not depend on either JDK.
 `verifyJavaFloor`, part of `check`, fails the build when a built jar holds a class above Java 11
 bytecode, when a library variant of the generated Gradle Module Metadata declares another
-`org.gradle.jvm.version`, or when a runtime dependency holds such a class; on success it writes a
-one-line summary to `<module>/build/reports/java-floor/verifyJavaFloor.txt`. Running
+`org.gradle.jvm.version`, or when a runtime dependency holds such a class; a class under
+`META-INF/versions/` counts too, unless it stands in the folder of a release above Java 11. On success
+it writes a one-line summary to `<module>/build/reports/java-floor/verifyJavaFloor.txt`. Running
 `./gradlew verifyJavaFloor` checks every library module without running any module's tests.
+
+### Kotlin floor
+
+Every published module can be compiled against with Kotlin 2.2.0 or newer. It is built with Kotlin
+2.5 at language and API version 2.2 and asks for `kotlin-stdlib` 2.2.0, from one constant,
+`WebToolsBuild.KOTLIN_FLOOR`. In the Kotlin/JVM modules `verifyKotlinFloor`, part of `check`, fails
+when a class, the standard library or an `api` dependency needs a newer Kotlin compiler. The compiler
+warns once per compilation that language version 2.2 is deprecated.
 
 ### Shared build logic
 
@@ -812,15 +824,22 @@ plugins, which a module applies by id in its `plugins {}` block:
 
 | Plugin id | Configures |
 |---|---|
-| `webtools.published-library` | the Maven Central publishing skeleton: signing, the shared POM metadata and Dokka (theme, source links, `failOnWarning`, `reportUndocumented`) |
-| `webtools.kotlin-jvm-library` | a Kotlin/JVM library: the Java floor and `verifyJavaFloor`, test dependencies, JUnit Platform, the test tasks of each set, javadoc jar from Dokka; applies `webtools.published-library` |
-| `webtools.kotlin-multiplatform-library` | a Kotlin Multiplatform library with a `jvm()` target (used by `webtools-http` and `webtools-feeds`): the Java floor, the `TargetJvmVersion` attribute and `verifyJavaFloor`, javadoc jar from Dokka; applies binary-compatibility-validator — commit `api/<module>.api` — and `webtools.published-library` |
+| `webtools.published-library` | the Maven Central publishing skeleton of the multiplatform modules: signing, the shared POM metadata and Dokka (theme, source links, `failOnWarning`, `reportUndocumented`) |
+| `webtools.kotlin-jvm-library` | a Kotlin/JVM library on the build framework: explicit API mode, the API dump check (commit `api/<module>.api`), detekt, both floors with their checks, the test tasks of each set, the API reference, the publication and the checks of what it publishes |
+| `webtools.kotlin-multiplatform-library` | a Kotlin Multiplatform library with a `jvm()` target (used by `webtools-http` and `webtools-feeds`): the Java floor, the `TargetJvmVersion` attribute and `verifyJavaFloor`, the Kotlin floor, javadoc jar from Dokka; applies binary-compatibility-validator — commit `api/<module>.api` — and `webtools.published-library` |
 | `webtools.kotlin-common-check` | an unpublished, check-only `js` module that compiles a sibling's `commonMain` (no publishing, no tests, no Node.js, no Java floor) |
 
-Change shared build behaviour there, not in a module's build file: a module's `build.gradle.kts`
-adds its dependencies, its coordinates, its POM name and description, and any configuration that
-belongs to it alone (for example `webtools-udp`'s version and its UDP-port lock, or `webtools-http`'s
-test-fixtures variant).
+The Kotlin/JVM modules are built by
+[SpartanLabsBuildFramework](https://github.com/SpartanLaboratories/SpartanLabsBuildFramework), whose
+catalog also names the versions of Kotlin, Dokka, the Maven publish plugin and the API validator that
+the multiplatform modules build with. Its version stands in `settings.gradle.kts` and
+`build-logic/settings.gradle.kts`, which must agree (`:build-logic:gatingTest` checks it).
+`config/detekt/detekt.yml` holds only this repository's own overrides.
+
+Change shared build behaviour in `build-logic/`, not in a module's build file: a module's `build.gradle.kts`
+adds its dependencies, its POM name and description (a multiplatform module its coordinates too), and
+any configuration that belongs to it alone (for example `webtools-udp`'s version and its UDP-port
+lock, or `webtools-http`'s test-fixtures variant).
 
 `build-logic`'s own tests use the same set packages, and each of its sets with tests has a task
 of the same name (`./gradlew :build-logic:gatingTest`, …). `./gradlew build` runs none of them, with one

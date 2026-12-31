@@ -67,7 +67,7 @@
         <ul class="hero-badges">
           <li><a href="https://github.com/SpartanLaboratories/WebTools/actions/workflows/ci.yml" rel="noopener"><img src="https://github.com/SpartanLaboratories/WebTools/actions/workflows/ci.yml/badge.svg" alt="CI status" loading="lazy" width="90" height="20"></a></li>
           <li><a href="https://central.sonatype.com/artifact/io.github.spartanlaboratories/webtools-udp" rel="noopener"><img src="https://img.shields.io/maven-central/v/io.github.spartanlaboratories/webtools-udp?label=Maven%20Central&amp;color=103050" alt="Latest version on Maven Central" loading="lazy" width="150" height="20"></a></li>
-          <li><a href="https://kotlinlang.org" rel="noopener"><img src="https://img.shields.io/badge/Kotlin-2.2-103050?logo=kotlin&amp;logoColor=white" alt="Kotlin 2.2" loading="lazy" width="90" height="20"></a></li>
+          <li><a href="https://kotlinlang.org" rel="noopener"><img src="https://img.shields.io/badge/Kotlin-2.2%2B-103050?logo=kotlin&amp;logoColor=white" alt="Kotlin 2.2+" loading="lazy" width="95" height="20"></a></li>
           <li><a href="https://www.apache.org/licenses/LICENSE-2.0.txt" rel="noopener"><img src="https://img.shields.io/badge/License-Apache%202.0-907040.svg" alt="Apache 2.0 licence" loading="lazy" width="125" height="20"></a></li>
         </ul>
       </div>
@@ -211,8 +211,8 @@
           <tr><th scope="row"><code>webtools-udp</code></th><td><code>io.github.spartanlaboratories:webtools-udp</code></td><td><span data-version>2.1.0</span></td><td>Stable Core</td><td><a href="api/webtools-udp/">API</a></td></tr>
           <tr><th scope="row"><code>webtools-http</code></th><td><code>io.github.spartanlaboratories:webtools-http</code></td><td><span data-version>1.0.0a</span></td><td>Stable Core</td><td><a href="api/webtools-http/">API</a></td></tr>
           <tr><th scope="row"><code>webtools-feeds</code></th><td><code>io.github.spartanlaboratories:webtools-feeds</code></td><td><span data-version>1.0.0</span></td><td>Stable Core</td><td><a href="api/webtools-feeds/">API</a></td></tr>
-          <tr><th scope="row"><code>webtools-scraping</code></th><td><code>io.github.spartanlaboratories:webtools-scraping</code></td><td><span data-version>1.0.0</span></td><td>archived</td><td><a href="api/webtools-scraping/">API</a></td></tr>
-          <tr><th scope="row"><code>webtools-browser</code></th><td><code>io.github.spartanlaboratories:webtools-browser</code></td><td><span data-version>1.0.0</span></td><td>archived</td><td><a href="api/webtools-browser/">API</a></td></tr>
+          <tr><th scope="row"><code>webtools-scraping</code></th><td><code>io.github.spartanlaboratories:webtools-scraping</code></td><td><span data-version>1.0.0a</span></td><td>archived</td><td><a href="api/webtools-scraping/">API</a></td></tr>
+          <tr><th scope="row"><code>webtools-browser</code></th><td><code>io.github.spartanlaboratories:webtools-browser</code></td><td><span data-version>1.0.0a</span></td><td>archived</td><td><a href="api/webtools-browser/">API</a></td></tr>
         </tbody>
       </table>
       </div>
@@ -224,7 +224,7 @@
   <section id="install" class="section section-alt">
     <div class="wrap narrow">
       <h2 class="section-title">Install</h2>
-      <p class="section-lede">Published to Maven Central. Requires JDK 11 or newer; built with Kotlin 2.2.</p>
+      <p class="section-lede">Published to Maven Central. Requires JDK 11 or newer, and Kotlin 2.2.0 or newer for a Kotlin build; built with Kotlin 2.5.</p>
 
       <div class="tabs" data-tabs>
         <div class="tablist" role="tablist" aria-label="Build tool">
@@ -373,7 +373,7 @@ client.stop()</code></pre>
   <section id="testing" class="section section-alt">
     <div class="wrap narrow">
       <h2 class="section-title">Testing &amp; building</h2>
-      <p class="section-lede">Seven level tasks, each independently runnable so CI can gate them separately. Building needs a JDK 17 to 26; every JVM module compiles to Java 11 bytecode against the Java 11 API.</p>
+      <p class="section-lede">Seven level tasks, each independently runnable so CI can gate them separately. Building needs a JDK 17 to 26; every JVM module compiles to Java 11 bytecode against the Java 11 API. Gradle finds or downloads the JDK 21 that compiles and tests the Kotlin/JVM modules.</p>
 
       <div class="table-wrap">
       <table class="table">
@@ -396,6 +396,7 @@ client.stop()</code></pre>
 ./gradlew :webtools-udp:build            # one module only
 ./gradlew componentTest                  # just the isolated component tests
 ./gradlew verifyJavaFloor                # the Java 11 floor of every published module
+./gradlew apiCheck                       # the public API against its committed dumps
 ./gradlew :build-logic:test              # build-logic's pre-commit gate
 ./gradlew dokkaGeneratePublicationHtml   # generate this site's API reference</code></pre>
       </figure>

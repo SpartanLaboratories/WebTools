@@ -114,9 +114,10 @@ class GuardedDnsComponentTest {
 
     @Test
     fun `the class forwards no newCall and delegates nothing`() {
-        // The source overrides no newCall. The compiled class still declares one: Kotlin 2.2.0 writes a bridge for the
-        // interface's JVM default method that calls the interface default (invokespecial), never a delegate. So the structure is
-        // measured by behaviour: the inherited newCall reaches this guard's lookup and never the delegate's newCall.
+        // The source overrides no newCall. The compiled class still declares one: the Kotlin compiler writes a bridge
+        // for the interface's JVM default method that calls the interface default (invokespecial), never a delegate. So
+        // the structure is measured by behaviour: the inherited newCall reaches this guard's lookup and never the
+        // delegate's newCall.
         assertTrue(Dns::class.java.isAssignableFrom(GuardedDns::class.java))
         assertTrue(GuardedDns::class.java.declaredFields.none { it.name.contains("\$\$delegate") })
         val delegate = CountingNewCallDns(listOf(inet("8.8.8.8")))
