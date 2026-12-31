@@ -29,7 +29,9 @@ val gateMarker = "com.spartanlabs.webtools.http.ExperimentalForInheritanceWebToo
 // 1.0.0a: a transport's or a budget's CancellationException that is not the caller's own is handled as a failure
 // (Issue #115). No public API change. Gradle orders 1.0.0a below 1.0.0, so a consumer that also asks for plain
 // 1.0.0 requests 1.0.0a strictly.
-version = "1.0.0a"
+// 1.0.0b: built with Kotlin 2.5, and the POM's SCM connection is https (Issues #128, #122). No public API change.
+// A consumer that also asks for plain 1.0.0 requests 1.0.0b strictly.
+version = "1.0.0b"
 
 kotlin {
     explicitApi()

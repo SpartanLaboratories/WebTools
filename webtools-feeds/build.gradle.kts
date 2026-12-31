@@ -13,6 +13,11 @@ plugins {
     id("webtools.kotlin-multiplatform-library")
 }
 
+// Explicit per-module version, overriding the root allprojects { version = "1.0.0" }.
+// 1.0.0a: built with Kotlin 2.5, and the POM's SCM connection is https (Issues #128, #122). No public API change.
+// Gradle orders 1.0.0a below 1.0.0, so a consumer that also asks for plain 1.0.0 requests 1.0.0a strictly.
+version = "1.0.0a"
+
 // The marker that gates webtools-http's ports and failure groups. This module's main code implements FeedParser
 // (itself gated), extends HttpFailure and subclasses nothing else gated, so it opts in; its tests do not, and stay
 // a consumer.

@@ -123,7 +123,10 @@ dependencies {
 // 2.1.0: a limit on repeated datagram warnings, with an optional repeatedWarningWindowMillis constructor parameter on
 // the multi-connection server, the multi-connection client and the send/receive server, and two constants for its
 // default and disabled windows (Issue #41). Additive: every earlier constructor form stays, and no wire change.
-version = "2.1.0"
+// 2.1.0a: built on the organization's build framework, with Kotlin 2.5, and the POM's SCM connection is https
+// (Issues #128, #122). No source or public API change for a consumer. Gradle orders 2.1.0a below 2.1.0, so a
+// consumer that also asks for plain 2.1.0 requests 2.1.0a strictly.
+version = "2.1.0a"
 
 // Serialises the test tasks that bind the fixed common UDP port (9998) - `test`,
 // `integrationTest`, `e2eTest`, and `nonfunctionalTest` - so Gradle never runs two of
