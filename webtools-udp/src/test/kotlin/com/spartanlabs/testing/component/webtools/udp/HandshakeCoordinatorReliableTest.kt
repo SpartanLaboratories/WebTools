@@ -139,6 +139,21 @@ class HandshakeCoordinatorReliableTest {
     }
 
     @Test
+    fun `a channel-0xFF 0xA0 logs the masked hex byte, never the sign-extended int`() {
+        val coordinator = newCoordinator()
+        coordinator.accept(originA, "Iam alice")
+
+        captureLogsOf(HandshakeCoordinator::class.java) { events ->
+            assertTrue(coordinator.accept(originA, reliableFrame(channel = 0xFF.toByte()), "").isSuccess)
+            assertTrue(events.hasWarnContaining("Reliable datagram on unsupported channel 0xff from"))
+            assertTrue(
+                events.none { it.formattedMessage.contains("ffffffff") },
+                "must mask to a single byte, not sign-extend",
+            )
+        }
+    }
+
+    @Test
     fun `a channel-0x01 0xA0 seq 0 does not deliver - the following channel-0x00 0xA0 seq 0 delivers exactly once`() {
         val coordinator = newCoordinator()
         coordinator.accept(originA, "Iam alice")

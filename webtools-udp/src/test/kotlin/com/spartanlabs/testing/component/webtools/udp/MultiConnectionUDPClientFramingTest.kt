@@ -157,6 +157,31 @@ class MultiConnectionUDPClientFramingTest {
     }
 
     @Test
+    fun `a channel-0xFF 0x90 logs the masked hex byte, never the sign-extended int`() {
+        val peer = fakePeer()
+        val client = newClient(peer.localPort)
+        assertTrue(client.channel(DeliveryMode.UNRELIABLE).actuateBytes { }.isSuccess) // starts the listener only
+
+        captureLogsOf(MultiConnectionUDPClient::class.java) { events ->
+            val nonZero = TransportWireFormat.unreliableDatagram(byteArrayOf(1), channel = 0xFF.toByte())
+            peer.send(DatagramPacket(nonZero, nonZero.size, loopback, client.localPort))
+
+            val deadline = System.currentTimeMillis() + 2_000
+            while (
+                events.none { it.formattedMessage.contains("on unsupported channel") } &&
+                System.currentTimeMillis() < deadline
+            ) {
+                Thread.sleep(20)
+            }
+            assertTrue(events.hasWarnContaining("Unreliable datagram on unsupported channel 0xff from"))
+            assertTrue(
+                events.none { it.formattedMessage.contains("ffffffff") },
+                "must mask to a single byte, not sign-extend",
+            )
+        }
+    }
+
+    @Test
     fun `a channel-0x01 0x90 from a foreign socket keeps the DEBUG unexpected-origin drop, with no channel WARN`() {
         val peer = fakePeer()
         val client = newClient(peer.localPort)

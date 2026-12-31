@@ -31,7 +31,7 @@ class IdleTimeoutValidationGatingTest {
     }
 
     @Test
-    fun `the constructors are exactly the four int-long-int-long JvmOverloads arities and the synthetic one`() {
+    fun `the constructors are exactly the four JvmOverloads arities, int-long-int-long and the synthetic one`() {
         val signatures = MultiConnectionUDPServer::class.java.declaredConstructors
             // Kotlin emits a synthetic (int, long, int, int, DefaultConstructorMarker) ctor for defaults - skip it.
             .filterNot { ctor -> ctor.parameterTypes.any { it.name.endsWith("DefaultConstructorMarker") } }

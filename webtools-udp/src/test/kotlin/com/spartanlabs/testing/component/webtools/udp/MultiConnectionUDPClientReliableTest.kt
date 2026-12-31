@@ -260,6 +260,33 @@ class MultiConnectionUDPClientReliableTest {
     }
 
     @Test
+    fun `a channel-0xFF 0xA0 logs the masked hex byte, never the sign-extended int`() {
+        val peer = fakePeer()
+        val client = newClient(peer.localPort)
+        assertTrue(client.channel(DeliveryMode.RELIABLE_ORDERED).actuateBytes { }.isSuccess) // starts the listener only
+
+        captureLogsOf(MultiConnectionUDPClient::class.java) { events ->
+            val nonZero = ReliableWireFormat.reliableDataDatagram(
+                seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(1), channel = 0xFF.toByte(),
+            )
+            peer.send(DatagramPacket(nonZero, nonZero.size, loopback, client.localPort))
+
+            val deadline = System.currentTimeMillis() + 2_000
+            while (
+                events.none { it.formattedMessage.contains("on unsupported channel") } &&
+                System.currentTimeMillis() < deadline
+            ) {
+                Thread.sleep(20)
+            }
+            assertTrue(events.hasWarnContaining("Reliable datagram on unsupported channel 0xff from"))
+            assertTrue(
+                events.none { it.formattedMessage.contains("ffffffff") },
+                "must mask to a single byte, not sign-extend",
+            )
+        }
+    }
+
+    @Test
     fun `a channel-0x01 0xA1 from the server endpoint is dropped with a WARN and mints no engine`() {
         val peer = fakePeer()
         val retransmit = FakePeriodicSchedule()

@@ -43,6 +43,26 @@ class ReliableReorderBufferTest {
     }
 
     @Test
+    fun `buffered-ahead messages drain in order across the sequence wrap`() {
+        val b = ReliableReorderBuffer(windowSize = 8)
+        (0..65533).forEach { seq ->
+            assertIs<ReliableReorderBuffer.ReceiveOutcome.Delivered>(b.onReceive(seq, payloadOf(seq)))
+        }
+
+        assertIs<ReliableReorderBuffer.ReceiveOutcome.Buffered>(b.onReceive(65535, payloadOf(65535)))
+        assertIs<ReliableReorderBuffer.ReceiveOutcome.Buffered>(b.onReceive(0, payloadOf(0)))
+
+        val filled = assertIs<ReliableReorderBuffer.ReceiveOutcome.Delivered>(b.onReceive(65534, payloadOf(65534)))
+        assertEquals(
+            listOf(65534, 65535, 0).map { payloadOf(it).toList() },
+            filled.messages.map { it.toList() },
+        )
+
+        val next = assertIs<ReliableReorderBuffer.ReceiveOutcome.Delivered>(b.onReceive(1, payloadOf(1)))
+        assertEquals(listOf(payloadOf(1).toList()), next.messages.map { it.toList() })
+    }
+
+    @Test
     fun `a duplicate of an already-delivered seq is DuplicateOrOld`() {
         val b = ReliableReorderBuffer(windowSize = 8)
         b.onReceive(0, payloadOf(0))
