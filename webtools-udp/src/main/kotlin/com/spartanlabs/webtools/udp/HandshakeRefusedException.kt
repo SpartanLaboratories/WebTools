@@ -7,5 +7,5 @@ package com.spartanlabs.webtools.udp
  * @property reason the server-supplied cause (everything after `REFUSED `), or
  * the empty string if the server sent a bare `REFUSED`.
  */
-class HandshakeRefusedException(val reason: String) :
+public class HandshakeRefusedException(public val reason: String) :
     Exception("Server refused the handshake" + if (reason.isBlank()) "" else ": $reason")

@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test as JUnitTest
  * Level 2 - [WebToolsBuild.registerLevelTasks] in isolation, on a [ProjectBuilder] project with no
  * plugin applied: the seven tasks it registers, that each runs on the JUnit Platform, their group,
  * description and package filter, the
- * test classes and classpath it wires (what both library plugins rely on), and the loud failure of
+ * test classes and classpath it wires (what the multiplatform library plugin relies on), and the loud failure of
  * a second registration on the same project.
  */
 class RegisterLevelTasksComponentTest {

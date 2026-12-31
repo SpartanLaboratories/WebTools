@@ -44,13 +44,23 @@ object WebToolsBuild {
      */
     const val JAVA_FLOOR: Int = 11
 
-    /** The task name `verifyJavaFloor`, registered by both library plugins and wired into `check`. */
+    /**
+     * The Kotlin release every published WebTools artifact promises to those who compile against it: its classes carry
+     * the metadata of that language version and it asks for that release of `kotlin-stdlib`. Both library convention
+     * plugins read this one constant.
+     */
+    const val KOTLIN_FLOOR: String = "2.2.0"
+
+    /**
+     * The task name `verifyJavaFloor`, registered by the multiplatform library plugin and wired into `check`. The build
+     * framework gives the Kotlin/JVM modules a task of the same name.
+     */
     const val VERIFY_JAVA_FLOOR_TASK: String = "verifyJavaFloor"
 
     /**
      * The task name `dokkaGeneratePublicationHtml`: the Dokka task whose output is each published module's
-     * javadoc jar. Both library convention plugins pass it to `JavadocJar.Dokka(...)`; the root project, the
-     * CI job and the Pages workflow run the same task.
+     * javadoc jar. The multiplatform library plugin passes it to `JavadocJar.Dokka(...)`; the root project, the CI job
+     * and the Pages workflow run the same task.
      */
     const val DOKKA_PUBLICATION_TASK: String = "dokkaGeneratePublicationHtml"
 
@@ -74,7 +84,8 @@ object WebToolsBuild {
      * `check`.
      *
      * @param project the module the tasks are registered on.
-     * @param classesDirs the compiled test classes to scan, for example `sourceSets["test"].output.classesDirs`.
+     * @param classesDirs the compiled test classes to scan, for example the `output.classesDirs` of a `jvm()` target's
+     *   test compilation.
      * @param classpath the runtime classpath the tests run on.
      * @return the seven task providers, in level order, as a read-only list.
      * @throws org.gradle.api.InvalidUserDataException if a task with one of the level names already exists on [project].
@@ -114,9 +125,9 @@ object WebToolsBuild {
      *
      * @param project the module the task is registered on.
      * @param jars the jars the module builds, for example
-     *   `project.files(project.tasks.named<Jar>("jar").flatMap { it.archiveFile })`.
-     * @param runtimeClasspath the module's resolved runtime classpath, for example the
-     *   `runtimeClasspath` configuration.
+     *   `project.files(project.tasks.named<Jar>("jvmJar").flatMap { it.archiveFile })`.
+     * @param runtimeClasspath the module's resolved runtime classpath, for example the `runtimeDependencyFiles` of a
+     *   `jvm()` target's main compilation.
      * @return the task provider.
      * @throws org.gradle.api.InvalidUserDataException if a task named `verifyJavaFloor` already exists on [project].
      */

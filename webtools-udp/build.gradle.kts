@@ -1,7 +1,7 @@
 // webtools-udp - a multi-client UDP connection layer with a NAT-traversal handshake.
-// Runtime dependencies: slf4j-api only, declared below as an api dependency; the Kotlin/JVM setup,
-// test dependencies, level test tasks and publishing skeleton come from the
-// webtools.kotlin-jvm-library convention plugin in build-logic.
+// Runtime dependencies: slf4j-api only, declared below as an api dependency; compilation, checks, test
+// tasks and publication come from the build framework, through the webtools.kotlin-jvm-library
+// convention plugin in build-logic.
 
 plugins {
     id("webtools.kotlin-jvm-library")
@@ -10,6 +10,9 @@ plugins {
 dependencies {
     // Logging: a library depends only on the slf4j API, never on a concrete backend.
     api("org.slf4j:slf4j-api:2.0.13")
+    // The tests read log events through Logback's own classes, which the build framework puts on their runtime
+    // classpath only.
+    testImplementation(spartan.logback.classic)
 }
 
 // Explicit per-module version, overriding the root allprojects { version = "1.0.0" }.
@@ -138,10 +141,9 @@ listOf("test", "integrationTest", "e2eTest", "nonfunctionalTest").forEach { name
     tasks.named<Test>(name) { usesService(commonUdpPortLock) }
 }
 
-mavenPublishing {
-    coordinates(group.toString(), "webtools-udp", version.toString())
+spartanBuild {
     pom {
-        name.set("WebTools UDP")
-        description.set("A multi-client UDP connection layer with a NAT-traversal handshake.")
+        name = "WebTools UDP"
+        description = "A multi-client UDP connection layer with a NAT-traversal handshake."
     }
 }

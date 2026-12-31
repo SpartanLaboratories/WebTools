@@ -48,7 +48,7 @@ import java.net.SocketException
  * @param repeatedWarningWindowMillis the window for repeated warnings in milliseconds; a constructor
  * without it uses [MultiConnectionUDPServer.DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], `0` turns the limit off
  */
-class UDPSendReceiveServer
+public class UDPSendReceiveServer
 /**
  * A socket pair with its own window for repeated warnings; see "Repeated warnings" in the class documentation.
  *
@@ -81,7 +81,7 @@ constructor(
      * @throws IllegalArgumentException if `receiveBufferBytes` is out of its range
      */
     @JvmOverloads
-    constructor(
+    public constructor(
         targetAddress: InetAddress,
         sendPort: Int,
         listenPort: Int,
@@ -124,7 +124,7 @@ constructor(
      * [Result.failure] holding what prevented it: a [java.io.IOException], or an
      * [IllegalArgumentException] if [sendPort] is out of range
      */
-    fun send(byteArray: ByteArray): Result<Unit> {
+    public fun send(byteArray: ByteArray): Result<Unit> {
         log.trace("Sending {} byte(s) to {}:{}", byteArray.size, targetAddress, sendPort)
         return runCatching { sendSocket.send(DatagramPacket(byteArray, byteArray.size, targetAddress, sendPort)) }
             .onFailure { cause ->
@@ -137,7 +137,7 @@ constructor(
      * @param message the text to send
      * @return the outcome of the underlying [send] call
      */
-    fun send(message: String): Result<Unit> = send(message.toByteArray(Charsets.UTF_8))
+    public fun send(message: String): Result<Unit> = send(message.toByteArray(Charsets.UTF_8))
 
     /**
      * Starts a background thread that blocks on [listenSocket]'s receive, decoding
@@ -148,7 +148,7 @@ constructor(
      * @return [Result.success] once the listener thread is running, or
      * [Result.failure] if the thread could not be started
      */
-    fun startListening(onMessage: (message: String, senderAddress: InetAddress) -> Unit): Result<Unit> {
+    public fun startListening(onMessage: (message: String, senderAddress: InetAddress) -> Unit): Result<Unit> {
         log.info("Starting to listen on port {}", listenPort)
         listening = true
         return runCatching {
@@ -208,7 +208,7 @@ constructor(
      * @return [Result.success] if the listen socket was released, or the failure that prevented it; a lost
      * warning count is not reported
      */
-    fun stopListening(): Result<Unit> {
+    public fun stopListening(): Result<Unit> {
         log.info("Stopping listener on port {}", listenPort)
         listening = false
         val socketClosed = runCatching { listenSocket.close() }
@@ -228,7 +228,7 @@ constructor(
      *
      * @return [Result.success] if every step succeeded, or the first failure; a lost warning count is not reported
      */
-    fun shutDown(): Result<Unit> {
+    public fun shutDown(): Result<Unit> {
         log.debug("Closing UDPSendReceiveServer for port {}", listenPort)
         val listenerStopped = stopListening()
         val sendSocketClosed = runCatching { sendSocket.close() }
@@ -253,7 +253,7 @@ constructor(
     }
 
     /** Holds the logger and the private constant the instances share; it exposes no public member. */
-    companion object {
+    public companion object {
         /** Shared slf4j logger for all [UDPSendReceiveServer] instances. */
         private val log = LoggerFactory.getLogger(UDPSendReceiveServer::class.java)
 

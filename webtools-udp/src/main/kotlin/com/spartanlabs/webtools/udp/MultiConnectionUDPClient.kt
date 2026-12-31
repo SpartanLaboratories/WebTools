@@ -181,7 +181,7 @@ import java.util.concurrent.Executors
  * [reliableMaxMessageBytes] is outside 1..8192, or if the `repeatedWarningWindowMillis` given to the
  * constructor that takes it is negative
  */
-class MultiConnectionUDPClient internal constructor(
+public class MultiConnectionUDPClient internal constructor(
     private val serverAddress: InetAddress,
     private val serverPort: Int,
     private val receiveBufferBytes: Int,
@@ -213,7 +213,7 @@ class MultiConnectionUDPClient internal constructor(
      * [reliableMaxMessageBytes] is outside 1..8192
      */
     @JvmOverloads
-    constructor(
+    public constructor(
         serverAddress: InetAddress,
         serverPort: Int = MultiConnectionUDPServer.COMMON_LISTEN_PORT,
         receiveBufferBytes: Int = MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES,
@@ -236,7 +236,7 @@ class MultiConnectionUDPClient internal constructor(
      * @throws java.net.SocketException if an ephemeral local port could not be bound
      * @throws IllegalArgumentException if a parameter is out of its range, or `repeatedWarningWindowMillis` is negative
      */
-    constructor(
+    public constructor(
         serverAddress: InetAddress,
         serverPort: Int = MultiConnectionUDPServer.COMMON_LISTEN_PORT,
         receiveBufferBytes: Int = MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES,
@@ -339,7 +339,7 @@ class MultiConnectionUDPClient internal constructor(
     private var stopped = false
 
     /** The local port [socket] is bound to - the same port every datagram, in both directions, uses. */
-    val localPort: Int get() = socket.localPort
+    public val localPort: Int get() = socket.localPort
 
     /**
      * Sends `Iam <name>` (or `Iam <name> <credential>`) and blocks (up to
@@ -364,7 +364,7 @@ class MultiConnectionUDPClient internal constructor(
      * or the failure that prevented it (including a timeout - the server never replied)
      */
     @JvmOverloads
-    fun handshake(
+    public fun handshake(
         name: String,
         timeoutMillis: Int = HANDSHAKE_TIMEOUT_MILLIS,
         credential: String = "",
@@ -420,7 +420,7 @@ class MultiConnectionUDPClient internal constructor(
         "Use channel(DeliveryMode.UNRELIABLE).actuate(...) - see the 2.0 channel API",
         ReplaceWith("channel(DeliveryMode.UNRELIABLE).actuate(onMessage)", "com.spartanlabs.webtools.udp.DeliveryMode"),
     )
-    fun start(onMessage: (message: String) -> Unit): Result<Unit> {
+    public fun start(onMessage: (message: String) -> Unit): Result<Unit> {
         deliverUnreliable = { _, text -> dispatch { onMessage(text) } }
         return ensureListening()
     }
@@ -455,7 +455,7 @@ class MultiConnectionUDPClient internal constructor(
             "com.spartanlabs.webtools.udp.DeliveryMode",
         ),
     )
-    fun startBytes(onMessage: (bytes: ByteArray) -> Unit): Result<Unit> {
+    public fun startBytes(onMessage: (bytes: ByteArray) -> Unit): Result<Unit> {
         deliverUnreliable = { bytes, _ -> dispatch { onMessage(bytes) } }
         return ensureListening()
     }
@@ -470,7 +470,7 @@ class MultiConnectionUDPClient internal constructor(
      * @param mode which delivery guarantee to get a handle for
      * @return the [UdpChannel] for [mode]
      */
-    fun channel(mode: DeliveryMode): UdpChannel = when (mode) {
+    public fun channel(mode: DeliveryMode): UdpChannel = when (mode) {
         DeliveryMode.UNRELIABLE -> unreliableChannel
         DeliveryMode.RELIABLE_ORDERED -> reliableChannel
     }
@@ -726,7 +726,7 @@ class MultiConnectionUDPClient internal constructor(
         "Use channel(DeliveryMode.UNRELIABLE).send(...) - see the 2.0 channel API",
         ReplaceWith("channel(DeliveryMode.UNRELIABLE).send(message)", "com.spartanlabs.webtools.udp.DeliveryMode"),
     )
-    fun send(message: String): Result<Unit> = sendUnreliable(message.toByteArray(Charsets.UTF_8))
+    public fun send(message: String): Result<Unit> = sendUnreliable(message.toByteArray(Charsets.UTF_8))
 
     /**
      * Sends [bytes] to the server as the payload of one `0x90` unreliable
@@ -745,7 +745,7 @@ class MultiConnectionUDPClient internal constructor(
         "Use channel(DeliveryMode.UNRELIABLE).send(...) - see the 2.0 channel API",
         ReplaceWith("channel(DeliveryMode.UNRELIABLE).send(bytes)", "com.spartanlabs.webtools.udp.DeliveryMode"),
     )
-    fun send(bytes: ByteArray): Result<Unit> = sendUnreliable(bytes)
+    public fun send(bytes: ByteArray): Result<Unit> = sendUnreliable(bytes)
 
     /**
      * Frames [bytes] as an `0x90` unreliable datagram and puts it on the wire - the
@@ -778,7 +778,7 @@ class MultiConnectionUDPClient internal constructor(
      * [Connection.keepAlive]). For a library-managed cadence use [startKeepAlive].
      * @return [Result.success] if the datagram was sent, or the failure that prevented it
      */
-    fun sendKeepAlive(): Result<Unit> = sendDatagram(TransportWireFormat.keepaliveDatagram())
+    public fun sendKeepAlive(): Result<Unit> = sendDatagram(TransportWireFormat.keepaliveDatagram())
 
     /**
      * Starts an opt-in, idle-aware background keepalive: every ~[intervalMillis] of
@@ -799,7 +799,7 @@ class MultiConnectionUDPClient internal constructor(
      * [IllegalStateException] if [stop] has already run.
      */
     @JvmOverloads
-    fun startKeepAlive(intervalMillis: Long = TransportWireFormat.DEFAULT_KEEPALIVE_INTERVAL_MILLIS): Result<Unit> =
+    public fun startKeepAlive(intervalMillis: Long = TransportWireFormat.DEFAULT_KEEPALIVE_INTERVAL_MILLIS): Result<Unit> =
         keepAlive.schedule(serverEndpoint, intervalMillis) {
             if (KeepAlive.isDue(lastOutboundAtNanos, System.nanoTime(), intervalMillis)) {
                 sendKeepAlive().onFailure { log.warn("Scheduled keepalive send failed", it) }
@@ -811,7 +811,7 @@ class MultiConnectionUDPClient internal constructor(
      * to call even if [startKeepAlive] was never called. [stop] also does this.
      * @return [Result.success] once the schedule is cancelled
      */
-    fun stopKeepAlive(): Result<Unit> = runCatching { keepAlive.cancel(serverEndpoint) }
+    public fun stopKeepAlive(): Result<Unit> = runCatching { keepAlive.cancel(serverEndpoint) }
 
     /**
      * Starts an opt-in link-quality probe: every [intervalMillis] this client sends
@@ -833,7 +833,7 @@ class MultiConnectionUDPClient internal constructor(
      * [IllegalStateException] if [stop] has already run.
      */
     @JvmOverloads
-    fun startProbe(intervalMillis: Long = TransportWireFormat.DEFAULT_PROBE_INTERVAL_MILLIS): Result<Unit> {
+    public fun startProbe(intervalMillis: Long = TransportWireFormat.DEFAULT_PROBE_INTERVAL_MILLIS): Result<Unit> {
         // The floor check runs before any state is touched: writing probeIntervalMillis first would let a
         // rejected call switch off loss aging on a probe that is already running. HandshakeCoordinator.scheduleProbe
         // makes the same check; keep the two alike.
@@ -860,14 +860,14 @@ class MultiConnectionUDPClient internal constructor(
      * this call.
      * @return [Result.success] once the schedule is cancelled
      */
-    fun stopProbe(): Result<Unit> = runCatching { probe.cancel(serverEndpoint) }
+    public fun stopProbe(): Result<Unit> = runCatching { probe.cancel(serverEndpoint) }
 
     /**
      * The latest link-quality snapshot, or `null` until the first `PONG` has come
      * back.
      * @return the current [LinkQuality], or `null`
      */
-    fun linkQuality(): LinkQuality? = linkQualityTracker?.snapshot()
+    public fun linkQuality(): LinkQuality? = linkQualityTracker?.snapshot()
 
     /**
      * Stops the listener thread, shuts the keepalive scheduler (if [startKeepAlive]
@@ -881,7 +881,7 @@ class MultiConnectionUDPClient internal constructor(
      * leaks the bound port. Once called, this instance should be discarded.
      * @return [Result.success] if every step succeeded, or the first failure; a lost warning count is not reported
      */
-    fun stop(): Result<Unit> {
+    public fun stop(): Result<Unit> {
         stopped = true
         listening = false
         // This join is expected to time out: the listener is blocked in socket.receive()

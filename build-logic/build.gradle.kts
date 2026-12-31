@@ -6,22 +6,27 @@ plugins {
     `kotlin-dsl`
 }
 
+// The marker artifact of a plugin of the catalog, as a dependency.
+fun marker(plugin: Provider<PluginDependency>): Provider<String> =
+    plugin.map { "${it.pluginId}:${it.pluginId}.gradle.plugin:${it.version}" }
+
 dependencies {
-    // Plugin marker artifacts, so the convention plugins can apply these by id with no version.
-    // Each Kotlin marker's POM has exactly one dependency, kotlin-gradle-plugin:2.2.0. Dokka's marker
-    // pulls dokka-gradle-plugin.
-    implementation("org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.2.0")
-    implementation("org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin:2.2.0")
-    implementation("org.jetbrains.dokka:org.jetbrains.dokka.gradle.plugin:2.3.0")
-    implementation("com.vanniktech.maven.publish:com.vanniktech.maven.publish.gradle.plugin:0.36.0")
-    implementation("org.jetbrains.kotlinx.binary-compatibility-validator:org.jetbrains.kotlinx.binary-compatibility-validator.gradle.plugin:0.18.2")
+    // Plugin marker artifacts, so the convention plugins can apply these by id with no version. Every version is the
+    // build framework's: its catalog names all but the multiplatform plugin, whose version is Kotlin's. The JVM library
+    // plugin brings the Kotlin/JVM plugin.
+    implementation(marker(spartan.plugins.build.jvm.library))
+    implementation(marker(spartan.plugins.build.publishing))
+    implementation(spartan.versions.kotlin.map { "org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin:$it" })
+    implementation(marker(spartan.plugins.dokka))
+    implementation(marker(spartan.plugins.vanniktech.maven.publish))
+    implementation(marker(spartan.plugins.binary.compatibility.validator))
 
     // Test - JUnit 5. kotlin-dsl applies java-gradle-plugin, which already adds gradleTestKit(),
     // gradleApi() (with Groovy's groovy-json and slf4j-api) and the plugin-under-test metadata to
     // the `test` source set, so nothing else is declared. Gradle 9 needs an explicit launcher for
-    // JUnit 5 in a plain `test` source set. No version catalog: literal coordinates. No logback:
+    // JUnit 5 in a plain `test` source set. JUnit's version is the build framework's too. No logback:
     // gradleApi() already carries Gradle's own slf4j binding, and a second provider would conflict.
-    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation(platform(spartan.junit.bom))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
@@ -79,9 +84,9 @@ fun Test.configureNestedBuilds() {
 }
 
 // The checks copy the module's files into their generated builds and read the repository's root
-// settings.gradle.kts and build.gradle.kts for their pluginManagement, plugins, dokka and allprojects blocks, so all
-// of them are inputs of the task. A directory is declared as a fileTree (inputs.dir fails the task when the
-// directory is missing).
+// settings.gradle.kts and build.gradle.kts for their pluginManagement, plugins, dependencyResolutionManagement, dokka
+// and allprojects blocks, so all of them are inputs of the task. A directory is declared as a fileTree (inputs.dir
+// fails the task when the directory is missing).
 fun Test.copiesWebToolsHttp() {
     systemProperty("webtools.http.dir", webToolsHttpDir)
     inputs.files("../webtools-http/build.gradle.kts", "../build.gradle.kts", "../settings.gradle.kts")
@@ -93,13 +98,13 @@ fun Test.copiesWebToolsHttp() {
     }
 }
 
-// The Level 1 gate compares the root scripts with this build's marker dependencies, the modules' build files and the
-// two workflows, so the files it reads are inputs of the tasks that run it. It finds them through the same property as
+// The Level 1 gate compares the root scripts with this build's settings, the modules' build files and the two
+// workflows, so the files it reads are inputs of the tasks that run it. It finds them through the same property as
 // the end-to-end checks.
 fun Test.readsRootScripts() {
     systemProperty("webtools.buildlogic.dir", buildLogicDir)
     inputs.files(
-        "build.gradle.kts", "../settings.gradle.kts", "../build.gradle.kts",
+        "settings.gradle.kts", "../settings.gradle.kts", "../build.gradle.kts",
         "../.github/workflows/ci.yml", "../.github/workflows/pages.yml",
         fileTree("..") { include("webtools-*/build.gradle.kts") },
     ).withPropertyName("rootScripts").withPathSensitivity(PathSensitivity.RELATIVE)

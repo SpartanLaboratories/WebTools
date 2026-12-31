@@ -17,8 +17,9 @@ import org.junit.jupiter.api.TestInstance
  * Level 4b - both branches of the edge from `webtools-http`'s `check` to `:build-logic:fixturesPublicationCheck`
  * (plan R10), proved by dry runs on a copy of the root build.
  *
- * The **root** workspace has the repository's shape: the repository's real `pluginManagement` block (read from
- * `settings.gradle.kts`) and its real `plugins` and `allprojects` blocks of the root `build.gradle.kts`, a copy of
+ * The **root** workspace has the repository's shape: the repository's real `pluginManagement` and
+ * `dependencyResolutionManagement` blocks (read from `settings.gradle.kts`) and its real `plugins` and `allprojects`
+ * blocks of the root `build.gradle.kts`, a copy of
  * `build-logic` ([BuildLogicSource]) and of the module ([ModuleSource]), so an including build is still proved
  * against the real root; `:webtools-http:check --dry-run` there must schedule the publication check. The **consumer** workspace includes
  * that root as `webtools`, the shape of a downstream development composite; `:webtools:webtools-http:check --dry-run`
@@ -39,9 +40,10 @@ class FixturesCheckWiringEndToEndTest {
     fun runDryRuns() {
         root = ProjectWorkspace.create("wiring").getOrThrow()
         val pluginManagement = ModuleSource.rootBlock("settings.gradle.kts", "pluginManagement").getOrThrow()
+        val dependencyResolution = ModuleSource.rootBlock("settings.gradle.kts", "dependencyResolutionManagement").getOrThrow()
         val plugins = ModuleSource.rootBlock("build.gradle.kts", "plugins").getOrThrow()
         val allprojects = ModuleSource.rootBlock("build.gradle.kts", "allprojects").getOrThrow()
-        root.write(SampleProject.fixturesWiringRoot(pluginManagement, plugins + "\n\n" + allprojects)).getOrThrow()
+        root.write(SampleProject.fixturesWiringRoot(pluginManagement, dependencyResolution, plugins + "\n\n" + allprojects)).getOrThrow()
         BuildLogicSource.copyInto(root).getOrThrow()
         ModuleSource.copyInto(root, "webtools-http").getOrThrow()
         rootRun = NestedBuild(root, injectPluginClasspath = false).build(":webtools-http:check", "--dry-run")

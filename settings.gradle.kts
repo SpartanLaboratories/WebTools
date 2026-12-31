@@ -1,20 +1,25 @@
-// ModuleSource.rootBlock reads the pluginManagement block into the generated builds of the build-logic checks, so its
-// opening line and closing brace stay at column 0. RootScriptsAgreementGatingTest checks that its versions equal the
-// marker dependencies in build-logic/build.gradle.kts.
+// ModuleSource.rootBlock reads the pluginManagement, plugins and dependencyResolutionManagement blocks into the
+// generated builds of the build-logic checks, so the opening line and the closing brace of each stay at column 0.
 pluginManagement {
     includeBuild("build-logic")
-    // The versions of the plugins the root build script applies by id (it applies the two Kotlin plugins
-    // with `apply false` and Dokka). Kotlin and Dokka must equal the marker dependencies in
-    // build-logic/build.gradle.kts, so the root and the convention plugins load one plugin version.
-    plugins {
-        id("org.jetbrains.kotlin.jvm") version "2.2.0"
-        id("org.jetbrains.kotlin.multiplatform") version "2.2.0"
-        id("org.jetbrains.dokka") version "2.3.0"
+    // The build framework's plugins are on Maven Central, the toolchain resolver on the Gradle Plugin Portal.
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
     }
 }
 
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
+    // Downloads the JDK 21 that compiles and tests the JVM modules when the machine has none.
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+dependencyResolutionManagement {
+    repositories { mavenCentral() }
+    // The build framework's version: here and in build-logic/settings.gradle.kts, kept equal by
+    // RootScriptsAgreementGatingTest. Its catalog names the versions of Kotlin, Dokka, detekt, the Maven publish
+    // plugin, the binary-compatibility validator, JUnit and the JVM modules' test Logback.
+    versionCatalogs { create("spartan") { from("io.github.spartanlaboratories:build-catalog:1.2.0") } }
 }
 
 rootProject.name = "WebTools"

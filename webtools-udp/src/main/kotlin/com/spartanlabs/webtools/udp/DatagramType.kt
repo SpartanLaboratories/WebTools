@@ -44,7 +44,7 @@ package com.spartanlabs.webtools.udp
  *
  * @property tag the single byte this type occupies as byte 0 of a datagram
  */
-enum class DatagramType(val tag: Byte) {
+public enum class DatagramType(public val tag: Byte) {
     /** `0x80` — a bare keepalive datagram (empty body). Replaces the text `KA` token. */
     KEEPALIVE(0x80.toByte()),
 
@@ -64,7 +64,7 @@ enum class DatagramType(val tag: Byte) {
     RELIABLE_ACK(0xA1.toByte());
 
     /** The lookup from a datagram's first byte to its type: [ofTagByte]. */
-    companion object {
+    public companion object {
         private val byTag: Map<Byte, DatagramType> = entries.associateBy { it.tag }
 
         /**
@@ -73,6 +73,6 @@ enum class DatagramType(val tag: Byte) {
          * @param b byte 0 of a datagram, or `null` for an empty datagram
          * @return the matching type, or `null` when [b] is not a live tag
          */
-        fun ofTagByte(b: Byte?): DatagramType? = b?.let { byTag[it] }
+        public fun ofTagByte(b: Byte?): DatagramType? = b?.let { byTag[it] }
     }
 }

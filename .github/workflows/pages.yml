@@ -33,7 +33,7 @@ jobs:
         with:
           distribution: temurin
           # The JDK that runs Gradle (see ci.yml).
-          java-version: "23"
+          java-version: "21"
       # setup-gradle stays on v5 (see ci.yml).
       - uses: gradle/actions/setup-gradle@v5
 

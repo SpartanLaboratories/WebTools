@@ -11,7 +11,7 @@ package com.spartanlabs.webtools.udp
  * **Stable Core.** Full semver guarantee — breaking changes only in a major.
  * @property inFlight how many messages were unacked when the send was rejected
  */
-class ReliableWindowFullException(val inFlight: Int) : ReliableSendFailure(
+public class ReliableWindowFullException(public val inFlight: Int) : ReliableSendFailure(
     "The reliable in-flight window is full ($inFlight message(s) unacked); retry, coalesce, or drop",
 ) {
     // A Throwable pays for its stack trace at construction, not at throw. This exception is used

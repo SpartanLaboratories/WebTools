@@ -14,7 +14,7 @@ package com.spartanlabs.webtools.udp
  * @property probesSent total probes this side has sent since [MultiConnectionUDPClient.startProbe] / [Connection.startProbe]
  * @property probesDelivered total probes answered with a matching `PONG`
  */
-data class LinkQuality(
+public data class LinkQuality(
     val rttMillis: Double,
     val rttVarianceMillis: Double,
     val packetLossRatio: Double,

@@ -48,5 +48,5 @@ jobs:
       commit: ${{ inputs.commit || github.sha }}
       coordinates: ${{ inputs.coordinates || '' }}
       modules: ${{ inputs.modules || ':webtools-scraping :webtools-browser' }}
-      java-version: "23"
+      java-version: "21"
       releases: ${{ inputs.releases || '' }}

@@ -33,7 +33,7 @@ repositories {
 // Node.js and Yarn tasks. Without an environment the target compiles to a klib, has no test task and
 // leaves the root project alone.
 // The cost is one "JS Environment Not Selected" warning per configuration-cache miss: the Kotlin Gradle
-// plugin says the omission will be an error in a future release (it is still a warning in 2.4.21). The
+// plugin says the omission will be an error in a future release (it is still a warning in 2.5.0). The
 // TestKit check of this plugin fails on that day. The fallback then is
 //   js { nodejs { testTask { enabled = false; setDependsOn(emptyList<Any>()) } } }
 // which downloads nothing but gives the root project the base plugin and about 18 tasks, among them its

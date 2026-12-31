@@ -39,7 +39,7 @@ import javax.imageio.ImageIO
  * connector.close()
  * ```
  */
-class Connector {
+public class Connector {
     /** Reader over the currently-open [connection]'s input stream, or `null` when no connection is open. */
     private var reader: BufferedReader? = null
 
@@ -57,7 +57,7 @@ class Connector {
      * The most recent line read by [next] from the currently-open connection, or
      * `null` if nothing has been read since the last [open].
      */
-    var currentLine: String? = null
+    public var currentLine: String? = null
         private set
 
     /** Creates a new Connector. */
@@ -82,7 +82,7 @@ class Connector {
      * previous connection to close was interrupted
      */
     @Synchronized
-    infix fun open(urlName: String): Result<Unit> {
+    public infix fun open(urlName: String): Result<Unit> {
         log.info("Starting attempt to connect to url: {}", urlName)
         return waitForTurn()
             .flatMap { parseUrl(urlName) }
@@ -175,7 +175,7 @@ class Connector {
      * @return [Result.success] if the reader closed cleanly (or was already closed),
      * or [Result.failure] holding the [java.io.IOException] it raised
      */
-    fun close(): Result<Unit> =
+    public fun close(): Result<Unit> =
         runCatching { reader?.close() }
             .map { }
             .also {
@@ -195,7 +195,7 @@ class Connector {
      * @return the downloaded image, or [Result.failure] if [imageUrl] is invalid,
      * unreachable, or does not decode to a known image format
      */
-    infix fun download(imageUrl: String): Result<BufferedImage> =
+    public infix fun download(imageUrl: String): Result<BufferedImage> =
         parseUrl(imageUrl)
             .flatMap { url ->
                 runCatching {
@@ -215,7 +215,7 @@ class Connector {
      * @return [Result.success] if every line was skipped, or the failure from the
      * first line that could not be read
      */
-    fun next(lines: Int): Result<Unit> =
+    public fun next(lines: Int): Result<Unit> =
         (1..lines).fold(Result.success(Unit)) { skipped, _ -> skipped.flatMap { next().map { } } }
             .onFailure { cause -> log.warn("Could not skip {} line(s): {}", lines, cause.message) }
 
@@ -226,7 +226,7 @@ class Connector {
      * if no connection is open, an [EOFException] if the stream is exhausted, or an
      * [java.io.IOException] if the read itself failed
      */
-    operator fun next(): Result<String> =
+    public operator fun next(): Result<String> =
         runCatching {
             val openReader = requireNotNull(reader) { "No connection is open - call open(url) first" }
             openReader.readLine() ?: throw EOFException("No more lines left to read")
@@ -246,13 +246,13 @@ class Connector {
      *
      * @return `true` if [next] is expected to succeed
      */
-    operator fun hasNext(): Boolean = runCatching { reader?.ready() ?: false }.getOrDefault(false)
+    public operator fun hasNext(): Boolean = runCatching { reader?.ready() ?: false }.getOrDefault(false)
 
     /**
      * Allows a [Connector] to be iterated directly, e.g. in a `for` loop over its lines.
      * Because [next] returns a [Result], the loop variable is a `Result<String>`.
      */
-    operator fun iterator() = this
+    public operator fun iterator(): Connector = this
 
     /**
      * Performs a GET request on a given URL.
@@ -260,7 +260,7 @@ class Connector {
      * @return the body of the response, or [Result.failure] if [url] is invalid,
      * the request failed, or the response had no body
      */
-    infix fun get(url: String): Result<String> =
+    public infix fun get(url: String): Result<String> =
         parseUrl(url)
             .flatMap { valid ->
                 runCatching {
@@ -278,7 +278,7 @@ class Connector {
      * @return the response body of the scraped page, or [Result.failure] if [url]
      * is invalid or the page could not be fetched
      */
-    infix fun skrape(url: String): Result<String> =
+    public infix fun skrape(url: String): Result<String> =
         parseUrl(url)
             .flatMap { valid -> runCatching { scrapeResponseBody(valid.toString()) } }
             .onSuccess { log.info("Scraped {}", url) }
@@ -295,7 +295,7 @@ class Connector {
     }
 
     /** Holds the logger and the private constants the instances share; it exposes no public member. */
-    companion object {
+    public companion object {
         /** Shared slf4j logger for all [Connector] instances. */
         private val log = LoggerFactory.getLogger(Connector::class.java)
 

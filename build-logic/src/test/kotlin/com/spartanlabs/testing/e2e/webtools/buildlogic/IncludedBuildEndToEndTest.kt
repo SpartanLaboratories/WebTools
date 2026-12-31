@@ -21,8 +21,9 @@ import org.junit.jupiter.api.TestInstance
  *
  * A generated composite includes a copy of this `build-logic` build through
  * `pluginManagement { includeBuild("build-logic") }`, with no injected plugin classpath. One module
- * applies each library plugin by id and configures `mavenPublishing {}` through its generated
- * accessor, and a module script reads [WebToolsBuild].
+ * applies each library plugin by id and configures `spartanBuild {}` (the Kotlin/JVM one) or
+ * `mavenPublishing {}` (the multiplatform one) through its generated accessor, and a module script reads
+ * [WebToolsBuild].
  *
  * It checks that:
  * - the whole composite configures (a dry run of `build`) with the Kotlin Gradle plugin loaded

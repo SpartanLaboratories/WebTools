@@ -55,16 +55,16 @@ package com.spartanlabs.webtools.udp
  * (the library client logs a warning); a third-party client should not take a stray
  * `REFUSED` on an established session as proof that the server dropped it.
  */
-object HandshakeWireFormat {
+public object HandshakeWireFormat {
     /** The verb that opens a client handshake: `Iam <name>`. */
-    const val HANDSHAKE_VERB = "Iam"
+    public const val HANDSHAKE_VERB: String = "Iam"
 
     /**
      * The **verb** of the server's handshake-accepted reply. A `2.x` server sends
      * this verb followed by [TransportWireFormat.FRAMED_PROTOCOL_VERSION] - see
      * [registeredMessage] / [isRegistered].
      */
-    const val REGISTERED_REPLY = "REGISTERED"
+    public const val REGISTERED_REPLY: String = "REGISTERED"
 
     /**
      * The verb of the server's handshake-refused reply: `REFUSED <reason>` (or a
@@ -73,7 +73,7 @@ object HandshakeWireFormat {
      * `webtools-udp` `2.0.0a`+ server when it rejects a malformed `Iam` itself (reason
      * `malformed`, informative text - not a contract).
      */
-    const val REFUSED_REPLY = "REFUSED"
+    public const val REFUSED_REPLY: String = "REFUSED"
 
     /**
      * Builds the `Iam <name>` (or `Iam <name> <credential>`) datagram body a
@@ -88,14 +88,14 @@ object HandshakeWireFormat {
      * [credential] is non-empty
      */
     @JvmOverloads
-    fun handshakeMessage(name: String, credential: String = ""): String =
+    public fun handshakeMessage(name: String, credential: String = ""): String =
         if (credential.isEmpty()) "$HANDSHAKE_VERB $name" else "$HANDSHAKE_VERB $name $credential"
 
     /**
      * The full accepted reply this build sends and requires: `REGISTERED 2`.
      * @return `REGISTERED` + a space + [TransportWireFormat.FRAMED_PROTOCOL_VERSION]
      */
-    fun registeredMessage(): String = "$REGISTERED_REPLY ${TransportWireFormat.FRAMED_PROTOCOL_VERSION}"
+    public fun registeredMessage(): String = "$REGISTERED_REPLY ${TransportWireFormat.FRAMED_PROTOCOL_VERSION}"
 
     /**
      * The wire-protocol major a `REGISTERED` reply announces: `2` for the exact
@@ -107,7 +107,7 @@ object HandshakeWireFormat {
      * @param reply the trimmed reply text
      * @return the announced major, or `null`
      */
-    fun registeredProtocolVersion(reply: String): Int? {
+    public fun registeredProtocolVersion(reply: String): Int? {
         if (reply == REGISTERED_REPLY) return 1
         val rest = reply.removePrefix("$REGISTERED_REPLY ")
         // removePrefix returns the string unchanged when the prefix is absent.
@@ -122,7 +122,7 @@ object HandshakeWireFormat {
      * @param reply the trimmed reply text
      * @return true if [reply] announces [TransportWireFormat.FRAMED_PROTOCOL_VERSION]
      */
-    fun isRegistered(reply: String): Boolean =
+    public fun isRegistered(reply: String): Boolean =
         registeredProtocolVersion(reply) == TransportWireFormat.FRAMED_PROTOCOL_VERSION
 
     /**
@@ -133,7 +133,7 @@ object HandshakeWireFormat {
      * @param reason the human-readable refusal cause
      * @return `REFUSED <clean reason>`, or a bare `REFUSED` when [reason] is blank
      */
-    fun refusedMessage(reason: String): String {
+    public fun refusedMessage(reason: String): String {
         // Folds each run of whitespace and control characters, line breaks included, so the reply stays one line.
         //language=RegExp
         val clean = reason.trim().replace(Regex("[\\p{Cntrl}\\s]+"), " ")
@@ -145,7 +145,7 @@ object HandshakeWireFormat {
      * @param reply the trimmed reply text
      * @return true if [reply] is `REFUSED` or begins with `REFUSED `
      */
-    fun isRefused(reply: String): Boolean =
+    public fun isRefused(reply: String): Boolean =
         reply == REFUSED_REPLY || reply.startsWith("$REFUSED_REPLY ")
 
     /**
@@ -155,5 +155,5 @@ object HandshakeWireFormat {
      * @param reply the trimmed reply text
      * @return the refusal reason, or the empty string
      */
-    fun refusalReason(reply: String): String = reply.removePrefix(REFUSED_REPLY).trim()
+    public fun refusalReason(reply: String): String = reply.removePrefix(REFUSED_REPLY).trim()
 }

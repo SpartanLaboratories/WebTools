@@ -20,10 +20,9 @@ dependencies {
 // below 1.0.0, so a consumer that also asks for plain 1.0.0 requests 1.0.0a strictly.
 version = "1.0.0a"
 
-mavenPublishing {
-    coordinates(group.toString(), "webtools-browser", version.toString())
+spartanBuild {
     pom {
-        name.set("WebTools Browser")
-        description.set("WebViewer - headless-browser screenshots via Selenium.")
+        name = "WebTools Browser"
+        description = "WebViewer - headless-browser screenshots via Selenium."
     }
 }

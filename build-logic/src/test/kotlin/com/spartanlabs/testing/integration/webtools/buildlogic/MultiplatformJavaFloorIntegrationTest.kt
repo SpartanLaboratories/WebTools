@@ -17,7 +17,7 @@ import org.junit.jupiter.api.TestInstance
  * Level 3 - TestKit check of the Java 11 floor in `webtools.kotlin-multiplatform-library`. A
  * generated module built on the build JDK must publish Java 11 bytecode (class-file major 55) in its
  * `jvm` jar and compile against the Java 11 API only. The published metadata is checked in
- * [PublishedJvmVersionAttributeIntegrationTest].
+ * [PublishedFloorsIntegrationTest].
  *
  * KGP copies the `jvm` target's attributes onto every compilation's classpath configurations, so the
  * floor is also the JVM version each of those classpaths requests: a dependency that declares a

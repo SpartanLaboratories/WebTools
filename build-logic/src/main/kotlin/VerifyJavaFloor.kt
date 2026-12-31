@@ -27,8 +27,8 @@ import java.io.File
  * Classes under `META-INF/versions/` are held to the floor too, except those in the folder of a release
  * above it, which only a runtime of that release or newer loads.
  *
- * The task is registered by `WebToolsBuild.registerVerifyJavaFloor`, and both library plugins wire
- * it into `check`. It writes a one-line summary to [report] when it passes, so an unchanged module
+ * The task is registered by `WebToolsBuild.registerVerifyJavaFloor`, and the multiplatform library plugin
+ * wires it into `check`. It writes a one-line summary to [report] when it passes, so an unchanged module
  * is not scanned again.
  */
 abstract class VerifyJavaFloor : DefaultTask() {

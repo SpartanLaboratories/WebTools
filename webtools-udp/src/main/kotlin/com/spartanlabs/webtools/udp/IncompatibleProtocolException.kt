@@ -17,9 +17,9 @@ package com.spartanlabs.webtools.udp
  * @property localVersion the wire major this build speaks
  * ([TransportWireFormat.FRAMED_PROTOCOL_VERSION])
  */
-class IncompatibleProtocolException(
-    val remoteVersion: Int?,
-    val localVersion: Int,
+public class IncompatibleProtocolException(
+    public val remoteVersion: Int?,
+    public val localVersion: Int,
 ) : Exception(
     "Server speaks webtools-udp wire protocol " +
         "${remoteVersion?.toString() ?: "<unknown>"} but this build speaks $localVersion; " +

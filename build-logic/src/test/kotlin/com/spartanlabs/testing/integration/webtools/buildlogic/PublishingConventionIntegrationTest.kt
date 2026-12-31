@@ -16,12 +16,11 @@ import java.nio.file.Path
 import java.util.zip.ZipFile
 
 /**
- * Level 3 - TestKit check of the publishing convention, `webtools.published-library`, as both
- * library plugins apply it. It checks four things:
- * - every published POM carries the shared metadata;
- * - the Maven Central repository and one signing task per publication are registered;
- * - the Kotlin/JVM publication ships a sources jar and a Dokka javadoc jar;
- * - the multiplatform `jvm` publication ships a sources jar and a Dokka javadoc jar.
+ * Level 3 - TestKit check of what the two library plugins publish. It checks three things:
+ * - every published POM carries the same shared metadata, whether the build framework writes it (the Kotlin/JVM sample) or
+ *   `webtools.published-library` does (the multiplatform one);
+ * - the multiplatform sample registers the Maven Central repository and one signing task per publication;
+ * - its `jvm` publication ships a sources jar and a Dokka javadoc jar.
  *
  * Each sample publishes only to a folder inside its own project, with its `Sign` tasks disabled:
  * nothing reaches a remote repository, and nothing is signed.
@@ -29,18 +28,18 @@ import java.util.zip.ZipFile
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PublishingConventionIntegrationTest {
 
-    // The shared POM metadata webtools.published-library sets: element path below <project> to text.
+    // The POM metadata every module shares: element path below <project> to text.
     private val sharedPom: Map<String, String> = mapOf(
         "inceptionYear" to "2026",
         "url" to "https://github.com/SpartanLaboratories/WebTools",
-        "licenses/license/name" to "The Apache License, Version 2.0",
-        "licenses/license/url" to "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        "licenses/license/distribution" to "http://www.apache.org/licenses/LICENSE-2.0.txt",
+        "licenses/license/name" to "Apache-2.0",
+        "licenses/license/url" to "https://www.apache.org/licenses/LICENSE-2.0.txt",
+        "licenses/license/distribution" to "repo",
         "developers/developer/id" to "SpaSinghOut",
         "developers/developer/name" to "Spartak Singh",
         "developers/developer/url" to "https://github.com/SpaSinghOut",
-        "scm/url" to "https://github.com/SpartanLaboratories/WebTools/",
-        "scm/connection" to "scm:git:git://github.com/SpartanLaboratories/WebTools.git",
+        "scm/url" to "https://github.com/SpartanLaboratories/WebTools",
+        "scm/connection" to "scm:git:https://github.com/SpartanLaboratories/WebTools.git",
         "scm/developerConnection" to "scm:git:ssh://git@github.com/SpartanLaboratories/WebTools.git",
     )
 
@@ -49,17 +48,13 @@ class PublishingConventionIntegrationTest {
 
     private lateinit var jvmWorkspace: ProjectWorkspace
     private lateinit var multiplatformWorkspace: ProjectWorkspace
-    private lateinit var jvmTasks: BuildResult
     private lateinit var multiplatformTasks: BuildResult
 
     @BeforeAll
     fun publishBothSamples() {
         jvmWorkspace = ProjectWorkspace.create("pubj").getOrThrow()
         jvmWorkspace.write(SampleProject.kotlinJvm("sample").withLocalPublishing()).getOrThrow()
-        NestedBuild(jvmWorkspace).also { build ->
-            jvmTasks = build.build("tasks", "--all")
-            build.build("publishAllPublicationsToTestFolderRepository")
-        }
+        NestedBuild(jvmWorkspace).build("publishAllPublicationsToTestFolderRepository")
         multiplatformWorkspace = ProjectWorkspace.create("pubm").getOrThrow()
         multiplatformWorkspace.write(SampleProject.multiplatformJvm("sample").withLocalPublishing()).getOrThrow()
         NestedBuild(multiplatformWorkspace).also { build ->
@@ -81,14 +76,6 @@ class PublishingConventionIntegrationTest {
     private fun assertSharedPom(pom: Path) {
         val parsed = PomFile.parse(pom).getOrThrow()
         sharedPom.forEach { (path, expected) -> assertEquals(expected, parsed.text(path), "$path in $pom") }
-    }
-
-    @Test
-    fun `the Kotlin JVM sample registers the Central repository and signs its publication`() {
-        val listed = listedTasks(jvmTasks)
-        listOf("publishAllPublicationsToMavenCentralRepository", "signMavenPublication").forEach { task ->
-            assertTrue(task in listed, "$task is not registered")
-        }
     }
 
     @Test
@@ -123,14 +110,6 @@ class PublishingConventionIntegrationTest {
         listOf("index.html", "navigation.html").forEach { name ->
             assertTrue(entries.any { it == name }, "$name is not an entry of $jar: $entries")
         }
-    }
-
-    @Test
-    fun `the Kotlin JVM publication ships a sources jar and a Dokka javadoc jar`() {
-        listOf("sample-1.0.0.jar", "sample-1.0.0-sources.jar", "sample-1.0.0-javadoc.jar").forEach { name ->
-            assertTrue(Files.isRegularFile(jvmWorkspace.resolve("$repoDir/sample/1.0.0/$name")), "$name was not published")
-        }
-        assertDokkaJar(jvmWorkspace.resolve("$repoDir/sample/1.0.0/sample-1.0.0-javadoc.jar"))
     }
 
     @Test

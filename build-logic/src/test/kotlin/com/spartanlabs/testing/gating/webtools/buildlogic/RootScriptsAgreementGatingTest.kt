@@ -11,12 +11,14 @@ import java.nio.file.Path
 
 /**
  * Level 1 - build-logic's pre-commit gate on what the repository's root scripts and this build must agree on: the
- * versions of the plugins both apply, the modules the root aggregates, the root's `failOnWarning`, and the Dokka task the
- * two workflows run. A difference between the two scripts' versions shows nowhere else, because the build stays green with
- * them apart. It reads text files only and starts no nested build. A commented-out line does not count: `//` line comments
- * are dropped before matching (block comments are not handled, and these scripts have none) and each pattern is anchored
- * at the start of its line or, for `include`, of its statement. The
- * workflows are held to the task's name and not to their job list, which issue #58 extends. The directories come from
+ * version of the build framework both settings scripts import, the modules the root aggregates, the root's
+ * `failOnWarning`, and the Dokka task the two workflows run. A difference between the two settings scripts' versions
+ * shows nowhere else, because the build stays green with them apart. It reads text files only and starts no nested build.
+ * A commented-out line does not count: `//` line comments are dropped before matching (block comments are not handled,
+ * and these scripts have none). The patterns for the root script, for `include` and for the modules' plugins are anchored
+ * at the start of their line or statement; the one for the catalog is not, because its import stands inside a block on
+ * one line, so the gate also counts that each settings script names the catalog once. The workflows are held to the
+ * task's name and not to their job list, which issue #58 extends. The directories come from
  * [BuildLogicSource.SOURCE_PROPERTY], set by `:build-logic:gatingTest` and `:build-logic:test`.
  */
 class RootScriptsAgreementGatingTest {
@@ -29,7 +31,7 @@ class RootScriptsAgreementGatingTest {
     private val rootDir: Path = buildLogicDir.resolve("..").normalize()
     private val settings: String = uncommented(Files.readString(rootDir.resolve("settings.gradle.kts")))
     private val rootScript: String = uncommented(Files.readString(rootDir.resolve("build.gradle.kts")))
-    private val buildLogicScript: String = uncommented(Files.readString(buildLogicDir.resolve("build.gradle.kts")))
+    private val buildLogicSettings: String = uncommented(Files.readString(buildLogicDir.resolve("settings.gradle.kts")))
 
     // Drops each `//` line comment. The pattern steps over quoted strings whole, so a `//` inside one (a URL) stays; a string
     // that spans lines is not handled, and these scripts have none.
@@ -39,13 +41,10 @@ class RootScriptsAgreementGatingTest {
         //language=RegExp
         Regex("""(?m)^((?:[^"/\r\n]|"(?:[^"\\\r\n]|\\.)*"|/(?!/))*+)//.*$""").replace(text) { it.groupValues[1] }
 
-    private fun rootVersion(id: String): String? =
+    // The version of each import of the build framework's catalog in a settings script.
+    private fun catalogVersions(script: String): List<String> =
         //language=RegExp
-        Regex("""(?m)^\s*id\("${Regex.escape(id)}"\) version "([^"]+)"""").find(settings)?.groupValues?.get(1)
-
-    private fun markerVersion(id: String): String? =
-        //language=RegExp
-        Regex("""(?m)^\s*implementation\("${Regex.escape(id)}:${Regex.escape(id)}\.gradle\.plugin:([^"]+)"""").find(buildLogicScript)?.groupValues?.get(1)
+        Regex("""from\("io\.github\.spartanlaboratories:build-catalog:([^":]+)"\)""").findAll(script).map { it.groupValues[1] }.toList()
 
     private fun includedModules(): List<String> =
         // Two stages: each include(...) statement, at the start of a line or after a `;`, then each quoted argument, with or
@@ -62,12 +61,12 @@ class RootScriptsAgreementGatingTest {
             .containsMatchIn(uncommented(Files.readString(rootDir.resolve(module).resolve("build.gradle.kts"))))
 
     @Test
-    fun `the root's plugin versions equal build-logic's markers`() {
-        listOf("org.jetbrains.kotlin.jvm", "org.jetbrains.kotlin.multiplatform", "org.jetbrains.dokka").forEach { id ->
-            val root = rootVersion(id)
-            assertNotNull(root, "settings.gradle.kts declares no version of $id")
-            assertEquals(markerVersion(id), root, "$id: build-logic/build.gradle.kts against settings.gradle.kts")
+    fun `both settings scripts import the same build-catalog version, each once`() {
+        val versions = mapOf("settings.gradle.kts" to settings, "build-logic/settings.gradle.kts" to buildLogicSettings).mapValues { (name, script) ->
+            assertEquals(1, Regex("build-catalog").findAll(script).count(), "$name does not name build-catalog once")
+            assertNotNull(catalogVersions(script).singleOrNull(), "$name does not import the build framework's catalog")
         }
+        assertEquals(1, versions.values.toSet().size, "the settings scripts import different versions: $versions")
     }
 
     @Test

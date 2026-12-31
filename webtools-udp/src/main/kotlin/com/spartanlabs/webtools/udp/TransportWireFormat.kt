@@ -28,28 +28,28 @@ package com.spartanlabs.webtools.udp
  * [DatagramType]'s own value-space table; the complete wire reference is
  * `docs/webtools-udp-protocol.md`.
  */
-object TransportWireFormat {
+public object TransportWireFormat {
     /** The wire-protocol major this build speaks; the token in the `REGISTERED 2` reply. */
-    const val FRAMED_PROTOCOL_VERSION = 2
+    public const val FRAMED_PROTOCOL_VERSION: Int = 2
 
     /**
      * The unreliable channel id this build emits, always `0x00`. A receiver drops a datagram
      * whose channel byte is non-zero, with a warning; see `docs/webtools-udp-protocol.md` for the
      * full channel-byte contract.
      */
-    const val DEFAULT_UNRELIABLE_CHANNEL: Byte = 0x00
+    public const val DEFAULT_UNRELIABLE_CHANNEL: Byte = 0x00
 
     /**
      * The recommended output-idle interval, in milliseconds, between keepalive
      * datagrams on a NAT'd path (~20 s). Moved here from `HandshakeWireFormat`.
      */
-    const val DEFAULT_KEEPALIVE_INTERVAL_MILLIS = 20_000L
+    public const val DEFAULT_KEEPALIVE_INTERVAL_MILLIS: Long = 20_000L
 
     /**
      * The default link-quality probe interval, in milliseconds (1 s). Moved here
      * from `HandshakeWireFormat`.
      */
-    const val DEFAULT_PROBE_INTERVAL_MILLIS = 1_000L
+    public const val DEFAULT_PROBE_INTERVAL_MILLIS: Long = 1_000L
 
     // 250 is the edge of the range the pre-Issue-#34 poll-divided clamp could honour: below
     // it that clamp already forced a 250 ms cadence. See docs/plans/34-probe-cadence/architecture.md §1.2.
@@ -60,7 +60,7 @@ object TransportWireFormat {
      * value is rejected, never silently rounded up - and send exactly one probe per
      * requested interval at or above it.
      */
-    const val MIN_PROBE_INTERVAL_MILLIS = 250L
+    public const val MIN_PROBE_INTERVAL_MILLIS: Long = 250L
 
     /** The fixed size of the big-endian `uint64` probe sequence carried by an `0x81`/`0x82` datagram. */
     private const val PROBE_SEQ_BYTES = 8
@@ -78,14 +78,14 @@ object TransportWireFormat {
      * no body.
      * @return `[0x80]`
      */
-    fun keepaliveDatagram(): ByteArray = byteArrayOf(DatagramType.KEEPALIVE.tag)
+    public fun keepaliveDatagram(): ByteArray = byteArrayOf(DatagramType.KEEPALIVE.tag)
 
     /**
      * The probe-request datagram: `[0x81][seq: 8-byte big-endian uint64]`.
      * @param seq the prober's sequence number for this probe
      * @return the 9-byte `0x81` datagram
      */
-    fun probePingDatagram(seq: Long): ByteArray = probeDatagram(DatagramType.PROBE_PING.tag, seq)
+    public fun probePingDatagram(seq: Long): ByteArray = probeDatagram(DatagramType.PROBE_PING.tag, seq)
 
     /**
      * The probe-reply datagram: `[0x82][seq: 8-byte big-endian uint64]`, the
@@ -93,7 +93,7 @@ object TransportWireFormat {
      * @param seq the sequence carried by the `0x81` request being answered
      * @return the 9-byte `0x82` datagram
      */
-    fun probePongDatagram(seq: Long): ByteArray = probeDatagram(DatagramType.PROBE_PONG.tag, seq)
+    public fun probePongDatagram(seq: Long): ByteArray = probeDatagram(DatagramType.PROBE_PONG.tag, seq)
 
     private fun probeDatagram(tag: Byte, seq: Long): ByteArray {
         val out = ByteArray(PROBE_DATAGRAM_BYTES)
@@ -111,7 +111,7 @@ object TransportWireFormat {
      * @param datagram a received `0x81` or `0x82` datagram
      * @return the decoded `uint64` sequence as a [Long], or `null` if malformed
      */
-    fun probeSequenceOf(datagram: ByteArray): Long? {
+    public fun probeSequenceOf(datagram: ByteArray): Long? {
         if (datagram.size != PROBE_DATAGRAM_BYTES) return null
         var seq = 0L
         for (i in 0 until PROBE_SEQ_BYTES) {
@@ -133,7 +133,7 @@ object TransportWireFormat {
      * [DEFAULT_UNRELIABLE_CHANNEL]
      * @return the framed datagram, `payload.size + 2` bytes
      */
-    fun unreliableDatagram(payload: ByteArray, channel: Byte = DEFAULT_UNRELIABLE_CHANNEL): ByteArray {
+    public fun unreliableDatagram(payload: ByteArray, channel: Byte = DEFAULT_UNRELIABLE_CHANNEL): ByteArray {
         val out = ByteArray(UNRELIABLE_PREFIX_BYTES + payload.size)
         out[0] = DatagramType.UNRELIABLE.tag
         out[1] = channel
@@ -147,7 +147,7 @@ object TransportWireFormat {
      * @param datagram a received `0x90` datagram
      * @return an exact-length copy of the payload, or `null` if malformed
      */
-    fun unreliablePayloadOf(datagram: ByteArray): ByteArray? =
+    public fun unreliablePayloadOf(datagram: ByteArray): ByteArray? =
         if (datagram.size < UNRELIABLE_PREFIX_BYTES) null
         else datagram.copyOfRange(UNRELIABLE_PREFIX_BYTES, datagram.size)
 
@@ -157,6 +157,6 @@ object TransportWireFormat {
      * @param datagram a received `0x90` datagram
      * @return the channel byte, or `null` if malformed
      */
-    fun unreliableChannelOf(datagram: ByteArray): Byte? =
+    public fun unreliableChannelOf(datagram: ByteArray): Byte? =
         if (datagram.size < UNRELIABLE_PREFIX_BYTES) null else datagram[1]
 }

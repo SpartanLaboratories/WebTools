@@ -9,7 +9,7 @@ package com.spartanlabs.webtools.udp
  * **minor** release may add a new entry (e.g. an unreliable-sequenced mode); keep an `else`
  * branch in any `when` over [DeliveryMode] so a new entry does not fail your build.
  */
-enum class DeliveryMode {
+public enum class DeliveryMode {
     /**
      * Fire-and-forget: no acks, no ordering guarantee beyond arrival order, the
      * `0x90` frame. Use for newest-wins state (position snapshots, etc.) where a

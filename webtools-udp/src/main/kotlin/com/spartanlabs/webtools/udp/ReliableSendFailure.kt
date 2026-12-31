@@ -12,4 +12,4 @@ package com.spartanlabs.webtools.udp
  * **Stable Core.** Full semver guarantee — breaking changes only in a major; the hierarchy
  * stays open rather than sealed, so a new subtype is additive, never breaking.
  */
-abstract class ReliableSendFailure(message: String) : Exception(message)
+public abstract class ReliableSendFailure(message: String) : Exception(message)

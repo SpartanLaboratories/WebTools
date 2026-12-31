@@ -22,10 +22,10 @@ import java.net.InetSocketAddress
  * every datagram to this client is addressed here so it rides the NAT mapping the
  * handshake opened
  */
-interface Connection {
-    val name: String
+public interface Connection {
+    public val name: String
 
-    val peer: InetSocketAddress
+    public val peer: InetSocketAddress
 
     /**
      * The delivery-mode-scoped handle for this connection. Each [DeliveryMode]
@@ -40,7 +40,7 @@ interface Connection {
      * @param mode which delivery guarantee to get a handle for
      * @return the [UdpChannel] for [mode]
      */
-    fun channel(mode: DeliveryMode): UdpChannel = when (mode) {
+    public fun channel(mode: DeliveryMode): UdpChannel = when (mode) {
         DeliveryMode.UNRELIABLE -> UnreliableConnectionChannel(this)
         DeliveryMode.RELIABLE_ORDERED -> UnsupportedUdpChannel(
             DeliveryMode.RELIABLE_ORDERED,
@@ -64,7 +64,7 @@ interface Connection {
         "Use channel(DeliveryMode.UNRELIABLE).actuate(...) - see the 2.0 channel API",
         ReplaceWith("channel(DeliveryMode.UNRELIABLE).actuate(onMessage)", "com.spartanlabs.webtools.udp.DeliveryMode"),
     )
-    fun actuate(onMessage: (message: String) -> Unit): Result<Unit>
+    public fun actuate(onMessage: (message: String) -> Unit): Result<Unit>
 
     /**
      * Registers [onMessage] as the raw-bytes handler for datagrams from this
@@ -98,7 +98,7 @@ interface Connection {
         ),
     )
     @Suppress("DEPRECATION") // the default body calls the now-deprecated actuate(String) sibling
-    fun actuateBytes(onMessage: (bytes: ByteArray) -> Unit): Result<Unit> =
+    public fun actuateBytes(onMessage: (bytes: ByteArray) -> Unit): Result<Unit> =
         actuate { onMessage(it.toByteArray(Charsets.UTF_8)) }
 
     /**
@@ -115,7 +115,7 @@ interface Connection {
      * discovered only after the WebTools-level handshake already completed.
      * @return [Result.success] once deregistered, or the failure that prevented it
      */
-    fun terminate(): Result<Unit>
+    public fun terminate(): Result<Unit>
 
     /**
      * Sends [message] as the body of one datagram to [peer] over the server's
@@ -134,7 +134,7 @@ interface Connection {
         "Use channel(DeliveryMode.UNRELIABLE).send(...) - see the 2.0 channel API",
         ReplaceWith("channel(DeliveryMode.UNRELIABLE).send(message)", "com.spartanlabs.webtools.udp.DeliveryMode"),
     )
-    fun push(message: String): Result<Unit>
+    public fun push(message: String): Result<Unit>
 
     /**
      * Sends [bytes] as one raw datagram to [peer] over the server's shared socket:
@@ -156,7 +156,7 @@ interface Connection {
         ReplaceWith("channel(DeliveryMode.UNRELIABLE).send(bytes)", "com.spartanlabs.webtools.udp.DeliveryMode"),
     )
     @Suppress("DEPRECATION") // the default body calls the now-deprecated push(String) sibling
-    fun push(bytes: ByteArray): Result<Unit> = push(String(bytes, Charsets.UTF_8))
+    public fun push(bytes: ByteArray): Result<Unit> = push(String(bytes, Charsets.UTF_8))
 
     /**
      * Sends one minimal keepalive datagram to [peer] to keep its NAT mapping
@@ -172,7 +172,7 @@ interface Connection {
      * by the client on its own socket every ~20 s.
      * @return [Result.success] if the datagram was sent, or the failure that prevented it
      */
-    fun keepAlive(): Result<Unit>
+    public fun keepAlive(): Result<Unit>
 
     /**
      * Starts an opt-in, idle-aware background keepalive for this connection: every
@@ -191,7 +191,7 @@ interface Connection {
      * @param intervalMillis output-idle time before a keepalive is sent; must be > 0
      * @return [Result.success] once armed, or the failure that prevented it
      */
-    fun startKeepAlive(intervalMillis: Long): Result<Unit> =
+    public fun startKeepAlive(intervalMillis: Long): Result<Unit> =
         Result.failure(UnsupportedOperationException("This Connection does not support a scheduled keepalive"))
 
     /**
@@ -200,7 +200,7 @@ interface Connection {
      * @return [Result.success] once armed, or the failure that prevented it
      * @see startKeepAlive
      */
-    fun startKeepAlive(): Result<Unit> = startKeepAlive(TransportWireFormat.DEFAULT_KEEPALIVE_INTERVAL_MILLIS)
+    public fun startKeepAlive(): Result<Unit> = startKeepAlive(TransportWireFormat.DEFAULT_KEEPALIVE_INTERVAL_MILLIS)
 
     /**
      * Stops the background keepalive started by [startKeepAlive]. Idempotent; a no-op
@@ -208,7 +208,7 @@ interface Connection {
      * server `stop()` also do this.
      * @return [Result.success] once cancelled
      */
-    fun stopKeepAlive(): Result<Unit> = Result.success(Unit)
+    public fun stopKeepAlive(): Result<Unit> = Result.success(Unit)
 
     /**
      * Starts an opt-in link-quality probe toward [peer]: every [intervalMillis] the
@@ -231,7 +231,7 @@ interface Connection {
      * @return [Result.success] once armed, or the failure that prevented it -
      * including [IllegalArgumentException] if [intervalMillis] is below the floor
      */
-    fun startProbe(intervalMillis: Long): Result<Unit> =
+    public fun startProbe(intervalMillis: Long): Result<Unit> =
         Result.failure(UnsupportedOperationException("This Connection does not support a link-quality probe"))
 
     /**
@@ -240,7 +240,7 @@ interface Connection {
      * @return [Result.success] once armed, or the failure that prevented it
      * @see startProbe
      */
-    fun startProbe(): Result<Unit> = startProbe(TransportWireFormat.DEFAULT_PROBE_INTERVAL_MILLIS)
+    public fun startProbe(): Result<Unit> = startProbe(TransportWireFormat.DEFAULT_PROBE_INTERVAL_MILLIS)
 
     /**
      * Stops the probe started by [startProbe]. Idempotent; [terminate] and server
@@ -250,12 +250,12 @@ interface Connection {
      * three probe intervals after this call.
      * @return [Result.success] once cancelled
      */
-    fun stopProbe(): Result<Unit> = Result.success(Unit)
+    public fun stopProbe(): Result<Unit> = Result.success(Unit)
 
     /**
      * The latest link-quality snapshot for this connection, or `null` if no probe
      * is running or none has resolved yet.
      * @return the current [LinkQuality], or `null`
      */
-    fun linkQuality(): LinkQuality? = null
+    public fun linkQuality(): LinkQuality? = null
 }

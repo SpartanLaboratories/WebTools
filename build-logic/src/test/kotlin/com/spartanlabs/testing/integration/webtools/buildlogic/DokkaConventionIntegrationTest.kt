@@ -17,13 +17,14 @@ import java.nio.file.Path
 import kotlin.streams.asSequence
 
 /**
- * Level 3 - TestKit check of the Dokka convention, as both library plugins apply it through
- * `webtools.published-library`.
+ * Level 3 - TestKit check of the API reference each library plugin gives its modules: the build framework's under
+ * `webtools.kotlin-jvm-library`, that of `webtools.published-library` under `webtools.kotlin-multiplatform-library`.
  *
  * For the Kotlin/JVM sample and the multiplatform sample, `dokkaGeneratePublicationHtml` succeeds and writes the themed
- * publication under `build/dokka/html`. A Kotlin/JVM sample with a broken KDoc link and one with an undocumented public
- * function each fail the task, proving `failOnWarning` and `reportUndocumented` reach it, and a Kotlin/JVM sample with
- * either theme file deleted fails it too. Each sample builds only in its own workspace; nothing is published or signed.
+ * publication under `build/dokka/html`, with the source links and the footer of this repository. A multiplatform sample
+ * with a broken KDoc link and one with an undocumented public function each fail the task, proving `failOnWarning` and
+ * `reportUndocumented` reach it, and a multiplatform sample with either theme file deleted fails it too. Each sample
+ * builds only in its own workspace; nothing is published or signed.
  *
  * The builds whose failure is under test run with [NestedBuild.run], so that each test fails on its own assertion, and
  * not all of them in the set-up, while the convention is broken.
@@ -46,10 +47,10 @@ class DokkaConventionIntegrationTest {
     private lateinit var missingThemeRun: BuildResult
     private lateinit var missingLogoRun: BuildResult
 
-    // A Kotlin/JVM sample with one theme file deleted.
+    // A multiplatform sample with one theme file deleted.
     private fun workspaceWithout(label: String, themeFile: String): ProjectWorkspace =
         ProjectWorkspace.create(label).getOrThrow().also { workspace ->
-            workspace.write(SampleProject.kotlinJvm("sample")).getOrThrow()
+            workspace.write(SampleProject.multiplatformJvm("sample")).getOrThrow()
             Files.delete(workspace.resolve(themeFile))
         }
 
@@ -65,18 +66,18 @@ class DokkaConventionIntegrationTest {
 
         brokenWorkspace = ProjectWorkspace.create("dokb").getOrThrow()
         brokenWorkspace.write(
-            SampleProject.kotlinJvm("sample").withFile(
-                "src/main/kotlin/sample/Broken.kt",
-                "package sample\n\n/** Links [missing]. */\nfun broken() {}\n",
+            SampleProject.multiplatformJvm("sample").withFile(
+                "src/commonMain/kotlin/sample/Broken.kt",
+                "package sample\n\n/** Links [missing]. */\npublic fun broken() {}\n",
             ),
         ).getOrThrow()
         brokenRun = NestedBuild(brokenWorkspace).run(task)
 
         undocumentedWorkspace = ProjectWorkspace.create("doku").getOrThrow()
         undocumentedWorkspace.write(
-            SampleProject.kotlinJvm("sample").withFile(
-                "src/main/kotlin/sample/Undocumented.kt",
-                "package sample\n\nfun undocumented() {}\n",
+            SampleProject.multiplatformJvm("sample").withFile(
+                "src/commonMain/kotlin/sample/Undocumented.kt",
+                "package sample\n\npublic fun undocumented() {}\n",
             ),
         ).getOrThrow()
         undocumentedRun = NestedBuild(undocumentedWorkspace).run(task)
@@ -104,8 +105,9 @@ class DokkaConventionIntegrationTest {
             paths.asSequence().filter { Files.isRegularFile(it) }.map { root.relativize(it).toString().replace('\\', '/') }.toList()
         }
 
-    // sourceSet is the Dokka source set holding sample.Greeter; both samples' Gradle project is named `sample`.
-    private fun assertPublication(workspace: ProjectWorkspace, sourceSet: String) {
+    // sourceTree is what stands between blob/ and /kotlin in the source link of sample.Greeter: the git ref and the
+    // folder of the source set, before which webtools.published-library writes the project's name, `sample`.
+    private fun assertPublication(workspace: ProjectWorkspace, sourceTree: String) {
         val output = workspace.resolve("build/dokka/html")
         listOf("index.html", "styles/dokka-styles.css", "images/spartan-laboratories-logo.png").forEach { name ->
             assertTrue(Files.isRegularFile(output.resolve(name)), "$name is not in the publication")
@@ -113,7 +115,7 @@ class DokkaConventionIntegrationTest {
         val files = filesUnder(output)
         val greeterPage = files.firstOrNull { it.endsWith("sample/-greeter/index.html") }
         assertNotNull(greeterPage, "no page of sample.Greeter in the publication: $files")
-        val sourceLink = "href=\"https://github.com/SpartanLaboratories/WebTools/blob/master/sample/src/$sourceSet/kotlin/sample/Greeter.kt#L"
+        val sourceLink = "href=\"https://github.com/SpartanLaboratories/WebTools/blob/$sourceTree/kotlin/sample/Greeter.kt#L"
         val page = Files.readString(output.resolve(greeterPage!!))
         assertTrue(page.contains(sourceLink), "the Greeter page has no source link starting $sourceLink:\n$page")
         val footer = "<div>&copy; 2026 Spartan Laboratories</div>"
@@ -123,13 +125,13 @@ class DokkaConventionIntegrationTest {
     @Test
     fun `the Kotlin JVM sample generates the themed publication`() {
         assertEquals(TaskOutcome.SUCCESS, jvmRun.task(":$task")?.outcome)
-        assertPublication(jvmWorkspace, "main")
+        assertPublication(jvmWorkspace, "HEAD/src/main")
     }
 
     @Test
     fun `the multiplatform sample generates the themed publication`() {
         assertEquals(TaskOutcome.SUCCESS, multiplatformRun.task(":$task")?.outcome)
-        assertPublication(multiplatformWorkspace, "commonMain")
+        assertPublication(multiplatformWorkspace, "master/sample/src/commonMain")
     }
 
     @Test

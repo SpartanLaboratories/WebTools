@@ -46,17 +46,11 @@ class SampleProject private constructor(val files: Map<String, String>) {
         /** The package-qualified name of the multiplatform sample's `jvmTest` class, in the Level-3 package. */
         const val JVM_TEST_CLASS: String = "com.spartanlabs.testing.integration.sample.JvmSourceSetTest"
 
-        /** The package-qualified name of the test class outside every level package, in either single-project sample. */
+        /** The package-qualified name of the multiplatform sample's test class outside every level package. */
         const val UNLEVELED_TEST_CLASS: String = "sample.UnleveledTest"
 
         /** The path of the multiplatform sample's one public `commonMain` class, `sample.Greeter`. */
         const val GREETER_PATH: String = "src/commonMain/kotlin/sample/Greeter.kt"
-
-        /** The package-qualified name of the Kotlin/JVM sample's Level-2 test class. */
-        const val JVM_COMPONENT_TEST_CLASS: String = "com.spartanlabs.testing.component.sample.JvmComponentTest"
-
-        /** The package-qualified name of the Kotlin/JVM sample's Level-3 test class. */
-        const val JVM_INTEGRATION_TEST_CLASS: String = "com.spartanlabs.testing.integration.sample.JvmIntegrationTest"
 
         /** The directory of the end-to-end composite's Kotlin/JVM module. */
         const val COMPOSITE_JVM_MODULE: String = "jvm-lib"
@@ -141,13 +135,12 @@ class SampleProject private constructor(val files: Map<String, String>) {
         /**
          * A minimal Kotlin/JVM project that applies only `id("webtools.kotlin-jvm-library")` (no
          * Kotlin plugin of its own, so the injected plugin classpath holds the only Kotlin Gradle
-         * plugin).
+         * plugin). It holds no test: the build framework's own tests cover the test tasks it registers.
          *
          * It holds `settings.gradle.kts`, `build.gradle.kts` (the plugin, `group = "sample.webtools"`,
-         * `version = "1.0.0"`), `gradle.properties`, the public class `sample.Greeter` in `main`,
-         * the three test classes [JVM_COMPONENT_TEST_CLASS], [JVM_INTEGRATION_TEST_CLASS] and
-         * [UNLEVELED_TEST_CLASS] in `test`, and the two theme files every Dokka task requires
-         * (`docs/dokka/styles/dokka-styles.css` and `docs/brand/spartan-laboratories-logo.png`, placeholders).
+         * `version = "1.0.0"`), `gradle.properties`, the public class `sample.Greeter` in `main` and the
+         * two theme files (`docs/dokka/styles/dokka-styles.css` and
+         * `docs/brand/spartan-laboratories-logo.png`, placeholders).
          *
          * @param rootProjectName the root project's name, which also names the published artifact.
          * @return the project description.
@@ -161,9 +154,6 @@ class SampleProject private constructor(val files: Map<String, String>) {
                     "build.gradle.kts" to JVM_BUILD_SCRIPT,
                     "gradle.properties" to GRADLE_PROPERTIES,
                     "src/main/kotlin/sample/Greeter.kt" to GREETER,
-                    "src/test/kotlin/com/spartanlabs/testing/component/sample/JvmComponentTest.kt" to JVM_COMPONENT_TEST,
-                    "src/test/kotlin/com/spartanlabs/testing/integration/sample/JvmIntegrationTest.kt" to JVM_INTEGRATION_TEST,
-                    "src/test/kotlin/sample/UnleveledTest.kt" to UNLEVELED_TEST,
                 ) + DOKKA_THEME_FILES,
             )
         }
@@ -175,12 +165,12 @@ class SampleProject private constructor(val files: Map<String, String>) {
          * not part of this description; [BuildLogicSource.copyInto] adds it.
          *
          * Module [COMPOSITE_JVM_MODULE] applies `webtools.kotlin-jvm-library`, sets
-         * `mavenPublishing { coordinates; pom }` through the generated accessor, and registers
-         * `printLevels`, which prints [LEVELS_LINE_PREFIX] followed by the ids of
-         * `WebToolsBuild.LEVELS`, comma-separated. Module [COMPOSITE_MULTIPLATFORM_MODULE] applies
-         * `webtools.kotlin-multiplatform-library` and sets `mavenPublishing` the same way. Each module
-         * holds `sample.Greeter` and one Level-2 test class. The root build script sets `group` and
-         * `version` for all projects, as the repository's root build does.
+         * `spartanBuild { pom }` through the generated accessor, and registers `printLevels`, which prints
+         * [LEVELS_LINE_PREFIX] followed by the ids of `WebToolsBuild.LEVELS`, comma-separated. Module
+         * [COMPOSITE_MULTIPLATFORM_MODULE] applies `webtools.kotlin-multiplatform-library` and sets
+         * `mavenPublishing { coordinates; pom }` through its accessor. Each module holds `sample.Greeter`
+         * and one Level-2 test class. The root build script sets `group` and `version` for all projects, as
+         * the repository's root build does.
          *
          * @param rootProjectName the composite's root project name.
          * @return the project description.
@@ -201,29 +191,43 @@ class SampleProject private constructor(val files: Map<String, String>) {
          * A two-module composite for the Dokka aggregation: the shape of [includedBuildComposite] (modules
          * [COMPOSITE_JVM_MODULE] and [COMPOSITE_MULTIPLATFORM_MODULE], each with `sample.Greeter` and one component-level test
          * class) with a root built from the repository's own blocks: [rootPlugins] and [rootDokka] are its real `plugins` and
-         * `dokka` blocks, verbatim, and only `repositories { mavenCentral() }`, `dokka(project(":jvm-lib"))`,
-         * `dokka(project(":kmp-lib"))` and the sample's `allprojects { group; version }` are generated. Its
-         * `settings.gradle.kts` is [rootPluginManagement] (the repository's real block, which includes `build-logic` and
-         * carries the plugin versions) followed by the root project name and the two `include`s. The two theme files are at the
-         * root. `build-logic/` is not part of this description; [BuildLogicSource.copyInto] adds it.
+         * `dokka` blocks, verbatim, and only `dokka(project(":jvm-lib"))`, `dokka(project(":kmp-lib"))` and the sample's
+         * `allprojects { group; version }` are generated. Its `settings.gradle.kts` is the repository's three real blocks,
+         * [rootPluginManagement] (which includes `build-logic`), [rootSettingsPlugins] (the toolchain resolver) and
+         * [rootDependencyResolution] (the repositories and the build framework's version), followed by the root project name
+         * and the two `include`s. The two theme files are at the root. `build-logic/` is not part of this description;
+         * [BuildLogicSource.copyInto] adds it.
          *
          * @param rootProjectName the composite's root project name.
          * @param rootPluginManagement the repository's `pluginManagement` block text.
+         * @param rootSettingsPlugins the `plugins` block text of the repository's settings script.
+         * @param rootDependencyResolution the repository's `dependencyResolutionManagement` block text.
          * @param rootPlugins the repository's root `plugins` block text.
          * @param rootDokka the repository's root `dokka` block text.
          * @return the project description.
          * @throws IllegalArgumentException if any argument is blank.
          */
-        fun dokkaAggregationComposite(rootProjectName: String, rootPluginManagement: String, rootPlugins: String, rootDokka: String): SampleProject {
+        fun dokkaAggregationComposite(
+            rootProjectName: String,
+            rootPluginManagement: String,
+            rootSettingsPlugins: String,
+            rootDependencyResolution: String,
+            rootPlugins: String,
+            rootDokka: String,
+        ): SampleProject {
             require(rootProjectName.isNotBlank()) { "A sample project needs a non-blank root project name" }
             require(rootPluginManagement.isNotBlank()) { "The aggregation composite needs the repository's pluginManagement block" }
+            require(rootSettingsPlugins.isNotBlank()) { "The aggregation composite needs the settings script's plugins block" }
+            require(rootDependencyResolution.isNotBlank()) { "The aggregation composite needs the repository's dependencyResolutionManagement block" }
             require(rootPlugins.isNotBlank()) { "The aggregation composite needs the repository's plugins block" }
             require(rootDokka.isNotBlank()) { "The aggregation composite needs the repository's dokka block" }
             return SampleProject(
                 mapOf(
-                    "settings.gradle.kts" to rootPluginManagement.trimEnd() + "\n\n" +
-                        "rootProject.name = \"$rootProjectName\"\n\n" +
-                        "include(\":$COMPOSITE_JVM_MODULE\", \":$COMPOSITE_MULTIPLATFORM_MODULE\")\n",
+                    "settings.gradle.kts" to listOf(
+                        rootPluginManagement, rootSettingsPlugins, rootDependencyResolution,
+                        "rootProject.name = \"$rootProjectName\"",
+                        "include(\":$COMPOSITE_JVM_MODULE\", \":$COMPOSITE_MULTIPLATFORM_MODULE\")",
+                    ).joinToString("\n\n", postfix = "\n") { it.trimEnd() },
                     "build.gradle.kts" to listOf(
                         rootPlugins.trimEnd(),
                         DOKKA_AGGREGATION_GENERATED_DEPENDENCIES.trimEnd(),
@@ -303,7 +307,8 @@ class SampleProject private constructor(val files: Map<String, String>) {
          * `api` and `jvmTestImplementation`), each running [FIXTURES_CONSUMER_TEST_CLASS]. Its `settings.gradle.kts`
          * pins the lookup of the group to [repositoryUri] with `RepositoriesMode.PREFER_SETTINGS` and an
          * `exclusiveContent` block, because the convention plugins' project-level `mavenCentral()` would otherwise
-         * hide it. Every file is under [FIXTURES_FILE_CONSUMER].
+         * hide it, and applies the toolchain resolver, because module `jvm` compiles and tests on a JDK 21. Every
+         * file is under [FIXTURES_FILE_CONSUMER].
          *
          * @param repositoryUri the URI of the producer's `build/repo`.
          * @param version the published version the consumers request.
@@ -330,7 +335,8 @@ class SampleProject private constructor(val files: Map<String, String>) {
         /**
          * The composite consumer build of the fixtures-publication check: a single Kotlin/JVM project (the `jvm`
          * consumer script) whose `settings.gradle.kts` includes the producer with `includeBuild("../producer")`, so
-         * the published coordinates are substituted by the producer's `:webtools-http`. Every file is under
+         * the published coordinates are substituted by the producer's `:webtools-http`, and applies the toolchain
+         * resolver, because the project compiles and tests on a JDK 21. Every file is under
          * [FIXTURES_COMPOSITE_CONSUMER].
          *
          * @param version the version the consumer requests (substituted by the included build).
@@ -352,24 +358,29 @@ class SampleProject private constructor(val files: Map<String, String>) {
 
         /**
          * The root build of the check-wiring proof, in this repository's shape: a `settings.gradle.kts` of
-         * [rootPluginManagement] (the repository's real block, so the root's plugin versions are the real ones),
-         * `rootProject.name = "webtools"` and `include(":webtools-http")`; [rootBuildScript] as its `build.gradle.kts`;
+         * [rootPluginManagement] and [rootDependencyResolution] (the repository's real blocks, so the root's plugin
+         * versions are the real ones), `rootProject.name = "webtools"` and `include(":webtools-http")`;
+         * [rootBuildScript] as its `build.gradle.kts`;
          * the shared `gradle.properties`. `build-logic/` and `webtools-http/` are not part of this description:
          * [BuildLogicSource.copyInto] and [ModuleSource.copyInto] add them.
          *
          * @param rootPluginManagement the repository's `pluginManagement` block text.
+         * @param rootDependencyResolution the repository's `dependencyResolutionManagement` block text.
          * @param rootBuildScript the root `build.gradle.kts` text.
          * @return the project description.
-         * @throws IllegalArgumentException if either argument is blank.
+         * @throws IllegalArgumentException if any argument is blank.
          */
-        fun fixturesWiringRoot(rootPluginManagement: String, rootBuildScript: String): SampleProject {
+        fun fixturesWiringRoot(rootPluginManagement: String, rootDependencyResolution: String, rootBuildScript: String): SampleProject {
             require(rootPluginManagement.isNotBlank()) { "The wiring root needs the repository's pluginManagement block" }
+            require(rootDependencyResolution.isNotBlank()) { "The wiring root needs the repository's dependencyResolutionManagement block" }
             require(rootBuildScript.isNotBlank()) { "The wiring root needs a root build script" }
             return SampleProject(
                 mapOf(
-                    "settings.gradle.kts" to rootPluginManagement.trimEnd() + "\n\n" +
-                        "rootProject.name = \"webtools\"\n\n" +
-                        "include(\":webtools-http\")\n",
+                    "settings.gradle.kts" to listOf(
+                        rootPluginManagement, rootDependencyResolution,
+                        "rootProject.name = \"webtools\"",
+                        "include(\":webtools-http\")",
+                    ).joinToString("\n\n", postfix = "\n") { it.trimEnd() },
                     "build.gradle.kts" to rootBuildScript,
                     "gradle.properties" to GRADLE_PROPERTIES,
                 ),
@@ -418,9 +429,17 @@ class SampleProject private constructor(val files: Map<String, String>) {
         //endregion
 
         //region script templates
+        // The settings line with which a generated build finds or downloads the JDK 21 its Kotlin/JVM project compiles and
+        // tests on.
+        private const val TOOLCHAIN_RESOLVER: String = "id(\"org.gradle.toolchains.foojay-resolver-convention\") version \"1.0.0\""
+
         private fun settings(rootProjectName: String): String =
             //language=kotlin
             """
+            plugins {
+                $TOOLCHAIN_RESOLVER
+            }
+
             dependencyResolutionManagement {
                 repositories {
                     mavenCentral()
@@ -435,6 +454,20 @@ class SampleProject private constructor(val files: Map<String, String>) {
             """
             pluginManagement {
                 includeBuild("build-logic")
+                repositories {
+                    mavenCentral()
+                    gradlePluginPortal()
+                }
+            }
+
+            plugins {
+                $TOOLCHAIN_RESOLVER
+            }
+
+            dependencyResolutionManagement {
+                repositories {
+                    mavenCentral()
+                }
             }
 
             rootProject.name = "$rootProjectName"
@@ -473,8 +506,6 @@ class SampleProject private constructor(val files: Map<String, String>) {
         // The parts of the aggregation composite's root script that are not the repository's own blocks.
         //language=kotlin
         private val DOKKA_AGGREGATION_GENERATED_DEPENDENCIES: String = """
-            repositories { mavenCentral() }
-
             dependencies {
                 dokka(project(":$COMPOSITE_JVM_MODULE"))
                 dokka(project(":$COMPOSITE_MULTIPLATFORM_MODULE"))
@@ -495,11 +526,10 @@ class SampleProject private constructor(val files: Map<String, String>) {
                 id("webtools.kotlin-jvm-library")
             }
 
-            mavenPublishing {
-                coordinates(group.toString(), "$COMPOSITE_JVM_MODULE", version.toString())
+            spartanBuild {
                 pom {
-                    name.set("Sample JVM library")
-                    description.set("A TestKit end-to-end sample.")
+                    name = "Sample JVM library"
+                    description = "A TestKit end-to-end sample."
                 }
             }
 
@@ -575,9 +605,9 @@ class SampleProject private constructor(val files: Map<String, String>) {
             package sample
 
             /** Greets by name. */
-            class Greeter {
+            public class Greeter {
                 /** Returns the greeting for [name]. */
-                fun greet(name: String): String = "Hello, " + name
+                public fun greet(name: String): String = "Hello, " + name
             }
             """.trimIndent() + "\n"
 
@@ -609,38 +639,6 @@ class SampleProject private constructor(val files: Map<String, String>) {
                 @Test
                 fun greets() {
                     assertEquals("Hello, jvm", Greeter().greet("jvm"))
-                }
-            }
-            """.trimIndent() + "\n"
-
-        //language=kotlin
-        private val JVM_COMPONENT_TEST: String = """
-            package com.spartanlabs.testing.component.sample
-
-            import sample.Greeter
-            import kotlin.test.Test
-            import kotlin.test.assertEquals
-
-            class JvmComponentTest {
-                @Test
-                fun greets() {
-                    assertEquals("Hello, component", Greeter().greet("component"))
-                }
-            }
-            """.trimIndent() + "\n"
-
-        //language=kotlin
-        private val JVM_INTEGRATION_TEST: String = """
-            package com.spartanlabs.testing.integration.sample
-
-            import sample.Greeter
-            import kotlin.test.Test
-            import kotlin.test.assertEquals
-
-            class JvmIntegrationTest {
-                @Test
-                fun greets() {
-                    assertEquals("Hello, integration", Greeter().greet("integration"))
                 }
             }
             """.trimIndent() + "\n"
@@ -758,6 +756,10 @@ class SampleProject private constructor(val files: Map<String, String>) {
         private fun fileConsumerSettings(repositoryUri: String): String =
             //language=kotlin
             """
+            plugins {
+                $TOOLCHAIN_RESOLVER
+            }
+
             dependencyResolutionManagement {
                 // The convention plugins declare mavenCentral() on each project; under the default mode that would hide
                 // the repositories below and send the lookup of webtools-http to Central.
@@ -776,6 +778,10 @@ class SampleProject private constructor(val files: Map<String, String>) {
 
         //language=kotlin
         private val COMPOSITE_CONSUMER_SETTINGS: String = """
+            plugins {
+                $TOOLCHAIN_RESOLVER
+            }
+
             dependencyResolutionManagement { repositories { mavenCentral() } }
             rootProject.name = "$FIXTURES_COMPOSITE_CONSUMER"
             includeBuild("../$FIXTURES_PRODUCER")

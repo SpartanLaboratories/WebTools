@@ -1,0 +1,291 @@
+public abstract interface class com/spartanlabs/webtools/udp/Admission {
+}
+
+public final class com/spartanlabs/webtools/udp/Admission$Admitted : com/spartanlabs/webtools/udp/Admission {
+	public static final field INSTANCE Lcom/spartanlabs/webtools/udp/Admission$Admitted;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/spartanlabs/webtools/udp/Admission$Refused : com/spartanlabs/webtools/udp/Admission {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/spartanlabs/webtools/udp/Admission$Refused;
+	public static synthetic fun copy$default (Lcom/spartanlabs/webtools/udp/Admission$Refused;Ljava/lang/String;ILjava/lang/Object;)Lcom/spartanlabs/webtools/udp/Admission$Refused;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/spartanlabs/webtools/udp/Connection {
+	public abstract fun actuate-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public fun actuateBytes-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public fun channel (Lcom/spartanlabs/webtools/udp/DeliveryMode;)Lcom/spartanlabs/webtools/udp/UdpChannel;
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun getPeer ()Ljava/net/InetSocketAddress;
+	public abstract fun keepAlive-d1pmJ48 ()Ljava/lang/Object;
+	public fun linkQuality ()Lcom/spartanlabs/webtools/udp/LinkQuality;
+	public abstract fun push-IoAF18A (Ljava/lang/String;)Ljava/lang/Object;
+	public fun push-IoAF18A ([B)Ljava/lang/Object;
+	public fun startKeepAlive-IoAF18A (J)Ljava/lang/Object;
+	public fun startKeepAlive-d1pmJ48 ()Ljava/lang/Object;
+	public fun startProbe-IoAF18A (J)Ljava/lang/Object;
+	public fun startProbe-d1pmJ48 ()Ljava/lang/Object;
+	public fun stopKeepAlive-d1pmJ48 ()Ljava/lang/Object;
+	public fun stopProbe-d1pmJ48 ()Ljava/lang/Object;
+	public abstract fun terminate-d1pmJ48 ()Ljava/lang/Object;
+}
+
+public final class com/spartanlabs/webtools/udp/Connection$DefaultImpls {
+	public static fun actuateBytes-IoAF18A (Lcom/spartanlabs/webtools/udp/Connection;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static fun channel (Lcom/spartanlabs/webtools/udp/Connection;Lcom/spartanlabs/webtools/udp/DeliveryMode;)Lcom/spartanlabs/webtools/udp/UdpChannel;
+	public static fun linkQuality (Lcom/spartanlabs/webtools/udp/Connection;)Lcom/spartanlabs/webtools/udp/LinkQuality;
+	public static fun push-IoAF18A (Lcom/spartanlabs/webtools/udp/Connection;[B)Ljava/lang/Object;
+	public static fun startKeepAlive-IoAF18A (Lcom/spartanlabs/webtools/udp/Connection;J)Ljava/lang/Object;
+	public static fun startKeepAlive-d1pmJ48 (Lcom/spartanlabs/webtools/udp/Connection;)Ljava/lang/Object;
+	public static fun startProbe-IoAF18A (Lcom/spartanlabs/webtools/udp/Connection;J)Ljava/lang/Object;
+	public static fun startProbe-d1pmJ48 (Lcom/spartanlabs/webtools/udp/Connection;)Ljava/lang/Object;
+	public static fun stopKeepAlive-d1pmJ48 (Lcom/spartanlabs/webtools/udp/Connection;)Ljava/lang/Object;
+	public static fun stopProbe-d1pmJ48 (Lcom/spartanlabs/webtools/udp/Connection;)Ljava/lang/Object;
+}
+
+public final class com/spartanlabs/webtools/udp/DatagramType : java/lang/Enum {
+	public static final field Companion Lcom/spartanlabs/webtools/udp/DatagramType$Companion;
+	public static final field KEEPALIVE Lcom/spartanlabs/webtools/udp/DatagramType;
+	public static final field PROBE_PING Lcom/spartanlabs/webtools/udp/DatagramType;
+	public static final field PROBE_PONG Lcom/spartanlabs/webtools/udp/DatagramType;
+	public static final field RELIABLE_ACK Lcom/spartanlabs/webtools/udp/DatagramType;
+	public static final field RELIABLE_DATA Lcom/spartanlabs/webtools/udp/DatagramType;
+	public static final field UNRELIABLE Lcom/spartanlabs/webtools/udp/DatagramType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getTag ()B
+	public static fun valueOf (Ljava/lang/String;)Lcom/spartanlabs/webtools/udp/DatagramType;
+	public static fun values ()[Lcom/spartanlabs/webtools/udp/DatagramType;
+}
+
+public final class com/spartanlabs/webtools/udp/DatagramType$Companion {
+	public final fun ofTagByte (Ljava/lang/Byte;)Lcom/spartanlabs/webtools/udp/DatagramType;
+}
+
+public final class com/spartanlabs/webtools/udp/DeliveryMode : java/lang/Enum {
+	public static final field RELIABLE_ORDERED Lcom/spartanlabs/webtools/udp/DeliveryMode;
+	public static final field UNRELIABLE Lcom/spartanlabs/webtools/udp/DeliveryMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/spartanlabs/webtools/udp/DeliveryMode;
+	public static fun values ()[Lcom/spartanlabs/webtools/udp/DeliveryMode;
+}
+
+public final class com/spartanlabs/webtools/udp/DisconnectReason : java/lang/Enum {
+	public static final field SUPERSEDED Lcom/spartanlabs/webtools/udp/DisconnectReason;
+	public static final field TERMINATED Lcom/spartanlabs/webtools/udp/DisconnectReason;
+	public static final field TIMEOUT Lcom/spartanlabs/webtools/udp/DisconnectReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/spartanlabs/webtools/udp/DisconnectReason;
+	public static fun values ()[Lcom/spartanlabs/webtools/udp/DisconnectReason;
+}
+
+public final class com/spartanlabs/webtools/udp/GeneralKt {
+	public static final fun resolveLocalAddress ()Ljava/lang/Object;
+}
+
+public final class com/spartanlabs/webtools/udp/HandshakeRefusedException : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getReason ()Ljava/lang/String;
+}
+
+public final class com/spartanlabs/webtools/udp/HandshakeWireFormat {
+	public static final field HANDSHAKE_VERB Ljava/lang/String;
+	public static final field INSTANCE Lcom/spartanlabs/webtools/udp/HandshakeWireFormat;
+	public static final field REFUSED_REPLY Ljava/lang/String;
+	public static final field REGISTERED_REPLY Ljava/lang/String;
+	public final fun handshakeMessage (Ljava/lang/String;)Ljava/lang/String;
+	public final fun handshakeMessage (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun handshakeMessage$default (Lcom/spartanlabs/webtools/udp/HandshakeWireFormat;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun isRefused (Ljava/lang/String;)Z
+	public final fun isRegistered (Ljava/lang/String;)Z
+	public final fun refusalReason (Ljava/lang/String;)Ljava/lang/String;
+	public final fun refusedMessage (Ljava/lang/String;)Ljava/lang/String;
+	public final fun registeredMessage ()Ljava/lang/String;
+	public final fun registeredProtocolVersion (Ljava/lang/String;)Ljava/lang/Integer;
+}
+
+public final class com/spartanlabs/webtools/udp/IncompatibleProtocolException : java/lang/Exception {
+	public fun <init> (Ljava/lang/Integer;I)V
+	public final fun getLocalVersion ()I
+	public final fun getRemoteVersion ()Ljava/lang/Integer;
+}
+
+public final class com/spartanlabs/webtools/udp/LinkQuality {
+	public fun <init> (DDDJJ)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun copy (DDDJJ)Lcom/spartanlabs/webtools/udp/LinkQuality;
+	public static synthetic fun copy$default (Lcom/spartanlabs/webtools/udp/LinkQuality;DDDJJILjava/lang/Object;)Lcom/spartanlabs/webtools/udp/LinkQuality;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPacketLossRatio ()D
+	public final fun getProbesDelivered ()J
+	public final fun getProbesSent ()J
+	public final fun getRttMillis ()D
+	public final fun getRttVarianceMillis ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/spartanlabs/webtools/udp/MultiConnectionUDPClient {
+	public fun <init> (Ljava/net/InetAddress;)V
+	public fun <init> (Ljava/net/InetAddress;I)V
+	public fun <init> (Ljava/net/InetAddress;II)V
+	public fun <init> (Ljava/net/InetAddress;III)V
+	public synthetic fun <init> (Ljava/net/InetAddress;IIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/net/InetAddress;IIIJ)V
+	public synthetic fun <init> (Ljava/net/InetAddress;IIIJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun channel (Lcom/spartanlabs/webtools/udp/DeliveryMode;)Lcom/spartanlabs/webtools/udp/UdpChannel;
+	public final fun getLocalPort ()I
+	public final fun handshake-0E7RQCE (Ljava/lang/String;ILjava/lang/String;)Ljava/lang/Object;
+	public static synthetic fun handshake-0E7RQCE$default (Lcom/spartanlabs/webtools/udp/MultiConnectionUDPClient;Ljava/lang/String;ILjava/lang/String;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun handshake-IoAF18A (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun handshake-gIAlu-s (Ljava/lang/String;I)Ljava/lang/Object;
+	public final fun linkQuality ()Lcom/spartanlabs/webtools/udp/LinkQuality;
+	public final fun send-IoAF18A (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun send-IoAF18A ([B)Ljava/lang/Object;
+	public final fun sendKeepAlive-d1pmJ48 ()Ljava/lang/Object;
+	public final fun start-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun startBytes-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun startKeepAlive-IoAF18A (J)Ljava/lang/Object;
+	public static synthetic fun startKeepAlive-IoAF18A$default (Lcom/spartanlabs/webtools/udp/MultiConnectionUDPClient;JILjava/lang/Object;)Ljava/lang/Object;
+	public final fun startKeepAlive-d1pmJ48 ()Ljava/lang/Object;
+	public final fun startProbe-IoAF18A (J)Ljava/lang/Object;
+	public static synthetic fun startProbe-IoAF18A$default (Lcom/spartanlabs/webtools/udp/MultiConnectionUDPClient;JILjava/lang/Object;)Ljava/lang/Object;
+	public final fun startProbe-d1pmJ48 ()Ljava/lang/Object;
+	public final fun stop-d1pmJ48 ()Ljava/lang/Object;
+	public final fun stopKeepAlive-d1pmJ48 ()Ljava/lang/Object;
+	public final fun stopProbe-d1pmJ48 ()Ljava/lang/Object;
+}
+
+public abstract class com/spartanlabs/webtools/udp/MultiConnectionUDPServer {
+	public static final field COMMON_LISTEN_PORT I
+	public static final field Companion Lcom/spartanlabs/webtools/udp/MultiConnectionUDPServer$Companion;
+	public static final field DEFAULT_RECEIVE_BUFFER_BYTES I
+	public static final field DEFAULT_REPEATED_WARNING_WINDOW_MILLIS J
+	public static final field DISABLED_IDLE_TIMEOUT J
+	public static final field DISABLED_REPEATED_WARNING_WINDOW J
+	public static final field MAX_UDP_PAYLOAD_BYTES I
+	public static final field MIN_RECEIVE_BUFFER_BYTES I
+	protected fun <init> ()V
+	protected fun <init> (I)V
+	protected fun <init> (IJ)V
+	protected fun <init> (IJI)V
+	public synthetic fun <init> (IJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	protected fun <init> (IJIJ)V
+	public synthetic fun <init> (IJIJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun admit (Ljava/lang/String;Ljava/net/InetSocketAddress;Ljava/lang/String;)Lcom/spartanlabs/webtools/udp/Admission;
+	public abstract fun onClientConnect (Lcom/spartanlabs/webtools/udp/Connection;)V
+	public fun onClientDisconnect (Lcom/spartanlabs/webtools/udp/Connection;Lcom/spartanlabs/webtools/udp/DisconnectReason;)V
+	public final fun pushToAll-IoAF18A (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun pushToAll-IoAF18A ([B)Ljava/lang/Object;
+	public final fun pushToAllReliable-IoAF18A ([B)Ljava/lang/Object;
+	public final fun start-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun startBytes-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun startReliable-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun stop-d1pmJ48 ()Ljava/lang/Object;
+}
+
+public final class com/spartanlabs/webtools/udp/MultiConnectionUDPServer$Companion {
+}
+
+public final class com/spartanlabs/webtools/udp/ReliableMessageTooLargeException : com/spartanlabs/webtools/udp/ReliableSendFailure {
+	public fun <init> (II)V
+	public final fun getCapBytes ()I
+	public final fun getSizeBytes ()I
+}
+
+public abstract class com/spartanlabs/webtools/udp/ReliableSendFailure : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/spartanlabs/webtools/udp/ReliableWindowFullException : com/spartanlabs/webtools/udp/ReliableSendFailure {
+	public fun <init> (I)V
+	public fun fillInStackTrace ()Ljava/lang/Throwable;
+	public final fun getInFlight ()I
+}
+
+public final class com/spartanlabs/webtools/udp/TransportWireFormat {
+	public static final field DEFAULT_KEEPALIVE_INTERVAL_MILLIS J
+	public static final field DEFAULT_PROBE_INTERVAL_MILLIS J
+	public static final field DEFAULT_UNRELIABLE_CHANNEL B
+	public static final field FRAMED_PROTOCOL_VERSION I
+	public static final field INSTANCE Lcom/spartanlabs/webtools/udp/TransportWireFormat;
+	public static final field MIN_PROBE_INTERVAL_MILLIS J
+	public final fun keepaliveDatagram ()[B
+	public final fun probePingDatagram (J)[B
+	public final fun probePongDatagram (J)[B
+	public final fun probeSequenceOf ([B)Ljava/lang/Long;
+	public final fun unreliableChannelOf ([B)Ljava/lang/Byte;
+	public final fun unreliableDatagram ([BB)[B
+	public static synthetic fun unreliableDatagram$default (Lcom/spartanlabs/webtools/udp/TransportWireFormat;[BBILjava/lang/Object;)[B
+	public final fun unreliablePayloadOf ([B)[B
+}
+
+public final class com/spartanlabs/webtools/udp/UDPConnection : com/spartanlabs/webtools/udp/Connection {
+	public fun actuate-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public fun actuateBytes-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public fun channel (Lcom/spartanlabs/webtools/udp/DeliveryMode;)Lcom/spartanlabs/webtools/udp/UdpChannel;
+	public fun getName ()Ljava/lang/String;
+	public fun getPeer ()Ljava/net/InetSocketAddress;
+	public fun keepAlive-d1pmJ48 ()Ljava/lang/Object;
+	public fun linkQuality ()Lcom/spartanlabs/webtools/udp/LinkQuality;
+	public fun push-IoAF18A (Ljava/lang/String;)Ljava/lang/Object;
+	public fun push-IoAF18A ([B)Ljava/lang/Object;
+	public fun startKeepAlive-IoAF18A (J)Ljava/lang/Object;
+	public fun startKeepAlive-d1pmJ48 ()Ljava/lang/Object;
+	public fun startProbe-IoAF18A (J)Ljava/lang/Object;
+	public fun startProbe-d1pmJ48 ()Ljava/lang/Object;
+	public fun stopKeepAlive-d1pmJ48 ()Ljava/lang/Object;
+	public fun stopProbe-d1pmJ48 ()Ljava/lang/Object;
+	public fun terminate-d1pmJ48 ()Ljava/lang/Object;
+}
+
+public final class com/spartanlabs/webtools/udp/UDPSendReceiveServer : java/lang/AutoCloseable {
+	public static final field Companion Lcom/spartanlabs/webtools/udp/UDPSendReceiveServer$Companion;
+	public fun <init> (Ljava/net/InetAddress;II)V
+	public fun <init> (Ljava/net/InetAddress;III)V
+	public synthetic fun <init> (Ljava/net/InetAddress;IIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/net/InetAddress;IIIJ)V
+	public synthetic fun <init> (Ljava/net/InetAddress;IIIJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun send-IoAF18A (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun send-IoAF18A ([B)Ljava/lang/Object;
+	public final fun shutDown-d1pmJ48 ()Ljava/lang/Object;
+	public final fun startListening-IoAF18A (Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public final fun stopListening-d1pmJ48 ()Ljava/lang/Object;
+}
+
+public final class com/spartanlabs/webtools/udp/UDPSendReceiveServer$Companion {
+}
+
+public abstract interface class com/spartanlabs/webtools/udp/UdpChannel {
+	public static final field Companion Lcom/spartanlabs/webtools/udp/UdpChannel$Companion;
+	public static final field DEFAULT_MAX_RELIABLE_MESSAGE_BYTES I
+	public static final field MAX_RELIABLE_MESSAGE_BYTES I
+	public fun actuate-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun actuateBytes-IoAF18A (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun getMode ()Lcom/spartanlabs/webtools/udp/DeliveryMode;
+	public fun send-IoAF18A (Ljava/lang/String;)Ljava/lang/Object;
+	public abstract fun send-IoAF18A ([B)Ljava/lang/Object;
+}
+
+public final class com/spartanlabs/webtools/udp/UdpChannel$Companion {
+	public static final field DEFAULT_MAX_RELIABLE_MESSAGE_BYTES I
+	public static final field MAX_RELIABLE_MESSAGE_BYTES I
+}
+
+public final class com/spartanlabs/webtools/udp/UdpChannel$DefaultImpls {
+	public static fun actuate-IoAF18A (Lcom/spartanlabs/webtools/udp/UdpChannel;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static fun send-IoAF18A (Lcom/spartanlabs/webtools/udp/UdpChannel;Ljava/lang/String;)Ljava/lang/Object;
+}
+

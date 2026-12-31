@@ -1,8 +1,9 @@
-// Convention plugin: the Maven Central publishing skeleton shared by every published WebTools
-// module. Per-module coordinates(...) and pom { name / description } stay in each module.
-// Applies vanniktech, declares mavenCentral(), publishes to Central and signs every publication.
-// This plugin applies Dokka and themes it; each library plugin sets the platform with its Dokka javadoc
-// jar (mavenPublishing { configure(...) } is a per-platform call, KotlinJvm versus KotlinMultiplatform).
+// Convention plugin: the Maven Central publishing skeleton of the Kotlin Multiplatform modules, applied
+// by webtools.kotlin-multiplatform-library. Per-module coordinates(...) and pom { name / description }
+// stay in each module.
+// Applies vanniktech, declares mavenCentral(), publishes to Central and signs every publication. Its POM
+// values are the ones the build framework writes for the Kotlin/JVM modules.
+// This plugin applies Dokka and themes it; the library plugin sets the platform with its Dokka javadoc jar.
 // A release needs, never committed: the Central credentials mavenCentralUsername and
 // mavenCentralPassword, and a signing key - signing.keyId, signing.password and
 // signing.secretKeyRingFile, or signingInMemoryKey with signingInMemoryKeyId and
@@ -29,9 +30,9 @@ mavenPublishing {
         url.set("https://github.com/SpartanLaboratories/WebTools")
         licenses {
             license {
-                name.set("The Apache License, Version 2.0")
-                url.set("http://www.apache.org/licenses/LICENSE-2.0.txt")
-                distribution.set("http://www.apache.org/licenses/LICENSE-2.0.txt")
+                name.set("Apache-2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("repo")
             }
         }
         developers {
@@ -42,8 +43,8 @@ mavenPublishing {
             }
         }
         scm {
-            url.set("https://github.com/SpartanLaboratories/WebTools/")
-            connection.set("scm:git:git://github.com/SpartanLaboratories/WebTools.git")
+            url.set("https://github.com/SpartanLaboratories/WebTools")
+            connection.set("scm:git:https://github.com/SpartanLaboratories/WebTools.git")
             developerConnection.set("scm:git:ssh://git@github.com/SpartanLaboratories/WebTools.git")
         }
     }

@@ -8,7 +8,8 @@ plugins {
 dependencies {
     // Logging: a library depends only on the slf4j API, never on a concrete backend.
     api("org.slf4j:slf4j-api:2.0.13")
-    implementation("it.skrape:skrapeit:1.1.5")
+    // skrapeit's fetchers bring Logback, which the application chooses, not this library.
+    implementation("it.skrape:skrapeit:1.1.5") { exclude(group = "ch.qos.logback") }
     implementation("org.jsoup:jsoup:1.15.4")
     implementation("com.mashape.unirest:unirest-java:1.4.9")
 }
@@ -21,10 +22,9 @@ dependencies {
 // below 1.0.0, so a consumer that also asks for plain 1.0.0 requests 1.0.0a strictly.
 version = "1.0.0a"
 
-mavenPublishing {
-    coordinates(group.toString(), "webtools-scraping", version.toString())
+spartanBuild {
     pom {
-        name.set("WebTools Scraping")
-        description.set("Connector - open and read a URL line by line, plus one-shot get/skrape/image-download helpers.")
+        name = "WebTools Scraping"
+        description = "Connector - open and read a URL line by line, plus one-shot get/skrape/image-download helpers."
     }
 }

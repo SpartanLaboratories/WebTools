@@ -12,9 +12,9 @@ package com.spartanlabs.webtools.udp
  *
  * **Stable Core.** Full semver guarantee — breaking changes only in a major.
  */
-interface UdpChannel {
+public interface UdpChannel {
     /** The delivery guarantee this handle provides. */
-    val mode: DeliveryMode
+    public val mode: DeliveryMode
 
     /**
      * Sends [bytes] under [mode]'s guarantees.
@@ -25,10 +25,10 @@ interface UdpChannel {
      * @param bytes the raw application payload
      * @return [Result.success] once accepted, or the typed failure that prevented it
      */
-    fun send(bytes: ByteArray): Result<Unit>
+    public fun send(bytes: ByteArray): Result<Unit>
 
     /** UTF-8 convenience over [send]`(ByteArray)`. */
-    fun send(message: String): Result<Unit> = send(message.toByteArray(Charsets.UTF_8))
+    public fun send(message: String): Result<Unit> = send(message.toByteArray(Charsets.UTF_8))
 
     /**
      * Binds [onMessage] as the raw-bytes handler for inbound traffic on this
@@ -38,7 +38,7 @@ interface UdpChannel {
      * @param onMessage callback invoked with an exact-length copy of each message
      * @return [Result.success] once the handler is registered, or the failure that prevented it
      */
-    fun actuateBytes(onMessage: (bytes: ByteArray) -> Unit): Result<Unit>
+    public fun actuateBytes(onMessage: (bytes: ByteArray) -> Unit): Result<Unit>
 
     /**
      * Binds [onMessage] as the **text** handler for inbound traffic on this
@@ -48,16 +48,16 @@ interface UdpChannel {
      * @param onMessage callback invoked with the decoded, trimmed text of each message
      * @return [Result.success] once the handler is registered, or the failure that prevented it
      */
-    fun actuate(onMessage: (message: String) -> Unit): Result<Unit> =
+    public fun actuate(onMessage: (message: String) -> Unit): Result<Unit> =
         actuateBytes { onMessage(String(it, Charsets.UTF_8).trim()) }
 
     /** The reliable message-size constants: [DEFAULT_MAX_RELIABLE_MESSAGE_BYTES] and [MAX_RELIABLE_MESSAGE_BYTES]. */
-    companion object {
+    public companion object {
         /** Default maximum reliable application payload, in bytes (design D5). */
-        const val DEFAULT_MAX_RELIABLE_MESSAGE_BYTES = 1024
+        public const val DEFAULT_MAX_RELIABLE_MESSAGE_BYTES: Int = 1024
 
         /** Hard ceiling a consumer may raise the cap to, in bytes (design D5). */
-        const val MAX_RELIABLE_MESSAGE_BYTES = 8192
+        public const val MAX_RELIABLE_MESSAGE_BYTES: Int = 8192
     }
 }
 

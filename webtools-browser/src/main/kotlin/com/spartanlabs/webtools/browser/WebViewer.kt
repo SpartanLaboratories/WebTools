@@ -30,14 +30,14 @@ import javax.imageio.ImageIO
  * readiness-based wait (`document.readyState`) is an intended refinement. Defaults
  * to [DEFAULT_PAGE_SETTLE_MILLIS].
  */
-class WebViewer(private val pageSettleMillis: Long = DEFAULT_PAGE_SETTLE_MILLIS) {
+public class WebViewer(private val pageSettleMillis: Long = DEFAULT_PAGE_SETTLE_MILLIS) {
 
     /**
      * Renders [url] and writes the screenshot to a PNG file in the system temp directory.
      * @param url the page to render; must not be blank
      * @return the screenshot file, or [Result.failure] holding the cause if the render failed
      */
-    infix fun getPage(url: String): Result<File> =
+    public infix fun getPage(url: String): Result<File> =
         runCatching {
             require(url.isNotBlank()) { "url must not be blank" }
             capture(url)
@@ -48,7 +48,7 @@ class WebViewer(private val pageSettleMillis: Long = DEFAULT_PAGE_SETTLE_MILLIS)
      * @param url the page to render; must not be blank
      * @return the screenshot image, or [Result.failure] if the render or the PNG decode failed
      */
-    infix fun screenshot(url: String): Result<BufferedImage> =
+    public infix fun screenshot(url: String): Result<BufferedImage> =
         getPage(url).mapCatching { file ->
             ImageIO.read(file) ?: error("no ImageIO reader could decode the screenshot at $file")
         }
@@ -77,10 +77,10 @@ class WebViewer(private val pageSettleMillis: Long = DEFAULT_PAGE_SETTLE_MILLIS)
             .addArguments("--remote-allow-origins=*")
 
     /** Holds [DEFAULT_PAGE_SETTLE_MILLIS] and the logger the instances share. */
-    companion object {
+    public companion object {
         private val log = LoggerFactory.getLogger(WebViewer::class.java)
 
         /** Default post-navigation settle time, in milliseconds. */
-        const val DEFAULT_PAGE_SETTLE_MILLIS: Long = 2_000
+        public const val DEFAULT_PAGE_SETTLE_MILLIS: Long = 2_000
     }
 }

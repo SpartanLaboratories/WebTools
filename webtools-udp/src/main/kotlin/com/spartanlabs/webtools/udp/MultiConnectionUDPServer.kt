@@ -222,7 +222,7 @@ import java.util.concurrent.TimeUnit
  * @param repeatedWarningWindowMillis the window for repeated warnings in milliseconds; a constructor
  * without it uses [DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], [DISABLED_REPEATED_WARNING_WINDOW] turns the limit off
  */
-abstract class MultiConnectionUDPServer
+public abstract class MultiConnectionUDPServer
 /**
  * A server with its own window for repeated warnings; see "Repeated warnings" in the class documentation.
  *
@@ -419,7 +419,7 @@ protected constructor(
      * quickly and hand off any lengthy work to another thread.
      * @param connection the connection that was just registered
      */
-    abstract fun onClientConnect(connection: Connection)
+    public abstract fun onClientConnect(connection: Connection)
 
     /**
      * Screens an incoming `Iam` handshake before it is accepted. The default
@@ -458,7 +458,7 @@ protected constructor(
      * client may put an unrelated trailing token there).
      * @return [Admission.Admitted] to accept, [Admission.Refused] to reject
      */
-    open fun admit(name: String, peer: InetSocketAddress, credential: String): Admission =
+    public open fun admit(name: String, peer: InetSocketAddress, credential: String): Admission =
         Admission.Admitted
 
     /**
@@ -480,7 +480,7 @@ protected constructor(
      * @param connection the connection that stopped being addressable
      * @param reason why
      */
-    open fun onClientDisconnect(connection: Connection, reason: DisconnectReason) {}
+    public open fun onClientDisconnect(connection: Connection, reason: DisconnectReason) {}
 
     /**
      * Binds [onClientMessage] as the message handler on every currently-registered
@@ -490,7 +490,7 @@ protected constructor(
      * dispatch executor, not the caller's thread, so it must return quickly
      * @return [Result.success] if every connection was actuated, or the first failure
      */
-    fun start(onClientMessage: (String) -> Unit): Result<Unit> {
+    public fun start(onClientMessage: (String) -> Unit): Result<Unit> {
         log.info("Actuating {} connection(s)", coordinator.size)
         return coordinator.actuateAll(onClientMessage)
     }
@@ -505,7 +505,7 @@ protected constructor(
      * the single-threaded dispatch executor, not the caller's thread, so it must return quickly
      * @return [Result.success] if every connection was actuated, or the first failure
      */
-    fun startBytes(onClientMessage: (ByteArray) -> Unit): Result<Unit> {
+    public fun startBytes(onClientMessage: (ByteArray) -> Unit): Result<Unit> {
         log.info("Actuating (bytes) {} connection(s)", coordinator.size)
         return coordinator.actuateAllBytes(onClientMessage)
     }
@@ -522,7 +522,7 @@ protected constructor(
      * on the single-threaded dispatch executor, not the caller's thread
      * @return [Result.success] if every connection was actuated, or the first failure
      */
-    fun startReliable(onClientMessage: (ByteArray) -> Unit): Result<Unit> {
+    public fun startReliable(onClientMessage: (ByteArray) -> Unit): Result<Unit> {
         log.info("Actuating (reliable) {} connection(s)", coordinator.size)
         return coordinator.actuateAllReliable(onClientMessage)
     }
@@ -535,7 +535,7 @@ protected constructor(
      * @param message the text to send to all clients
      * @return [Result.success] if the message reached every client, or the first failure
      */
-    fun pushToAll(message: String): Result<Unit> {
+    public fun pushToAll(message: String): Result<Unit> {
         log.info("Pushing message to all {} connection(s)", coordinator.size)
         return coordinator.broadcast(message)
     }
@@ -548,7 +548,7 @@ protected constructor(
      * @param bytes the raw payload to send to all clients
      * @return [Result.success] if the datagram reached every client, or the first failure
      */
-    fun pushToAll(bytes: ByteArray): Result<Unit> {
+    public fun pushToAll(bytes: ByteArray): Result<Unit> {
         log.info("Pushing datagram to all {} connection(s)", coordinator.size)
         return coordinator.broadcast(bytes)
     }
@@ -563,7 +563,7 @@ protected constructor(
      * @param bytes the raw payload to send reliably to every client
      * @return [Result.success] if every send was accepted, or the first failure
      */
-    fun pushToAllReliable(bytes: ByteArray): Result<Unit> {
+    public fun pushToAllReliable(bytes: ByteArray): Result<Unit> {
         log.info("Pushing (reliable) datagram to all {} connection(s)", coordinator.size)
         return coordinator.broadcastReliable(bytes)
     }
@@ -586,7 +586,7 @@ protected constructor(
      *
      * @return [Result.success] if every step succeeded, or the first failure; a lost warning count is not reported
      */
-    fun stop(): Result<Unit> {
+    public fun stop(): Result<Unit> {
         log.info("Stopping server: terminating {} connection(s)", coordinator.size)
         coordinator.stopNotifying()
         val connectionsTerminated = coordinator.terminateAll()
@@ -623,7 +623,7 @@ protected constructor(
      * [DISABLED_IDLE_TIMEOUT] and the window for repeated warnings
      * ([DEFAULT_REPEATED_WARNING_WINDOW_MILLIS], [DISABLED_REPEATED_WARNING_WINDOW]).
      */
-    companion object {
+    public companion object {
         /** Shared slf4j logger for all [MultiConnectionUDPServer] instances. */
         private val log = LoggerFactory.getLogger(MultiConnectionUDPServer::class.java)
 
@@ -631,43 +631,43 @@ protected constructor(
          * Well-known port clients send their `Iam` handshake to, and over which
          * every client's traffic (data, broadcasts, keepalives) is multiplexed.
          */
-        const val COMMON_LISTEN_PORT = 9998
+        public const val COMMON_LISTEN_PORT: Int = 9998
 
         /**
          * Maximum UDP payload over IPv4 (65535 - 8 UDP - 20 IP): the largest a
          * `receiveBufferBytes` may be, and the size at which no datagram is ever
          * truncated on receive.
          */
-        const val MAX_UDP_PAYLOAD_BYTES = 65507
+        public const val MAX_UDP_PAYLOAD_BYTES: Int = 65507
 
         /**
          * Smallest permitted `receiveBufferBytes`. Comfortably holds every
          * handshake / keepalive token and a small application payload with
          * headroom; a buffer below this is almost certainly a misconfiguration.
          */
-        const val MIN_RECEIVE_BUFFER_BYTES = 512
+        public const val MIN_RECEIVE_BUFFER_BYTES: Int = 512
 
         /**
          * Default `receiveBufferBytes` - equal to [MAX_UDP_PAYLOAD_BYTES], so by
          * default no well-formed datagram is ever truncated on receive.
          */
-        const val DEFAULT_RECEIVE_BUFFER_BYTES = MAX_UDP_PAYLOAD_BYTES
+        public const val DEFAULT_RECEIVE_BUFFER_BYTES: Int = MAX_UDP_PAYLOAD_BYTES
 
         /**
          * Default [idleTimeoutMillis]: `0`, i.e. idle-connection detection is off.
          * When enabling it, a value around 3x the ~20 s keepalive cadence (~60_000) is
          * a sane starting point.
          */
-        const val DISABLED_IDLE_TIMEOUT = 0L
+        public const val DISABLED_IDLE_TIMEOUT: Long = 0L
 
         /**
          * Default window for repeated warnings, in milliseconds (10 seconds). [MultiConnectionUDPClient] and
          * [UDPSendReceiveServer] use it too.
          */
-        const val DEFAULT_REPEATED_WARNING_WINDOW_MILLIS = 10_000L
+        public const val DEFAULT_REPEATED_WARNING_WINDOW_MILLIS: Long = 10_000L
 
         /** The window that turns the limit off: every repeated warning is written in full. */
-        const val DISABLED_REPEATED_WARNING_WINDOW = 0L
+        public const val DISABLED_REPEATED_WARNING_WINDOW: Long = 0L
 
         /** How long [stop] waits for the common listener thread to notice it should stop. */
         private const val LISTENER_JOIN_TIMEOUT_MILLIS = 1000L

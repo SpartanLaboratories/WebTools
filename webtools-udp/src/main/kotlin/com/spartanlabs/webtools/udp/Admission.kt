@@ -5,9 +5,9 @@ package com.spartanlabs.webtools.udp
  * decision for an incoming `Iam` handshake, evaluated on the listener thread
  * before the `REGISTERED` reply and before any same-name supersede.
  */
-sealed interface Admission {
+public sealed interface Admission {
     /** Accept the handshake: register the connection and reply `REGISTERED`. */
-    data object Admitted : Admission
+    public data object Admitted : Admission
 
     /**
      * Refuse the handshake: reply `REFUSED <reason>` to the client, register
@@ -16,5 +16,5 @@ sealed interface Admission {
      * `REFUSED ` verbatim (trimmed; embedded control characters collapsed to a
      * space). Keep it terse - it is echoed to an unauthenticated peer.
      */
-    data class Refused(val reason: String) : Admission
+    public data class Refused(val reason: String) : Admission
 }

@@ -21,12 +21,13 @@ import kotlin.streams.asSequence
 /**
  * Level 4b - the Dokka aggregation along the repository's own path, end to end.
  *
- * A generated two-module composite uses the repository's real `pluginManagement`, `plugins` and `dokka` blocks, includes a
- * copy of this `build-logic` build (no injected classpath) and aggregates both modules at its root. The real `plugins`
- * block's `apply false` Kotlin plugins are the guard against the modules rendering empty when the root and the modules load
- * the plugins in different classloaders, and the real `dokka` block carries the theme; this class checks that each module
- * has its pages, that the theme files are in the aggregate and that the Kotlin Gradle plugin loaded once. A second composite
- * has a broken KDoc link in one module and shows that it fails the root task.
+ * A generated two-module composite uses the settings script's real `pluginManagement`, `plugins` and
+ * `dependencyResolutionManagement` blocks and the root script's real `plugins` and `dokka` blocks, includes a copy of this
+ * `build-logic` build (no injected classpath) and aggregates both modules at its root. The build framework's `apply false`
+ * lines in the root's `plugins` block are the guard against the root and the modules loading the plugins in different
+ * classloaders, and the real `dokka` block carries the theme; this class checks that each module has its pages, that the
+ * theme files are in the aggregate and that the Kotlin Gradle plugin loaded once. A second composite has a broken KDoc link
+ * in one module and shows that it fails the root task.
  *
  * The builds run with [NestedBuild.run], so that each test fails on its own assertion, and not all of them in the set-up,
  * while the aggregation is broken.
@@ -46,6 +47,8 @@ class DokkaAggregationEndToEndTest {
         SampleProject.dokkaAggregationComposite(
             "composite",
             ModuleSource.rootBlock("settings.gradle.kts", "pluginManagement").getOrThrow(),
+            ModuleSource.rootBlock("settings.gradle.kts", "plugins").getOrThrow(),
+            ModuleSource.rootBlock("settings.gradle.kts", "dependencyResolutionManagement").getOrThrow(),
             ModuleSource.rootBlock("build.gradle.kts", "plugins").getOrThrow(),
             ModuleSource.rootBlock("build.gradle.kts", "dokka").getOrThrow(),
         )
@@ -62,7 +65,7 @@ class DokkaAggregationEndToEndTest {
         brokenWorkspace.write(
             composite().withFile(
                 "${SampleProject.COMPOSITE_JVM_MODULE}/src/main/kotlin/sample/Broken.kt",
-                "package sample\n\n/** Links [missing]. */\nfun broken() {}\n",
+                "package sample\n\n/** Links [missing]. */\npublic fun broken() {}\n",
             ),
         ).getOrThrow()
         BuildLogicSource.copyInto(brokenWorkspace).getOrThrow()

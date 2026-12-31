@@ -110,7 +110,7 @@ class CommonCheckPluginIntegrationTest {
     @Test
     fun `an expect declaration without a js actual fails the js compile`() {
         assertEquals(TaskOutcome.FAILED, missingActualResult.task(":${SampleProject.COMMON_CHECK_MODULE}:compileKotlinJs")?.outcome, missingActualResult.output)
-        assertTrue(missingActualResult.output.contains("has no actual declaration"), missingActualResult.output)
+        assertTrue(missingActualResult.output.contains("has no 'actual' declaration"), missingActualResult.output)
     }
 
     @Test

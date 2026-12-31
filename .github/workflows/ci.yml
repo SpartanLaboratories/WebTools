@@ -28,9 +28,10 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # The JDK that runs Gradle; the build accepts 17 to 26 (the README's Java floor section). It does not set the
-          # published bytecode: the convention plugins compile to WebToolsBuild.JAVA_FLOOR (11) on whatever JDK runs the build.
-          java-version: "23"
+          # The JDK that runs Gradle, which accepts 17 to 26 (the README's Java floor section). It also compiles and
+          # tests the Kotlin/JVM modules, found on the machine instead of downloaded. It does not set the published
+          # bytecode: every module compiles to WebToolsBuild.JAVA_FLOOR (11).
+          java-version: "21"
       # setup-gradle stays on v5: v6 moved its caching into a separately licensed component whose
       # Terms of Use must be accepted on upgrade; v5 is MIT-licensed and needs no acceptance.
       - uses: gradle/actions/setup-gradle@v5

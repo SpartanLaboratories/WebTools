@@ -29,7 +29,7 @@ private const val PROBE_PORT = 80
  * @return the resolved local address, or [Result.failure] holding the
  * [java.net.SocketException] or [java.net.UnknownHostException] that prevented it
  */
-fun resolveLocalAddress(): Result<InetAddress> =
+public fun resolveLocalAddress(): Result<InetAddress> =
     runCatching {
         DatagramSocket().use { probe ->
             probe.connect(InetAddress.getByName(PROBE_HOST), PROBE_PORT)
