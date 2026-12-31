@@ -98,7 +98,7 @@ class MultiConnectionUDPClientOriginScreenTest {
     }
 
     @Test
-    fun `an off-origin 0x80 keepalive is dropped at DEBUG naming both origins - the server's keepalive still reaches the keepalive drop`() {
+    fun `an off-origin 0x80 keepalive is dropped at DEBUG naming both origins, the server's passes the screen`() {
         val peer = fakePeer()
         val client = newClient(peer.localPort)
         assertTrue(client.channel(DeliveryMode.UNRELIABLE).actuateBytes { }.isSuccess)
@@ -179,7 +179,10 @@ class MultiConnectionUDPClientOriginScreenTest {
             foreign.sendTo(client, TransportWireFormat.unreliableDatagram(byteArrayOf(1)))
             events.awaitOriginDrops(1)
 
-            assertTrue(received.isEmpty(), "a stranger's 0x90 must not be delivered, was ${received.map { it.toList() }}")
+            assertTrue(
+                received.isEmpty(),
+                "a stranger's 0x90 must not be delivered, was ${received.map { it.toList() }}",
+            )
             events.assertOriginDrops(1)
 
             peer.sendTo(client, TransportWireFormat.unreliableDatagram(byteArrayOf(2)))
@@ -210,7 +213,7 @@ class MultiConnectionUDPClientOriginScreenTest {
     }
 
     @Test
-    fun `an off-origin unframed datagram is dropped at DEBUG without the unframed WARN - the server's still draws it`() {
+    fun `an off-origin unframed datagram is dropped at DEBUG with no WARN, the server's still draws it`() {
         val peer = fakePeer()
         val client = newClient(peer.localPort)
         assertTrue(client.channel(DeliveryMode.UNRELIABLE).actuateBytes { }.isSuccess)
@@ -222,7 +225,8 @@ class MultiConnectionUDPClientOriginScreenTest {
 
             assertTrue(
                 events.none { it.level.isGreaterOrEqual(Level.WARN) },
-                "a stranger's datagram must draw no WARN, was ${events.filter { it.level.isGreaterOrEqual(Level.WARN) }.map { it.formattedMessage }}",
+                "a stranger's datagram must draw no WARN, was " +
+                    "${events.filter { it.level.isGreaterOrEqual(Level.WARN) }.map { it.formattedMessage }}",
             )
             events.assertOriginDrops(1)
 
@@ -233,7 +237,7 @@ class MultiConnectionUDPClientOriginScreenTest {
     }
 
     @Test
-    fun `an off-origin reserved-tag datagram is dropped at the origin screen without the unhandled-type line - the server's still draws it`() {
+    fun `an off-origin reserved tag is dropped at the screen with no unhandled line, the server's draws one`() {
         val peer = fakePeer()
         val client = newClient(peer.localPort)
         assertTrue(client.channel(DeliveryMode.UNRELIABLE).actuateBytes { }.isSuccess)
@@ -310,7 +314,8 @@ class MultiConnectionUDPClientOriginScreenTest {
 
             assertTrue(
                 events.none { it.level.isGreaterOrEqual(Level.WARN) },
-                "a stranger's empty datagram must draw no WARN, was ${events.filter { it.level.isGreaterOrEqual(Level.WARN) }.map { it.formattedMessage }}",
+                "a stranger's empty datagram must draw no WARN, was " +
+                    "${events.filter { it.level.isGreaterOrEqual(Level.WARN) }.map { it.formattedMessage }}",
             )
             events.assertOriginDrops(1)
 

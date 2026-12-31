@@ -31,7 +31,11 @@ class ReliableChannelEngineRepeatedWarningTest {
             inputs.forEach { (kind, tag) ->
                 val before = events.size
                 repeat(3) { engine.onInboundDatagram(byteArrayOf(tag)) }
-                assertEquals(listOf(Level.WARN, Level.DEBUG, Level.DEBUG), events.drop(before).map { it.level }, "$kind")
+                assertEquals(
+                    listOf(Level.WARN, Level.DEBUG, Level.DEBUG),
+                    events.drop(before).map { it.level },
+                    "$kind",
+                )
             }
 
             limit.close()

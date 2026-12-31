@@ -78,7 +78,10 @@ class MultiConnectionUDPReliableBroadcastE2ETest {
 
             assertTrue(fresh.channel(DeliveryMode.RELIABLE_ORDERED).send("from-third").isSuccess)
             Thread.sleep(500) // give an errant delivery a chance to arrive before asserting absence
-            assertFalse(received.contains("from-third"), "a late-handshaking client must not be bound by an earlier startReliable")
+            assertFalse(
+                received.contains("from-third"),
+                "a late-handshaking client must not be bound by an earlier startReliable",
+            )
             assertEquals(2, received.size)
         } finally {
             firstClient.stop()
@@ -102,10 +105,22 @@ class MultiConnectionUDPReliableBroadcastE2ETest {
             val secondReliable = ConcurrentLinkedQueue<String>()
             val firstUnreliable = ConcurrentLinkedQueue<String>()
             val secondUnreliable = ConcurrentLinkedQueue<String>()
-            assertTrue(firstClient.channel(DeliveryMode.RELIABLE_ORDERED).actuateBytes { firstReliable += String(it, Charsets.UTF_8) }.isSuccess)
-            assertTrue(secondClient.channel(DeliveryMode.RELIABLE_ORDERED).actuateBytes { secondReliable += String(it, Charsets.UTF_8) }.isSuccess)
-            assertTrue(firstClient.channel(DeliveryMode.UNRELIABLE).actuateBytes { firstUnreliable += String(it, Charsets.UTF_8) }.isSuccess)
-            assertTrue(secondClient.channel(DeliveryMode.UNRELIABLE).actuateBytes { secondUnreliable += String(it, Charsets.UTF_8) }.isSuccess)
+            assertTrue(
+                firstClient.channel(DeliveryMode.RELIABLE_ORDERED)
+                    .actuateBytes { firstReliable += String(it, Charsets.UTF_8) }.isSuccess,
+            )
+            assertTrue(
+                secondClient.channel(DeliveryMode.RELIABLE_ORDERED)
+                    .actuateBytes { secondReliable += String(it, Charsets.UTF_8) }.isSuccess,
+            )
+            assertTrue(
+                firstClient.channel(DeliveryMode.UNRELIABLE)
+                    .actuateBytes { firstUnreliable += String(it, Charsets.UTF_8) }.isSuccess,
+            )
+            assertTrue(
+                secondClient.channel(DeliveryMode.UNRELIABLE)
+                    .actuateBytes { secondUnreliable += String(it, Charsets.UTF_8) }.isSuccess,
+            )
 
             val expected = (0 until BROADCAST_COUNT).map { "broadcast-$it" }
             expected.forEach { payload ->
@@ -117,8 +132,14 @@ class MultiConnectionUDPReliableBroadcastE2ETest {
             assertEquals(expected, firstReliable.toList())
             assertEquals(expected, secondReliable.toList())
             expected.forEach { payload ->
-                assertFalse(firstUnreliable.contains(payload), "a reliable broadcast must never land on the unreliable handler")
-                assertFalse(secondUnreliable.contains(payload), "a reliable broadcast must never land on the unreliable handler")
+                assertFalse(
+                    firstUnreliable.contains(payload),
+                    "a reliable broadcast must never land on the unreliable handler",
+                )
+                assertFalse(
+                    secondUnreliable.contains(payload),
+                    "a reliable broadcast must never land on the unreliable handler",
+                )
             }
         } finally {
             firstClient.stop()
@@ -146,8 +167,14 @@ class MultiConnectionUDPReliableBroadcastE2ETest {
 
             val firstReceived = ConcurrentLinkedQueue<String>()
             val secondReceived = ConcurrentLinkedQueue<String>()
-            assertTrue(liveFirst.channel(DeliveryMode.RELIABLE_ORDERED).actuateBytes { firstReceived += String(it, Charsets.UTF_8) }.isSuccess)
-            assertTrue(liveSecond.channel(DeliveryMode.RELIABLE_ORDERED).actuateBytes { secondReceived += String(it, Charsets.UTF_8) }.isSuccess)
+            assertTrue(
+                liveFirst.channel(DeliveryMode.RELIABLE_ORDERED)
+                    .actuateBytes { firstReceived += String(it, Charsets.UTF_8) }.isSuccess,
+            )
+            assertTrue(
+                liveSecond.channel(DeliveryMode.RELIABLE_ORDERED)
+                    .actuateBytes { secondReceived += String(it, Charsets.UTF_8) }.isSuccess,
+            )
 
             // (c) Stop the stalled client without terminating it server-side: MultiConnectionUDPClient.stop()
             // sends the server nothing, so its registration survives, silently, and never acks again.

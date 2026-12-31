@@ -47,8 +47,11 @@ class ProbeValidationGatingTest {
     @Test
     fun `startProbe with a non-positive interval fails, arms nothing, and leaves linkQuality null`() {
         val peer = DatagramSocket().also { opened += it }
-        val client = MultiConnectionUDPClient(loopback, peer.localPort, MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES)
-            .also { clients += it }
+        val client = MultiConnectionUDPClient(
+            loopback,
+            peer.localPort,
+            MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES,
+        ).also { clients += it }
 
         assertNull(client.linkQuality(), "null before any probe")
         listOf(0L, -1L).forEach { bad ->
@@ -64,8 +67,11 @@ class ProbeValidationGatingTest {
     @Test
     fun `startProbe below the 250ms floor fails, exactly at the floor succeeds`() {
         val peer = DatagramSocket().also { opened += it }
-        val client = MultiConnectionUDPClient(loopback, peer.localPort, MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES)
-            .also { clients += it }
+        val client = MultiConnectionUDPClient(
+            loopback,
+            peer.localPort,
+            MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES,
+        ).also { clients += it }
 
         val below = client.startProbe(249L)
         assertTrue(below.isFailure, "249ms must fail")

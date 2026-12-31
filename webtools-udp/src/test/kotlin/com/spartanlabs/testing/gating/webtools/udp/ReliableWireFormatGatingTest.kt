@@ -15,7 +15,12 @@ class ReliableWireFormatGatingTest {
 
     @Test
     fun `reliableDataDatagram leads with the 0xA0 tag`() {
-        val framed = ReliableWireFormat.reliableDataDatagram(seq = 1, ack = 0, ackBitfield = 0, payload = byteArrayOf(9))
+        val framed = ReliableWireFormat.reliableDataDatagram(
+            seq = 1,
+            ack = 0,
+            ackBitfield = 0,
+            payload = byteArrayOf(9),
+        )
         assertEquals(DatagramType.RELIABLE_DATA.tag, framed[0])
     }
 

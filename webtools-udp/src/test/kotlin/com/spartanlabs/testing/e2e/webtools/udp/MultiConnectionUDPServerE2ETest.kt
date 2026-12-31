@@ -6,7 +6,6 @@ import com.spartanlabs.webtools.udp.HandshakeWireFormat
 import com.spartanlabs.webtools.udp.MultiConnectionUDPServer
 import com.spartanlabs.webtools.udp.TransportWireFormat
 import org.junit.jupiter.api.Tag
-import org.slf4j.LoggerFactory
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
@@ -27,7 +26,6 @@ import kotlin.test.assertTrue
 @Suppress("DEPRECATION") // exercises the still-working, now-deprecated push/actuate/send/start primitives on purpose
 class MultiConnectionUDPServerE2ETest {
 
-    private val log = LoggerFactory.getLogger(MultiConnectionUDPServerE2ETest::class.java)
     private val loopback: InetAddress = InetAddress.getLoopbackAddress()
 
     private class EchoServer : MultiConnectionUDPServer() {

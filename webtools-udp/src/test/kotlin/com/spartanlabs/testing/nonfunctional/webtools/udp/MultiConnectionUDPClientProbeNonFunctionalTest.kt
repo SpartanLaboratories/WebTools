@@ -83,7 +83,9 @@ class MultiConnectionUDPClientProbeNonFunctionalTest {
         val deadline = System.currentTimeMillis() + 1_500L
         var ping = false
         while (!ping && System.currentTimeMillis() < deadline) {
-            ping = peer.nextBytes(200)?.let { (_, bytes) -> DatagramType.ofTagByte(bytes.getOrNull(0)) == DatagramType.PROBE_PING } ?: false
+            ping = peer.nextBytes(200)
+                ?.let { (_, bytes) -> DatagramType.ofTagByte(bytes.getOrNull(0)) == DatagramType.PROBE_PING }
+                ?: false
         }
         assertTrue(ping, "a final arm still delivers PROBE_PING")
     }
@@ -102,7 +104,9 @@ class MultiConnectionUDPClientProbeNonFunctionalTest {
         val deadline = System.currentTimeMillis() + 1_500L
         var ping = false
         while (!ping && System.currentTimeMillis() < deadline) {
-            ping = peer.nextBytes(200)?.let { (_, bytes) -> DatagramType.ofTagByte(bytes.getOrNull(0)) == DatagramType.PROBE_PING } ?: false
+            ping = peer.nextBytes(200)
+                ?.let { (_, bytes) -> DatagramType.ofTagByte(bytes.getOrNull(0)) == DatagramType.PROBE_PING }
+                ?: false
         }
         assertTrue(ping, "PROBE_PING still flowed while the dispatch thread was wedged")
     }
@@ -118,7 +122,9 @@ class MultiConnectionUDPClientProbeNonFunctionalTest {
         val deadline = System.currentTimeMillis() + 1_500L
         var size = -1
         while (size < 0 && System.currentTimeMillis() < deadline) {
-            peer.nextBytes(200)?.let { (len, bytes) -> if (DatagramType.ofTagByte(bytes.getOrNull(0)) == DatagramType.PROBE_PING) size = len }
+            peer.nextBytes(200)?.let { (len, bytes) ->
+                if (DatagramType.ofTagByte(bytes.getOrNull(0)) == DatagramType.PROBE_PING) size = len
+            }
         }
         assertTrue(size in 1..32, "a probe datagram was $size bytes")
     }

@@ -10,6 +10,9 @@ import com.spartanlabs.testing.support.webtools.udp.unlimitedWarnings
 import com.spartanlabs.webtools.udp.Admission
 import com.spartanlabs.webtools.udp.ClientChannel
 import com.spartanlabs.webtools.udp.DatagramType
+import com.spartanlabs.webtools.udp.DisconnectReason.SUPERSEDED
+import com.spartanlabs.webtools.udp.DisconnectReason.TERMINATED
+import com.spartanlabs.webtools.udp.DisconnectReason.TIMEOUT
 import com.spartanlabs.webtools.udp.HandshakeCoordinator
 import com.spartanlabs.webtools.udp.HandshakeProtocol
 import com.spartanlabs.webtools.udp.LinkQualityTracker
@@ -34,7 +37,8 @@ import kotlin.test.assertTrue
 // (connection factory, byte sink, registration callback, dispatch) are recording fakes and
 // the dispatch is synchronous, so no socket or thread is involved.
 @Tag("component")
-@Suppress("DEPRECATION") // exercises the still-working, now-deprecated push/actuate/send/start primitives on purpose
+// exercises the still-working, now-deprecated push/actuate/send/start primitives on purpose
+@Suppress("DEPRECATION", "LargeClass")
 class HandshakeCoordinatorTest {
 
     private val loopback: InetAddress = InetAddress.getLoopbackAddress()
@@ -53,7 +57,7 @@ class HandshakeCoordinatorTest {
     private val keepAliveSchedule = FakePeriodicSchedule()
     private val probeSchedule = FakePeriodicSchedule()
     private val retransmitSchedule = FakePeriodicSchedule()
-    private var reliableMaxMessageBytes: Int = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES
+    private val reliableMaxMessageBytes: Int = UdpChannel.DEFAULT_MAX_RELIABLE_MESSAGE_BYTES
 
     private val admitCalls = mutableListOf<Triple<String, InetSocketAddress, String>>()
     private var admissionToReturn: Admission = Admission.Admitted
@@ -558,11 +562,12 @@ class HandshakeCoordinatorTest {
         )
 
         coordinator.accept(originA, "Iam alice")
-        assertTrue(realConnection!!.terminate().isSuccess)
+        val connection = realConnection!!
+        assertTrue(connection.terminate().isSuccess)
         assertEquals(0, coordinator.size)
 
         val received = mutableListOf<String>()
-        assertTrue(realConnection!!.actuate(received::add).isSuccess, "actuate after terminate must not throw")
+        assertTrue(connection.actuate(received::add).isSuccess, "actuate after terminate must not throw")
 
         assertEquals(0, coordinator.size)
         assertTrue(coordinator.accept(originA, "hello").isSuccess)
@@ -621,7 +626,8 @@ class HandshakeCoordinatorTest {
             FakeConnection(
                 name,
                 peer,
-                actuateResult = if (name == "client1") Result.failure(RuntimeException("boom")) else Result.success(Unit),
+                actuateResult =
+                    if (name == "client1") Result.failure(RuntimeException("boom")) else Result.success(Unit),
             )
         }
         val coordinator = newCoordinator()
@@ -658,7 +664,8 @@ class HandshakeCoordinatorTest {
             FakeConnection(
                 name,
                 peer,
-                terminateResult = if (name == "client1") Result.failure(RuntimeException("stuck")) else Result.success(Unit),
+                terminateResult =
+                    if (name == "client1") Result.failure(RuntimeException("stuck")) else Result.success(Unit),
             )
         }
         val coordinator = newCoordinator()
@@ -805,10 +812,6 @@ class HandshakeCoordinatorTest {
 
     // --- connection liveness (Issue #10) ---
 
-    private val TIMEOUT = com.spartanlabs.webtools.udp.DisconnectReason.TIMEOUT
-    private val SUPERSEDED = com.spartanlabs.webtools.udp.DisconnectReason.SUPERSEDED
-    private val TERMINATED = com.spartanlabs.webtools.udp.DisconnectReason.TERMINATED
-
     @Test
     fun `accept refreshes lastInboundAt for data, a 0x80 keepalive and a retransmitted Iam when tracking is on`() {
         idleTimeoutMillis = 200L
@@ -846,7 +849,13 @@ class HandshakeCoordinatorTest {
         reg.timedOut = true
         coordinator.accept(
             originA,
-            ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(1), channel = 0x01),
+            ReliableWireFormat.reliableDataDatagram(
+                seq = 0,
+                ack = 0xFFFF,
+                ackBitfield = 0,
+                payload = byteArrayOf(1),
+                channel = 0x01,
+            ),
             "",
         )
         assertTrue(reg.lastInboundAt > 0L, "a channel-0x01 0xA0 must still refresh lastInboundAt")
@@ -854,7 +863,11 @@ class HandshakeCoordinatorTest {
 
         reg.lastInboundAt = 0L
         reg.timedOut = true
-        coordinator.accept(originA, ReliableWireFormat.reliableAckDatagram(ack = 0, ackBitfield = 0, channel = 0x01), "")
+        coordinator.accept(
+            originA,
+            ReliableWireFormat.reliableAckDatagram(ack = 0, ackBitfield = 0, channel = 0x01),
+            "",
+        )
         assertTrue(reg.lastInboundAt > 0L, "a channel-0x01 0xA1 must still refresh lastInboundAt")
         assertFalse(reg.timedOut, "a channel-0x01 0xA1 must still clear the timedOut latch")
     }
@@ -1133,7 +1146,7 @@ class HandshakeCoordinatorTest {
     // --- link-quality probe (Issue #13) ---
 
     @Test
-    fun `an inbound 0x81 PROBE_PING from a registered origin is answered with exactly one 0x82 PROBE_PONG and nothing is dispatched`() {
+    fun `an inbound 0x81 PROBE_PING from a registered origin gets one 0x82 PROBE_PONG and no dispatch`() {
         val dispatched = mutableListOf<String>()
         val coordinator = newCoordinator()
         coordinator.accept(originA, "Iam alice")

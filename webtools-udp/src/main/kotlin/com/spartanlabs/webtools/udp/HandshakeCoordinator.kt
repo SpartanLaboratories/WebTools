@@ -88,6 +88,7 @@ import java.net.InetSocketAddress
  * [ReliableChannelEngine] it mints: the warnings for a dropped datagram, a malformed `Iam` and a
  * throwing [admit] go through it
  */
+@Suppress("TooManyFunctions", "LongParameterList")
 internal class HandshakeCoordinator(
     private val newConnection: (name: String, peer: InetSocketAddress, channel: ClientChannel) -> Connection,
     private val sender: (bytes: ByteArray, to: InetSocketAddress) -> Result<Unit>,
@@ -176,6 +177,7 @@ internal class HandshakeCoordinator(
         return classify(origin, bytes, text)
     }
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod")
     private fun classify(origin: InetSocketAddress, bytes: ByteArray, text: String): Result<Unit> {
         // Byte 0 is authoritative: control vs. application is a tag switch, never a token match.
         val byte0 = bytes.getOrNull(0)?.toInt()?.and(0xFF)
@@ -192,7 +194,9 @@ internal class HandshakeCoordinator(
 
                     seq == null ->
                         Result.success(Unit).also {
-                            warningLimit.warn(log, DatagramWarning.MALFORMED_PROBE, "Malformed 0x81 probe from {}, dropping", origin)
+                            warningLimit.warn(
+                                log, DatagramWarning.MALFORMED_PROBE, "Malformed 0x81 probe from {}, dropping", origin,
+                            )
                         }
 
                     else -> send(TransportWireFormat.probePongDatagram(seq), origin)
@@ -210,10 +214,16 @@ internal class HandshakeCoordinator(
                 val payload = TransportWireFormat.unreliablePayloadOf(bytes)
                 if (payload == null) {
                     Result.success(Unit).also {
-                        warningLimit.warn(log, DatagramWarning.MALFORMED_UNRELIABLE, "Malformed 0x90 datagram from {}, dropping", origin)
+                        warningLimit.warn(
+                            log, DatagramWarning.MALFORMED_UNRELIABLE,
+                            "Malformed 0x90 datagram from {}, dropping", origin,
+                        )
                     }
                 } else {
-                    deliverData(origin, TransportWireFormat.unreliableChannelOf(bytes), payload, String(payload, Charsets.UTF_8).trim())
+                    deliverData(
+                        origin, TransportWireFormat.unreliableChannelOf(bytes), payload,
+                        String(payload, Charsets.UTF_8).trim(),
+                    )
                 }
             }
 
@@ -222,7 +232,9 @@ internal class HandshakeCoordinator(
                 val channel = ReliableWireFormat.reliableChannelOf(bytes)
                 when {
                     reg == null ->
-                        Result.success(Unit).also { log.debug("Reliable datagram from unregistered {}, dropped", origin) }
+                        Result.success(Unit).also {
+                            log.debug("Reliable datagram from unregistered {}, dropped", origin)
+                        }
 
                     // Issue #40: after origin screening, before engine creation/ack processing.
                     // Duplicated verbatim at the other three receive-branch channel checks -
@@ -233,13 +245,15 @@ internal class HandshakeCoordinator(
                         Result.success(Unit).also {
                             warningLimit.warn(
                                 log, DatagramWarning.UNSUPPORTED_RELIABLE_CHANNEL,
-                                "Reliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping",
-                                Integer.toHexString(channel.toInt() and 0xFF), origin,
+                                "Reliable datagram on unsupported channel 0x{} from {}; " +
+                                    "sender may be a newer 2.x, dropping",
+                                Integer.toHexString(channel.toUByte().toInt()), origin,
                             )
                         }
 
                     else -> {
-                        val delivered = reliableEngineFor(reg).onInboundDatagram(bytes) // never throws (Stage 2 contract)
+                        // never throws (Stage 2 contract)
+                        val delivered = reliableEngineFor(reg).onInboundDatagram(bytes)
                         deliverReliable(reg, delivered)
                     }
                 }
@@ -247,7 +261,7 @@ internal class HandshakeCoordinator(
 
             // ofTagByte(null) for a reserved same-major tag (0x83+/0xA2-0xAF) or an unframed byte 0.
             null -> when {
-                byte0 != null && byte0 >= 0x80 ->
+                byte0 != null && byte0 >= TransportWireFormat.FIRST_FRAMED_TAG ->
                     Result.success(Unit).also {
                         warningLimit.warn(
                             log, DatagramWarning.RESERVED_TAG,
@@ -294,7 +308,8 @@ internal class HandshakeCoordinator(
             HandshakeParse.NotAHandshake ->
                 Result.success(Unit).also {
                     warningLimit.warn(
-                        log, DatagramWarning.UNFRAMED, "Unframed datagram from {}; sender may be pre-2.0, dropping", origin,
+                        log, DatagramWarning.UNFRAMED,
+                        "Unframed datagram from {}; sender may be pre-2.0, dropping", origin,
                     )
                 }
 
@@ -371,6 +386,7 @@ internal class HandshakeCoordinator(
      * @return [Result.failure] if [admit] threw or a reply could not be delivered;
      * otherwise the send [Result] (a `REFUSED` that went out is a success)
      */
+    @Suppress("ReturnCount")
     private fun admitAndRegister(origin: InetSocketAddress, handshake: Handshake): Result<Unit> {
         val (name, credential) = handshake
         // Screen the newcomer BEFORE supersede / registration / reply. Because this runs
@@ -426,6 +442,7 @@ internal class HandshakeCoordinator(
      * [TransportWireFormat.DEFAULT_UNRELIABLE_CHANNEL] (otherwise dropped with a warning), and only
      * then is a handler selected. Every drop returns [Result.success].
      */
+    @Suppress("ReturnCount")
     private fun deliverData(origin: InetSocketAddress, channel: Byte?, bytes: ByteArray, text: String): Result<Unit> {
         val registration = registrations.findByOrigin(origin)
             ?: return Result.success(Unit).also { log.debug("Dropped datagram from unregistered {}", origin) }
@@ -439,7 +456,7 @@ internal class HandshakeCoordinator(
                 warningLimit.warn(
                     log, DatagramWarning.UNSUPPORTED_UNRELIABLE_CHANNEL,
                     "Unreliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping",
-                    Integer.toHexString(channel.toInt() and 0xFF), origin,
+                    Integer.toHexString(channel.toUByte().toInt()), origin,
                 )
             }
         }
@@ -452,11 +469,15 @@ internal class HandshakeCoordinator(
         // throwing handler from killing the dispatch thread.
         return when {
             bytesHandler != null -> runCatching {
-                dispatch { runCatching { bytesHandler(bytes) }.onFailure { log.warn("Handler for {} threw", origin, it) } }
+                dispatch {
+                    runCatching { bytesHandler(bytes) }.onFailure { log.warn("Handler for {} threw", origin, it) }
+                }
             }
 
             textHandler != null -> runCatching {
-                dispatch { runCatching { textHandler(text) }.onFailure { log.warn("Handler for {} threw", origin, it) } }
+                dispatch {
+                    runCatching { textHandler(text) }.onFailure { log.warn("Handler for {} threw", origin, it) }
+                }
             }
 
             else -> Result.success(Unit).also { log.debug("No handler bound for {}, dropping", origin) }
@@ -505,7 +526,8 @@ internal class HandshakeCoordinator(
             delivered.flatMap {
                 runCatching {
                     dispatch {
-                        runCatching { handler(payload) }.onFailure { log.warn("Reliable handler for {} threw", reg.origin, it) }
+                        runCatching { handler(payload) }
+                            .onFailure { log.warn("Reliable handler for {} threw", reg.origin, it) }
                     }
                 }
             }
@@ -553,7 +575,7 @@ internal class HandshakeCoordinator(
         }.flatMap {
             val reg = registrations.findByOrigin(peer)
                 ?: return@flatMap Result.failure(IllegalStateException("No registration for $peer"))
-            val tracker = reg.linkQuality ?: LinkQualityTracker().also { reg.linkQuality = it }
+            val tracker = reg.linkQuality ?: LinkQualityTracker().also { created -> reg.linkQuality = created }
             tracker.probeIntervalMillis = intervalMillis
             probeSchedule.scheduleTick(peer, intervalMillis) {
                 // Re-fetch: a concurrent terminate()/supersede may have dropped the registration.
@@ -609,6 +631,7 @@ internal class HandshakeCoordinator(
         }
     }
 
+    @Suppress("ReturnCount")
     override fun sendReliable(peer: InetSocketAddress, bytes: ByteArray): Result<Unit> {
         val reg = registrations.findByOrigin(peer)
             ?: return Result.failure(IllegalStateException("No registration for $peer"))
@@ -620,7 +643,7 @@ internal class HandshakeCoordinator(
             return Result.failure(ReliableMessageTooLargeException(bytes.size, reliableMaxMessageBytes))
         }
         val engine = reliableEngineFor(reg)
-        return when (val outcome = engine.sendReliable(bytes)) {
+        return when (engine.sendReliable(bytes)) {
             is ReliableChannelEngine.SendOutcome.Accepted -> Result.success(Unit)
             ReliableChannelEngine.SendOutcome.WindowFull -> {
                 log.debug("Reliable in-flight window full for {}", peer)
@@ -675,7 +698,8 @@ internal class HandshakeCoordinator(
      * @param onMessage the callback each connection invokes for every datagram it receives
      * @return [Result.success] if every connection was actuated, or the first failure
      */
-    @Suppress("DEPRECATION") // calls the now-deprecated Connection.actuate; backs the still-current MultiConnectionUDPServer.start
+    @Suppress("DEPRECATION")
+    // calls the now-deprecated Connection.actuate; backs the still-current MultiConnectionUDPServer.start
     fun actuateAll(onMessage: (message: String) -> Unit): Result<Unit> =
         registrations.snapshot().fold(Result.success(Unit)) { actuated, registration ->
             actuated.flatMap { registration.connection.actuate(onMessage) }
@@ -688,7 +712,8 @@ internal class HandshakeCoordinator(
      * copy of every datagram it receives
      * @return [Result.success] if every connection was actuated, or the first failure
      */
-    @Suppress("DEPRECATION") // calls the now-deprecated Connection.actuateBytes; backs the still-current MultiConnectionUDPServer.startBytes
+    @Suppress("DEPRECATION")
+    // calls the now-deprecated Connection.actuateBytes; backs the still-current MultiConnectionUDPServer.startBytes
     fun actuateAllBytes(onMessage: (ByteArray) -> Unit): Result<Unit> =
         registrations.snapshot().fold(Result.success(Unit)) { actuated, registration ->
             actuated.flatMap { registration.connection.actuateBytes(onMessage) }

@@ -188,7 +188,9 @@ class MultiConnectionUDPServerUatTest {
     }
 
     @Test
-    @Disabled("Manual: real lossy WAN/NAT path with `tc netem` available. Issue #14 Stage 3 - the reliable-ordered channel.")
+    @Disabled(
+        "Manual: real lossy WAN/NAT path with `tc netem` available. Issue #14 Stage 3 - the reliable-ordered channel.",
+    )
     fun `a GameTools-style session interleaves reliable events and unreliable snapshots over a real lossy path`() {
         // 1. Run a `2.0.0-alpha3`+ MultiConnectionUDPServer subclass on a host with a public,
         //    routable IP; onClientConnect binds a per-tick handler on
@@ -236,7 +238,9 @@ class MultiConnectionUDPServerUatTest {
     }
 
     @Test
-    @Disabled("Manual: real lossy WAN/NAT path with `tc netem` available. Issue #14 - the server-wide reliable conveniences.")
+    @Disabled(
+        "Manual: real lossy WAN/NAT path with `tc netem` available. Issue #14 - the server-wide reliable conveniences.",
+    )
     fun `startReliable and pushToAllReliable serve every already-connected client over a real lossy path`() {
         // 1. Run a `2.0.0-alpha3`+ MultiConnectionUDPServer subclass on a host with a public,
         //    routable IP.

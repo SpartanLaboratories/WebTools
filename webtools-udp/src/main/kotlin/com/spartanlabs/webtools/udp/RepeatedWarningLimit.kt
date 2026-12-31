@@ -87,6 +87,7 @@ internal class RepeatedWarningLimit(
      * @return `true` if the warning is held back, `false` if it is to be written at WARN
      */
     @Synchronized
+    @Suppress("ReturnCount")
     fun holdBack(log: Logger, kind: WarningKind): Boolean {
         if (!limiting) return false
         val now = nanoClock()
@@ -100,7 +101,9 @@ internal class RepeatedWarningLimit(
         // The count is scheduled once per window; a later repeat schedules it again only if that failed.
         if (!window.countScheduled) {
             window.countScheduled = schedule.schedule(window.remainingNanosAt(now)) { writeCount(window) }
-                .onFailure { log.debug("Could not schedule the count of repeated warnings, the next one tries again", it) }
+                .onFailure {
+                    log.debug("Could not schedule the count of repeated warnings, the next one tries again", it)
+                }
                 .isSuccess
         }
         return true

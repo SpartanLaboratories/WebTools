@@ -11,14 +11,14 @@ internal enum class ScheduleMethod { POLL, TICK }
  * [schedule] (keeping the `tick` so a test can invoke it synchronously),
  * [cancel], and [shutdown], and returns a configurable [Result] from [schedule].
  * Lets the coordinator / client keepalive and probe logic be driven with no real
- * executor.
+ * timer thread.
  *
  * @param scheduleResult the [Result] every [schedule] call returns, unless
  * [failAfterShutdown] has kicked in
  * @param failAfterShutdown when `true`, a [schedule] call made after [shutdown]
  * fails with [IllegalStateException] - the real `PeriodicScheduler`'s shut-down
- * latch, without a real executor
- * @param throwOnShutdown when `true`, [shutdown] throws a [RuntimeException]
+ * latch, without a real timer thread
+ * @param throwOnShutdown when `true`, [shutdown] throws an [IllegalStateException]
  * instead of completing - lets a test prove a caller's teardown chain still runs
  * its later steps when an earlier scheduler's `shutdown()` throws (§12 B5)
  */
@@ -72,7 +72,7 @@ internal class FakePeriodicSchedule(
 
     override fun shutdown() {
         shutdownCalls++
-        if (throwOnShutdown) throw RuntimeException("shutdown() failed")
+        if (throwOnShutdown) error("shutdown() failed")
         scheduled.clear()
     }
 

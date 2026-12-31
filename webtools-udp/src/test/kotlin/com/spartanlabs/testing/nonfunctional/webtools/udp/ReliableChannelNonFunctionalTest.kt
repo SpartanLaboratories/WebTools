@@ -80,7 +80,7 @@ class ReliableChannelNonFunctionalTest {
             object : com.spartanlabs.webtools.udp.MultiConnectionUDPServer(
                 reliableMaxMessageBytes = UdpChannel.MAX_RELIABLE_MESSAGE_BYTES + 1,
             ) {
-                override fun onClientConnect(connection: com.spartanlabs.webtools.udp.Connection) {}
+                override fun onClientConnect(connection: com.spartanlabs.webtools.udp.Connection) = Unit
             }
         }
         assertFailsWith<IllegalArgumentException> {
@@ -121,7 +121,7 @@ class ReliableChannelNonFunctionalTest {
     }
 
     @Test
-    fun `100k random inbound bytes fed to HandshakeCoordinator accept as 0xA0 0xA1 never throw and deliver nothing without a bound handler`() {
+    fun `100k random bytes to accept as 0xA0 0xA1 never throw and deliver nothing with no handler`() {
         val coordinator = newCoordinator()
         coordinator.accept(origin, "Iam fuzz")
         val random = Random(2026)
@@ -135,7 +135,7 @@ class ReliableChannelNonFunctionalTest {
     }
 
     @Test
-    fun `10000 channel-non-zero reliable frames from a registered origin mint no engine and never disturb one - a channel-0x00 seq 0 still delivers afterward`() {
+    fun `10000 non-zero-channel reliable frames mint no engine nor disturb one, seq 0 still delivers`() {
         val retransmitSchedule = FakePeriodicSchedule()
         val coordinator = HandshakeCoordinator(
             newConnection = { name, peer, _ -> FakeConnection(name, peer) },
@@ -158,7 +158,13 @@ class ReliableChannelNonFunctionalTest {
             // Each decoy reuses seq 0, and each decoy ack names seq 0: if either leaked past the
             // guard, the real channel-0x00 seq 0 below would be treated as a duplicate.
             val frame = if (random.nextBoolean()) {
-                ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0, ackBitfield = 0, payload = byteArrayOf(1), channel = channel)
+                ReliableWireFormat.reliableDataDatagram(
+                    seq = 0,
+                    ack = 0,
+                    ackBitfield = 0,
+                    payload = byteArrayOf(1),
+                    channel = channel,
+                )
             } else {
                 ReliableWireFormat.reliableAckDatagram(ack = 0, ackBitfield = 0, channel = channel)
             }
@@ -178,7 +184,12 @@ class ReliableChannelNonFunctionalTest {
         assertTrue(received.isEmpty(), "no channel-non-zero frame may be delivered")
         assertEquals(1, retransmitSchedule.scheduleCalls.size, "the flood must not mint a second engine")
 
-        val zero = ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(9))
+        val zero = ReliableWireFormat.reliableDataDatagram(
+            seq = 0,
+            ack = 0xFFFF,
+            ackBitfield = 0,
+            payload = byteArrayOf(9),
+        )
         assertTrue(coordinator.accept(origin, zero, "").isSuccess)
         assertEquals(listOf(listOf<Byte>(9)), received.map { it.toList() })
     }
@@ -196,13 +207,16 @@ class ReliableChannelNonFunctionalTest {
                 // test below for the channel-drop path's own never-throw property.
                 val truncated = ByteArray(len) { if (it == 0) tag else if (it == 1) 0x00 else it.toByte() }
                 val result = runCatching { coordinator.accept(origin, truncated, "") }
-                assertTrue(result.getOrNull()?.isSuccess ?: false, "tag 0x${tag.toString(16)} length $len must not throw/fail")
+                assertTrue(
+                    result.getOrNull()?.isSuccess ?: false,
+                    "tag 0x${tag.toString(16)} length $len must not throw/fail",
+                )
             }
         }
     }
 
     @Test
-    fun `every truncation length of a channel-0x01 0xA0 or 0xA1 fed to HandshakeCoordinator accept never throws - the channel-drop path`() {
+    fun `every truncation of a channel-0x01 0xA0 or 0xA1 fed to accept never throws on the drop path`() {
         val coordinator = newCoordinator()
         coordinator.accept(origin, "Iam trunc-channel")
 
@@ -210,13 +224,16 @@ class ReliableChannelNonFunctionalTest {
             for (len in 0..12) {
                 val truncated = ByteArray(len) { if (it == 0) tag else if (it == 1) 0x01 else it.toByte() }
                 val result = runCatching { coordinator.accept(origin, truncated, "") }
-                assertTrue(result.getOrNull()?.isSuccess ?: false, "tag 0x${tag.toString(16)} length $len must not throw/fail")
+                assertTrue(
+                    result.getOrNull()?.isSuccess ?: false,
+                    "tag 0x${tag.toString(16)} length $len must not throw/fail",
+                )
             }
         }
     }
 
     @Test
-    fun `100 random garbage datagrams fed to a real client's receiveLoop never wedge it - a following real reliable frame still arrives`() {
+    fun `100 garbage datagrams never wedge a real receiveLoop - a following reliable frame still arrives`() {
         val peer = java.net.DatagramSocket()
         val client = com.spartanlabs.webtools.udp.MultiConnectionUDPClient(loopback, peer.localPort)
         try {
@@ -232,7 +249,10 @@ class ReliableChannelNonFunctionalTest {
             handshakeThread.join(5_000)
 
             val received = mutableListOf<ByteArray>()
-            assertTrue(client.channel(com.spartanlabs.webtools.udp.DeliveryMode.RELIABLE_ORDERED).actuateBytes(received::add).isSuccess)
+            assertTrue(
+                client.channel(com.spartanlabs.webtools.udp.DeliveryMode.RELIABLE_ORDERED)
+                    .actuateBytes(received::add).isSuccess,
+            )
 
             val random = Random(11)
             val clientEndpoint = InetSocketAddress(loopback, client.localPort)
@@ -241,14 +261,22 @@ class ReliableChannelNonFunctionalTest {
                 peer.send(java.net.DatagramPacket(bytes, bytes.size, clientEndpoint.address, clientEndpoint.port))
             }
 
-            val realFrame = ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(9))
+            val realFrame = ReliableWireFormat.reliableDataDatagram(
+                seq = 0,
+                ack = 0xFFFF,
+                ackBitfield = 0,
+                payload = byteArrayOf(9),
+            )
             peer.send(java.net.DatagramPacket(realFrame, realFrame.size, clientEndpoint.address, clientEndpoint.port))
 
             val deadline = System.currentTimeMillis() + 3_000
             while (received.none { it.contentEquals(byteArrayOf(9)) } && System.currentTimeMillis() < deadline) {
                 Thread.sleep(20)
             }
-            assertTrue(received.any { it.contentEquals(byteArrayOf(9)) }, "a real reliable frame must still arrive after 100 garbage datagrams")
+            assertTrue(
+                received.any { it.contentEquals(byteArrayOf(9)) },
+                "a real reliable frame must still arrive after 100 garbage datagrams",
+            )
         } finally {
             runCatching { client.stop() }
             runCatching { peer.close() }

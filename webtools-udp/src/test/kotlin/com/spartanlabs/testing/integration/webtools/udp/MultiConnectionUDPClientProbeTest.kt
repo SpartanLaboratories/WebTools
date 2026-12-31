@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Tag
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.net.InetSocketAddress
 import java.net.SocketTimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -49,32 +48,38 @@ class MultiConnectionUDPClientProbeTest {
         private val running = AtomicBoolean(true)
         private val thread = Thread {
             peer.soTimeout = 100
-            while (running.get()) {
-                val packet = DatagramPacket(ByteArray(256), 256)
-                try {
-                    peer.receive(packet)
-                } catch (_: SocketTimeoutException) {
-                    continue
-                } catch (_: Exception) {
-                    break
-                }
-                val inbound = packet.data.copyOf(packet.length)
-                val text = String(inbound, Charsets.UTF_8).trim()
-                val reply: ByteArray = when {
-                    text == HandshakeWireFormat.HANDSHAKE_VERB || text.startsWith("Iam ") ->
-                        HandshakeWireFormat.registeredMessage().toByteArray(Charsets.UTF_8)
-
-                    DatagramType.ofTagByte(inbound.getOrNull(0)) == DatagramType.PROBE_PING -> {
-                        pings.incrementAndGet()
-                        val seq = TransportWireFormat.probeSequenceOf(inbound)
-                        if (answering.get() && seq != null) TransportWireFormat.probePongDatagram(seq) else continue
-                    }
-
-                    else -> continue
-                }
-                runCatching { peer.send(DatagramPacket(reply, reply.size, packet.socketAddress)) }
-            }
+            // A receive that fails for any reason but the timeout ends the loop.
+            runCatching { while (running.get()) receiveNext()?.let(::answer) }
         }.apply { isDaemon = true; start() }
+
+        // The next datagram, or null when none arrived before the socket's timeout.
+        private fun receiveNext(): DatagramPacket? {
+            val packet = DatagramPacket(ByteArray(256), 256)
+            return try {
+                peer.receive(packet)
+                packet
+            } catch (_: SocketTimeoutException) {
+                null
+            }
+        }
+
+        private fun answer(packet: DatagramPacket) {
+            val inbound = packet.data.copyOf(packet.length)
+            val text = String(inbound, Charsets.UTF_8).trim()
+            val reply: ByteArray = when {
+                text == HandshakeWireFormat.HANDSHAKE_VERB || text.startsWith("Iam ") ->
+                    HandshakeWireFormat.registeredMessage().toByteArray(Charsets.UTF_8)
+
+                DatagramType.ofTagByte(inbound.getOrNull(0)) == DatagramType.PROBE_PING -> {
+                    pings.incrementAndGet()
+                    val seq = TransportWireFormat.probeSequenceOf(inbound)
+                    if (answering.get() && seq != null) TransportWireFormat.probePongDatagram(seq) else return
+                }
+
+                else -> return
+            }
+            runCatching { peer.send(DatagramPacket(reply, reply.size, packet.socketAddress)) }
+        }
 
         fun stop() {
             running.set(false)

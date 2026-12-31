@@ -23,7 +23,11 @@ class ProbeCadenceIntegrationTest {
     @Test
     fun `startProbe at the documented 1s default fires roughly once per second, not once per 250ms`() {
         val peer = DatagramSocket()
-        val client = MultiConnectionUDPClient(loopback, peer.localPort, MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES)
+        val client = MultiConnectionUDPClient(
+            loopback,
+            peer.localPort,
+            MultiConnectionUDPServer.DEFAULT_RECEIVE_BUFFER_BYTES,
+        )
         try {
             assertTrue(client.startProbe(TransportWireFormat.DEFAULT_PROBE_INTERVAL_MILLIS).isSuccess)
 

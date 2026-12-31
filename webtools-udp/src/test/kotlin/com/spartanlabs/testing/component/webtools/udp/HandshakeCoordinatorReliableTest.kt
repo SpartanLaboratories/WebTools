@@ -60,7 +60,13 @@ class HandshakeCoordinatorReliableTest {
         payload: ByteArray = byteArrayOf(1),
         channel: Byte = ReliableWireFormat.DEFAULT_RELIABLE_CHANNEL,
     ): ByteArray =
-        ReliableWireFormat.reliableDataDatagram(seq = seq, ack = 0xFFFF, ackBitfield = 0, payload = payload, channel = channel)
+        ReliableWireFormat.reliableDataDatagram(
+            seq = seq,
+            ack = 0xFFFF,
+            ackBitfield = 0,
+            payload = payload,
+            channel = channel,
+        )
 
     @Test
     fun `an inbound 0xA0 from a registered origin creates exactly one engine and arms exactly one schedule`() {
@@ -114,7 +120,7 @@ class HandshakeCoordinatorReliableTest {
     }
 
     @Test
-    fun `an inbound channel-0x01 0xA0 or 0xA1 from a registered origin with no engine yet is dropped with a WARN, arming no schedule`() {
+    fun `an inbound channel-0x01 0xA0 or 0xA1 with no engine yet is dropped with a WARN and arms no schedule`() {
         val coordinator = newCoordinator()
         coordinator.accept(originA, "Iam alice")
 
@@ -139,7 +145,9 @@ class HandshakeCoordinatorReliableTest {
         val received = mutableListOf<ByteArray>()
         coordinator.bindReliable(originA) { received += it }
 
-        assertTrue(coordinator.accept(originA, reliableFrame(seq = 0, payload = byteArrayOf(1), channel = 0x01), "").isSuccess)
+        assertTrue(
+            coordinator.accept(originA, reliableFrame(seq = 0, payload = byteArrayOf(1), channel = 0x01), "").isSuccess,
+        )
         assertTrue(coordinator.accept(originA, reliableFrame(seq = 0, payload = byteArrayOf(2)), "").isSuccess)
 
         assertEquals(listOf(listOf<Byte>(2)), received.map { it.toList() })
@@ -180,11 +188,14 @@ class HandshakeCoordinatorReliableTest {
         val ack = ReliableWireFormat.reliableAckDatagram(ack = 0, ackBitfield = 0)
         assertTrue(coordinator.accept(originA, ack, "").isSuccess)
 
-        assertTrue(coordinator.sendReliable(originA, byteArrayOf(1)).isSuccess, "a channel-0x00 ack must free exactly one window slot")
+        assertTrue(
+            coordinator.sendReliable(originA, byteArrayOf(1)).isSuccess,
+            "a channel-0x00 ack must free exactly one window slot",
+        )
     }
 
     @Test
-    fun `a truncated 0xA0 with a non-zero channel byte is dropped by the channel guard, never reaching the engine's malformed check`() {
+    fun `a truncated 0xA0 on a non-zero channel is dropped by the channel guard, not the malformed check`() {
         val coordinator = newCoordinator()
         coordinator.accept(originA, "Iam alice")
         val truncated = byteArrayOf(0xA0.toByte(), 0x01, 0x00)
@@ -200,7 +211,7 @@ class HandshakeCoordinatorReliableTest {
     }
 
     @Test
-    fun `a truncated 0xA0 with no channel byte, or channel-0x00, still reaches the engine's own malformed check unchanged`() {
+    fun `a truncated 0xA0 with no channel byte or channel 0x00 still reaches the engine's malformed check`() {
         val coordinator = newCoordinator()
         coordinator.accept(originA, "Iam alice")
 
@@ -317,7 +328,7 @@ class HandshakeCoordinatorReliableTest {
     }
 
     @Test
-    fun `one peer's full window does not stop broadcastReliable reaching the other peer - the non-short-circuiting fold`() {
+    fun `one peer's full window does not stop broadcastReliable reaching the other peer`() {
         val sentTo = mutableListOf<InetSocketAddress>()
         val coordinator = newCoordinator(sender = { _, to -> sentTo += to; Result.success(Unit) })
         // originA registers first - Registrations.snapshot() is oldest-first, so this is the

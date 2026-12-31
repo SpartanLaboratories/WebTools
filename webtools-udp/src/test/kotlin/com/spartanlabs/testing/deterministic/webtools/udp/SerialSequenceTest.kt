@@ -66,10 +66,10 @@ class SerialSequenceTest {
     @Test
     fun `compare is antisymmetric for every representative pair away from the antipodal distance`() {
         val samples = listOf(0, 1, 100, 32_767, 32_769, 65_000, 65_535)
-        for (a in samples) for (b in samples) {
-            if (a == b) continue
-            val delta = SerialSequence.wrap(a - b)
-            if (delta == 32_768) continue // the antipodal case - documented separately below
+        // The antipodal case, a delta of 32768, is documented separately below.
+        val pairs = samples.flatMap { a -> samples.map { b -> a to b } }
+            .filter { (a, b) -> a != b && SerialSequence.wrap(a - b) != 32_768 }
+        for ((a, b) in pairs) {
             val ab = SerialSequence.compare(a, b)
             val ba = SerialSequence.compare(b, a)
             assertTrue(

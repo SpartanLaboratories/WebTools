@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 class UDPSendReceiveServerConstructorGatingTest {
 
     @Test
-    fun `the constructor set is exactly the two earlier JvmOverloads arities, the one with the window, and the synthetic one for defaults`() {
+    fun `the constructors are exactly the two JvmOverloads arities, the window one and the synthetic one`() {
         val (synthetic, declared) = UDPSendReceiveServer::class.java.declaredConstructors.partition { it.isSynthetic }
 
         assertEquals(
@@ -24,7 +24,9 @@ class UDPSendReceiveServerConstructorGatingTest {
             ),
             declared.map { ctor -> ctor.parameterTypes.map { it.simpleName } }.toSet(),
         )
-        declared.forEach { ctor -> assertTrue(Modifier.isPublic(ctor.modifiers), "a caller must be able to call $ctor") }
+        declared.forEach { ctor ->
+            assertTrue(Modifier.isPublic(ctor.modifiers), "a caller must be able to call $ctor")
+        }
 
         // What a caller compiled against an earlier release calls when it leaves a parameter out.
         val syntheticSignatures = synthetic.filter { Modifier.isPublic(it.modifiers) }

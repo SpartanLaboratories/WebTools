@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Tag
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.net.InetSocketAddress
 import java.net.SocketTimeoutException
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.AfterTest
@@ -136,7 +135,7 @@ class MultiConnectionUDPClientFramingTest {
     }
 
     @Test
-    fun `a channel-0x01 0x90 from the peer is dropped with a WARN - the following channel-0x00 frame is the only delivery`() {
+    fun `a channel-0x01 0x90 is dropped with a WARN, and only the following channel-0x00 frame is delivered`() {
         val peer = fakePeer()
         val client = newClient(peer.localPort)
         val received = CopyOnWriteArrayList<ByteArray>()

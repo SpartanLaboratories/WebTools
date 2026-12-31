@@ -114,7 +114,7 @@ class HandshakeCoordinatorRepeatedWarningTest {
     }
 
     @Test
-    fun `the three handshake defects are counted apart, no line carries the name or the credential, and every refusal is sent`() {
+    fun `handshake defects are counted apart, no line carries name or credential, every refusal is sent`() {
         captureLogsOf(HandshakeCoordinator::class.java, Level.DEBUG) { events ->
             listOf("Iam", "Iam  leak-cred", "Iam leak-name  leak-cred").forEach { line ->
                 repeat(3) { receive(stranger, line.toByteArray()) }

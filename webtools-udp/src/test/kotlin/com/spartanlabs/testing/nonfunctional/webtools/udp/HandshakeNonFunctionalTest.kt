@@ -67,7 +67,7 @@ class HandshakeNonFunctionalTest {
     }
 
     @Test
-    fun `a malformed Iam carrying CR-LF and a credential-like token draws one bounded reply to its origin and stays out of the log`() {
+    fun `a malformed Iam with CR-LF and a credential-like token draws one bounded reply and is not logged`() {
         val replies = mutableListOf<Pair<ByteArray, InetSocketAddress>>()
         val coordinator = HandshakeCoordinator(
             newConnection = { name, peer, _ -> FakeConnection(name, peer) },

@@ -39,6 +39,7 @@ import javax.imageio.ImageIO
  * connector.close()
  * ```
  */
+@Suppress("TooManyFunctions")
 public class Connector {
     /** Reader over the currently-open [connection]'s input stream, or `null` when no connection is open. */
     private var reader: BufferedReader? = null

@@ -55,7 +55,8 @@ class MultiConnectionUDPReliableChannelTest {
     fun `a real client and real server exchange reliable-ordered messages both directions, exactly once`() {
         val srv = ReliableServer()
         server = srv
-        val client = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT).also { clients += it }
+        val client = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
+            .also { clients += it }
         assertTrue(client.handshake("alice").isSuccess)
         assertTrue(await(2_000L) { srv.connections.size == 1 })
         val serverConnection = srv.connections.single()
@@ -76,7 +77,8 @@ class MultiConnectionUDPReliableChannelTest {
     fun `no reliable datagram ever reaches the unreliable handler`() {
         val srv = ReliableServer()
         server = srv
-        val client = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT).also { clients += it }
+        val client = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
+            .also { clients += it }
         assertTrue(client.handshake("bob").isSuccess)
         assertTrue(await(2_000L) { srv.connections.size == 1 })
         val serverConnection = srv.connections.single()

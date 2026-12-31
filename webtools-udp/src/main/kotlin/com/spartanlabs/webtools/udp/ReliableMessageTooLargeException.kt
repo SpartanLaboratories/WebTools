@@ -13,7 +13,10 @@ package com.spartanlabs.webtools.udp
  * @property sizeBytes the size of the rejected message, in bytes
  * @property capBytes the configured cap that [sizeBytes] exceeded, in bytes
  */
-public class ReliableMessageTooLargeException(public val sizeBytes: Int, public val capBytes: Int) : ReliableSendFailure(
+public class ReliableMessageTooLargeException(
+    public val sizeBytes: Int,
+    public val capBytes: Int,
+) : ReliableSendFailure(
     "Reliable message of $sizeBytes byte(s) exceeds the $capBytes-byte cap; " +
         "v1 does not fragment - split it or raise reliableMaxMessageBytes (max " +
         "${UdpChannel.MAX_RELIABLE_MESSAGE_BYTES})",

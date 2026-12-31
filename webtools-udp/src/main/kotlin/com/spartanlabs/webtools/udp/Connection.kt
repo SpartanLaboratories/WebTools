@@ -22,6 +22,7 @@ import java.net.InetSocketAddress
  * every datagram to this client is addressed here so it rides the NAT mapping the
  * handshake opened
  */
+@Suppress("TooManyFunctions")
 public interface Connection {
     public val name: String
 

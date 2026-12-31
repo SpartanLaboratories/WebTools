@@ -41,7 +41,9 @@ class MultiConnectionUDPClientTest {
     private fun newClient(peerPort: Int): MultiConnectionUDPClient =
         MultiConnectionUDPClient(loopback, peerPort).also { clients += it }
 
-    private fun DatagramSocket.receiveText(timeoutMillis: Int = RECEIVE_TIMEOUT_MILLIS): Pair<InetSocketAddress, String> {
+    private fun DatagramSocket.receiveText(
+        timeoutMillis: Int = RECEIVE_TIMEOUT_MILLIS,
+    ): Pair<InetSocketAddress, String> {
         soTimeout = timeoutMillis
         val packet = DatagramPacket(ByteArray(RECEIVE_BUFFER_BYTES), RECEIVE_BUFFER_BYTES)
         receive(packet)
@@ -162,7 +164,10 @@ class MultiConnectionUDPClientTest {
         val peer = fakePeer()
         val client = newClient(peer.localPort)
         assertTrue(client.send("hello-server").isSuccess)
-        assertContentEquals(TransportWireFormat.unreliableDatagram("hello-server".toByteArray(Charsets.UTF_8)), peer.receiveBytes())
+        assertContentEquals(
+            TransportWireFormat.unreliableDatagram("hello-server".toByteArray(Charsets.UTF_8)),
+            peer.receiveBytes(),
+        )
     }
 
     @Test
@@ -182,7 +187,10 @@ class MultiConnectionUDPClientTest {
 
         // The listener thread is now blocked in socket.receive(); a concurrent send must still work.
         assertTrue(client.send("concurrent-send").isSuccess)
-        assertContentEquals(TransportWireFormat.unreliableDatagram("concurrent-send".toByteArray(Charsets.UTF_8)), peer.receiveBytes())
+        assertContentEquals(
+            TransportWireFormat.unreliableDatagram("concurrent-send".toByteArray(Charsets.UTF_8)),
+            peer.receiveBytes(),
+        )
     }
 
     @Test
@@ -193,7 +201,7 @@ class MultiConnectionUDPClientTest {
         val received = ConcurrentLinkedQueue<String>()
         assertTrue(
             client.start { message ->
-                if (message == "boom") throw IllegalStateException("boom")
+                if (message == "boom") error("boom")
                 received += message
             }.isSuccess,
         )
@@ -276,7 +284,7 @@ class MultiConnectionUDPClientTest {
     }
 
     @Test
-    fun `send bytes frames the exact payload as an 0x90 datagram including leading-trailing spaces and an embedded zero`() {
+    fun `send bytes frames the exact payload as an 0x90 datagram, outer spaces and an embedded zero kept`() {
         val peer = fakePeer()
         val client = newClient(peer.localPort)
         val payload = byteArrayOf(0x20, 0x41, 0x00, 0x42, 0x20)
@@ -338,7 +346,10 @@ class MultiConnectionUDPClientTest {
             peer.sendFramedTo(origin, "z".repeat(4096))
             awaitQueueNotEmpty(received)
 
-            assertTrue(received.first().toByteArray(Charsets.UTF_8).size <= 2048, "delivered text truncated to the buffer")
+            assertTrue(
+                received.first().toByteArray(Charsets.UTF_8).size <= 2048,
+                "delivered text truncated to the buffer",
+            )
             val deadline = System.currentTimeMillis() + 2000
             while (!events.hasWarnContaining("may have been truncated") && System.currentTimeMillis() < deadline) {
                 Thread.sleep(20)

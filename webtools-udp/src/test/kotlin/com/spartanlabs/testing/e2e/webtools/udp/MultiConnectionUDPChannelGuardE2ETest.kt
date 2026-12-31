@@ -51,7 +51,8 @@ class MultiConnectionUDPChannelGuardE2ETest {
             // 20 unreliable messages, alternating channel 0x01 (rejected) and channel 0x00 (delivered).
             for (i in 0 until 20) {
                 val channel = if (i % 2 == 0) 0x01.toByte() else TransportWireFormat.DEFAULT_UNRELIABLE_CHANNEL
-                val framed = TransportWireFormat.unreliableDatagram("u$i".toByteArray(Charsets.UTF_8), channel = channel)
+                val framed =
+                    TransportWireFormat.unreliableDatagram("u$i".toByteArray(Charsets.UTF_8), channel = channel)
                 socket.send(DatagramPacket(framed, framed.size, loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT))
             }
 
@@ -76,7 +77,8 @@ class MultiConnectionUDPChannelGuardE2ETest {
             while (server.reliable.size < expectedReliable.size && System.currentTimeMillis() < deadline) {
                 Thread.sleep(20)
             }
-            assertEquals(expectedReliable, server.reliable.toList(), "the reliable events must arrive in order with none lost as a duplicate")
+            assertEquals(expectedReliable, server.reliable.toList(), "the reliable events must arrive in order " +
+                "with none lost as a duplicate")
 
             // The server never sends reliable data here, so its acks arrive as standalone 0xA1s
             // from its retransmit tick. The last one must cover seq 4: the channel-0x00 reliable
@@ -93,11 +95,13 @@ class MultiConnectionUDPChannelGuardE2ETest {
                 }
                 val bytes = packet.data.copyOf(packet.length)
                 // Check the tag first: reliableAckHeaderOf decodes any 8-byte datagram.
-                if (bytes.getOrNull(0) != DatagramType.RELIABLE_ACK.tag) continue
-                val header = ReliableWireFormat.reliableAckHeaderOf(bytes)
-                if (header != null) lastAck = header.ack
+                if (bytes.getOrNull(0) == DatagramType.RELIABLE_ACK.tag) {
+                    ReliableWireFormat.reliableAckHeaderOf(bytes)?.let { lastAck = it.ack }
+                }
             }
-            assertEquals(4, lastAck, "the peer must have received an ack covering seq 4, the last channel-0x00 reliable frame")
+            assertEquals(
+                4, lastAck, "the peer must have received an ack covering seq 4, the last channel-0x00 reliable frame",
+            )
 
             val delivered20 = (1 until 20 step 2).map { "u$it" }
             assertEquals(delivered20.size, server.unreliable.size)

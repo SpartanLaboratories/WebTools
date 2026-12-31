@@ -64,7 +64,7 @@ class MultiConnectionUDPClientRepeatedWarningTest {
     private fun List<ILoggingEvent>.levelsOf(template: String) = filter { it.message == template }.map { it.level }
 
     @Test
-    fun `each dropped datagram, sent twice, gives one WARN and one DEBUG line, and stop writes a count of 1 per kind`() {
+    fun `each drop sent twice gives one WARN and one DEBUG line, and stop writes a count of 1 per kind`() {
         val clientDrops = mapOf(
             DatagramWarning.MALFORMED_PROBE to
                 (bytesOf(0x81) to "Malformed 0x81 probe from server, dropping"),

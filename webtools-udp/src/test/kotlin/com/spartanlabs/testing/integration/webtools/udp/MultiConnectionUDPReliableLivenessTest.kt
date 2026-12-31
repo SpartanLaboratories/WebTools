@@ -56,7 +56,8 @@ class MultiConnectionUDPReliableLivenessTest {
     fun `a reliable channel open but idle still lets onClientDisconnect TIMEOUT fire`() {
         val srv = LivenessServer(idle = 500L)
         server = srv
-        val client = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT).also { clients += it }
+        val client = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
+            .also { clients += it }
         assertTrue(client.handshake("dana").isSuccess)
         assertTrue(await(2_000L) { srv.connections.size == 1 })
         val serverConnection = srv.connections.single()
@@ -85,7 +86,8 @@ class MultiConnectionUDPReliableLivenessTest {
     fun `a connection retransmitting into a black hole still trips the idle sweep`() {
         val srv = LivenessServer(idle = 500L)
         server = srv
-        val client = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT).also { clients += it }
+        val client = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
+            .also { clients += it }
         assertTrue(client.handshake("erin").isSuccess)
         assertTrue(await(2_000L) { srv.connections.size == 1 })
         val serverConnection = srv.connections.single()

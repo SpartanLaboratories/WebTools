@@ -25,6 +25,7 @@ import java.net.InetSocketAddress
  * @property peer the client's post-NAT endpoint, learned from its `Iam` datagram;
  * every datagram to this client is addressed here
  */
+@Suppress("TooManyFunctions")
 public class UDPConnection internal constructor(
     override val name: String,
     override val peer: InetSocketAddress,

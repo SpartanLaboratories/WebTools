@@ -1,0 +1,5 @@
+# Only the overrides live here: detekt's default rules and the build framework's own configuration hold for the rest.
+# MaxLineLength leaves comment lines alone: a KDoc table row cannot wrap.
+style:
+  MaxLineLength:
+    excludeCommentStatements: true

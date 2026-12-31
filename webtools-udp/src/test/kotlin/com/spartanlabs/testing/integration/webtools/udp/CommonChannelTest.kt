@@ -139,7 +139,12 @@ class CommonChannelTest {
 
             captureLogsOf(CommonChannel::class.java) { events ->
                 repeat(2) { assertEquals(1024, receiver.receive(ByteArray(1024)).getOrThrow().bytes.size) }
-                assertEquals(1, events.fullWarnings("Datagram from {} filled the {}-byte receive buffer and may have been truncated"))
+                assertEquals(
+                    1,
+                    events.fullWarnings(
+                        "Datagram from {} filled the {}-byte receive buffer and may have been truncated",
+                    ),
+                )
 
                 limit.close()
                 assertEquals(1L, events.countedRepeats(DatagramWarning.POSSIBLY_TRUNCATED.phrase))

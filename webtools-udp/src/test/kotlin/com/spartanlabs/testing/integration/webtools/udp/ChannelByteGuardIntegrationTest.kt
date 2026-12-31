@@ -56,13 +56,23 @@ class ChannelByteGuardIntegrationTest {
                 val r1 = ReliableWireFormat.reliableDataDatagram(
                     seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(3), channel = 0x01,
                 )
-                val r2 = ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(4))
+                val r2 = ReliableWireFormat.reliableDataDatagram(
+                    seq = 0,
+                    ack = 0xFFFF,
+                    ackBitfield = 0,
+                    payload = byteArrayOf(4),
+                )
                 listOf(u1, u2, r1, r2).forEach { framed ->
-                    socket.send(DatagramPacket(framed, framed.size, loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT))
+                    socket.send(
+                        DatagramPacket(framed, framed.size, loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT),
+                    )
                 }
 
                 val deadline = System.currentTimeMillis() + 3_000
-                while ((server.unreliable.isEmpty() || server.reliable.isEmpty()) && System.currentTimeMillis() < deadline) {
+                while (
+                    (server.unreliable.isEmpty() || server.reliable.isEmpty()) &&
+                    System.currentTimeMillis() < deadline
+                ) {
                     Thread.sleep(20)
                 }
 
@@ -106,7 +116,12 @@ class ChannelByteGuardIntegrationTest {
                 val r1 = ReliableWireFormat.reliableDataDatagram(
                     seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(3), channel = 0x01,
                 )
-                val r2 = ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(4))
+                val r2 = ReliableWireFormat.reliableDataDatagram(
+                    seq = 0,
+                    ack = 0xFFFF,
+                    ackBitfield = 0,
+                    payload = byteArrayOf(4),
+                )
                 listOf(u1, u2, r1, r2).forEach { framed ->
                     rawServer.send(DatagramPacket(framed, framed.size, clientEndpoint.address, clientEndpoint.port))
                 }

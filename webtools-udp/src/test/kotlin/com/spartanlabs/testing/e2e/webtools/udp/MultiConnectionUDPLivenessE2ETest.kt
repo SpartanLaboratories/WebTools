@@ -107,7 +107,11 @@ class MultiConnectionUDPLivenessE2ETest {
 
             val second = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
             assertTrue(second.handshake("hero").isSuccess)
-            assertTrue(await(3000) { server.events.count { it.endsWith("connect:hero") } == 2 || server.events.contains("connect:hero") })
+            assertTrue(
+                await(3000) {
+                    server.events.count { it.endsWith("connect:hero") } == 2 || server.events.contains("connect:hero")
+                },
+            )
             assertTrue(server.events.contains("SUPERSEDED:hero"), "events were ${server.events}")
             second.stop()
         } finally {

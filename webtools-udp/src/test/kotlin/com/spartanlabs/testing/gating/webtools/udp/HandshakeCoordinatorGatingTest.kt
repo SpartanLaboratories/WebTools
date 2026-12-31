@@ -39,7 +39,10 @@ class HandshakeCoordinatorGatingTest {
         newConnection = { name, peer, _ -> created += name; FakeConnection(name, peer) },
         sender = { bytes, to -> replies += String(bytes, Charsets.UTF_8) to to; Result.success(Unit) },
         onRegistered = {},
-        admit = { name, peer, credential -> admitCalls += Triple(name, peer, credential); admit(name, peer, credential) },
+        admit = { name, peer, credential ->
+            admitCalls += Triple(name, peer, credential)
+            admit(name, peer, credential)
+        },
         dispatch = { it() },
         onDisconnect = { connection, reason -> disconnects += connection.name to reason },
         idleTimeoutMillis = idleTimeoutMillis,

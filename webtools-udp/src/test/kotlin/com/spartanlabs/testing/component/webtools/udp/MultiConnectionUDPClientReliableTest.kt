@@ -84,7 +84,7 @@ class MultiConnectionUDPClientReliableTest {
 
         val onWire = peer.nextBytes(2_000)
         assertTrue(onWire != null && onWire[0] == DatagramType.RELIABLE_DATA.tag, "was ${onWire?.toList()}")
-        assertEquals(ReliableWireFormat.DEFAULT_RELIABLE_CHANNEL, onWire!![1])
+        assertEquals(ReliableWireFormat.DEFAULT_RELIABLE_CHANNEL, onWire[1])
     }
 
     @Test
@@ -94,7 +94,12 @@ class MultiConnectionUDPClientReliableTest {
         val received = mutableListOf<ByteArray>()
         assertTrue(client.channel(DeliveryMode.RELIABLE_ORDERED).actuateBytes(received::add).isSuccess)
 
-        val framed = ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(9))
+        val framed = ReliableWireFormat.reliableDataDatagram(
+            seq = 0,
+            ack = 0xFFFF,
+            ackBitfield = 0,
+            payload = byteArrayOf(9),
+        )
         peer.send(DatagramPacket(framed, framed.size, loopback, client.localPort))
 
         val deadline = System.currentTimeMillis() + 2_000
@@ -157,7 +162,11 @@ class MultiConnectionUDPClientReliableTest {
         assertTrue(client.start {}.isSuccess)
 
         val threadsAfter = Thread.getAllStackTraces().keys.count { it.name == "mcupc-listener" }
-        assertEquals(threadsBefore, threadsAfter, "start() after an already-running listener must not spawn a second one")
+        assertEquals(
+            threadsBefore,
+            threadsAfter,
+            "start() after an already-running listener must not spawn a second one",
+        )
         assertEquals(1, threadsAfter)
     }
 
@@ -184,7 +193,12 @@ class MultiConnectionUDPClientReliableTest {
         // A stray/spoofed reliable datagram from an origin other than the server this client
         // connected to (§12 B2) - the client-side counterpart of the server's findByOrigin guard.
         val foreign = fakePeer()
-        val framed = ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(9))
+        val framed = ReliableWireFormat.reliableDataDatagram(
+            seq = 0,
+            ack = 0xFFFF,
+            ackBitfield = 0,
+            payload = byteArrayOf(9),
+        )
         captureLogsOf(MultiConnectionUDPClient::class.java, Level.DEBUG) { events ->
             fun originDrops() = events.count {
                 it.level == Level.DEBUG && it.formattedMessage.contains("Datagram from unexpected origin")
@@ -207,7 +221,7 @@ class MultiConnectionUDPClientReliableTest {
     }
 
     @Test
-    fun `a channel-0x01 0xA0 from the server endpoint is dropped with a WARN and mints no engine - a following channel-0x00 0xA0 delivers and mints one`() {
+    fun `a channel-0x01 0xA0 from the server is dropped with a WARN and mints no engine, a channel-0x00 one does`() {
         val peer = fakePeer()
         val retransmit = FakePeriodicSchedule()
         val client = newClient(peer.localPort, retransmit)
@@ -221,7 +235,10 @@ class MultiConnectionUDPClientReliableTest {
             peer.send(DatagramPacket(nonZero, nonZero.size, loopback, client.localPort))
 
             val deadline = System.currentTimeMillis() + 2_000
-            while (events.none { it.formattedMessage.contains("on unsupported channel") } && System.currentTimeMillis() < deadline) {
+            while (
+                events.none { it.formattedMessage.contains("on unsupported channel") } &&
+                System.currentTimeMillis() < deadline
+            ) {
                 Thread.sleep(20)
             }
             assertTrue(events.hasWarnContaining("Reliable datagram on unsupported channel 0x1 from"))
@@ -229,7 +246,12 @@ class MultiConnectionUDPClientReliableTest {
         assertTrue(received.isEmpty())
         assertTrue(retransmit.scheduleCalls.isEmpty(), "a channel-0x01 0xA0 must mint no engine")
 
-        val zero = ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(2))
+        val zero = ReliableWireFormat.reliableDataDatagram(
+            seq = 0,
+            ack = 0xFFFF,
+            ackBitfield = 0,
+            payload = byteArrayOf(2),
+        )
         peer.send(DatagramPacket(zero, zero.size, loopback, client.localPort))
         val deadline2 = System.currentTimeMillis() + 2_000
         while (received.isEmpty() && System.currentTimeMillis() < deadline2) Thread.sleep(20)
@@ -249,7 +271,10 @@ class MultiConnectionUDPClientReliableTest {
             peer.send(DatagramPacket(ack, ack.size, loopback, client.localPort))
 
             val deadline = System.currentTimeMillis() + 2_000
-            while (events.none { it.formattedMessage.contains("on unsupported channel") } && System.currentTimeMillis() < deadline) {
+            while (
+                events.none { it.formattedMessage.contains("on unsupported channel") } &&
+                System.currentTimeMillis() < deadline
+            ) {
                 Thread.sleep(20)
             }
             assertTrue(events.hasWarnContaining("Reliable datagram on unsupported channel 0x1 from"))
@@ -262,13 +287,18 @@ class MultiConnectionUDPClientReliableTest {
         val peer = fakePeer()
         val client = newClient(peer.localPort)
         assertTrue(client.channel(DeliveryMode.RELIABLE_ORDERED).actuateBytes { }.isSuccess) // starts the listener
-        repeat(256) { i -> assertTrue(client.channel(DeliveryMode.RELIABLE_ORDERED).send(byteArrayOf(i.toByte())).isSuccess) }
+        repeat(256) { i ->
+            assertTrue(client.channel(DeliveryMode.RELIABLE_ORDERED).send(byteArrayOf(i.toByte())).isSuccess)
+        }
 
         captureLogsOf(MultiConnectionUDPClient::class.java) { events ->
             val nonZeroAck = ReliableWireFormat.reliableAckDatagram(ack = 0, ackBitfield = 0, channel = 0x01)
             peer.send(DatagramPacket(nonZeroAck, nonZeroAck.size, loopback, client.localPort))
             val deadline = System.currentTimeMillis() + 2_000
-            while (events.none { it.formattedMessage.contains("on unsupported channel") } && System.currentTimeMillis() < deadline) {
+            while (
+                events.none { it.formattedMessage.contains("on unsupported channel") } &&
+                System.currentTimeMillis() < deadline
+            ) {
                 Thread.sleep(20)
             }
             assertTrue(events.hasWarnContaining("Reliable datagram on unsupported channel 0x1 from"))
@@ -319,7 +349,7 @@ class MultiConnectionUDPClientReliableTest {
     }
 
     @Test
-    fun `a truncated 0xA0 with a non-zero channel byte from the server endpoint is dropped with a WARN, arming no schedule`() {
+    fun `a truncated non-zero-channel 0xA0 from the server is dropped with a WARN and arms no schedule`() {
         val peer = fakePeer()
         val retransmit = FakePeriodicSchedule()
         val client = newClient(peer.localPort, retransmit)
@@ -329,7 +359,10 @@ class MultiConnectionUDPClientReliableTest {
         captureLogsOf(MultiConnectionUDPClient::class.java) { events ->
             peer.send(DatagramPacket(truncated, truncated.size, loopback, client.localPort))
             val deadline = System.currentTimeMillis() + 2_000
-            while (events.none { it.formattedMessage.contains("on unsupported channel") } && System.currentTimeMillis() < deadline) {
+            while (
+                events.none { it.formattedMessage.contains("on unsupported channel") } &&
+                System.currentTimeMillis() < deadline
+            ) {
                 Thread.sleep(20)
             }
             assertTrue(events.hasWarnContaining("Reliable datagram on unsupported channel 0x1 from"))

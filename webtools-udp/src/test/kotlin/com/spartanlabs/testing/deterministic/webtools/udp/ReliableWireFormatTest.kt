@@ -39,7 +39,10 @@ class ReliableWireFormatTest {
 
     @Test
     fun `reliableChannelOf reads byte 1 of an 0xA0 datagram`() {
-        assertEquals(0x00.toByte(), ReliableWireFormat.reliableChannelOf(byteArrayOf(DatagramType.RELIABLE_DATA.tag, 0x00)))
+        assertEquals(
+            0x00.toByte(),
+            ReliableWireFormat.reliableChannelOf(byteArrayOf(DatagramType.RELIABLE_DATA.tag, 0x00)),
+        )
     }
 
     @Test
@@ -57,8 +60,14 @@ class ReliableWireFormatTest {
         for (channel in listOf(0x00, 0x01, 0xFF).map { it.toByte() }) {
             val data = ReliableWireFormat.reliableDataDatagram(1, 2, 3, byteArrayOf(9), channel = channel)
             val ack = ReliableWireFormat.reliableAckDatagram(2, 3, channel = channel)
-            assertEquals(ReliableWireFormat.reliableDataHeaderOf(data)!!.channel, ReliableWireFormat.reliableChannelOf(data))
-            assertEquals(ReliableWireFormat.reliableAckHeaderOf(ack)!!.channel, ReliableWireFormat.reliableChannelOf(ack))
+            assertEquals(
+                ReliableWireFormat.reliableDataHeaderOf(data)!!.channel,
+                ReliableWireFormat.reliableChannelOf(data),
+            )
+            assertEquals(
+                ReliableWireFormat.reliableAckHeaderOf(ack)!!.channel,
+                ReliableWireFormat.reliableChannelOf(ack),
+            )
         }
     }
 
@@ -105,7 +114,12 @@ class ReliableWireFormatTest {
     @Test
     fun `reliable data header round-trips every representative seq and ack, including the uint16 boundaries`() {
         for (v in listOf(0, 1, 255, 256, 32_768, 65_534, 65_535)) {
-            val framed = ReliableWireFormat.reliableDataDatagram(seq = v, ack = v, ackBitfield = -1, payload = byteArrayOf(9))
+            val framed = ReliableWireFormat.reliableDataDatagram(
+                seq = v,
+                ack = v,
+                ackBitfield = -1,
+                payload = byteArrayOf(9),
+            )
             val header = ReliableWireFormat.reliableDataHeaderOf(framed)!!
             assertEquals(v, header.seq, "seq round-trip for $v")
             assertEquals(v, header.ack, "ack round-trip for $v")

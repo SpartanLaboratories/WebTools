@@ -42,7 +42,7 @@ class MultiConnectionUDPFramingE2ETest {
     }
 
     @Test
-    fun `interleaved data survives a concurrent keepalive-probe stream byte-exact and in order, with no control leakage`() {
+    fun `interleaved data survives a concurrent keepalive-probe stream byte-exact, in order, with no leakage`() {
         val server = TestServer()
         val client = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
         try {

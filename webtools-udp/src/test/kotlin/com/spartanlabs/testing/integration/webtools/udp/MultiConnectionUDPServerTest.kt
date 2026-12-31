@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestMethodOrder
-import org.slf4j.LoggerFactory
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
@@ -36,7 +35,6 @@ import kotlin.test.assertTrue
 @Suppress("DEPRECATION") // exercises the still-working, now-deprecated push/actuate/send/start primitives on purpose
 class MultiConnectionUDPServerTest {
 
-    private val log = LoggerFactory.getLogger(MultiConnectionUDPServerTest::class.java)
     private val serverAddress: InetAddress = InetAddress.getLoopbackAddress()
 
     private val connectedClients = CopyOnWriteArrayList<Connection>()

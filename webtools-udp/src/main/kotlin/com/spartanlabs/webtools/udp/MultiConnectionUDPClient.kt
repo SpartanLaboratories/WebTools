@@ -181,6 +181,7 @@ import java.util.concurrent.Executors
  * [reliableMaxMessageBytes] is outside 1..8192, or if the `repeatedWarningWindowMillis` given to the
  * constructor that takes it is negative
  */
+@Suppress("TooManyFunctions", "LongParameterList")
 public class MultiConnectionUDPClient internal constructor(
     private val serverAddress: InetAddress,
     private val serverPort: Int,
@@ -565,6 +566,7 @@ public class MultiConnectionUDPClient internal constructor(
      * [reliableMaxMessageBytes], [ReliableWindowFullException] if the in-flight
      * window is full, or [IllegalStateException] if [stop] has already run
      */
+    @Suppress("ReturnCount")
     private fun sendReliable(bytes: ByteArray): Result<Unit> {
         if (stopped) return Result.failure(IllegalStateException("client stopped"))
         if (bytes.size > reliableMaxMessageBytes) {
@@ -572,7 +574,7 @@ public class MultiConnectionUDPClient internal constructor(
             return Result.failure(ReliableMessageTooLargeException(bytes.size, reliableMaxMessageBytes))
         }
         val engine = reliableEngine()
-        return when (val outcome = engine.sendReliable(bytes)) {
+        return when (engine.sendReliable(bytes)) {
             is ReliableChannelEngine.SendOutcome.Accepted -> Result.success(Unit)
             ReliableChannelEngine.SendOutcome.WindowFull -> {
                 log.debug("Reliable in-flight window full")
@@ -587,6 +589,7 @@ public class MultiConnectionUDPClient internal constructor(
      * `0x00`; a `0x90`, `0xA0` or `0xA1` on any other channel is dropped with a warning, before any
      * delivery, acknowledgement processing or engine creation.
      */
+    @Suppress("CyclomaticComplexMethod", "LongMethod")
     private fun receiveLoop() {
         val buffer = ByteArray(receiveBufferBytes)
         while (listening) {
@@ -643,7 +646,8 @@ public class MultiConnectionUDPClient internal constructor(
                         val channel = TransportWireFormat.unreliableChannelOf(bytes)
                         when {
                             payload == null -> warningLimit.warn(
-                                log, DatagramWarning.MALFORMED_UNRELIABLE, "Malformed 0x90 datagram from server, dropping",
+                                log, DatagramWarning.MALFORMED_UNRELIABLE,
+                                "Malformed 0x90 datagram from server, dropping",
                             )
 
                             // Issue #40: after the malformed check, before delivery.
@@ -654,8 +658,9 @@ public class MultiConnectionUDPClient internal constructor(
                             channel != null && channel != TransportWireFormat.DEFAULT_UNRELIABLE_CHANNEL ->
                                 warningLimit.warn(
                                     log, DatagramWarning.UNSUPPORTED_UNRELIABLE_CHANNEL,
-                                    "Unreliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping",
-                                    Integer.toHexString(channel.toInt() and 0xFF), origin,
+                                    "Unreliable datagram on unsupported channel 0x{} from {}; " +
+                                        "sender may be a newer 2.x, dropping",
+                                    Integer.toHexString(channel.toUByte().toInt()), origin,
                                 )
 
                             else -> deliverUnreliable?.invoke(payload, String(payload, Charsets.UTF_8).trim())
@@ -675,12 +680,14 @@ public class MultiConnectionUDPClient internal constructor(
                             channel != null && channel != ReliableWireFormat.DEFAULT_RELIABLE_CHANNEL ->
                                 warningLimit.warn(
                                     log, DatagramWarning.UNSUPPORTED_RELIABLE_CHANNEL,
-                                    "Reliable datagram on unsupported channel 0x{} from {}; sender may be a newer 2.x, dropping",
-                                    Integer.toHexString(channel.toInt() and 0xFF), origin,
+                                    "Reliable datagram on unsupported channel 0x{} from {}; " +
+                                        "sender may be a newer 2.x, dropping",
+                                    Integer.toHexString(channel.toUByte().toInt()), origin,
                                 )
 
                             else -> {
-                                val delivered = reliableEngine().onInboundDatagram(bytes) // never throws (Stage 2 contract)
+                                // never throws (Stage 2 contract)
+                                val delivered = reliableEngine().onInboundDatagram(bytes)
                                 val handler = deliverReliable
                                 if (handler == null) {
                                     if (delivered.isNotEmpty()) {
@@ -695,7 +702,7 @@ public class MultiConnectionUDPClient internal constructor(
 
                     null -> {
                         val byte0 = bytes.getOrNull(0)?.toInt()?.and(0xFF)
-                        if (byte0 != null && byte0 >= 0x80) {
+                        if (byte0 != null && byte0 >= TransportWireFormat.FIRST_FRAMED_TAG) {
                             log.debug("Unhandled datagram type 0x{} from server, dropping", Integer.toHexString(byte0))
                         } else {
                             warningLimit.warn(
@@ -799,7 +806,9 @@ public class MultiConnectionUDPClient internal constructor(
      * [IllegalStateException] if [stop] has already run.
      */
     @JvmOverloads
-    public fun startKeepAlive(intervalMillis: Long = TransportWireFormat.DEFAULT_KEEPALIVE_INTERVAL_MILLIS): Result<Unit> =
+    public fun startKeepAlive(
+        intervalMillis: Long = TransportWireFormat.DEFAULT_KEEPALIVE_INTERVAL_MILLIS,
+    ): Result<Unit> =
         keepAlive.schedule(serverEndpoint, intervalMillis) {
             if (KeepAlive.isDue(lastOutboundAtNanos, System.nanoTime(), intervalMillis)) {
                 sendKeepAlive().onFailure { log.warn("Scheduled keepalive send failed", it) }
@@ -842,7 +851,7 @@ public class MultiConnectionUDPClient internal constructor(
                 "intervalMillis must be >= ${TransportWireFormat.MIN_PROBE_INTERVAL_MILLIS}, was $intervalMillis"
             }
         }.flatMap {
-            val tracker = linkQualityTracker ?: LinkQualityTracker().also { linkQualityTracker = it }
+            val tracker = linkQualityTracker ?: LinkQualityTracker().also { created -> linkQualityTracker = created }
             tracker.probeIntervalMillis = intervalMillis
             probe.scheduleTick(serverEndpoint, intervalMillis) {
                 tracker.sweep()

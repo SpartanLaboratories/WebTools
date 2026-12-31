@@ -75,7 +75,7 @@ class ClientOriginScreenGatingTest {
         count { it.level == Level.DEBUG && it.formattedMessage.contains("Datagram from unexpected origin") }
 
     @Test
-    fun `a datagram of every tag from a foreign socket is dropped - the server's datagram that follows is the only one acted on`() {
+    fun `every tag from a foreign socket is dropped, only the server's following datagram is acted on`() {
         val peer = fakePeer()
         val probe = FakePeriodicSchedule()
         val retransmit = FakePeriodicSchedule()

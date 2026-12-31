@@ -40,6 +40,12 @@ public object TransportWireFormat {
     public const val DEFAULT_UNRELIABLE_CHANNEL: Byte = 0x00
 
     /**
+     * The lowest byte 0 of a framed datagram, `0x80`: every [DatagramType] tag, live or reserved, is at or above it,
+     * and every handshake line starts below it.
+     */
+    internal const val FIRST_FRAMED_TAG: Int = 0x80
+
+    /**
      * The recommended output-idle interval, in milliseconds, between keepalive
      * datagrams on a NAT'd path (~20 s). Moved here from `HandshakeWireFormat`.
      */
@@ -100,7 +106,7 @@ public object TransportWireFormat {
         out[0] = tag
         // Big-endian: most-significant byte first, so probePingDatagram(1) ends ...,0,0,0,0,0,0,0,1.
         for (i in 0 until PROBE_SEQ_BYTES) {
-            out[1 + i] = (seq ushr (8 * (PROBE_SEQ_BYTES - 1 - i)) and 0xFF).toByte()
+            out[1 + i] = (seq ushr (Byte.SIZE_BITS * (PROBE_SEQ_BYTES - 1 - i))).toByte()
         }
         return out
     }
@@ -115,7 +121,7 @@ public object TransportWireFormat {
         if (datagram.size != PROBE_DATAGRAM_BYTES) return null
         var seq = 0L
         for (i in 0 until PROBE_SEQ_BYTES) {
-            seq = (seq shl 8) or (datagram[1 + i].toLong() and 0xFF)
+            seq = (seq shl Byte.SIZE_BITS) or datagram[1 + i].toUByte().toLong()
         }
         return seq
     }

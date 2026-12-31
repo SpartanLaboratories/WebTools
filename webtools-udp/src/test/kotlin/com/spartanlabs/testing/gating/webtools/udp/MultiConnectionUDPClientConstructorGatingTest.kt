@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 class MultiConnectionUDPClientConstructorGatingTest {
 
     @Test
-    fun `the constructor set is exactly the four earlier JvmOverloads arities, the one with the window, the internal seam constructor, and the synthetic one for defaults`() {
+    fun `the constructors are the four JvmOverloads arities, the window one, the seam one and the synthetic`() {
         val signatures = MultiConnectionUDPClient::class.java.declaredConstructors
             // Kotlin emits a synthetic (..., int, DefaultConstructorMarker) bridge ctor for
             // defaults - skip it, same as the server's lock.
@@ -36,7 +36,8 @@ class MultiConnectionUDPClientConstructorGatingTest {
         )
         assertTrue(
             listOf("java.net.InetAddress", "int", "int", "int") in signatures,
-            "(InetAddress, int, int, int) constructor missing (reliableMaxMessageBytes, Issue #14 Stage 3); had $signatures",
+            "(InetAddress, int, int, int) constructor missing (reliableMaxMessageBytes, Issue #14 Stage 3); had " +
+                "$signatures",
         )
         assertTrue(
             listOf(
@@ -47,11 +48,13 @@ class MultiConnectionUDPClientConstructorGatingTest {
                 "int",
                 "com.spartanlabs.webtools.udp.RepeatedWarningLimit",
             ) in signatures,
-            "the internal seam constructor (three PeriodicSchedule params, a RepeatedWarningLimit) is missing; had $signatures",
+            "the internal seam constructor (three PeriodicSchedule params, a RepeatedWarningLimit) is missing; had " +
+                "$signatures",
         )
         assertTrue(
             listOf("java.net.InetAddress", "int", "int", "int", "long") in signatures,
-            "(InetAddress, int, int, int, long) constructor missing (repeatedWarningWindowMillis, Issue #41); had $signatures",
+            "(InetAddress, int, int, int, long) constructor missing (repeatedWarningWindowMillis, Issue #41); had " +
+                "$signatures",
         )
         assertTrue(signatures.size == 6, "unexpected extra constructors: $signatures")
 

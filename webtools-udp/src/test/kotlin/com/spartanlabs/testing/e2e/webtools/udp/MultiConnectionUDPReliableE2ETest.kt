@@ -55,8 +55,13 @@ class MultiConnectionUDPReliableE2ETest {
 
             val reliableReceivedOnServer = ConcurrentLinkedQueue<String>()
             val unreliableReceivedOnServer = ConcurrentLinkedQueue<String>()
-            assertTrue(serverConnection.channel(DeliveryMode.RELIABLE_ORDERED).actuate(reliableReceivedOnServer::add).isSuccess)
-            assertTrue(serverConnection.channel(DeliveryMode.UNRELIABLE).actuate(unreliableReceivedOnServer::add).isSuccess)
+            assertTrue(
+                serverConnection.channel(DeliveryMode.RELIABLE_ORDERED)
+                    .actuate(reliableReceivedOnServer::add).isSuccess,
+            )
+            assertTrue(
+                serverConnection.channel(DeliveryMode.UNRELIABLE).actuate(unreliableReceivedOnServer::add).isSuccess,
+            )
 
             val reliable = client.channel(DeliveryMode.RELIABLE_ORDERED)
             val unreliable = client.channel(DeliveryMode.UNRELIABLE)
@@ -79,9 +84,16 @@ class MultiConnectionUDPReliableE2ETest {
                 "only ${reliableReceivedOnServer.size} of ${allReliable.size} reliable events arrived",
             )
 
-            assertEquals(allReliable, reliableReceivedOnServer.toList(), "reliable delivery must be exactly-once, in order")
+            assertEquals(
+                allReliable,
+                reliableReceivedOnServer.toList(),
+                "reliable delivery must be exactly-once, in order",
+            )
             allReliable.forEach { event ->
-                assertTrue(event !in unreliableReceivedOnServer, "a reliable payload must never reorder into the unreliable stream")
+                assertTrue(
+                    event !in unreliableReceivedOnServer,
+                    "a reliable payload must never reorder into the unreliable stream",
+                )
             }
         } finally {
             client.stop()
@@ -123,7 +135,10 @@ class MultiConnectionUDPReliableE2ETest {
             val fresh = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
             secondClient = fresh
             assertTrue(fresh.handshake("reconnector").isSuccess) // same name - supersedes the first
-            assertTrue(await(2_000L) { server.connections.size == 2 }, "the supersede did not register a second connection")
+            assertTrue(
+                await(2_000L) { server.connections.size == 2 },
+                "the supersede did not register a second connection",
+            )
 
             val received = ConcurrentLinkedQueue<String>()
             val newServerConnection = server.connections.last()

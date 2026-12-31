@@ -40,7 +40,12 @@ class ReliableChannelEngineTest {
     }
 
     private fun engine(send: RecordingSend, window: Int = 256) =
-        ReliableChannelEngine(sendRaw = send.fn, windowSize = window, nanoClock = clock, warningLimit = unlimitedWarnings())
+        ReliableChannelEngine(
+            sendRaw = send.fn,
+            windowSize = window,
+            nanoClock = clock,
+            warningLimit = unlimitedWarnings(),
+        )
 
     @Test
     fun `a reliable send round-trips - the peer delivers it in order`() {

@@ -15,9 +15,8 @@ import kotlin.test.assertTrue
 @Tag("component")
 class ReliableChannelEngineAckPendingTest {
 
-    private var now = 1_000_000_000_000L
+    private val now = 1_000_000_000_000L
     private val clock = { now }
-    private val ms = 1_000_000L
 
     private class RecordingSend {
         val sent = mutableListOf<ByteArray>()

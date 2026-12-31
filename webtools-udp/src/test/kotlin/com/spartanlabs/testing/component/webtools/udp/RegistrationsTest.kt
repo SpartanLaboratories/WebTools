@@ -9,7 +9,6 @@ import java.net.InetSocketAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -46,7 +45,7 @@ class RegistrationsTest {
         assertNull(entry.onMessage)
         val handler: (String) -> Unit = {}
         entry.onMessage = handler
-        assertNotNull(entry.onMessage)
+        assertSame(handler, entry.onMessage)
     }
 
     @Test
@@ -56,15 +55,15 @@ class RegistrationsTest {
 
         val bytesHandler: (ByteArray) -> Unit = {}
         entry.onBytes = bytesHandler
-        assertNotNull(entry.onBytes)
+        assertSame(bytesHandler, entry.onBytes)
         // At the Registration level, setting onBytes does not touch onMessage - the
         // mutual-exclusion nulling lives in HandshakeCoordinator.bind / bindBytes.
         assertNull(entry.onMessage)
 
         val textHandler: (String) -> Unit = {}
         entry.onMessage = textHandler
-        assertNotNull(entry.onMessage)
-        assertNotNull(entry.onBytes)
+        assertSame(textHandler, entry.onMessage)
+        assertSame(bytesHandler, entry.onBytes)
     }
 
     @Test

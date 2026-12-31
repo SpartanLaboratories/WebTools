@@ -151,7 +151,13 @@ class FramingNonFunctionalTest {
                 val channel = (1 + (i % 255)).toByte()
                 val frame = when (i % 3) {
                     0 -> TransportWireFormat.unreliableDatagram(byteArrayOf(1), channel = channel)
-                    1 -> ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(1), channel = channel)
+                    1 -> ReliableWireFormat.reliableDataDatagram(
+                        seq = 0,
+                        ack = 0xFFFF,
+                        ackBitfield = 0,
+                        payload = byteArrayOf(1),
+                        channel = channel,
+                    )
                     else -> ReliableWireFormat.reliableAckDatagram(ack = 0, ackBitfield = 0, channel = channel)
                 }
                 assertTrue(coordinator.accept(strangerOrigin, frame, "").isSuccess)

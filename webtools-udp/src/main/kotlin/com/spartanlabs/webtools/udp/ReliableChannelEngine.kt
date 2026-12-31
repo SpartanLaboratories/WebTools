@@ -34,11 +34,12 @@ import org.slf4j.LoggerFactory
  * @param channel the reliable channel id every frame this engine emits carries
  * @param nanoClock monotonic time source; injectable for deterministic tests
  */
+@Suppress("LongParameterList")
 internal class ReliableChannelEngine(
     private val sendRaw: (ByteArray) -> Result<Unit>,
     private val warningLimit: RepeatedWarningLimit,
     val windowSize: Int = 256,
-    private val rtoFloorMillis: Long = 200L,
+    rtoFloorMillis: Long = 200L,
     private val rtoCapMillis: Long = 5_000L,
     private val channel: Byte = ReliableWireFormat.DEFAULT_RELIABLE_CHANNEL,
     private val nanoClock: () -> Long = System::nanoTime,
@@ -118,7 +119,7 @@ internal class ReliableChannelEngine(
                     ackPending = true
                     applyAck(header.ack, header.ackBitfield)
                     val outcome = reorderBuffer.onReceive(header.seq, payload)
-                    (outcome as? ReliableReorderBuffer.ReceiveOutcome.Delivered)?.messages ?: emptyList()
+                    (outcome as? ReliableReorderBuffer.ReceiveOutcome.Delivered)?.messages.orEmpty()
                 }
             }
 

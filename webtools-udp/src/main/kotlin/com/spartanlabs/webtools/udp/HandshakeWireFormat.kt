@@ -107,14 +107,14 @@ public object HandshakeWireFormat {
      * @param reply the trimmed reply text
      * @return the announced major, or `null`
      */
-    public fun registeredProtocolVersion(reply: String): Int? {
-        if (reply == REGISTERED_REPLY) return 1
-        val rest = reply.removePrefix("$REGISTERED_REPLY ")
-        // removePrefix returns the string unchanged when the prefix is absent.
-        if (rest === reply || rest.isEmpty() || rest.contains(' ')) return null
-        val version = rest.toIntOrNull() ?: return null
-        // Reject a non-canonical spelling (leading zero, sign) - version.toString() is canonical.
-        return if (version.toString() == rest) version else null
+    public fun registeredProtocolVersion(reply: String): Int? = when {
+        reply == REGISTERED_REPLY -> 1
+        !reply.startsWith("$REGISTERED_REPLY ") -> null
+        else -> {
+            val token = reply.removePrefix("$REGISTERED_REPLY ")
+            // Reject a non-canonical spelling (leading zero, sign): toString() is canonical.
+            token.toIntOrNull()?.takeIf { it.toString() == token }
+        }
     }
 
     /**

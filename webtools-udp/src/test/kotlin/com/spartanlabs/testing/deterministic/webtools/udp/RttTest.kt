@@ -81,12 +81,20 @@ class RttTest {
     @Test
     fun `rtoMillis applies the RFC 6298 SRTT plus 4 times RTTVAR formula when it falls inside the clamp`() {
         // 100 + 4*20 = 180, well inside [50, 5000].
-        assertEquals(180.0, Rtt.rtoMillis(srttMillis = 100.0, rttVarMillis = 20.0, floorMillis = 50L, capMillis = 5_000L), tol)
+        assertEquals(
+            180.0,
+            Rtt.rtoMillis(srttMillis = 100.0, rttVarMillis = 20.0, floorMillis = 50L, capMillis = 5_000L),
+            tol,
+        )
     }
 
     @Test
     fun `rtoMillis is floor-dominated when the formula falls below the floor`() {
-        assertEquals(200.0, Rtt.rtoMillis(srttMillis = 1.0, rttVarMillis = 0.0, floorMillis = 200L, capMillis = 5_000L), tol)
+        assertEquals(
+            200.0,
+            Rtt.rtoMillis(srttMillis = 1.0, rttVarMillis = 0.0, floorMillis = 200L, capMillis = 5_000L),
+            tol,
+        )
     }
 
     @Test
@@ -100,8 +108,16 @@ class RttTest {
 
     @Test
     fun `rtoMillis is exactly the floor and exactly the cap at the clamp boundaries`() {
-        assertEquals(200.0, Rtt.rtoMillis(srttMillis = 200.0, rttVarMillis = 0.0, floorMillis = 200L, capMillis = 5_000L), tol)
-        assertEquals(5_000.0, Rtt.rtoMillis(srttMillis = 5_000.0, rttVarMillis = 0.0, floorMillis = 200L, capMillis = 5_000L), tol)
+        assertEquals(
+            200.0,
+            Rtt.rtoMillis(srttMillis = 200.0, rttVarMillis = 0.0, floorMillis = 200L, capMillis = 5_000L),
+            tol,
+        )
+        assertEquals(
+            5_000.0,
+            Rtt.rtoMillis(srttMillis = 5_000.0, rttVarMillis = 0.0, floorMillis = 200L, capMillis = 5_000L),
+            tol,
+        )
     }
 
     @Test

@@ -100,8 +100,14 @@ class MultiConnectionUDPProbeE2ETest {
                 Thread.sleep(60)
             }
 
-            assertTrue(await(2_000L) { server.received.count { it.startsWith("c") } >= 10 }, "server got all client payloads")
-            assertTrue(await(2_000L) { clientSeen.count { it.startsWith("s") } >= 10 }, "client got all server payloads")
+            assertTrue(
+                await(2_000L) { server.received.count { it.startsWith("c") } >= 10 },
+                "server got all client payloads",
+            )
+            assertTrue(
+                await(2_000L) { clientSeen.count { it.startsWith("s") } >= 10 },
+                "client got all server payloads",
+            )
 
             assertTrue(client.stop().isSuccess)
         } finally {
@@ -156,32 +162,38 @@ class MultiConnectionUDPProbeE2ETest {
         @Volatile private var running = true
         private val thread = Thread {
             socket.soTimeout = 100
-            while (running) {
-                val packet = DatagramPacket(ByteArray(65_507), 65_507)
-                try {
-                    socket.receive(packet)
-                } catch (_: SocketTimeoutException) {
-                    continue
-                } catch (_: Exception) {
-                    break
+            // A receive that fails for any reason but the timeout ends the loop.
+            runCatching { while (running) receiveNext()?.let(::forward) }
+        }.apply { isDaemon = true }
+
+        // The next datagram, or null when none arrived before the socket's timeout.
+        private fun receiveNext(): DatagramPacket? {
+            val packet = DatagramPacket(ByteArray(65_507), 65_507)
+            return try {
+                socket.receive(packet)
+                packet
+            } catch (_: SocketTimeoutException) {
+                null
+            }
+        }
+
+        private fun forward(packet: DatagramPacket) {
+            val from = InetSocketAddress(packet.address, packet.port)
+            val fromServer = packet.address == serverAddress && packet.port == serverPort
+            if (fromServer) {
+                clientAddr.get()?.let { c ->
+                    runCatching { socket.send(DatagramPacket(packet.data, packet.length, c.address, c.port)) }
                 }
-                val from = InetSocketAddress(packet.address, packet.port)
-                val fromServer = packet.address == serverAddress && packet.port == serverPort
-                if (fromServer) {
-                    clientAddr.get()?.let { c ->
-                        runCatching { socket.send(DatagramPacket(packet.data, packet.length, c.address, c.port)) }
-                    }
-                } else {
-                    clientAddr.set(from)
-                    val n = dropEveryNth.get()
-                    val count = forwarded.incrementAndGet()
-                    if (n > 0 && count % n == 0) continue // drop this client->server datagram
-                    runCatching {
-                        socket.send(DatagramPacket(packet.data, packet.length, serverAddress, serverPort))
-                    }
+            } else {
+                clientAddr.set(from)
+                val n = dropEveryNth.get()
+                val count = forwarded.incrementAndGet()
+                if (n > 0 && count % n == 0) return // drop this client->server datagram
+                runCatching {
+                    socket.send(DatagramPacket(packet.data, packet.length, serverAddress, serverPort))
                 }
             }
-        }.apply { isDaemon = true }
+        }
 
         fun start() = thread.start()
         fun stop() {

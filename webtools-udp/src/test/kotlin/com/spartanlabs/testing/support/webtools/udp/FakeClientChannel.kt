@@ -12,6 +12,7 @@ import java.net.InetSocketAddress
  * invoke a bound handler directly. Backs the socket-free
  * [com.spartanlabs.webtools.udp.UDPConnection] tests.
  */
+@Suppress("LongParameterList")
 internal class FakeClientChannel(
     private val sendResult: Result<Unit> = Result.success(Unit),
     private val scheduleKeepAliveResult: Result<Unit> = Result.success(Unit),
@@ -64,18 +65,18 @@ internal class FakeClientChannel(
 
     override fun bind(peer: InetSocketAddress, onMessage: (String) -> Unit) {
         bound[peer] = onMessage
-        boundBytes.remove(peer)
+        boundBytes -= peer
     }
 
     override fun bindBytes(peer: InetSocketAddress, onMessage: (ByteArray) -> Unit) {
         boundBytes[peer] = onMessage
-        bound.remove(peer)
+        bound -= peer
     }
 
     override fun deregister(peer: InetSocketAddress) {
         deregistered += peer
-        bound.remove(peer)
-        boundBytes.remove(peer)
+        bound -= peer
+        boundBytes -= peer
     }
 
     override fun scheduleKeepAlive(peer: InetSocketAddress, intervalMillis: Long): Result<Unit> {

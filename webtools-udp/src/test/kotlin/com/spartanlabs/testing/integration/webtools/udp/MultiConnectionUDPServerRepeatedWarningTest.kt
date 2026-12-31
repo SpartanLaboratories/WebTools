@@ -100,7 +100,11 @@ class MultiConnectionUDPServerRepeatedWarningTest {
         collectLogsOf(HandshakeCoordinator::class.java) { collector ->
             sendReservedTags(5)
             barrier()
-            assertEquals(0L, collector.events.countedRepeats(DatagramWarning.RESERVED_TAG.phrase), "the window is still open")
+            assertEquals(
+                0L,
+                collector.events.countedRepeats(DatagramWarning.RESERVED_TAG.phrase),
+                "the window is still open",
+            )
 
             assertTrue(live.stop().isSuccess)
 

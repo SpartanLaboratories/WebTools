@@ -87,14 +87,13 @@ internal class ReliableReorderBuffer(private val windowSize: Int = 256) {
         val delivered = mutableListOf(firstPayload)
         cursor = SerialSequence.add(cursor, 1)
         deliveredCount++
-        while (true) {
-            val idx = cursor % windowSize
-            val next = ring[idx] ?: break
-            if (next.seq != cursor) break
+        var next = ring[cursor % windowSize]
+        while (next != null && next.seq == cursor) {
             delivered += next.payload
-            ring[idx] = null
+            ring[cursor % windowSize] = null
             cursor = SerialSequence.add(cursor, 1)
             deliveredCount++
+            next = ring[cursor % windowSize]
         }
         return delivered
     }

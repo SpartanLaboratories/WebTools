@@ -73,39 +73,7 @@ class MultiConnectionUDPClientServerE2ETest {
             Thread.sleep(SETTLE_MILLIS)
             assertTrue(clientInbound.none { it == "KA" })
 
-            // A burst of ordered messages each way arrives in order.
-            val fromServerReceived = ConcurrentLinkedQueue<Int>()
-            val fromServerDone = CountDownLatch(BURST)
-            val fromClientReceived = ConcurrentLinkedQueue<Int>()
-            val fromClientDone = CountDownLatch(BURST)
-
-            val burstClient = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
-            try {
-                assertTrue(burstClient.handshake("burst").isSuccess)
-                Thread.sleep(SETTLE_MILLIS)
-                assertTrue(
-                    burstClient.start { message ->
-                        fromServerReceived += message.toInt()
-                        fromServerDone.countDown()
-                    }.isSuccess,
-                )
-
-                val serverConnection = server.connectionsByName.getValue("burst")
-                serverConnection.actuate { message ->
-                    fromClientReceived += message.toInt()
-                    fromClientDone.countDown()
-                }
-
-                repeat(BURST) { i -> burstClient.send(i.toString()) }
-                assertTrue(fromClientDone.await(5, TimeUnit.SECONDS), "all $BURST client->server messages delivered")
-                assertEquals((0 until BURST).toList(), fromClientReceived.toList())
-
-                repeat(BURST) { i -> serverConnection.push(i.toString()) }
-                assertTrue(fromServerDone.await(5, TimeUnit.SECONDS), "all $BURST server->client messages delivered")
-                assertEquals((0 until BURST).toList(), fromServerReceived.toList())
-            } finally {
-                burstClient.stop()
-            }
+            assertBurstArrivesInOrder(server)
         } finally {
             assertTrue(client.stop().isSuccess)
             assertTrue(server.stop().isSuccess)
@@ -119,6 +87,42 @@ class MultiConnectionUDPClientServerE2ETest {
         } finally {
             freshClient.stop()
             freshServer.stop()
+        }
+    }
+
+    private fun assertBurstArrivesInOrder(server: TestServer) {
+        // A burst of ordered messages each way arrives in order.
+        val fromServerReceived = ConcurrentLinkedQueue<Int>()
+        val fromServerDone = CountDownLatch(BURST)
+        val fromClientReceived = ConcurrentLinkedQueue<Int>()
+        val fromClientDone = CountDownLatch(BURST)
+
+        val burstClient = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
+        try {
+            assertTrue(burstClient.handshake("burst").isSuccess)
+            Thread.sleep(SETTLE_MILLIS)
+            assertTrue(
+                burstClient.start { message ->
+                    fromServerReceived += message.toInt()
+                    fromServerDone.countDown()
+                }.isSuccess,
+            )
+
+            val serverConnection = server.connectionsByName.getValue("burst")
+            serverConnection.actuate { message ->
+                fromClientReceived += message.toInt()
+                fromClientDone.countDown()
+            }
+
+            repeat(BURST) { i -> burstClient.send(i.toString()) }
+            assertTrue(fromClientDone.await(5, TimeUnit.SECONDS), "all $BURST client->server messages delivered")
+            assertEquals((0 until BURST).toList(), fromClientReceived.toList())
+
+            repeat(BURST) { i -> serverConnection.push(i.toString()) }
+            assertTrue(fromServerDone.await(5, TimeUnit.SECONDS), "all $BURST server->client messages delivered")
+            assertEquals((0 until BURST).toList(), fromServerReceived.toList())
+        } finally {
+            burstClient.stop()
         }
     }
 

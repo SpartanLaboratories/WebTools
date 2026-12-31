@@ -94,7 +94,7 @@ class MultiConnectionUDPClientProbeTest {
     }
 
     @Test
-    fun `startProbe below the 250ms floor fails with no schedule call, exactly at the floor succeeds via scheduleTick`() {
+    fun `startProbe below the 250ms floor fails with no schedule call, at the floor it succeeds via scheduleTick`() {
         val peer = fakePeer()
         val probe = FakePeriodicSchedule()
         val client = newClient(peer.localPort, probe)
@@ -139,8 +139,8 @@ class MultiConnectionUDPClientProbeTest {
 
         assertTrue(first != null && first[0] == DatagramType.PROBE_PING.tag, "was ${first?.toList()}")
         assertTrue(second != null && second[0] == DatagramType.PROBE_PING.tag, "was ${second?.toList()}")
-        val t1 = TransportWireFormat.probeSequenceOf(first!!)!!
-        val t2 = TransportWireFormat.probeSequenceOf(second!!)!!
+        val t1 = TransportWireFormat.probeSequenceOf(first)!!
+        val t2 = TransportWireFormat.probeSequenceOf(second)!!
         assertTrue(t2 > t1, "sequences must strictly increase: $t1 then $t2")
     }
 
@@ -171,7 +171,7 @@ class MultiConnectionUDPClientProbeTest {
         while (client.linkQuality() == null && System.currentTimeMillis() < deadline) Thread.sleep(20)
         val snap = client.linkQuality()
         assertTrue(snap != null, "a matching PROBE_PONG populates linkQuality")
-        assertTrue(snap!!.rttMillis in 0.0..2_000.0, "a plausible small RTT, was ${snap.rttMillis}")
+        assertTrue(snap.rttMillis in 0.0..2_000.0, "a plausible small RTT, was ${snap.rttMillis}")
         assertEquals(0.0, snap.packetLossRatio, 0.001)
     }
 

@@ -152,7 +152,9 @@ class UDPSendReceiveServerTest {
                 val delivered = LinkedBlockingQueue<String>()
                 assertTrue(receiver.startListening { message, _ -> delivered.add(message) }.isSuccess)
                 repeat(2) { assertTrue(sender.send("y".repeat(2048)).isSuccess) }
-                repeat(2) { assertNotNull(delivered.poll(5, TimeUnit.SECONDS), "a truncated datagram is still delivered") }
+                repeat(2) {
+                    assertNotNull(delivered.poll(5, TimeUnit.SECONDS), "a truncated datagram is still delivered")
+                }
 
                 assertTrue(receiver.stopListening().isSuccess)
 

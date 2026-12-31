@@ -37,7 +37,8 @@ class WarningKindTest {
                 DatagramWarning.UNFRAMED_FROM_SERVER to "Unframed/unknown datagram",
                 DatagramWarning.MALFORMED_RELIABLE_DATA to "Malformed 0xA0 reliable-data datagram",
                 DatagramWarning.MALFORMED_RELIABLE_ACK to "Malformed 0xA1 reliable-ack datagram",
-                DatagramWarning.UNRECOGNIZED_BY_ENGINE to "Unrecognized or malformed datagram fed to the reliable engine",
+                DatagramWarning.UNRECOGNIZED_BY_ENGINE to
+                    "Unrecognized or malformed datagram fed to the reliable engine",
                 DatagramWarning.POSSIBLY_TRUNCATED to "Datagram may have been truncated",
                 DatagramWarning.ADMIT_THREW to "admit(...) threw",
                 DatagramWarning.HANDLING_FAILED to "Failed to handle incoming datagram",

@@ -91,8 +91,9 @@ class MultiConnectionUDPClientNonFunctionalTest {
     private fun handshakeSucceeds(client: MultiConnectionUDPClient, peer: DatagramSocket): InetSocketAddress {
         var origin: InetSocketAddress? = null
         val thread = Thread {
-            origin = peer.receiveOrigin()
-            peer.sendTo(origin!!, HandshakeWireFormat.registeredMessage())
+            val source = peer.receiveOrigin()
+            origin = source
+            peer.sendTo(source, HandshakeWireFormat.registeredMessage())
         }.apply { start() }
         assertTrue(client.handshake("alice").isSuccess)
         thread.join(5000)
@@ -161,7 +162,7 @@ class MultiConnectionUDPClientNonFunctionalTest {
                 if (message == "check") {
                     checkSeen.countDown()
                 } else {
-                    throw IllegalStateException("always throws")
+                    error("always throws")
                 }
             }.isSuccess,
         )
@@ -222,7 +223,7 @@ class MultiConnectionUDPClientNonFunctionalTest {
         val checkSeen = CountDownLatch(1)
         assertTrue(
             client.startBytes { bytes ->
-                if (bytes.contentEquals(byteArrayOf(0x00, 0x63))) checkSeen.countDown() else throw IllegalStateException("throws")
+                if (bytes.contentEquals(byteArrayOf(0x00, 0x63))) checkSeen.countDown() else error("throws")
             }.isSuccess,
         )
 
@@ -274,7 +275,7 @@ class MultiConnectionUDPClientNonFunctionalTest {
     // FramingNonFunctionalTest's/ReliableChannelNonFunctionalTest's server-side flood coverage. ---
 
     @Test
-    fun `a 10000-frame flood of non-zero-channel 0x90 frames is entirely dropped, with one full WARN and counts for the rest - only the channel-0x00 frames sent among them are ever delivered`() {
+    fun `a 10000-frame flood of non-zero-channel 0x90 is dropped with one WARN, only channel 0x00 delivers`() {
         val peer = fakePeer()
         val client = newClient(peer.localPort)
         val clientEndpoint = InetSocketAddress(loopback, client.localPort)
@@ -320,12 +321,14 @@ class MultiConnectionUDPClientNonFunctionalTest {
                 "every non-zero-channel frame in the flood is logged in full or counted; " +
                     "had ${collector.events.map { it.formattedMessage }}",
             )
-            assertEquals(1, collector.events.fullWarnings(UNRELIABLE_CHANNEL_TEMPLATE), "only the first one is written in full")
+            assertEquals(
+                1, collector.events.fullWarnings(UNRELIABLE_CHANNEL_TEMPLATE), "only the first one is written in full",
+            )
         }
     }
 
     @Test
-    fun `10000 channel-non-zero reliable frames from the server endpoint mint no engine and never disturb one once it exists - channel-0x00 seq 0 and 1 still deliver in order`() {
+    fun `10000 non-zero-channel reliable frames mint no engine nor disturb one, seq 0 and 1 still deliver`() {
         val peer = fakePeer()
         val retransmit = FakePeriodicSchedule()
         val client = newClientWithRetransmit(
@@ -361,21 +364,34 @@ class MultiConnectionUDPClientNonFunctionalTest {
             // uses: if one leaked past the guard it would occupy seq 0's reorder-buffer slot ahead of
             // the genuine frame.
             flood(decoySeq = 0, decoyMarker = 0xDD.toByte())
-            assertTrue(retransmit.scheduleCalls.isEmpty(), "a channel-non-zero flood before any inbound genuine frame must mint no engine")
+            assertTrue(
+                retransmit.scheduleCalls.isEmpty(),
+                "a channel-non-zero flood before any inbound genuine frame must mint no engine",
+            )
 
-            val realSeq0 = ReliableWireFormat.reliableDataDatagram(seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(1))
+            val realSeq0 = ReliableWireFormat.reliableDataDatagram(
+                seq = 0, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(1),
+            )
             peer.send(DatagramPacket(realSeq0, realSeq0.size, clientEndpoint.address, clientEndpoint.port))
             val deadline = System.currentTimeMillis() + 5_000
             while (received.isEmpty() && System.currentTimeMillis() < deadline) Thread.sleep(20)
 
-            assertEquals(listOf(byteArrayOf(1).toList()), received.map { it.toList() }, "seq 0's genuine payload, not a decoy's")
-            assertEquals(1, retransmit.scheduleCalls.size, "the genuine channel-0x00 frame must mint exactly one engine")
+            assertEquals(
+                listOf(byteArrayOf(1).toList()),
+                received.map { it.toList() },
+                "seq 0's genuine payload, not a decoy's",
+            )
+            assertEquals(
+                1, retransmit.scheduleCalls.size, "the genuine channel-0x00 frame must mint exactly one engine",
+            )
 
             // Phase 2 - an engine now exists. Decoys reuse seq 1, the next expected sequence, so a leak
             // would corrupt the next genuine delivery instead of merely being a duplicate of seq 0.
             flood(decoySeq = 1, decoyMarker = 0xEE.toByte())
 
-            val realSeq1 = ReliableWireFormat.reliableDataDatagram(seq = 1, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(2))
+            val realSeq1 = ReliableWireFormat.reliableDataDatagram(
+                seq = 1, ack = 0xFFFF, ackBitfield = 0, payload = byteArrayOf(2),
+            )
             peer.send(DatagramPacket(realSeq1, realSeq1.size, clientEndpoint.address, clientEndpoint.port))
             val secondDeadline = System.currentTimeMillis() + 5_000
             while (received.size < 2 && System.currentTimeMillis() < secondDeadline) Thread.sleep(20)
@@ -397,7 +413,9 @@ class MultiConnectionUDPClientNonFunctionalTest {
                 "every decoy of both phases is logged in full or counted; " +
                     "had ${collector.events.map { it.formattedMessage }}",
             )
-            assertEquals(1, collector.events.fullWarnings(RELIABLE_CHANNEL_TEMPLATE), "only the first one is written in full")
+            assertEquals(
+                1, collector.events.fullWarnings(RELIABLE_CHANNEL_TEMPLATE), "only the first one is written in full",
+            )
         }
     }
 

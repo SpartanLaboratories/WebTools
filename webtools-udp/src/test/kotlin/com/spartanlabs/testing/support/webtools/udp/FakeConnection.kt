@@ -10,6 +10,7 @@ import java.net.InetSocketAddress
  * returns configurable [Result]s, so handshake and registration logic can be
  * exercised with no real I/O. Shared across the component and non-functional levels.
  */
+@Suppress("LongParameterList")
 internal class FakeConnection(
     override val name: String,
     override val peer: InetSocketAddress =

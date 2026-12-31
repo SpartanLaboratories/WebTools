@@ -36,7 +36,7 @@ class ConnectionChannelDefaultTest {
     }
 
     @Test
-    fun `channel UNRELIABLE actuate delivers the trimmed UTF-8 string - observationally identical to Connection actuate`() {
+    fun `channel UNRELIABLE actuate delivers the trimmed UTF-8 string, exactly like Connection actuate`() {
         val connection = FakeConnection("c")
         val received = mutableListOf<String>()
 

@@ -49,7 +49,9 @@ class MultiConnectionUDPServerReceiveBufferTest {
                 Thread.sleep(POST_HANDSHAKE_SETTLE_MILLIS)
 
                 val payload = TransportWireFormat.unreliableDatagram(ByteArray(4096) { ((it % 250) + 1).toByte() })
-                client.send(DatagramPacket(payload, payload.size, serverAddress, MultiConnectionUDPServer.COMMON_LISTEN_PORT))
+                client.send(
+                    DatagramPacket(payload, payload.size, serverAddress, MultiConnectionUDPServer.COMMON_LISTEN_PORT),
+                )
 
                 val delivered = inbound.poll(5, TimeUnit.SECONDS)
                 assertNotNull(delivered, "a (truncated) datagram was delivered")

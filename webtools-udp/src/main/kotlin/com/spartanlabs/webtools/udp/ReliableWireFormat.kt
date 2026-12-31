@@ -62,6 +62,13 @@ internal object ReliableWireFormat {
     /** `[0xA1][channel][ack:2][bits:4]` — the fixed, exact size of a standalone ack. */
     private const val RELIABLE_ACK_BYTES = 1 + CHANNEL_BYTES + ACK_BYTES + ACK_BITFIELD_BYTES
 
+    // Field offsets, in bytes, after the tag at byte 0: of the data frame, then of the ack frame.
+    private const val DATA_SEQ_OFFSET = 1 + CHANNEL_BYTES
+    private const val DATA_ACK_OFFSET = DATA_SEQ_OFFSET + SEQ_BYTES
+    private const val DATA_BITFIELD_OFFSET = DATA_ACK_OFFSET + ACK_BYTES
+    private const val ACK_FRAME_ACK_OFFSET = 1 + CHANNEL_BYTES
+    private const val ACK_FRAME_BITFIELD_OFFSET = ACK_FRAME_ACK_OFFSET + ACK_BYTES
+
     /**
      * The reliable-data datagram: `[0xA0][channel][seq:2][ack:2][bits:4][payload…]`.
      * @param seq this datagram's sequence number, masked to `0..65535`
@@ -81,9 +88,9 @@ internal object ReliableWireFormat {
         val out = ByteArray(RELIABLE_DATA_HEADER_BYTES + payload.size)
         out[0] = DatagramType.RELIABLE_DATA.tag
         out[1] = channel
-        writeUShort(out, 2, seq)
-        writeUShort(out, 4, ack)
-        writeUInt(out, 6, ackBitfield)
+        writeUShort(out, DATA_SEQ_OFFSET, seq)
+        writeUShort(out, DATA_ACK_OFFSET, ack)
+        writeUInt(out, DATA_BITFIELD_OFFSET, ackBitfield)
         payload.copyInto(out, RELIABLE_DATA_HEADER_BYTES)
         return out
     }
@@ -99,8 +106,8 @@ internal object ReliableWireFormat {
         val out = ByteArray(RELIABLE_ACK_BYTES)
         out[0] = DatagramType.RELIABLE_ACK.tag
         out[1] = channel
-        writeUShort(out, 2, ack)
-        writeUInt(out, 4, ackBitfield)
+        writeUShort(out, ACK_FRAME_ACK_OFFSET, ack)
+        writeUInt(out, ACK_FRAME_BITFIELD_OFFSET, ackBitfield)
         return out
     }
 
@@ -114,9 +121,9 @@ internal object ReliableWireFormat {
         if (datagram.size < RELIABLE_DATA_HEADER_BYTES) return null
         return ReliableDataHeader(
             channel = datagram[1],
-            seq = readUShort(datagram, 2),
-            ack = readUShort(datagram, 4),
-            ackBitfield = readUInt(datagram, 6),
+            seq = readUShort(datagram, DATA_SEQ_OFFSET),
+            ack = readUShort(datagram, DATA_ACK_OFFSET),
+            ackBitfield = readUInt(datagram, DATA_BITFIELD_OFFSET),
         )
     }
 
@@ -140,8 +147,8 @@ internal object ReliableWireFormat {
         if (datagram.size != RELIABLE_ACK_BYTES) return null
         return ReliableAckHeader(
             channel = datagram[1],
-            ack = readUShort(datagram, 2),
-            ackBitfield = readUInt(datagram, 4),
+            ack = readUShort(datagram, ACK_FRAME_ACK_OFFSET),
+            ackBitfield = readUInt(datagram, ACK_FRAME_BITFIELD_OFFSET),
         )
     }
 
@@ -159,23 +166,23 @@ internal object ReliableWireFormat {
     // --- big-endian primitives, mirroring TransportWireFormat.probeDatagram/probeSequenceOf ---
 
     private fun writeUShort(out: ByteArray, offset: Int, value: Int) {
-        out[offset] = (value ushr 8 and 0xFF).toByte()
-        out[offset + 1] = (value and 0xFF).toByte()
+        out[offset] = (value ushr Byte.SIZE_BITS).toByte()
+        out[offset + 1] = value.toByte()
     }
 
     private fun readUShort(bytes: ByteArray, offset: Int): Int =
-        ((bytes[offset].toInt() and 0xFF) shl 8) or (bytes[offset + 1].toInt() and 0xFF)
+        (bytes[offset].toUByte().toInt() shl Byte.SIZE_BITS) or bytes[offset + 1].toUByte().toInt()
 
     private fun writeUInt(out: ByteArray, offset: Int, value: Int) {
         for (i in 0 until ACK_BITFIELD_BYTES) {
-            out[offset + i] = (value ushr (8 * (ACK_BITFIELD_BYTES - 1 - i)) and 0xFF).toByte()
+            out[offset + i] = (value ushr (Byte.SIZE_BITS * (ACK_BITFIELD_BYTES - 1 - i))).toByte()
         }
     }
 
     private fun readUInt(bytes: ByteArray, offset: Int): Int {
         var value = 0
         for (i in 0 until ACK_BITFIELD_BYTES) {
-            value = (value shl 8) or (bytes[offset + i].toInt() and 0xFF)
+            value = (value shl Byte.SIZE_BITS) or bytes[offset + i].toUByte().toInt()
         }
         return value
     }

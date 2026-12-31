@@ -60,7 +60,12 @@ class MultiConnectionUDPServerProbeNonFunctionalTest {
     private fun sawProbeRequest(client: DatagramSocket, windowMillis: Long): Boolean {
         val deadline = System.currentTimeMillis() + windowMillis
         while (System.currentTimeMillis() < deadline) {
-            if (client.nextBytes(150)?.let { DatagramType.ofTagByte(it.getOrNull(0)) == DatagramType.PROBE_PING } == true) return true
+            if (
+                client.nextBytes(150)
+                    ?.let { DatagramType.ofTagByte(it.getOrNull(0)) == DatagramType.PROBE_PING } == true
+            ) {
+                return true
+            }
         }
         return false
     }
@@ -175,7 +180,12 @@ class MultiConnectionUDPServerProbeNonFunctionalTest {
             repeat(10) { i ->
                 val ping = TransportWireFormat.probePingDatagram(i.toLong())
                 client.send(DatagramPacket(ping, ping.size, serverAddress, MultiConnectionUDPServer.COMMON_LISTEN_PORT))
-                if (client.nextBytes(500)?.let { DatagramType.ofTagByte(it.getOrNull(0)) == DatagramType.PROBE_PONG } == true) pongs++
+                if (
+                    client.nextBytes(500)
+                        ?.let { DatagramType.ofTagByte(it.getOrNull(0)) == DatagramType.PROBE_PONG } == true
+                ) {
+                    pongs++
+                }
             }
             assertTrue(pongs >= 8, "0x82 PROBE_PONGs kept flowing inline while dispatch was wedged, saw $pongs")
         }

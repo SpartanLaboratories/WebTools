@@ -48,7 +48,7 @@ class MultiConnectionUDPServerLivenessNonFunctionalTest {
     fun `50 idle clients are each reported exactly once and the sweep thread does not wedge`() {
         val counts = ConcurrentHashMap<String, AtomicInteger>()
         val srv = object : MultiConnectionUDPServer(DEFAULT_RECEIVE_BUFFER_BYTES, 300L) {
-            override fun onClientConnect(connection: Connection) {}
+            override fun onClientConnect(connection: Connection) = Unit
             override fun onClientDisconnect(connection: Connection, reason: DisconnectReason) {
                 counts.getOrPut(connection.name) { AtomicInteger() }.incrementAndGet()
             }
@@ -75,7 +75,7 @@ class MultiConnectionUDPServerLivenessNonFunctionalTest {
     fun `a slow onClientDisconnect does not delay detection of other idle clients`() {
         val reported = CopyOnWriteArrayList<String>()
         val srv = object : MultiConnectionUDPServer(DEFAULT_RECEIVE_BUFFER_BYTES, 300L) {
-            override fun onClientConnect(connection: Connection) {}
+            override fun onClientConnect(connection: Connection) = Unit
             override fun onClientDisconnect(connection: Connection, reason: DisconnectReason) {
                 if (connection.name == "slow") Thread.sleep(500)
                 reported += connection.name
@@ -96,7 +96,7 @@ class MultiConnectionUDPServerLivenessNonFunctionalTest {
     fun `a throwing onClientDisconnect never kills the sweep or dispatch threads`() {
         val ok = CopyOnWriteArrayList<String>()
         val srv = object : MultiConnectionUDPServer(DEFAULT_RECEIVE_BUFFER_BYTES, 300L) {
-            override fun onClientConnect(connection: Connection) {}
+            override fun onClientConnect(connection: Connection) = Unit
             override fun onClientDisconnect(connection: Connection, reason: DisconnectReason) {
                 if (connection.name.startsWith("boom")) error("hostile hook")
                 ok += connection.name
@@ -117,7 +117,7 @@ class MultiConnectionUDPServerLivenessNonFunctionalTest {
     fun `with detection disabled no mcups-liveness thread exists and a KA burst leaves the roster untouched`() {
         val srv = object : MultiConnectionUDPServer() {
             val disconnects = CopyOnWriteArrayList<DisconnectReason>()
-            override fun onClientConnect(connection: Connection) {}
+            override fun onClientConnect(connection: Connection) = Unit
             override fun onClientDisconnect(connection: Connection, reason: DisconnectReason) {
                 disconnects += reason
             }

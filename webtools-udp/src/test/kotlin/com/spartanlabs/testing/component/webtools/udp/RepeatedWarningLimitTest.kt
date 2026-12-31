@@ -55,7 +55,7 @@ class RepeatedWarningLimitTest {
     }
 
     @Test
-    fun `a repeat inside the window is written in full at DEBUG and schedules the count for the window's end`() = captured { events ->
+    fun `a repeat in the window is written at DEBUG and schedules the count for its end`() = captured { events ->
         val limit = limit()
         limit.drop("a")
         advanceSeconds(4)
@@ -138,7 +138,7 @@ class RepeatedWarningLimitTest {
     }
 
     @Test
-    fun `a repeat after the window's end, with the count still to be written, is held back and joins that count`() = captured { events ->
+    fun `a repeat after the window's end with its count unwritten is held back and joins it`() = captured { events ->
         val limit = limit()
         repeat(2) { limit.drop("a") }
         advanceSeconds(11)
@@ -184,7 +184,7 @@ class RepeatedWarningLimitTest {
     // --- a schedule that fails ---
 
     @Test
-    fun `a schedule that fails still holds the warning back, and the next repeat schedules again`() = captured { events ->
+    fun `a failed schedule still holds the warning back, and the next repeat schedules again`() = captured { events ->
         val limit = limit()
         limit.drop("a")
         schedule.scheduleResult = Result.failure(IllegalStateException("no thread"))
@@ -192,7 +192,9 @@ class RepeatedWarningLimitTest {
         limit.drop("b")
 
         assertEquals(1, events.fullWarnings(TEMPLATE))
-        val note = events.single { it.message == "Could not schedule the count of repeated warnings, the next one tries again" }
+        val note = events.single {
+            it.message == "Could not schedule the count of repeated warnings, the next one tries again"
+        }
         assertEquals(Level.DEBUG, note.level)
         assertEquals("no thread", note.throwableProxy?.message)
         assertEquals(Level.DEBUG, events.single { it.formattedMessage == "dropped from b" }.level)
@@ -206,7 +208,7 @@ class RepeatedWarningLimitTest {
     }
 
     @Test
-    fun `a repeat after the window's end, when the first schedule failed, schedules the count at once`() = captured { events ->
+    fun `a repeat past the window, after a failed first schedule, schedules the count at once`() = captured { events ->
         val limit = limit()
         limit.drop("a")
         schedule.scheduleResult = Result.failure(IllegalStateException("no thread"))
@@ -246,7 +248,7 @@ class RepeatedWarningLimitTest {
     }
 
     @Test
-    fun `close writes every open count, shuts the schedule, and later warnings are written in full`() = captured { events ->
+    fun `close writes each open count, shuts the schedule, and later warnings are in full`() = captured { events ->
         val limit = limit()
         repeat(3) { limit.drop("a", KIND) }
         repeat(2) { limit.drop("a", OTHER_KIND) }
@@ -266,7 +268,7 @@ class RepeatedWarningLimitTest {
     }
 
     @Test
-    fun `a log target that throws on one count loses no other count, and close returns normally`() = captured { events ->
+    fun `a log target that throws on a count loses no other, and close returns normally`() = captured { events ->
         val failing = FailsOnFirstCount(log)
         val limit = limit()
         listOf(KIND, OTHER_KIND, THIRD_KIND).forEach { kind ->
@@ -319,7 +321,7 @@ class RepeatedWarningLimitTest {
         override fun warn(format: String?, vararg arguments: Any?) {
             if (format == COUNT_LINE_TEMPLATE && failures == 0) {
                 failures++
-                throw IllegalStateException("the log target failed")
+                kotlin.error("the log target failed")
             }
             target.warn(format, *arguments)
         }

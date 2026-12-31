@@ -11,7 +11,6 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
-import java.net.SocketTimeoutException
 import java.util.Base64
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CopyOnWriteArrayList
@@ -61,7 +60,7 @@ class MultiConnectionUDPServerAdmissionNonFunctionalTest {
                 seen += credential
                 return Admission.Admitted
             }
-            override fun onClientConnect(connection: Connection) {}
+            override fun onClientConnect(connection: Connection) = Unit
         }
         val raw = ByteArray(1024).also { Random(1).nextBytes(it) }
         val token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw)
@@ -159,7 +158,7 @@ class MultiConnectionUDPServerAdmissionNonFunctionalTest {
     }
 
     @Test
-    fun `a malformed burst that includes a registered socket draws one refusal per datagram and the peer stays registered and reachable`() {
+    fun `a malformed burst with a registered socket draws a refusal each, and the peer stays registered`() {
         val admitted = ConcurrentLinkedQueue<String>()
         val connected = CopyOnWriteArrayList<Connection>()
         val disconnects = CopyOnWriteArrayList<DisconnectReason>()
@@ -212,7 +211,7 @@ class MultiConnectionUDPServerAdmissionNonFunctionalTest {
                 Thread.sleep(ADMIT_DELAY_MILLIS)
                 return Admission.Admitted
             }
-            override fun onClientConnect(connection: Connection) {}
+            override fun onClientConnect(connection: Connection) = Unit
         }
         withServer(server) {
             val started = System.nanoTime()
@@ -235,7 +234,7 @@ class MultiConnectionUDPServerAdmissionNonFunctionalTest {
         val server = object : MultiConnectionUDPServer() {
             override fun admit(name: String, peer: InetSocketAddress, credential: String): Admission =
                 Admission.Refused("line1\nline2  end")
-            override fun onClientConnect(connection: Connection) {}
+            override fun onClientConnect(connection: Connection) = Unit
         }
         withServer(server) {
             DatagramSocket().use { client ->

@@ -45,7 +45,7 @@ class ReliableChannelExceptionsGatingTest {
     private class SomeOtherReliableFailure(msg: String) : ReliableSendFailure(msg)
 
     @Test
-    fun `ReliableSendFailure is not sealed - a third-party subtype compiles and survives a Result failure round trip`() {
+    fun `ReliableSendFailure is not sealed - a third-party subtype survives a Result failure round trip`() {
         val ex = SomeOtherReliableFailure("some other reliable failure")
 
         assertIs<ReliableSendFailure>(ex)

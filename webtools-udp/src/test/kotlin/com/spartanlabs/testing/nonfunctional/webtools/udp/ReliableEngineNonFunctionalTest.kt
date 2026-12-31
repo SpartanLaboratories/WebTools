@@ -26,7 +26,7 @@ class ReliableEngineNonFunctionalTest {
     // --- frame overhead vs the path-MTU advisory ---
 
     @Test
-    fun `reliable-data overhead is 10 bytes, ack-only overhead is 8 bytes - negligible against the ~1200-byte advisory`() {
+    fun `reliable-data overhead is 10 bytes and ack-only 8 - negligible against the ~1200-byte advisory`() {
         val dataOverhead = ReliableWireFormat.reliableDataDatagram(0, 0, 0, ByteArray(0)).size
         val ackOverhead = ReliableWireFormat.reliableAckDatagram(0, 0).size
         assertEquals(10, dataOverhead)
@@ -51,7 +51,12 @@ class ReliableEngineNonFunctionalTest {
         lateinit var b: ReliableChannelEngine
 
         a = ReliableChannelEngine(
-            sendRaw = { bytes -> if (random.nextDouble() >= lossRate) delivered += b.onInboundDatagram(bytes); Result.success(Unit) },
+            sendRaw = { bytes ->
+                if (random.nextDouble() >= lossRate) {
+                    delivered += b.onInboundDatagram(bytes)
+                }
+                Result.success(Unit)
+            },
             windowSize = windowSize,
             rtoFloorMillis = 10L,
             rtoCapMillis = 500L,
@@ -59,7 +64,12 @@ class ReliableEngineNonFunctionalTest {
             warningLimit = unlimitedWarnings(),
         )
         b = ReliableChannelEngine(
-            sendRaw = { bytes -> if (random.nextDouble() >= lossRate) a.onInboundDatagram(bytes); Result.success(Unit) },
+            sendRaw = { bytes ->
+                if (random.nextDouble() >= lossRate) {
+                    a.onInboundDatagram(bytes)
+                }
+                Result.success(Unit)
+            },
             windowSize = windowSize,
             rtoFloorMillis = 10L,
             rtoCapMillis = 500L,

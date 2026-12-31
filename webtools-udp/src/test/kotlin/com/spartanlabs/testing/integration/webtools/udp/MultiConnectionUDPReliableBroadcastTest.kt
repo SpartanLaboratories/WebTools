@@ -41,7 +41,7 @@ class MultiConnectionUDPReliableBroadcastTest {
     }
 
     @Test
-    fun `startReliable binds every registered connection and a reliable send from each real client reaches the handler`() {
+    fun `startReliable binds every connection and a reliable send from each real client reaches the handler`() {
         val server = ReliableServer()
         val first = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
         val second = MultiConnectionUDPClient(loopback, MultiConnectionUDPServer.COMMON_LISTEN_PORT)
@@ -81,10 +81,12 @@ class MultiConnectionUDPReliableBroadcastTest {
             val firstReceived = ConcurrentLinkedQueue<String>()
             val secondReceived = ConcurrentLinkedQueue<String>()
             assertTrue(
-                first.channel(DeliveryMode.RELIABLE_ORDERED).actuateBytes { firstReceived += String(it, Charsets.UTF_8) }.isSuccess,
+                first.channel(DeliveryMode.RELIABLE_ORDERED)
+                    .actuateBytes { firstReceived += String(it, Charsets.UTF_8) }.isSuccess,
             )
             assertTrue(
-                second.channel(DeliveryMode.RELIABLE_ORDERED).actuateBytes { secondReceived += String(it, Charsets.UTF_8) }.isSuccess,
+                second.channel(DeliveryMode.RELIABLE_ORDERED)
+                    .actuateBytes { secondReceived += String(it, Charsets.UTF_8) }.isSuccess,
             )
 
             val payload = "broadcast-payload".toByteArray(Charsets.UTF_8)

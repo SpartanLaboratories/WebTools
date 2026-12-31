@@ -149,7 +149,10 @@ class FramingComponentTest {
         captureLogsOf(HandshakeCoordinator::class.java) { events ->
             assertTrue(coordinator.accept(origin, framed, "").isSuccess)
             assertTrue(events.hasWarnContaining("on unsupported channel 0xff from"))
-            assertTrue(events.none { it.formattedMessage.contains("ffffffff") }, "must mask to a single byte, not sign-extend")
+            assertTrue(
+                events.none { it.formattedMessage.contains("ffffffff") },
+                "must mask to a single byte, not sign-extend",
+            )
         }
     }
 
@@ -160,7 +163,10 @@ class FramingComponentTest {
 
         captureLogsOf(HandshakeCoordinator::class.java, Level.DEBUG) { events ->
             assertTrue(coordinator.accept(origin, framed, "").isSuccess)
-            assertTrue(events.none { it.formattedMessage.contains("on unsupported channel") }, "origin screening must run first")
+            assertTrue(
+                events.none { it.formattedMessage.contains("on unsupported channel") },
+                "origin screening must run first",
+            )
             assertTrue(events.hasEventAt(Level.DEBUG, "Dropped datagram from unregistered"))
         }
     }
